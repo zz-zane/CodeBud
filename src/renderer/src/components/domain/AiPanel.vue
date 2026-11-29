@@ -98,7 +98,7 @@ const hasApiKey = computed(() => Boolean(settings.config.ai?.hasKey) || Boolean(
 
 
 
-const canSend = computed(() => (videoMode.value || hasApiKey.value) && (!!aiStore.draft.trim() || (!videoMode.value && aiStore.pendingAttachments.length > 0)) && !composing.value)
+const canSend = computed(() => hasApiKey.value && (!!aiStore.draft.trim() || (!videoMode.value && aiStore.pendingAttachments.length > 0)) && !composing.value)
 const streamingText = computed(() => aiStore.streamingText)
 const sessionTitle = computed(() => aiStore.currentSession?.title || AI_ASSISTANT.DEFAULT_SESSION_TITLE)
 
@@ -234,10 +234,13 @@ function tagKind(type: string) {
 function onMsgContentClick(event: MouseEvent) {
   const target = event.target as Element | null
   if (!target) return
-  if (target.closest('a')) {
+  const link = target.closest('a')
+  if (link) {
+    // 普通 http(s) 外链带 target=_blank：放行默认行为，由主进程窗口处理器按白名单交给系统浏览器
+    if (!link.hasAttribute('data-lesson') && /^https?:\/\//i.test(link.getAttribute('href') ?? '')) return
     event.preventDefault()
     event.stopPropagation()
-    const lessonId = target.closest('a')?.getAttribute('data-lesson')
+    const lessonId = link.getAttribute('data-lesson')
     if (lessonId && content.lessonOf(lessonId) && content.statusOf(lessonId) !== 'draft') {
       aiStore.setLessonContext(lessonId)
       aiStore.isOpen = true
@@ -433,7 +436,7 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
             <div v-if="msg.contextTags?.length" class="msg-tags">
               <span v-for="tag in msg.contextTags" :key="tag.id" class="msg-tag-chip" :title="tag.content">{{ tagKind(tag.type) }} · {{ tag.title }}</span>
             </div>
-            <div v-if="msg.content" class="msg-content" @click="onMsgContentClick">
+            <div v-if="msg.content" class="msg-content">
               <AiRichMessage v-if="msg.role === 'assistant'" :content="msg.content" @action="handleCardAction" @select-option="onSelectOption" />
               <div v-else class="markdown-body" v-html="renderContent(msg.content)" />
             </div>
@@ -444,7 +447,7 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
             </div>
           </div>
           <div v-if="isStreaming" class="ai-message assistant streaming">
-            <div class="msg-content" @click="onMsgContentClick">
+            <div class="msg-content">
               <AiRichMessage v-if="streamingText" :content="streamingText" @action="handleCardAction" @select-option="onSelectOption" />
               <AiThinkingDraft v-else />
             </div>
@@ -625,7 +628,7 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
   padding: var(--mi-sp-2) var(--mi-sp-3);
   border-radius: var(--mi-radius);
   background: var(--mi-canvas);
-  font: 12px/1.5 var(--mi-code);
+  font: 13px/1.5 var(--mi-code);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -819,9 +822,8 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
 .input-lead { display:flex; align-items:center; gap:var(--mi-sp-2); min-width:0; flex:1 1 auto; overflow:visible; }
 .input-trail { display:flex; align-items:center; gap:var(--mi-sp-2); min-width:0; flex:0 1 auto; margin-left:auto; }
 /* 底排的胶囊按钮：无边框、悬停才出底色，字号比正文小一档（微调加 1px 至 13px） */
-.lead-chip, .model-chip, .lead-select { border:0; background:transparent; color:var(--mi-text-3); font:inherit; font-size:var(--mi-fs-label); line-height:1; padding:var(--mi-sp-1) var(--mi-sp-2); border-radius:8px; cursor:pointer; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.lead-chip:hover, .model-chip:hover, .lead-select:hover { background:var(--cds-fill-ghost-hover); color:var(--mi-text); }
-.lead-select { appearance:none; }
+.lead-chip, .model-chip { border:0; background:transparent; color:var(--mi-text-3); font:inherit; font-size:var(--mi-fs-label); line-height:1; padding:var(--mi-sp-1) var(--mi-sp-2); border-radius:8px; cursor:pointer; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lead-chip:hover, .model-chip:hover { background:var(--cds-fill-ghost-hover); color:var(--mi-text); }
 /* 课程名与模型名各自可省略：宽度上限交给 min-width:0 + flex-basis */
 .lead-chip { flex:0 1 auto; min-width:0; }
 .model-chip { flex:0 1 auto; min-width:0; max-width:14em; }

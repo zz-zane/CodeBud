@@ -245,6 +245,13 @@ describe('buildReviewPaper：卷子本身', () => {
     expect(new Set(out.map((o) => o.lessonId))).toEqual(new Set(['a-01']))
   })
 
+  it('第二轮不往题已出完的课里再派席位：一课 1 题、一课 10 题，要 8 道就给 8 道', () => {
+    const index = [...lesson('a-01', 1), ...lesson('a-02', 10)]
+    const out = paper({ lessons: ['a-01', 'a-02'], index, size: 8 })
+    expect(out).toHaveLength(8)
+    expect(new Set(out.map((o) => o.key)).size).toBe(8)
+  })
+
   it('★ 挑战题永不入选（主人规格：它只出现在阶段/整门/每日挑战三处）', () => {
     const index = [...lesson('a-01', 3, 'challenge'), ...lesson('a-02', 2)]
     const out = paper({ lessons: ['a-01', 'a-02'], index, size: 5 })

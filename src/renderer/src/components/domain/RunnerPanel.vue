@@ -683,14 +683,6 @@ watch(
   align-items: center;
   gap: var(--mi-sp-2);
 }
-.tb-label {
-  flex-shrink: 0;
-  font-size: var(--mi-fs-caption);
-  color: var(--mi-text-2);
-}
-.spacer {
-  flex: 1;
-}
 
 /* ── 代码区（抬头条 + 编辑器，合起来当一个框）── */
 .code-area {

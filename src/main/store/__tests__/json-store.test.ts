@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
-import { createJsonStore } from '../json-store'
+import { createJsonStore, isNewerFile } from '../json-store'
 
 let dir: string
 
@@ -57,5 +57,28 @@ describe('json-store 原子写', () => {
     const s = createJsonStore<{ x: number }>(deep, 'c.json')
     s.write({ x: 1 })
     expect(s.read()).toEqual({ x: 1 })
+  })
+})
+
+describe('json-store：主文件和备份都坏时', () => {
+  it('反复读不会无限复制坏文件；写入时不拿坏主文件覆盖备份', () => {
+    const s = createJsonStore<{ v: number }>(dir, 'a.json')
+    writeFileSync(join(dir, 'a.json'), '{bad')
+    writeFileSync(join(dir, 'a.json.bak'), '{also bad')
+    expect(s.read()).toBeNull()
+    expect(s.read()).toBeNull()
+    expect(readdirSync(dir).filter((f) => f.includes('.corrupt-'))).toHaveLength(2)
+    s.write({ v: 1 })
+    expect(readFileSync(join(dir, 'a.json.bak'), 'utf8')).toBe('{also bad')
+    expect(s.read()).toEqual({ v: 1 })
+  })
+})
+
+describe('isNewerFile', () => {
+  it('只有 version 比本程序认识的大才算新版文件', () => {
+    expect(isNewerFile({ version: 6 }, 5)).toBe(true)
+    expect(isNewerFile({ version: 5 }, 5)).toBe(false)
+    expect(isNewerFile({}, 5)).toBe(false)
+    expect(isNewerFile(null, 5)).toBe(false)
   })
 })

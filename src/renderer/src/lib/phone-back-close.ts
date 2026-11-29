@@ -7,7 +7,7 @@ import type { Router } from 'vue-router'
  * 浮层打开时压一条历史记录（沿用当前 history.state 的 vue-router 字段，只多一个标记）；
  * 系统返回手势 / 返回键 → 在 vue-router 之前截住 popstate，改为关浮层。
  * 浮层自己的关闭按钮关掉时，用 history.back() 把那条记录消费掉，历史里不留垃圾。
- * 浮层开着时发生路由跳转（抽屉里点导航、弹窗里点跳转）：守卫先退掉所有浮层记录，等 popstate 回来再补做跳转，
+ * 浮层开着时发生路由跳转（抽屉里点导航、弹窗里点跳转）：守卫关掉浮层，让这次跳转替换浮层那条记录，
  * 不会让 vue-router 在浮层记录之后再 push。非手机宽度下完全不动 history。
  *
  * 多层浮层叠着时，下层先于上层被自带按钮关掉：它的记录标成 dead 留在栈里，等上层退出时一并回退，历史里不留空记录。
@@ -82,15 +82,21 @@ function pushEntry(e: Entry): void {
 /** 路由守卫：浮层开着时的跳转先退浮层再做（在 App 里装一次） */
 export function installOverlayRouterGuard(router: Router): () => void {
   routerRef = router
-  const off = router.beforeEach((to) => {
-    if (!stack.length && consuming === 0) return true
-    pendingTarget = to.fullPath
+  const off = router.beforeEach((to, from) => {
+    // 目标就是当前页：那是 vue-router 跟着返回键的 popstate 同步历史，不是用户要换页 ——
+    // 不能在这里关浮层：答题浮层的「关闭」是弹出退出确认，会把刚被返回关掉的确认框又打开
+    if (to.fullPath === from.fullPath) return true
     if (stack.length) {
+      // 浮层开着时跳转（抽屉里点导航）：直接关浮层，让这次跳转**替换**浮层那条记录。
+      // 不能「先 history.go 退掉浮层记录、等 popstate 回来再补跳」：vue-router 自己也会收到那次 popstate，
+      // 当成一次被拦下的导航再退一页，结果停在上一页、目标也没打开（2026-11-29 手机实测，原版即有）。
       const entries = stack.splice(0)
-      consuming++
-      history.go(-entries.length)
       entries.reverse().forEach((e) => { if (!e.dead) e.close() })
+      pendingTarget = null
+      return { path: to.path, query: to.query, hash: to.hash, replace: true }
     }
+    if (consuming === 0) return true
+    pendingTarget = to.fullPath
     return false
   })
   return () => {

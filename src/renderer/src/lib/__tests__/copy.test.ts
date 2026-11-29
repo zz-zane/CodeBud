@@ -213,11 +213,6 @@ describe('文案库的完整性', () => {
  * 选择逻辑收在 QUIZ.exitConfirmBody，这里按「模式 × 开关」钉住它。
  */
 describe('退出确认正文：按会话模式与设置选', () => {
-  it('challenge：用挑战那句（记账判据里 challenge 恒记，开关与它无关）', () => {
-    expect(copy.QUIZ.exitConfirmBody('challenge', true)).toBe(copy.CHALLENGE.EXIT_CONFIRM_BODY)
-    expect(copy.QUIZ.exitConfirmBody('challenge', false)).toBe(copy.CHALLENGE.EXIT_CONFIRM_BODY)
-  })
-
   it('★ fav + 开关关着：换不承诺记账的那句，而且点得出设置项的名字', () => {
     const body = copy.QUIZ.exitConfirmBody('fav', false)
     expect(body).toBe(copy.QUIZ.EXIT_CONFIRM_BODY_NO_RECORD)

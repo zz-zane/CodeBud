@@ -84,7 +84,7 @@ export const videoFeature: MainFeature = {
           if (!result.ok || result.truncated) return { status: 'error', detail: result.stderr || result.message || VIDEO_TEXT.RUN_FAILED }
           if (!matchesTraceOutput(scene.expectedOutput, result.stdout)) return { status: 'mismatch', detail: VIDEO_TEXT.OUTPUT_MISMATCH(JSON.stringify(result.stdout)) }
           return { status: 'ok' }
-        }, (progress) => event.sender.send(IPC.videoProgress, progress), signal)
+        }, (progress) => { if (!event.sender.isDestroyed?.()) event.sender.send(IPC.videoProgress, progress) }, signal)
         if (signal.aborted) throw new Error(VIDEO_TEXT.CANCELED)
         if (result.ok && result.video.source === 'ai') store.add(result.video)
         return result

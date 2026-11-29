@@ -242,3 +242,17 @@ describe('cet6-vocab 翻卡复习（v2）', () => {
     expect(next.entries[1].review).toEqual({ step: 0, due: '2026-11-11' })
   })
 })
+
+describe('来源等级（四六级卷号格式相同，靠 level 跳对卷）', () => {
+  it('加词时保留 level，非法 level 拒收；读盘保留 level，老条目没有 level 照常读出', () => {
+    const input = sanitizeVocabInput({ text: 'apple', context: '', source: { examId: '2024-12-1', sectionType: 'reading', level: 'cet4' } })
+    expect(input?.source).toEqual({ examId: '2024-12-1', sectionType: 'reading', level: 'cet4' })
+    expect(sanitizeVocabInput({ text: 'apple', context: '', source: { examId: '2024-12-1', sectionType: 'reading', level: 'cet8' } })).toBeNull()
+    const file = normalizeVocabFile({ version: 2, entries: [
+      { id: 'a', text: 'apple', context: '', source: { examId: '2024-12-1', sectionType: 'reading', level: 'cet4' }, addedAt: 'x' },
+      { id: 'b', text: 'pear', context: '', source: { examId: '2024-12-1', sectionType: 'reading' }, addedAt: 'x' }
+    ] })
+    expect(file.entries[0].source?.level).toBe('cet4')
+    expect(file.entries[1].source).toEqual({ examId: '2024-12-1', sectionType: 'reading' })
+  })
+})

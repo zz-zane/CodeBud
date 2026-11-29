@@ -8,7 +8,7 @@ import { maskComments } from '../../../../shared/__tests__/mask-comments'
  * 字重只许 400 / 500（hero 走 --mi-fw-hero）。刻度本身定义在 tokens.css，这里不扫。
  */
 const root = resolve(__dirname, '../..')
-const SCALE_PX = new Set([12, 13, 14, 16, 22, 28])
+const SCALE_PX = new Set([13, 14, 16, 22, 28])
 /** 例外：相对单位，跟随用户可调的阅读字号（见 docs/30 §2.7「例外」）。 */
 const EM_EXCEPTIONS = new Set(['components/cet6/Cet6Paper.vue', 'components/base/MiRichText.vue'])
 

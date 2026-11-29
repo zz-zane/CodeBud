@@ -44,8 +44,13 @@ export const configFeature: MainFeature = {
       const report = await detectAll()
       const cfg = readConfig(false)
       cfg.envCache = { report, at: new Date().toISOString() }
-      configStore.write(cfg)
-      broadcastPublicConfig()
+      // 缓存只是加速下次启动：写不进去也要把这次测到的结果交给界面
+      try {
+        configStore.write(cfg)
+        broadcastPublicConfig()
+      } catch (err) {
+        console.warn('[miai] env cache write failed:', err)
+      }
       return report
     })
   }

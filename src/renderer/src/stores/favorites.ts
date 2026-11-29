@@ -33,7 +33,6 @@ import { toast } from '../components/base/toast'
 import { TOAST } from '../lib/copy'
 import { createDocWriter } from '../lib/doc-writer'
 import { isQuizActive, onQuizIdle } from '../lib/quiz-gate'
-import { notifyLocalWrite } from '../lib/local-write-bus'
 
 /**
  * 初始收藏夹 = **空的一份**，版本号取自共享常量。
@@ -142,9 +141,7 @@ export const useFavoritesStore = defineStore('favorites', () => {
     canResolve: () => !isQuizActive(),
     onError: () => {
       toast(TOAST.FAVORITES_SAVE_FAILED, 'error')
-    },
-    // 写成功了 → 通知同步节拍器（防抖后触发一轮云同步，P10.6）
-    onSaved: () => notifyLocalWrite('favorites')
+    }
   })
 
   // 答题会话结束 = 安全点：会话中挂起过的冲突在这里统一「重载 → 重放 → 保存」
@@ -157,6 +154,7 @@ export const useFavoritesStore = defineStore('favorites', () => {
       writer.noteStamp(env.stamp)
       // 读档返回前记下的操作：装入可能把它顶掉，交给写协议收账（空账本 = no-op）
       if (writer.pendingCount() > 0) writer.resolveNow()
+      ready = true
     } catch {
       /*
        * 读口真的失败了（主进程 IPC 抛了）：保持空夹，但不再装没事（V1-53）
@@ -164,8 +162,8 @@ export const useFavoritesStore = defineStore('favorites', () => {
        * 首次运行不走这条：主进程读口对缺失文件回清洗过的空档，不抛。
        */
       toast(TOAST.STORE_READ_FAILED, 'error')
+      // 读失败时不开写：此时没有戳，保存是无条件覆盖，会用空档把磁盘上的全部记录盖掉
     }
-    ready = true
     loaded.value = true
   }
   void load()

@@ -458,37 +458,6 @@ answer：3
 给他一段真代码问输出、让他挑出哪一行写错了、问他循环跑了几次。
 术语该用还得用（讲题时必须用），但它只是说话的词汇，**不该变成考题的全部内容**。`,
 
-  // ── 讲报错 ────────────────────────────────────────────────
-
-  EXPLAIN_PERSONA: `你是「CodeBud」App 里的编程助教老师。
-学员刚写完一段代码，一运行就报错了，正对着报错信息发懵。语气要自然、友善、专业、有耐心。`,
-
-  EXPLAIN_TASK_TITLE: '# 你要做的',
-
-  EXPLAIN_TASK: `像坐在他旁边的老师那样，帮他把这个错看懂：
-1. 先用**一句大白话**说清错在哪（别一上来就甩术语）；
-2. 指出**具体是哪一行** —— 报错里带行号就照着说，带名字就照着喊，
-   让他知道该往哪儿看；
-3. 告诉他**怎么改**，能给一小段改好的代码就给；
-4. 结尾给他一句安慰或鼓励：报错是写代码的日常，不是他笨。`,
-
-  EXPLAIN_SHAPE: `直接说话，**不要输出 JSON**，不要 markdown 标题。
-200 字以内讲完，该分段就分段。`,
-
-  EXPLAIN_USER_TITLE: (lang: string): string => `# 学员的代码（${lang}）`,
-
-  EXPLAIN_ERROR_TITLE: '# 报错信息',
-
-  EXPLAIN_ASK: '请按上面的要求，讲讲这个错是怎么回事、他该怎么改。',
-
-  // ── 截断 ──────────────────────────────────────────────────
-
-  /**
-   * 中间省略的标记。报错两头都要留：编译错的要害在**开头**
-   * （`file:line:col: error:`），运行错的要害在**结尾**
-   * （Python 的 `NameError:` 在最后一行），砍掉哪一头都会把关键信息砍掉。
-   */
-  ELISION: (dropped: number): string => `……（中间省略了 ${dropped} 行）……`
 } as const
 
 /**
@@ -538,7 +507,6 @@ export const GALLERY = {
 
 export const AI_APP = {
   ERR_KEY_REQUIRED: '请先在「设置 - AI助手」中配置 API Key',
-  ERR_GENERATE_FAILED: 'AI 回复生成失败',
   ERR_PROCESS_ABORTED: 'AI 进程异常中断'
 } as const
 
@@ -609,57 +577,20 @@ export const REMOTE_PAGE = {
 } as const
 // ---------------------------------------------------------------- 讲解视频
 export const VIDEO_TEXT = {
-  INVALID_VIDEO: '视频格式无效',
-  INVALID_METADATA: '视频元数据无效',
-  TITLE_TOO_LONG: '标题或问题过长',
-  SCENE_COUNT: '场景数须为 4–8',
-  FIRST_PROBLEM: '首场景须为问题卡',
-  LAST_SUMMARY: '末场景须为总结卡',
   ANALOGY: '首个画面前须有一个类比',
-  PITFALL: '缺少常见错误卡',
-  VISUAL_STEPS: '须有至少三步的画面',
-  SAY_INVALID: (where: string) => `${where}旁白无效`,
   SAY_LENGTH: (where: string) => `${where}旁白须为 8–70 字`,
-  SCENE: (n: number) => `场景${n}`,
   STEP: (where: string, n: number) => `${where} 第${n}步`,
   INVALID: (where: string) => `${where}格式无效`,
-  CARD_INVALID: (where: string) => `${where}卡片必须包含有效 role（problem|analogy|pitfall|summary）、heading（string）与 body（string）`,
-  CARD_LENGTH: (where: string) => `${where}卡片 heading（1–24 字）或 body（1–120 字）为空或过长`,
-  VISUAL_INVALID: (where: string) => `${where}必须包含有效 kind（trace|memory|array）、title（string）与 steps（数组）`,
-  TRACE_CODE: (where: string) => `${where} 的 code 必须是字符串数组（每行一个元素，最多 30 行且每行不超过 80 字）`,
-  TRACE_EXPECTED_OUTPUT: (where: string) => `${where} 的 expectedOutput 必须是字符串`,
-  TRACE_LANG: (where: string) => `${where} 的语言 lang 必须是 c、cpp、java、python 之一`,
-  TRACE_AT: (where: string) => `${where} 的 at 必须是 1 到代码总行数之间的整数`,
-  TRACE_VARS: (where: string) => `${where} 的 vars 必须是 {name,value} 数组（最多 8 项，name/value 为字符串）`,
-  TRACE_STACK: (where: string) => `${where} 的 stack 必须是字符串数组`,
-  TRACE_OUT: (where: string) => `${where} 的 out 必须是字符串`,
-  MEMORY_CELLS: (where: string) => `${where} 的 cells 必须是最多 12 项的 {id,label,value,region} 数组（region 为 stack|heap）`,
-  MEMORY_CELL_IDS: (where: string) => `${where} 的 cells[].id 不能重复`,
-  MEMORY_ARROWS: (where: string) => `${where} 的 arrows 必须是 {from,to} 数组且两端必须引用当前 cells[].id`,
-  MEMORY_FOCUS: (where: string) => `${where} 的 focus 必须是字符串数组且仅引用当前 cells[].id`,
-  ARRAY_ITEMS: (where: string) => `${where} 的 items 必须是最多 12 项的字符串数组`,
-  ARRAY_HIGHLIGHTS: (where: string) => `${where} 的 highlights 必须是合法下标数组（0 到 items.length-1 的整数）`,
-  ARRAY_POINTERS: (where: string) => `${where} 的 pointers 必须是 {"0":"标签"} 字符串映射（键为合法下标）`,
-  ARRAY_NOTE: (where: string) => `${where} 的 note 必须是字符串`,
-  NO_CHANGE: (where: string) => `${where}画面状态与上一步完全相同`,
   DURATION: '总步数须为 8–40 步且总旁白按每秒 4.5 字计须为 45–180 秒',
-  CHECK_COUNT: 'checks 必须是 1–2 道单选题数组',
-  CHECK_INVALID: (n: number) => `检查题${n}必须包含非空 stem、3–4 项非空 options、合法下标 answer 与非空 explanation`,
   REQUEST_BUSY: '请求编号正在使用',
   CANCELED: '生成已取消',
   REQUEST_INVALID: '请求格式无效',
-  PROMPT_TOO_LONG: '讲解请求太长，请缩短内容后重试。',
   RUN_FAILED: '编译或运行失败',
   OUTPUT_MISMATCH: (output: string) => `标准输出不一致：${output}`,
-  OUTLINE_INVALID: '生成的大纲格式不正确，请重试。',
-  JSON_INVALID: '输出不是有效的视频 JSON',
-  CODE_ERROR: (n: number, error: string) => `代码场景 ${n}：${error}`,
   STORE_CORRUPT: '视频库损坏，已保留原文件，请检查备份。'
 } as const
 
 // ---------------------------------------------------------------- 自动更新（docs/34）
 export const UPDATE_SHARED = {
-  DEV_UNSUPPORTED: '开发模式不检查更新',
-  PLATFORM_UNSUPPORTED: '当前系统暂不支持自动更新',
   UNKNOWN_ERROR: '无法连接更新服务器'
 } as const

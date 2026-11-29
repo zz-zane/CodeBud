@@ -30,14 +30,18 @@ export const useTodayTodosStore = defineStore('today-todos', () => {
     }
   }
 
+  /** 每次提交的序号：只有最后一次提交的回包能写回界面，晚到的旧回包不许把新加的待办盖掉 */
+  let commitSeq = 0
   async function commit(next: TodoFile): Promise<void> {
+    const seq = ++commitSeq
     const prev = file.value
     file.value = next
     try {
-      file.value = await window.miai.todos.save(toIpc(next))
+      const saved = await window.miai.todos.save(toIpc(next))
+      if (seq === commitSeq) file.value = saved
     } catch (err) {
       console.error('[todos] save failed', err)
-      file.value = prev
+      if (seq === commitSeq) file.value = prev
       toast(TODO_COPY.SAVE_FAILED, 'error')
     }
   }

@@ -37,8 +37,8 @@ const rows: Row[] = [
   { name: '正确率 4/9 < 0.5 → 忘了（1 档降到 0）', learnedAt: L('2026-11-01'), events: [['2026-11-02', 1, 1], ['2026-11-05', 4, 9]], today: '2026-11-05', stage: 0, due: '2026-11-06', overdue: 0 },
   { name: '学课日之前的事件被忽略', learnedAt: L('2026-11-05'), events: [['2026-11-03', 1, 1]], today: '2026-11-13', stage: 0, due: '2026-11-06', lastDay: null, overdue: 7 },
   { name: 'learnedAt 为 epoch 0 且有练习 → 起点 = 首次练习日', learnedAt: '1970-01-01T00:00:00.000Z', events: [['2026-11-02', 1, 1]], today: '2026-11-02', stage: 0, due: '2026-11-03', lastDay: '2026-11-02', overdue: 0 },
-  { name: 'learnedAt 缺失且无练习 → 起点 = 今天', learnedAt: undefined, events: [], today: '2026-11-13', stage: 0, due: '2026-11-14', overdue: 0 },
-  { name: 'epoch 0 且无练习 → 起点 = 今天', learnedAt: '1970-01-01T00:00:00.000Z', events: [], today: '2026-11-13', stage: 0, due: '2026-11-14', overdue: 0 },
+  { name: 'learnedAt 缺失且无练习 → 当天到期', learnedAt: undefined, events: [], today: '2026-11-13', stage: 0, due: '2026-11-13', overdue: 0 },
+  { name: 'epoch 0 且无练习 → 当天到期（不再每天顺延）', learnedAt: '1970-01-01T00:00:00.000Z', events: [], today: '2026-11-13', stage: 0, due: '2026-11-13', overdue: 0 },
   { name: '跨年：12-31 学，元旦答对', learnedAt: L('2025-12-31'), events: [['2026-01-01', 1, 1]], today: '2026-01-01', stage: 1, due: '2026-01-04', overdue: 0 }
 ]
 

@@ -159,11 +159,10 @@ function goLearn(): void {
 
 <style scoped>
 .page { max-width: var(--mi-page-max); }
-.review-title-wrap { display: flex; align-items: center; gap: var(--mi-sp-3); flex-wrap: wrap; }
-.review-strategy-tag { display: inline-flex; align-items: center; padding: 2px var(--mi-sp-2); border-radius: var(--mi-radius-ctl); background: var(--mi-blue-light); color: var(--mi-blue-ink); font-size: var(--mi-fs-caption); font-weight: 500; }
+.review-title-wrap { display: flex; align-items: baseline; gap: var(--mi-sp-3); flex-wrap: wrap; }
+.review-strategy-tag { color: var(--mi-text-3); font-size: var(--mi-fs-label); }
 .review-start { display: flex; flex-direction: column; align-items: center; gap: var(--mi-sp-4); padding: 56px var(--mi-sp-4); }
 .size-row { display: flex; align-items: center; gap: var(--mi-sp-4); }
 .size-num { min-width: 72px; text-align: center; font-family: var(--mi-font-serif); font-size: var(--mi-fs-title); line-height: 1; color: var(--mi-text); font-variant-numeric: tabular-nums; }
 .due-line { margin: 0; font-size: var(--mi-fs-label); color: var(--mi-text-2); }
-.review-note { margin: 0; font-size: var(--mi-fs-label); color: var(--mi-text-3); }
 </style>

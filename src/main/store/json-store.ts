@@ -1,5 +1,5 @@
 /** JSON 原子写存储：损坏文件先留副本，成功后才恢复备份。 */
-import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'fs'
+import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'fs'
 import { randomUUID } from 'node:crypto'
 import { join } from 'path'
 import { DATA_STORE } from '../../shared/copy'
@@ -26,6 +26,18 @@ export function createJsonStore<T>(dir: string, name: string, options: { validat
   const file = join(dir, name)
   const bak = file + '.bak'
   const tmp = file + '.tmp'
+  /** 本进程里已经留过副本的坏文件（路径+大小+修改时间）：同一个坏文件每次 read 都再复制一份会把磁盘塞满 */
+  const preserved = new Set<string>()
+  function preserveOnce(path: string, reason: unknown): void {
+    const st = statSync(path)
+    const key = `${path}:${st.size}:${st.mtimeMs}`
+    if (preserved.has(key)) return
+    preserveCorruptFile(path, reason)
+    preserved.add(key)
+  }
+  function parses(path: string): boolean {
+    try { parse(path); return true } catch { return false }
+  }
 
   function parse(path: string): T {
     const value: unknown = JSON.parse(readFileSync(path, 'utf-8'))
@@ -45,8 +57,8 @@ export function createJsonStore<T>(dir: string, name: string, options: { validat
     if (existsSync(bak)) {
       try { backup = parse(bak) } catch (error) { backupError = error }
     }
-    if (mainError) preserveCorruptFile(file, mainError)
-    if (backupError) preserveCorruptFile(bak, backupError)
+    if (mainError) preserveOnce(file, mainError)
+    if (backupError) preserveOnce(bak, backupError)
     if (backup === undefined) return null
     copyFileSync(bak, file)
     return backup
@@ -56,9 +68,16 @@ export function createJsonStore<T>(dir: string, name: string, options: { validat
     if (existsSync(file) || existsSync(bak)) read()
     mkdirSync(dir, { recursive: true })
     writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf-8')
-    if (existsSync(file)) copyFileSync(file, bak)
+    // 只备份读得通的主文件：主文件和备份都坏时，别用坏文件覆盖备份（坏文件已另存副本）
+    if (existsSync(file) && parses(file)) copyFileSync(file, bak)
     renameSync(tmp, file)
   }
 
   return { read, write }
+}
+
+/** 文件来自更新版本的程序（version 比本程序认识的大）：读口不得把它降版回写，否则会抹掉新版字段。 */
+export function isNewerFile(raw: unknown, current: number): boolean {
+  const v = (raw as { version?: unknown } | null)?.version
+  return typeof v === 'number' && v > current
 }

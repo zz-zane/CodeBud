@@ -5,6 +5,8 @@ import type { DocWriteResult, StampedDoc } from '../../shared/doc-write'
 import { attemptDocWrite } from '../store/doc-write'
 import { cleanMemo, sanitizeMemo } from '../store/memo-merge'
 import type { MemoFile } from '../../shared/types'
+import { CURRENT_MEMO_VERSION } from '../../shared/types'
+import { isNewerFile } from '../store/json-store'
 import type { MainFeature } from '../context'
 
 export const memoFeature: MainFeature = {
@@ -17,8 +19,9 @@ export const memoFeature: MainFeature = {
 
     /** 读备忘录（memo.json）：读口，清洗与兼容都在 cleanMemo 里 */
     function readMemo(): MemoFile {
-      const { file, needsRewrite } = cleanMemo(memoStore.read())
-      if (needsRewrite) {
+      const raw = memoStore.read()
+      const { file, needsRewrite } = cleanMemo(raw)
+      if (needsRewrite && !isNewerFile(raw, CURRENT_MEMO_VERSION)) {
         try {
           memoStore.write(file)
         } catch {

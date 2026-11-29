@@ -8,7 +8,7 @@ const MUST_STAY_DENIED = [
   'exportMarkdown', 'configSave', 'envDetect', 'cet6PickMediaRoot', 'cet4PickMediaRoot',
   'studyImportMaterials', 'studyExportVault', 'studySaveConnection', 'studyConnect',
   'studyAuthenticate', 'studyDisconnect', 'studySelectConnection', 'studySetModel', 'studyRemoveConnection', 'studyDetectAgent', 'studyListModels',
-  'cloudChallengeSettle', 'videoGenerate', 'videoVerifyPrompt', 'videoVerifyAnswer',
+  'videoGenerate', 'videoVerifyPrompt', 'videoVerifyAnswer',
   'remoteGetStatus', 'remoteSetEnabled', 'remoteSetPort', 'remoteRevokeDevice', 'remoteRevokeAll', 'remoteRegenerateCode'
 ]
 

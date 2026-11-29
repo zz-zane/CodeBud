@@ -257,11 +257,6 @@ h1 {
   border-radius: var(--mi-radius-sm);
   margin-top: var(--mi-sp-3);
 }
-.paperbook-desc {
-  font-size: var(--mi-fs-label);
-  color: var(--mi-text-2);
-  margin: 0 0 var(--mi-sp-3);
-}
 .paperbook-actions {
   display: flex;
   gap: var(--mi-sp-3);

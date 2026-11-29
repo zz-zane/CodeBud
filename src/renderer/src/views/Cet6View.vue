@@ -11,6 +11,7 @@ import { isRemote } from '../lib/asset-base'
 const remote = isRemote()
 import MiButton from '../components/base/MiButton.vue'
 import MiIcon from '../components/base/MiIcon.vue'
+import MiTabs from '../components/base/MiTabs.vue'
 import type { Cet6Meta } from '../../../shared/cet6'
 
 const level = useRoute().meta.cetLevel ?? 'cet6'
@@ -69,14 +70,20 @@ function answered(id: string): number {
       </div>
     </div>
 
-    <div class="pg-chips cet-level" role="group" :aria-label="CET6.LEVEL_LABEL">
-      <button v-for="l in (['cet4', 'cet6'] as const)" :key="l" type="button" class="pg-chip" :class="{ active: level === l }" :aria-pressed="level === l" :data-level="l" @click="level !== l && router.replace(`/${l}`)">{{ l === 'cet4' ? CET6.LEVEL_CET4 : CET6.LEVEL_CET6 }}</button>
-    </div>
-
     <div class="cet6-mode-row">
-      <div class="pg-chips" role="group" :aria-label="CET6.MODE_LABEL">
-        <button type="button" class="pg-chip" :class="{ active: cet6.lastMode === 'practice' }" :aria-pressed="cet6.lastMode === 'practice'" data-mode="practice" @click="cet6.setLastMode('practice')">{{ CET6.MODE_PRACTICE }}</button>
-        <button type="button" class="pg-chip" :class="{ active: cet6.lastMode === 'exam' }" :aria-pressed="cet6.lastMode === 'exam'" data-mode="exam" @click="cet6.setLastMode('exam')">{{ CET6.MODE_EXAM }}</button>
+      <div class="cet-switches">
+        <MiTabs
+          :model-value="level"
+          :aria-label="CET6.LEVEL_LABEL"
+          :tabs="[{ key: 'cet4', label: CET6.LEVEL_CET4 }, { key: 'cet6', label: CET6.LEVEL_CET6 }]"
+          @update:model-value="(l) => l !== level && router.replace(`/${l}`)"
+        />
+        <MiTabs
+          :model-value="cet6.lastMode"
+          :aria-label="CET6.MODE_LABEL"
+          :tabs="[{ key: 'practice', label: CET6.MODE_PRACTICE }, { key: 'exam', label: CET6.MODE_EXAM }]"
+          @update:model-value="(m) => cet6.setLastMode(m === 'exam' ? 'exam' : 'practice')"
+        />
       </div>
       <p class="pg-meta">{{ cet6.lastMode === 'exam' ? CET6.MODE_EXAM_DESC : CET6.MODE_PRACTICE_DESC }}</p>
     </div>
@@ -116,7 +123,7 @@ function answered(id: string): number {
 </template>
 
 <style scoped>
-.cet-level { margin-top: -8px; }
+.cet-switches { display: flex; flex-wrap: wrap; gap: var(--mi-sp-3); }
 .cet6-mode-row { display: flex; flex-direction: column; gap: var(--mi-sp-2); }
 .cet6-vocab-btn { width: auto; gap: var(--mi-sp-1); padding: 0 var(--mi-sp-2); }
 .cet6-date { flex: 0 0 96px; font-size: var(--mi-fs-body); color: var(--mi-text-2); font-variant-numeric: tabular-nums; }

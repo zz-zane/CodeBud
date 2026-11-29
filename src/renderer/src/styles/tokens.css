@@ -265,7 +265,7 @@
   --mi-nav-icon: 18px;
   --mi-nav-leading: 24px;
   --mi-nav-pad-x: 8px;
-  --mi-group-font: 12px;
+  --mi-group-font: 13px;
   --mi-group-gap-top: 16px;
   --mi-nav-icon-gap: 10px;
   /*
@@ -324,7 +324,7 @@
    * 界面节奏（docs/30 §2）：字号 / 间距 / 控件尺寸只许取这里的刻度。
    * 字重只用 400 / 500，600 只给 hero。lib/__tests__/type-scale.test.ts 守这条。
    */
-  --mi-fs-caption: 12px;
+  --mi-fs-caption: 13px;
   --mi-fs-label: 13px;
   --mi-fs-body: 14px;
   --mi-fs-read: 16px;

@@ -51,20 +51,6 @@ export function langsToRecheck(report: EnvReport | undefined, only?: LangOfCode)
 }
 
 /**
- * 预检某门语言在缓存中的环境状态：
- * - 'ready': 缓存记录明确已找到 (found === true)
- * - 'missing': 缓存记录明确未找到 (found === false)，需由主进程进行带上限的复核
- * - 'unknown': 从未检测过或无该语言记录 (report 或 report[lang] 为 undefined)
- */
-export function checkCachedEnv(
-  report: EnvReport | undefined,
-  lang: LangOfCode
-): 'ready' | 'missing' | 'unknown' {
-  if (!report || !report[lang]) return 'unknown'
-  return report[lang].found ? 'ready' : 'missing'
-}
-
-/**
  * 构造缺少工具链时的即时结果（供前端拦截或主进程复核使用，不进排队）。
  */
 export function envMissingResult(lang: LangOfCode, customMessage?: string): RunResult {

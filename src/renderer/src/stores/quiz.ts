@@ -17,7 +17,6 @@ import { initialCodeOf, isRunGraded, verdictFromRun } from '../../../shared/run-
 import { isAiKey, questionKey } from '../../../shared/question-key'
 import { toIpc } from '../lib/ipc-safe'
 import { setQuizActive } from '../lib/quiz-gate'
-import { notifyLocalWrite } from '../lib/local-write-bus'
 import { useSettingsStore } from './settings'
 import { usePracticeStore } from './practice'
 import { useProgressStore } from './progress'
@@ -52,7 +51,6 @@ export type QuizMode =
   | 'lesson'
   | 'random'
   | 'wrong'
-  | 'challenge'
   | 'extend'
   | 'fav'
   | 'stage'
@@ -762,9 +760,6 @@ export const useQuizStore = defineStore('quiz', () => {
       void window.miai
         .recordWrongbook(wrongItems)
         .then((revived) => {
-          // 错题本在盘上真变了 → 广播（同步节拍器防抖后触发一轮云同步，P10.6）。
-          // 广播点在成功回话里：`.catch` 那条路一个字节都没写，报了也是骗节拍器
-          notifyLocalWrite('wrongbook')
           /*
            * 「这条你删过，又答错了喵」—— **不静默复活**。
            *
@@ -820,8 +815,6 @@ export const useQuizStore = defineStore('quiz', () => {
       void window.miai
         .clearWrongbook(clearKeys)
         .then(() => {
-          // 消除也是一次真写盘 → 广播（同 recordWrongbook 那条；成功才播）
-          notifyLocalWrite('wrongbook')
           // 毕业如实入账（V1-26）：结果页的「X 道错题毕业啦」读它。
           // 只在成功回话里加（发请求时加 = 写盘失败也报喜），且累加
           // （一局多次 flush，赋值会冲掉前几批）—— 两条理由都在
@@ -896,8 +889,6 @@ export const useQuizStore = defineStore('quiz', () => {
         .recordPractice({ mode: s.mode, items: practiceItems })
         .then((file) => {
           if (file) usePracticeStore().adopt(file)
-          // 练习史真写盘了 → 广播（同步节拍器防抖后触发一轮云同步，P10.6）
-          notifyLocalWrite('practice')
         })
         .catch(() => {
           /* 记不上不打断结果页 */
@@ -1022,9 +1013,6 @@ export const useQuizStore = defineStore('quiz', () => {
   async function patchWrongbook(updates: WrongUpdateItem[]): Promise<boolean> {
     try {
       wrongbook.value = await window.miai.updateWrongbook(toIpc(updates))
-      // 第三条写口（移除/恢复/标漏洞）也走同一条广播 —— 错题本的每一处
-      // 盘上变化对同步节拍器都必须是可见的（P10.6）
-      notifyLocalWrite('wrongbook')
       return true
     } catch {
       toast(TOAST.WRONG_UPDATE_FAILED, 'error')

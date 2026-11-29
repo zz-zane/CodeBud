@@ -34,12 +34,7 @@ const router = createRouter({
     { path: '/memo', name: 'memo', component: () => import('../views/MemoView.vue') },
     { path: '/review', name: 'review', component: () => import('../views/ReviewView.vue') },
     { path: '/overview', name: 'overview', component: () => import('../views/OverviewView.vue') },
-    { path: '/settings', name: 'settings', component: () => import('../views/SettingsView.vue') },
-    // 已退役娱乐/云端路由平滑重定向
-    { path: '/challenge', redirect: '/practice' },
-    { path: '/warehouse', redirect: '/overview' },
-    { path: '/leaderboard', redirect: '/overview' },
-    { path: '/login', redirect: '/settings' }
+    { path: '/settings', name: 'settings', component: () => import('../views/SettingsView.vue') }
   ]
 })
 

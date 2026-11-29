@@ -17,7 +17,6 @@
 .pg-row { display: flex; align-items: center; gap: var(--mi-sp-3); min-height: var(--mi-row-h); padding: var(--mi-sp-2) 0; box-sizing: border-box; border-bottom: 1px solid var(--mi-border); min-width: 0; }
 .pg-row:last-child { border-bottom: 0; }
 .pg-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--mi-sp-1); }
-.pg-row-icon { color: var(--mi-text-3); }
 .pg-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--mi-sp-1) var(--mi-sp-3); font-size: var(--mi-fs-caption); color: var(--mi-text-3); min-width: 0; }
 .pg-meta-item { display: inline-flex; align-items: center; gap: var(--mi-sp-1); min-width: 0; }
 /* 行内操作平时收起，悬停或键盘聚焦时出现 */

@@ -1,5 +1,5 @@
 import { VIDEO_COPY, VIDEO_FORMAT } from './video-copy'
-import { canonicalJson } from './cloud/canonical-json'
+import { canonicalJson } from './canonical-json'
 
 import type { VideoCheck, VideoScene } from './video-legacy'
 

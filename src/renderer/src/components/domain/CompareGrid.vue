@@ -191,7 +191,6 @@ function runTry(lang: string, code: string) {
   font-size: var(--mi-fs-caption);
   font-weight: 500;
   color: var(--mi-blue-ink);
-  text-transform: uppercase;
 }
 .compare-col-actions {
   display: flex;

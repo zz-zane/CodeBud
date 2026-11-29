@@ -64,7 +64,9 @@ export async function runOctave(input: unknown, directory: string): Promise<{ ou
 export function runMathViaMcp(input: unknown, serverFile: string, directory: string): Promise<{ output: string; plots: string[] }> {
   const validated = validateMathScript(input)
   return new Promise((resolve, reject) => {
-    const child = spawn(process.env.MIAI_NODE_PATH || 'node.exe', [serverFile], { cwd: directory, shell: false, windowsHide: true, env: { ...process.env, MIAI_MATH_DIR: join(directory, 'study-math') }, stdio: 'pipe' })
+    // 默认用本程序自带的 Electron 当 Node 跑：打包后脚本在 app.asar 里，外部 node.exe 读不了 asar
+    const nodePath = process.env.MIAI_NODE_PATH
+    const child = spawn(nodePath || process.execPath, [serverFile], { cwd: directory, shell: false, windowsHide: true, env: { ...process.env, ...(nodePath ? {} : { ELECTRON_RUN_AS_NODE: '1' }), MIAI_MATH_DIR: join(directory, 'study-math') }, stdio: 'pipe' })
     let buffer = ''
     let result: { output: string; plots: string[] } | undefined
     let failure: Error | undefined

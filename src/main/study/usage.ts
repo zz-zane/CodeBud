@@ -47,7 +47,7 @@ export function recordStudyUsage(store: StudyStore, record: StudyUsageRecord): v
 export async function getStudyUsage(store: StudyStore, refresh: boolean, config: { provider: string; baseUrl: string; apiKey: string }): Promise<StudyUsage> {
   const quotas: StudyQuota[] = []
   const state = store.read()
-  if (refresh && config.provider === 'deepseek' && new URL(config.baseUrl).origin === 'https://api.deepseek.com' && config.apiKey) {
+  if (refresh && config.provider === 'deepseek' && URL.canParse(config.baseUrl) && new URL(config.baseUrl).origin === 'https://api.deepseek.com' && config.apiKey) {
     try {
       const response = await fetch('https://api.deepseek.com/user/balance', { headers: { Authorization: `Bearer ${config.apiKey}` }, redirect: 'error', signal: AbortSignal.timeout(12_000) })
       if (!response.ok) throw new Error(STUDY_TEXT.BALANCE_HTTP_ERROR(response.status))

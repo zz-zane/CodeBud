@@ -5,6 +5,8 @@ import type { DocWriteResult, StampedDoc } from '../../shared/doc-write'
 import { attemptDocWrite } from '../store/doc-write'
 import { applyFavoritesSave, normalizeFavorites } from '../store/favorites-merge'
 import type { FavoritesFile } from '../../shared/types'
+import { CURRENT_FAVORITES_VERSION } from '../../shared/types'
+import { isNewerFile } from '../store/json-store'
 import type { MainFeature } from '../context'
 
 export const favoritesFeature: MainFeature = {
@@ -16,8 +18,9 @@ export const favoritesFeature: MainFeature = {
 
     /** 读收藏夹（favorites.json）：读口，清洗与兼容都在 normalizeFavorites 里 */
     function readFavorites(): FavoritesFile {
-      const { file, needsRewrite } = normalizeFavorites(favoritesStore.read())
-      if (needsRewrite) {
+      const raw = favoritesStore.read()
+      const { file, needsRewrite } = normalizeFavorites(raw)
+      if (needsRewrite && !isNewerFile(raw, CURRENT_FAVORITES_VERSION)) {
         try {
           favoritesStore.write(file)
         } catch {

@@ -52,7 +52,7 @@ export const studyFeature: MainFeature = {
     handle(IPC.studyReadMaterial, (_event, id: unknown) => studyResult(() => readStudyMaterial(studyStore, id)))
     handle(IPC.studyGetUsage, (_event, refresh: unknown) => studyAsyncResult(() => {
       if (refresh !== undefined && typeof refresh !== 'boolean') throw new Error(STUDY_TEXT.REFRESH_INVALID)
-      const ai = readConfig().ai
+      const ai = readConfig(refresh === true).ai
       return getStudyUsage(studyStore, refresh === true, { provider: ai.provider ?? 'custom', baseUrl: ai.baseUrl, apiKey: ai.apiKey })
     }))
     handle(IPC.studySetTaskStatus, (_event, input: unknown) => studyResult(() => setStudyTaskStatus(studyStore, input)))

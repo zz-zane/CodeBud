@@ -60,6 +60,8 @@ export function editStudyTasks(store: StudyStore, input: unknown, isLesson?: (id
         const task = plan.tasks[at]
         if (data.title !== undefined || data.description !== undefined || data.lessonId !== undefined) {
           Object.assign(task, taskFields({ title: data.title ?? task.title, description: data.description ?? task.description, lessonId: data.lessonId ?? task.lessonId }, isLesson))
+          // 传空串 = 解除课程关联（taskFields 对空串不写字段，Object.assign 删不掉旧值）
+          if (data.lessonId === '') delete task.lessonId
         }
         if (data.status !== undefined) {
           if (!STATUSES.includes(data.status as StudyTask['status'])) throw new Error(STUDY_TEXT.STATE_TASK_STATUS_INVALID)

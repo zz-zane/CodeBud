@@ -33,7 +33,8 @@ import { isSentinelLesson, parseQuestionKey } from '../../shared/question-key'
 // uid 的形状判据**从冻结区 import，不在本文件重写一份**（先例：profile-migrate 引 DATE_KEY_RE）——
 // 两份「什么算合法 uid」早晚会漂移，而漂移的症状是「主进程写得进、云端的接收校验不认」。
 // protocol.ts 零 import，无环。
-import { RICE_ENTRY_KEY_RE } from '../../shared/cloud/protocol'
+/** 练习会话 uid 形状 `${installId}:${localSeq}`（installId 是 uuid） */
+const SESSION_UID_RE = /^[0-9a-fA-F-]{36}:[0-9]{1,19}$/
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -49,7 +50,7 @@ const UNKNOWN_TIME = '1970-01-01T00:00:00.000Z'
 
 /** uid 形状 = `${installId}:${id}`（installId 是 36 位 uuid，id 是十进制数字串） */
 function isUid(v: unknown): v is string {
-  return typeof v === 'string' && RICE_ENTRY_KEY_RE.test(v)
+  return typeof v === 'string' && SESSION_UID_RE.test(v)
 }
 
 /**

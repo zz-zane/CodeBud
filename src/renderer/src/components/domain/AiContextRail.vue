@@ -296,8 +296,6 @@ defineExpose({ openPicker })
 .target-line { margin:0; font-size:var(--mi-fs-label); color:var(--mi-text-2); }
 .target-line.learned { color:var(--mi-text); }
 .target-actions { display:flex; flex-wrap:wrap; gap:var(--mi-sp-2); align-items:center; margin-top:var(--mi-sp-1); }
-.rail-link { border:0; background:transparent; color:var(--mi-text-2); font:inherit; font-size:var(--mi-fs-label); cursor:pointer; padding:var(--mi-sp-1) 2px; }
-.rail-link:hover { color:var(--mi-text); text-decoration:underline; }
 .rail-note { margin:0; font-size:var(--mi-fs-label); color:var(--mi-text-2); line-height:1.55; }
 .rail-note.small { font-size:var(--mi-fs-caption); }
 .picker { display:flex; flex-direction:column; gap:var(--mi-sp-2); flex:1; min-height:0; }

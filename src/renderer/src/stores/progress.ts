@@ -26,7 +26,6 @@ import { toast } from '../components/base/toast'
 import { TOAST } from '../lib/copy'
 import { createDocWriter } from '../lib/doc-writer'
 import { isQuizActive, onQuizIdle } from '../lib/quiz-gate'
-import { notifyLocalWrite } from '../lib/local-write-bus'
 import type { BoxStamp } from '../../../shared/doc-write'
 
 /**
@@ -131,9 +130,7 @@ export const useProgressStore = defineStore('progress', () => {
        * memo.ts 同位置都弹吐司，三份整份写文档的口径在这里对齐。
        */
       toast(TOAST.PROFILE_SAVE_FAILED, 'error')
-    },
-    // 写成功了 → 通知同步节拍器（防抖后触发一轮云同步，P10.6）
-    onSaved: () => notifyLocalWrite('profile')
+    }
   })
 
   // 答题会话结束 = 安全点：会话中挂起过的冲突在这里统一「重载 → 重放 → 保存」
@@ -163,6 +160,7 @@ export const useProgressStore = defineStore('progress', () => {
       // 读档返回前记下的操作（启动瞬间的点击）：上面的装入可能把它顶掉，
       // 交给写协议「重载 → 重放 → 保存」收账（账本空时是零开销 no-op）
       if (writer.pendingCount() > 0) writer.resolveNow()
+      ready = true
     } catch {
       /*
        * 读口真的失败了（主进程 IPC 抛了）：保持初始空档，但不再装没事
@@ -171,8 +169,8 @@ export const useProgressStore = defineStore('progress', () => {
        * 写进去盖掉现场。首次运行不走这条：主进程读口对缺失文件回干净的空档，不抛。
        */
       toast(TOAST.STORE_READ_FAILED, 'error')
+      // 读失败时不开写：此时没有戳，保存是无条件覆盖，会用空档把磁盘上的全部记录盖掉
     }
-    ready = true
     loaded.value = true
   }
   void load()
@@ -333,9 +331,6 @@ export const useProgressStore = defineStore('progress', () => {
         // 连续天数是派生镜像，主进程已经算好写在返回值里 —— 同步过来，
         // 不然「月历多了一格、连续天数还是旧数」要等下次读档才对齐
         profile.value.stats.streakDays = res.checkin.streakDays
-        // 这条写绕过了 doc-writer（直接走主进程 RMW 口）—— 它的 onSaved
-        // 不会响，这里手动补一次广播，否则"签到"这份本地写对同步节拍器是隐形的
-        notifyLocalWrite('profile')
         if (res.awarded === true) {
           // 成功播报是 'success'（全项目成功 toast 的统一口径），
           // "饭盒满了"与"饭没端稳"都是 'warn' —— 都不是错误（签到本身记下了），
@@ -382,7 +377,6 @@ export const useProgressStore = defineStore('progress', () => {
         writer.noteStamp(res.stamp)
         profile.value.checkin = res.checkin
         profile.value.stats.streakDays = res.checkin.streakDays
-        notifyLocalWrite('profile')
       }
     } catch (err) {
       console.warn('[progress] auto check-in failed', err)

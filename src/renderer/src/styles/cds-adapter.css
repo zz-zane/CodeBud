@@ -45,9 +45,6 @@ button:not(:disabled):focus-visible, input:focus-visible, select:focus-visible, 
 }
 input, select, textarea { accent-color: var(--mi-blue-deep); }
 #app .claude-app-container :is(h1,h2,h3,h4) { font-weight: 500; letter-spacing: -.02em; }
-#app .claude-app-container :is(.page-title,.learn-header h1) { font-size: var(--mi-fs-title); line-height: var(--mi-lh-title); margin: 0 0 var(--mi-sp-6); }
-#app .claude-app-container :is(.page-intro,.hero-sub) { color: var(--mi-text-2); font-size: var(--mi-fs-body); line-height: var(--mi-lh-body); }
-#app .claude-app-container :is(.stat-num,.learning-count,.stage-count,.out-meta,.zoom-pct,.lesson-number) { font-variant-numeric: tabular-nums; }
 
 /* Reading typography is kept separate from control typography. */
 #app .claude-app-container .lesson-page { max-width: 736px; }
@@ -65,26 +62,16 @@ input, select, textarea { accent-color: var(--mi-blue-deep); }
 /* 吸底操作栏要自己的实色底：它浮在正文上，透明会让下面的字透过来。
    :not(.fixed-bar) 把 P1-1 那一条让出来，其余 .lesson-actions 维持无边框原状。 */
 #app .claude-app-container .lesson-actions:not(.fixed-bar) { padding: var(--mi-sp-3) 0; background: transparent; border: 0; border-top: 1px solid var(--mi-border); border-radius: 0; gap: var(--mi-sp-2); }
-#app .claude-app-container .prereq-bar { font-size: var(--mi-fs-caption); }
 
 /* Page shells, compact rows and unframed secondary controls. */
 #app .claude-app-container :is(.practice-page,.overview,.memo-page,.favorites-page) { max-width: 960px; margin-inline: auto; }
-#app .claude-app-container .practice-tabs { margin: 0 0 var(--mi-sp-6); }
 #app .claude-app-container .page { max-width: 800px; margin-inline: auto; }
 #app .claude-app-container .card { border: 1px solid var(--mi-border); box-shadow: none; border-radius: var(--mi-radius-box); background: var(--mi-card); }
 #app .claude-app-container .card.center { padding: var(--mi-sp-8) var(--mi-sp-4); }
 #app .claude-app-container :is(.chip,.memo-chip,.folder-chip) { border: 0; background: var(--cds-fill-ghost-hover); border-radius: var(--mi-radius-ctl); }
 #app .claude-app-container :is(.chip,.memo-chip,.folder-chip).active { background: var(--cds-fill-ghost-selected); color: var(--mi-text); }
-#app .claude-app-container .wrongbook-quick-card { padding: var(--mi-sp-4); background: var(--cds-surface-2); border: 1px solid var(--cds-border); border-radius: var(--mi-radius-box); margin-bottom: var(--mi-sp-6); }
-#app .claude-app-container .wrongbook-quick-title { font-size: var(--mi-fs-body); font-weight: 500; }
-#app .claude-app-container .wrongbook-quick-desc { font-size: var(--mi-fs-label); }
 #app .claude-app-container .overview-subnav { width: min(400px,100%); margin-bottom: var(--mi-sp-6); }
-#app .claude-app-container .summary-card { padding: var(--mi-sp-4); }
-#app .claude-app-container .summary-main { gap: var(--mi-sp-6); }
-#app .claude-app-container .summary-stats { gap: var(--mi-sp-6); }
-#app .claude-app-container .stat-num { font-size: var(--mi-fs-title); font-weight: var(--mi-fw-medium); }
 #app .claude-app-container .hero { margin-bottom: var(--mi-sp-6); }
-#app .claude-app-container .lang-grid { gap: var(--mi-sp-3); grid-template-columns: repeat(2,minmax(0,1fr)); }
 #app .claude-app-container .chart-grid { gap: var(--mi-sp-3); margin-top: var(--mi-sp-3); }
 #app .claude-app-container .memo-grid { grid-template-columns: minmax(200px,240px) minmax(0,1fr); gap: var(--mi-sp-4); }
 #app .claude-app-container .memo-main { min-width: 0; }
@@ -93,7 +80,6 @@ input, select, textarea { accent-color: var(--mi-blue-deep); }
 #app .claude-app-container .memo-edit-head { gap: var(--mi-sp-2); flex-wrap: wrap; }
 #app .claude-app-container .memo-row { border: 0; border-radius: var(--mi-radius-ctl); }
 #app .claude-app-container .settings-view { max-width: var(--mi-page-read-max); }
-#app .claude-app-container .settings-tabs { width: min(520px,100%); margin: 0 0 var(--mi-sp-6); }
 #app .claude-app-container .settings-panel > .card { padding: var(--mi-sp-1) var(--mi-sp-4); }
 #app .claude-app-container .settings-panel .row { padding-block: var(--mi-sp-4); gap: var(--mi-sp-4); }
 #app .claude-app-container .settings-panel .row-label { font-weight: var(--mi-fw-medium); font-size: var(--mi-fs-body); }
@@ -116,14 +102,11 @@ input, select, textarea { accent-color: var(--mi-blue-deep); }
 #app .claude-app-container .hint-main { font-size: var(--mi-fs-body); }
 #app .claude-app-container .hint-sub { font-size: var(--mi-fs-caption); }
 #app .claude-app-container .right-panel { background: transparent; padding: var(--mi-sp-4); }
-#app .claude-app-container .panel-card { padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
-#app .claude-app-container .panel-section { margin-bottom: var(--mi-sp-6); }
 #app .claude-app-container .ref-item { border: 0; background: transparent; padding: var(--mi-sp-2) 0; }
 body .mi-modal { border-radius: var(--cds-radius-dialog); box-shadow: var(--cds-shadow-popover); }
 
 @media (max-width: 1100px) {
   #app .claude-app-container .memo-grid { grid-template-columns: minmax(180px,210px) minmax(0,1fr); }
-  #app .claude-app-container .summary-stats { gap: var(--mi-sp-4); flex-wrap: wrap; }
   #app .claude-app-container .chart-grid { grid-template-columns: 1fr; }
   #app .claude-app-container .samples { align-items: flex-start; flex-direction: column; gap: var(--mi-sp-2); }
 }
@@ -131,45 +114,31 @@ body .mi-modal { border-radius: var(--cds-radius-dialog); box-shadow: var(--cds-
 
 #app .mi-tag:is(.blue,.purple,.gray) { background: var(--cds-fill-ghost-hover); color: var(--mi-text-2); border-radius: var(--radius-md); }
 
-body .search-panel { border: 1px solid var(--cds-border); border-radius: var(--cds-radius-dialog); box-shadow: var(--cds-shadow-popover); }
-body .search-panel .search-input:focus-visible { outline: 2px solid var(--cds-clay); outline-offset: -2px; }
-
 /* Minimal navigation pages: regular UI type and lighter grouping. */
-#app .claude-app-container .brand-name { font-size: var(--mi-fs-body); font-weight: 500; }
+#app .claude-app-container .brand-name { font-size: var(--mi-fs-section); font-weight: 500; }
 #app .claude-app-container .nav-tab-btn { height: var(--mi-nav-row-h); min-height: 0; font-size: var(--mi-fs-body); font-weight: 400; }
 #app .claude-app-container .nav-tab-btn.active { font-weight: 500; }
 #app .claude-app-container .lesson-row { font-size: var(--mi-fs-body); font-weight: 400; }
 #app .claude-app-container .lesson-row.active { font-weight: 500; }
-#app .claude-app-container :is(.module-heading,.section-title) { font-size: var(--mi-fs-caption); font-weight: 400; letter-spacing: 0; }
-#app .claude-app-container .minimal-home h1 { font-family: var(--mi-font-serif); font-size: var(--mi-fs-title); font-weight: var(--mi-fw-medium); line-height: var(--mi-lh-title); }
 #app .claude-app-container .catalog-header h1 { font-size: var(--mi-fs-title); font-weight: 500; }
 #app .claude-app-container .sidebar-brand { border-bottom: 0; padding-bottom: var(--mi-sp-1); }
 #app .claude-app-container .primary-nav { border-bottom: 0; }
-#app .claude-app-container .sidebar-search { font-size: var(--mi-fs-body); }
 
 /* Functional pages retain readable type and normal geometry at every reading setting. */
 #app .claude-app-container main.content { font-size: var(--mi-fs-body); }
 #app .claude-app-container :is(.settings-view,.practice-page,.overview,.favorites-page,.memo-page,.page) { width: 100%; max-width: var(--mi-page-max); margin: 0 auto; }
 #app .claude-app-container main.content .page-title { font-family: var(--mi-font-serif); font-size: var(--mi-fs-title); font-weight: var(--mi-fw-medium); line-height: var(--mi-lh-title); margin: 0 0 var(--mi-sp-6); }
-#app .claude-app-container :is(.settings-tabs,.practice-tabs,.overview-subnav) { margin-top: 0; margin-bottom: var(--mi-sp-6); }
 #app .claude-app-container :is(.settings-view,.practice-page,.overview,.favorites-page,.memo-page,.page) .mi-card { padding: var(--mi-sp-4); }
 #app .claude-app-container .mi-card-title { font-size: var(--mi-fs-read); font-weight: 500; }
-#app .claude-app-container :is(.card-desc,.card-hint,.page-intro,.wrongbook-quick-desc,.wrongbook-note,.memo-row-sub) { font-size: var(--mi-fs-body); line-height: var(--mi-lh-body); }
 #app .claude-app-container .settings-panel > .card { padding: var(--mi-sp-1) var(--mi-sp-4); }
 #app .claude-app-container .settings-panel .row { padding: var(--mi-sp-4) 0; }
 #app .claude-app-container .settings-panel .row-label { font-size: var(--mi-fs-body); font-weight: var(--mi-fw-medium); }
 #app .claude-app-container .settings-panel .hint { font-size: var(--mi-fs-label); max-width: 64ch; }
 #app .claude-app-container .settings-panel .divider { margin: 0; }
-#app .claude-app-container .practice-container { display: flex; flex-direction: column; gap: var(--mi-sp-6); }
 #app .claude-app-container main.content :is(.mi-tab,.mi-btn.sm,.chip,.memo-chip,.folder-chip) { font-size: var(--mi-fs-body); }
 #app .claude-app-container main.content .mi-btn.sm { height: var(--mi-ctl); }
-#app .claude-app-container :is(.wrongbook-quick-title,.wrongbook-title,.card-title) { font-size: var(--mi-fs-read); font-weight: 500; }
-#app .claude-app-container :is(.memo-row-title,.row-label,.fav-title) { font-size: var(--mi-fs-body); font-weight: var(--mi-fw-medium); }
 #app .claude-app-container .memo-edit textarea { font-size: var(--mi-fs-body); line-height: var(--mi-lh-read); }
 #app .claude-app-container :is(.mi-select,.mi-input) { font-size: var(--mi-fs-body); }
-@media (max-width: 1100px) {
-  #app .claude-app-container .practice-grid { grid-template-columns: 1fr; }
-}
 
 #app .claude-app-container .compare-col-actions button { font-size: var(--mi-fs-body); padding: var(--mi-sp-1) var(--mi-sp-2); }
 body .quiz-panel .quiz-head { font-size: var(--mi-fs-body); }

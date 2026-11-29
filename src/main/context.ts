@@ -6,7 +6,7 @@
  * 提升，顶层一旦构造东西就会跑在可写检查之前。所以一切构造都在 `createMainContext()` 里，
  * 由 app.ts 在原来那个位置显式调用。
  */
-import { app, BrowserWindow, nativeTheme, safeStorage } from 'electron'
+import { BrowserWindow, nativeTheme } from 'electron'
 import { STUDY_TEXT } from '../shared/study-copy'
 import { studyContext } from '../shared/study-companion'
 import { StudyStore } from './study/store'
@@ -20,14 +20,12 @@ import type { EnvReport } from '../shared/types'
 import { createJsonStore } from './store/json-store'
 import { assertSupportedVersion } from '../shared/data-version'
 import { createStores } from './store/stores'
-import { DEVICE_FILE_VERSION, ensureDeviceFile, saveDeviceFile, type DeviceInfo } from './store/device'
+import { DEVICE_FILE_VERSION, ensureDeviceFile, type DeviceInfo } from './store/device'
 import { toPublicConfig } from './store/config-merge'
 import { migrateConfig } from '../shared/config-migrate'
 import { createSecretStore } from './store/safe-storage'
 import { NativeHarness } from './ai/native-harness'
 import { buildAssistantSystemPrompt } from '../shared/ai-assistant-prompt'
-import { createCloudChallengeClient, createCloudRiceClient, createPendingOpsStore, createRiceJournal, createSessionTokenStore, createUplink, resolveCloudBaseUrl, type AccountFlowDeps, type FetchLike } from './cloud'
-import { readLegacyPetRice } from './cloud/legacy-pet-rice'
 import type { AppConfig, LangOfCode, PublicAppConfig } from '../shared/types'
 import { CURRENT_CONFIG_VERSION, DEFAULT_APP_CONFIG } from '../shared/types'
 import type { JsonStore } from './store/json-store'
@@ -88,12 +86,6 @@ export interface MainContext {
     promptOnce(prompt: string, signal: AbortSignal, tag: string): Promise<string>
     generateLearningPlan(input: unknown, signal?: AbortSignal): ReturnType<typeof generateStudyPlan>
   }
-  /** 云上行束：构造是急切的（账本 / 设备身份在启动时就读盘），所以在这里一次造好 */
-  cloud: {
-    settleQueue: ReturnType<typeof createPendingOpsStore>
-    uplink: ReturnType<typeof createUplink>
-    accountFlowDeps: AccountFlowDeps
-  }
 }
 
 export interface MainFeature {
@@ -132,10 +124,6 @@ export function createMainContext(input: MainContextInput): MainContext {
   // 装账本都从它拿），故先命名再解构 —— 用具名对象拼一份假的只会在 store 加字段
   // 时静默漏掉一个键。
   const stores = createStores(storageDir)
-  // box（P10.x 上行接线起在这里取）：大白饭账本与结算队列都按**当前盒目录**
-  // 现读（客人盒 = 数据目录本身，账号盒在 accounts/<id>/ 下）；切盒时的
-  // 账本 reload 与会话扫描在 P10.5 接线
-  const { box } = stores
 
   // 设置（M5-01 环境缓存 / M6 设置页）：config.json —— **设备级，不进盒**（文件头有账）
   const configDisk = createJsonStore<AppConfig>(storageDir, 'config.json', {
@@ -327,109 +315,6 @@ export function createMainContext(input: MainContextInput): MainContext {
     return generateStudyPlan(studyStore, input, prompt => promptOnce(prompt, signal, 'study-plan'))
   }
 
-  // ---------------------------------------------------------------- 云上行接线（P10.x）
-
-  /**
-   * 设备级大白饭序号分配器（rice-journal 的 nextSeq 出口）。
-   *
-   * 【语义】device.json.riceSeq = **已发出的最大序号**（0/缺省 = 还没发过号）。
-   * 下一个 = max(riceSeq+1, 账本里本机最大 seq+1, 1) —— 三个来源取最大：
-   *   · riceSeq+1：正常路径（设备记忆，跨启动单调）；
-   *   · 账本最大+1：安全网 —— device.json 丢了/读坏时从账本恢复，绝不回卷
-   *     （回卷 = 新条目撞服务端幂等键被当重放静默丢弃，饭就没了）；
-   *   · 1：下界（seq 0 保留给 genesis，见 rice-journal 文件头）。
-   * 【先发号落盘、后记账】号发出去就先写 device.json：发号之后、记账之前崩了，
-   * 只烧掉一个号（空洞无害）；反过来（先记账后落号）崩在中间就会回卷。
-   * 落号失败不抛：内存里 memoDevice 已带上新号，进程内仍单调；跨启动由账本
-   * 安全网兜住（已落盘的条目在账本里，max+1 只会更大）。
-   */
-  function nextRiceSeq(ledgerMaxSeq: number): number {
-    const dev = device()
-    const next = Math.max((dev.riceSeq ?? 0) + 1, ledgerMaxSeq + 1, 1)
-    memoDevice = { ...dev, riceSeq: next }
-    try {
-      saveDeviceFile(storageDir, memoDevice)
-    } catch (err) {
-      console.warn('[miai] failed to persist device rice seq', err)
-    }
-    return next
-  }
-
-  /**
-   * 大白饭账本（docs/26 §6）：`<盒>/rice-ledger.json`，记一切饭变动。
-   * 旧版把饭存在设备级 pet.json；genesis 只在建账时读它一次（legacy-pet-rice.ts），
-   * 之后余额以账本为唯一事实。
-   * 【装载时机】启动时 load 一次（建 genesis/读档）；切盒时由 P10.5 的会话
-   * 接线再调 load() 换档（本模块不自己监听切盒，见 rice-journal 的 deps.dir 注释）。
-   */
-  const riceJournal = createRiceJournal({
-    dir: () => box.currentDir(),
-    installId: device().installId,
-    nextSeq: nextRiceSeq,
-    carriedRice: () => readLegacyPetRice(storageDir)
-  })
-
-  /** 挑战结算待办队列（`<盒>/.sync/pending-ops.json`）：断网/未登录时排着，触达再发 */
-  const settleQueue = createPendingOpsStore(() => box.currentDir())
-
-  /**
-   * 云客户端共用的三件：baseUrl（启动时裁决一次）、token store、fetch。
-   * 【token 的落盘实现（P10.5）】登录成功即把完整会话（safeStorage 加密）写进
-   * `accounts/<sub>/session.bin`，重启由 restoreOnStartup 扫描接回；登出/换号清
-   * 旧文件（「至多一份」不变式见 session-store.ts 文件头）。
-   * safeStorage 直接传：Electron 的 isEncryptionAvailable/encryptString/
-   * decryptString 与 SafeStorageLike 端口结构同形 —— 没有第二种实现要换，包一层
-   * 适配器只是多一层间接。
-   */
-  const cloudBaseUrl = resolveCloudBaseUrl({ packaged: app.isPackaged, env: process.env })
-  const cloudTokens = createSessionTokenStore({ baseDir: storageDir, safe: safeStorage })
-  const cloudFetch: FetchLike = (url, init) => globalThis.fetch(url, init)
-
-  const cloudRiceClient = createCloudRiceClient({
-    baseUrl: cloudBaseUrl,
-    fetch: cloudFetch,
-    tokens: cloudTokens
-  })
-  const cloudChallengeClient = createCloudChallengeClient({
-    baseUrl: cloudBaseUrl,
-    fetch: cloudFetch,
-    tokens: cloudTokens
-  })
-
-  /**
-   * 上行 runner（流水推 → 流水拉 → 挑战结算，一趟跑完）。
-   * 【触发节拍】启动一次 + 结算入队后一次（见 cloud:challenge-settle handler）——
-   * 都是 fire-and-forget：未登录（客人盒）时 run() 零网络直接 skip。
-   * 【为什么不在每次记账后触发】服务端 push 限流 6 次/时/账号；饭变动可以是
-   * 秒级的（连答对几题），按记账触发就是拿限流当节拍器。渲染层的同步节拍
-   * （P10.5 接线，按"每小时几次"设计）会再补上常规触发点。
-   */
-  const uplink = createUplink({
-    box,
-    journal: riceJournal,
-    settleQueue,
-    rice: cloudRiceClient,
-    challenge: cloudChallengeClient,
-    installId: device().installId,
-    log: (line) => console.log(`[miai] uplink| ${line}`)
-  })
-
-  /**
-   * 账号流程的依赖袋（P10.5）：激活（收编/直达）/ 干涸 / 启动恢复的唯一入口。
-   * 【nextSeq 必须就是 nextRiceSeq 本体】收编 marker 与日常记账共用一个号池 ——
-   * 分开两个池会撞号（撞号的条目被服务端幂等键当重放静默丢弃，饭就没了）。
-   */
-  const accountFlowDeps: AccountFlowDeps = {
-    baseDir: storageDir,
-    stores,
-    journal: riceJournal,
-    sessions: cloudTokens,
-    safe: safeStorage,
-    installId: device().installId,
-    nextSeq: nextRiceSeq,
-    log: (line) => console.log(`[miai] account| ${line}`)
-  }
-
   return {
     storageDir,
     studyMathPath,
@@ -461,7 +346,6 @@ export function createMainContext(input: MainContextInput): MainContext {
       lessonIds: studyLessonIds,
       promptOnce,
       generateLearningPlan
-    },
-    cloud: { settleQueue, uplink, accountFlowDeps }
+    }
   }
 }

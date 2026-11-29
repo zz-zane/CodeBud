@@ -31,7 +31,7 @@
  * 本文件**不写面向用户的中文**（注释除外）：包的中文名、按钮文案在 copy.ts。
  */
 
-import { LANG_OF_CODE, type EnvReport, type LangOfCode, type LangEnv } from './types'
+import { type LangOfCode, type LangEnv } from './types'
 
 /**
  * 我们自己指定的工具链落地目录（ASCII 路径）。
@@ -214,34 +214,4 @@ export function planFor(lang: LangOfCode, env: LangEnv, wingetAvailable: boolean
     searchPaths: spec.searchPaths,
     portable: spec.portable
   }
-}
-
-/** 四门语言各一份计划，顺序固定（界面按语言列表渲染，不能每次跑顺序都不同） */
-export function planAll(env: EnvReport, wingetAvailable: boolean): InstallPlan[] {
-  return LANG_OF_CODE.map((lang) => planFor(lang, env[lang], wingetAvailable))
-}
-
-/**
- * 「一次把缺的翻译官全装好」需要哪几个包 —— **按包去重，不是按语言**。
- *
- * 这是这个模块存在的最实在的理由：缺 C 和 C++ 时该返回 **1** 个包而不是 2 个。
- * 没这层去重，用户会看到安装队列里躺着两个一模一样的 MinGW，装完第一个后
- * 第二个直接报「已安装」—— 像出了 bug，其实是我们没想清楚。
- *
- * 返回空数组 = 没有可自动装的（要么都装好了，要么这台机器用不了 winget）。
- */
-export function missingPackages(env: EnvReport, wingetAvailable: boolean): string[] {
-  if (!wingetAvailable) return []
-  const out: string[] = []
-  for (const lang of LANG_OF_CODE) {
-    if (env[lang].found) continue
-    const id = TOOLCHAIN[lang].wingetId
-    if (!out.includes(id)) out.push(id)
-  }
-  return out
-}
-
-/** 一个包服务于哪几门语言（界面提示「装这个会把 C 和 C++ 一起搞定」用） */
-export function languagesOf(wingetId: string): LangOfCode[] {
-  return LANG_OF_CODE.filter((lang) => TOOLCHAIN[lang].wingetId === wingetId)
 }

@@ -5,12 +5,20 @@
  */
 import type { MiaiTransport } from '../../../shared/miai-api'
 import { IPC } from '../../../shared/ipc-channels'
+import { SYNC_DOCS } from '../../../shared/sync-docs'
 
 const RECONNECT_MS = 3000
 
 export function createHttpTransport(): MiaiTransport {
   const listeners = new Map<string, Set<(payload: unknown) => void>>()
   let source: EventSource | null = null
+  let everOpened = false
+  /** 每份同步数据都补读一次（重连、恢复网络后用） */
+  function rereadAll(): void {
+    for (const doc of SYNC_DOCS) for (const l of listeners.get(IPC.dataChanged) ?? []) l(doc)
+  }
+  // 网络恢复：断网期间收到过推送但重读失败（事件流有时不断，不会触发重连），这里补一次
+  globalThis.addEventListener?.('online', rereadAll)
 
   function connect(): void {
     const es = new EventSource('/events')
@@ -18,6 +26,9 @@ export function createHttpTransport(): MiaiTransport {
     // Re-read persisted chats after reconnecting, including changes missed while offline.
     es.onopen = () => {
       for (const listener of listeners.get(IPC.aiSessionsChanged) ?? []) listener(undefined)
+      // 断线期间电脑改过的学习数据收不到推送：重连后每份都补读一次（首次连上时各 store 刚读过，不必）
+      if (everOpened) rereadAll()
+      everOpened = true
     }
     es.onmessage = (e: MessageEvent<string>) => {
       let msg: { channel?: unknown; payload?: unknown }

@@ -90,7 +90,12 @@ export function createDeviceRegistry(store: JsonStore<DevicesFile>): DeviceRegis
       const next = identity && !device.identityHash
         ? devices.map((d) => d.id === id ? { ...d, identityHash: hashToken(identity) } : d)
         : devices
-      persist(now, next, { deviceId: id, name: device.name, at: now })
+      try {
+        persist(now, next, { deviceId: id, name: device.name, at: now })
+      } catch {
+        // 登录记录落盘失败不该让手机打不开页面；但新生成的身份没存上就不能发出去（之后验不过）
+        return device.identityHash ? identity : null
+      }
       return identity
     },
     revoke(id) {

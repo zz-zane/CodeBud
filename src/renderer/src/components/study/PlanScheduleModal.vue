@@ -3,7 +3,7 @@
  * 任务组「排到每天」：选开始 / 目标日期、每周学习日、加到「今天」的方式，
  * 把未完成步骤按顺序平均摊到学习日上，先预览（可逐条改日期）再保存。存在 today-todos.json 的 schedules 里。
  */
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useTodayTodosStore } from '../../stores/today-todos'
 import { TODO_COPY as T } from '../../lib/copy'
 import { today } from '../../lib/day-clock'
@@ -29,7 +29,11 @@ const open = computed(() => props.plan !== null)
 const existing = computed(() => (props.plan ? todos.scheduleOf(props.plan.id) : undefined))
 const pending = computed(() => props.plan?.tasks.filter((t) => t.status !== 'done') ?? [])
 
+/** 正在把已存的排期装回表单：这时 start/target/weekdays 的变化不是用户改的，不许清掉手改的日期 */
+let hydrating = false
 watch(() => props.plan?.id, () => {
+  hydrating = true
+  void nextTick(() => { hydrating = false })
   const s = existing.value
   start.value = s?.start ?? today.value
   target.value = s?.target ?? shiftDateKey(today.value, 29) ?? today.value
@@ -38,7 +42,7 @@ watch(() => props.plan?.id, () => {
   overrides.value = s ? { ...s.days } : {}
 }, { immediate: true })
 // 改了日期范围或学习日，之前手改的日期作废，重新平均分
-watch([start, target, weekdays], (_n, o) => { if (o.every((x) => x !== undefined)) overrides.value = {} }, { deep: true })
+watch([start, target, weekdays], (_n, o) => { if (!hydrating && o.every((x) => x !== undefined)) overrides.value = {} }, { deep: true })
 
 const days = computed(() => (parseDateKey(start.value) && parseDateKey(target.value) ? studyDays(start.value, target.value, weekdays.value) : []))
 const assigned = computed(() => ({ ...distribute(pending.value.map((t) => t.id), days.value), ...pickOverrides() }))

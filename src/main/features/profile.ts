@@ -7,9 +7,10 @@ import { attemptDocWrite } from '../store/doc-write'
 import { applyProfileSave } from '../store/profile-apply'
 import { applyCheckin, migrateProfile } from '../../shared/profile-migrate'
 // 日键正则从冻结区 import（protocol.ts 一个字不动，只读它的常量；它零依赖，无环）
-import { DATE_KEY_RE } from '../../shared/cloud/protocol'
+import { DATE_KEY_RE } from '../../shared/dates'
 import type { CheckinSubmitResult, UserProfile } from '../../shared/types'
-import { DEFAULT_PROFILE } from '../../shared/types'
+import { CURRENT_PROFILE_VERSION, DEFAULT_PROFILE } from '../../shared/types'
+import { isNewerFile } from '../store/json-store'
 import type { MainFeature } from '../context'
 
 export const profileFeature: MainFeature = {
@@ -43,7 +44,7 @@ export const profileFeature: MainFeature = {
       if (raw === null) return structuredClone(DEFAULT_PROFILE)
 
       const profile = migrateProfile(raw)
-      if (raw.version !== profile.version) {
+      if (raw.version !== profile.version && !isNewerFile(raw, CURRENT_PROFILE_VERSION)) {
         try {
           profileStore.write(profile)
         } catch {
@@ -139,6 +140,8 @@ export const profileFeature: MainFeature = {
       // 不可"发了饭没签上"（重启后同一日键还能再领一份 —— 多发的饭追不回来）。
       // 写盘失败在这行当场抛 → 渲染层 catch → CHECKIN_FAILED，本地不标记（可再点）。
       profileStore.write({
+        // 以磁盘原样为底（同 profile:save 的 diskRaw）：migrateProfile 只留认识的字段，直接写回会抹掉扩展字段
+        ...(profileStore.read() ?? {}),
         ...current,
         checkin,
         // 连续天数是派生镜像（照 learnedCount 先例）：签完就地同步，

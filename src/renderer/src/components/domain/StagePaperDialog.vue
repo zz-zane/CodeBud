@@ -103,9 +103,4 @@ function onStart(draft: PaperDraft | null): void {
   color: var(--mi-text-2);
   font-size: var(--mi-fs-label);
 }
-.paper-hint {
-  margin: var(--mi-sp-3) 0 0;
-  color: var(--mi-text-3);
-  font-size: var(--mi-fs-label);
-}
 </style>

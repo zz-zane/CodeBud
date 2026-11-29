@@ -1,8 +1,8 @@
 /**
  * 盒装存储（P10.1）：在 `createJsonStore` 外面套一层**跟盒走**的路由。
  *
- * 【盒内 / 盒外】六个文件**跟人走**（进盒）：profile / wrongbook / favorites /
- * practice / challenge / memo。三个文件**跟设备走**（不进盒，仍由 app.ts
+ * 【盒内 / 盒外】五个文件**跟人走**（进盒）：profile / wrongbook / favorites /
+ * practice / memo。三个文件**跟设备走**（不进盒，仍由 app.ts
  * 直接 createJsonStore）：config（含 apiKey 等设备级设置）、ai-cache
  * （本机算过的缓存，同步它没有意义）、旧 pet.json（桌宠已退役，只在账本 genesis 时读一次）。device.json 也不是盒内文件 —— 它是**设备的**
  * 身份证，一个设备一份，跟着盒搬家才是错的。
@@ -26,7 +26,6 @@
  * ⚠️ 本文件在 `src/` 下、被文案闸门扫，**字符串一律英文**，中文只出现在注释里。
  */
 import type {
-  ChallengeRecord,
   FavoritesFile,
   MemoFile,
   PracticeFile,
@@ -38,7 +37,7 @@ import { createKeyedQueue, type KeyedQueue } from './doc-queue'
 import { createJsonStore, type JsonStore } from './json-store'
 
 /** 六个盒内文档（跟人走的文件）—— 写队列按它分键 */
-export type StoreKey = 'profile' | 'wrongbook' | 'favorites' | 'practice' | 'challenge' | 'memo'
+export type StoreKey = 'profile' | 'wrongbook' | 'favorites' | 'practice' | 'memo'
 
 /**
  * 盒内文件名（createStores 与收编流程 account-flow 共用**同一份**）：
@@ -50,7 +49,6 @@ export const STORE_FILES: Record<StoreKey, string> = {
   wrongbook: 'wrongbook.json',
   favorites: 'favorites.json',
   practice: 'practice.json',
-  challenge: 'challenge.json',
   memo: 'memo.json'
 }
 
@@ -75,7 +73,6 @@ export interface Stores {
   wrongbook: BoxedStore<WrongBookFile>
   favorites: BoxedStore<FavoritesFile>
   practice: BoxedStore<PracticeFile>
-  challenge: BoxedStore<ChallengeRecord>
   memo: BoxedStore<MemoFile>
 }
 
@@ -133,7 +130,6 @@ export function createStores(baseDir: string): Stores {
     wrongbook: boxedStore<WrongBookFile>(box, STORE_FILES.wrongbook),
     favorites: boxedStore<FavoritesFile>(box, STORE_FILES.favorites),
     practice: boxedStore<PracticeFile>(box, STORE_FILES.practice),
-    challenge: boxedStore<ChallengeRecord>(box, STORE_FILES.challenge),
     memo: boxedStore<MemoFile>(box, STORE_FILES.memo)
   }
 }

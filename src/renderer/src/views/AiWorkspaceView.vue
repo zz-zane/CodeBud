@@ -137,11 +137,6 @@ watch(() => ai.currentSessionId, () => mascotRef.value?.stop())
 <style scoped>
 .ai-workspace { position:relative; display:flex; height:100%; min-height:0; min-width:0; background:var(--mi-shell-canvas); }
 .ws-main { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; }
-.ws-btn { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border:0; background:transparent; color:var(--mi-text-2); border-radius:8px; cursor:pointer; -webkit-app-region:no-drag; }
-.ws-btn:hover { background:var(--mi-blue-light); color:var(--mi-text); }
-.ws-btn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-.ws-btn:focus-visible { outline:2px solid var(--mi-text); outline-offset:-2px; }
-.ws-btn:focus:not(:focus-visible) { outline:none; }
 .ws-panel { flex:1; min-height:0; }
 
 .ws-empty { display:flex; flex-direction:column; align-items:center; padding-top:60px; }
@@ -154,8 +149,6 @@ watch(() => ai.currentSessionId, () => mascotRef.value?.stop())
 .ws-lesson-choice span:nth-child(2),.ws-task-choice .task-text { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .ws-lesson-choice:hover,.ws-task-choice:hover,.ws-lesson-picker:hover { background:var(--mi-blue-light); }
 .ws-task-choice { border-top:1px solid var(--mi-border); }
-.task-star { color:var(--mi-blue); font-size:var(--mi-fs-body); }
-.task-badge { font-size:var(--mi-fs-caption); padding:1px var(--mi-sp-2); border-radius:10px; background:var(--cds-surface-2); color:var(--mi-text-2); }
 .ws-lesson-picker { border-top:1px solid var(--mi-border); color:var(--mi-text-2); }
 /* 学习上下文栏：内嵌时是卡片，靠边框与画布区分（§3.1） */
 .ws-rail { flex-shrink:0; width:var(--mi-rightpanel-w); padding-top:var(--mi-topbar-h); overflow:auto; background:var(--mi-shell-canvas); border-left:1px solid var(--mi-border); box-sizing:border-box; scrollbar-width:thin; scrollbar-color:var(--mi-border) transparent; }

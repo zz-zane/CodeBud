@@ -144,8 +144,6 @@ export interface Cet6State {
 export const EXAM_SECONDS = 130 * 60
 
 export const CET6_EXAM_ID = /^\d{4}-\d{2}-\d$/
-/** 兼容旧调用方；界面套数以已载入的目录为准。 */
-export const CET6_EXAM_TOTAL = 52
 
 export const CET6_LIMITS = {
   answerKeys: 400,
@@ -355,12 +353,6 @@ export function isOpen(q: Cet6Question, answers: Record<string, string>): boolea
   return !answers[q.id] && q.unanswerable !== true
 }
 
-/** `afterId` 之后第一个未作答题；没有则 null（afterId 不在列表里时从头找） */
-export function nextOpen(list: Cet6Question[], answers: Record<string, string>, afterId: string | null): Cet6Question | null {
-  const from = afterId ? list.findIndex((q) => q.id === afterId) + 1 : 0
-  return list.slice(from).find((q) => isOpen(q, answers)) || null
-}
-
 /** 全卷题数与已答数（不含 unanswerable），交卷确认用 */
 export function answerTally(exam: Cet6Exam, answers: Record<string, string>): { total: number; answered: number } {
   let total = 0
@@ -478,14 +470,18 @@ export function migrateCet6File(raw: unknown): Cet6File {
     for (const [id, rec] of Object.entries(f.records as Record<string, unknown>)) {
       const clean = CET6_EXAM_ID.test(id) ? sanitizeRecord(rec) : null
       const row = rec as Record<string, unknown> | null
-      const valid = clean && row && ['answers', 'marks', 'submitted', 'seconds', 'mode'].every(
+      // 缺 mode 的老记录（mode 是后加的）补成练习模式；空 aiGrades {} 等于没有 —— 这两种都是合法旧数据，不是损坏
+      const emptyGrades = typeof row?.aiGrades === 'object' && row.aiGrades !== null && !Array.isArray(row.aiGrades) && Object.keys(row.aiGrades).length === 0
+      const valid = clean && row && ['answers', 'marks', 'submitted', 'seconds'].every(
         key => sameJson(row[key], (clean as unknown as Record<string, unknown>)[key])
-      ) && (row.aiGrades === undefined || sameJson(row.aiGrades, clean.aiGrades))
+      ) && (row.mode === undefined || sameJson(row.mode, clean.mode))
+        && (row.aiGrades === undefined || emptyGrades || sameJson(row.aiGrades, clean.aiGrades))
       if (!valid) {
         console.warn(`[miai] cet6| cannot preserve invalid record ${id}`)
         throw new Error(`cet6: invalid record ${id}`)
       }
-      records[id] = { ...row, ...clean }
+      const { aiGrades: _drop, ...rest } = row
+      records[id] = { ...(clean.aiGrades ? row : rest), ...clean }
     }
   }
   return {

@@ -1,31 +1,7 @@
 import { readFileSync, readdirSync } from 'fs'
 import { join } from 'path'
 import { describe, expect, it } from 'vitest'
-import {
-  answerKeys,
-  blockHeading,
-  countWords,
-  EXAM_SECONDS,
-  examRemaining,
-  isScored,
-  listeningTranscript,
-  mediaUrl,
-  nextOpen,
-  normalizedAnswer,
-  paragraphs,
-  partTally,
-  parseMatchingPassage,
-  sanitizeRecord,
-  score,
-  stemOf,
-  usableExplanation,
-  withoutEmbeddedQuestions,
-  wrongQuestions,
-  type Cet6Exam,
-  type Cet6Meta,
-  type Cet6Question,
-  type Cet6Section
-} from '../cet6'
+import { answerKeys, blockHeading, countWords, EXAM_SECONDS, examRemaining, isScored, listeningTranscript, mediaUrl, normalizedAnswer, paragraphs, partTally, parseMatchingPassage, sanitizeRecord, score, stemOf, usableExplanation, withoutEmbeddedQuestions, wrongQuestions, type Cet6Exam, type Cet6Meta, type Cet6Question, type Cet6Section } from '../cet6'
 
 const ROOT = join(__dirname, '..', '..', '..', 'content', 'cet6')
 const metas = JSON.parse(readFileSync(join(ROOT, 'index.json'), 'utf8')) as Cet6Meta[]
@@ -141,13 +117,6 @@ describe('cet6 纯函数', () => {
     } as Cet6Exam
     expect(score(exam, { a: 'A', b: 'a', c: 'C', d: 'D' })).toEqual({ correct: 2, total: 3, accuracy: '66.7' })
     expect(score({ ...exam, sections: [] }, {})).toEqual({ correct: 0, total: 0, accuracy: '0.0' })
-  })
-
-  it('nextOpen：afterId 之后第一个未答且可答的题', () => {
-    const list = [q({ id: 'a' }), q({ id: 'b' }), q({ id: 'c', unanswerable: true }), q({ id: 'd' })]
-    expect(nextOpen(list, { b: 'A' }, 'a')?.id).toBe('d')
-    expect(nextOpen(list, {}, null)?.id).toBe('a')
-    expect(nextOpen(list, { a: 'A', b: 'A', d: 'A' }, 'a')).toBeNull()
   })
 
   it('sanitizeRecord：非对象 → null；裁剪键数、长度；seconds 取非负整数', () => {
@@ -292,6 +261,16 @@ describe('content/cet6 完整性（移植自 cet6_a test_frontend.py test_10）'
         if (s.sharedWithExamId) expect(ids.has(s.sharedWithExamId)).toBe(true)
       }
     }
+  })
+
+  it('v1 → v2 迁移：缺 mode 的老记录补成练习模式、空 aiGrades 视为没有，不得把整份作答当损坏清空', async () => {
+    const { migrateCet6File } = await import('../cet6')
+    const base = { answers: { '1': 'A' }, marks: [], submitted: false, seconds: 10 }
+    const migrated = migrateCet6File({ version: 1, records: { '2025-06-1': base, '2025-06-2': { ...base, mode: 'exam', aiGrades: {} } } })
+    expect(migrated.records['2025-06-1'].mode).toBe('practice')
+    expect(migrated.records['2025-06-1'].answers).toEqual({ '1': 'A' })
+    expect(migrated.records['2025-06-2'].mode).toBe('exam')
+    expect(migrated.records['2025-06-2'].aiGrades).toBeUndefined()
   })
 
   it('v1 → v2 迁移：老 cet6.json 读出来字段齐全、作答不丢，且合法 aiGrades 可保留与清洗', async () => {

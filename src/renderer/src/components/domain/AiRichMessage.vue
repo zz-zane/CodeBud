@@ -524,8 +524,6 @@ onBeforeUnmount(() => {
 .widget-pending { margin: var(--mi-sp-3) 0; padding: var(--mi-sp-6) var(--mi-sp-4); border: 1px dashed var(--mi-border-control); border-radius: 12px; color: var(--mi-text-3); font-size: var(--mi-fs-label); text-align: center; }
 .anim-card { display:flex; flex-direction:column; gap:8px; padding:12px; }
 .anim-card button { margin-right:8px; cursor:pointer; }
-.anim-preview { height:100px; overflow:hidden; border-radius:var(--mi-radius); background:var(--mi-canvas); }
-.anim-preview :deep(.world) { width:200%; height:200px; min-height:200px; transform:scale(.5); transform-origin:top left; pointer-events:none; }
 .ai-rich-message-container {
   display: flex;
   flex-direction: column;
@@ -622,7 +620,6 @@ onBeforeUnmount(() => {
   font-size: var(--mi-fs-caption);
   font-weight: 500;
   color: var(--mi-text-2, #64748b);
-  text-transform: uppercase;
 }
 
 .row-text {
@@ -693,7 +690,7 @@ onBeforeUnmount(() => {
   font-weight: 500;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: all var(--mi-dur-fast, 0.2s) ease;
+  transition: background-color var(--mi-dur-fast) var(--mi-ease-out), border-color var(--mi-dur-fast) var(--mi-ease-out), color var(--mi-dur-fast) var(--mi-ease-out);
 }
 
 .feynman-btn {
@@ -844,7 +841,7 @@ onBeforeUnmount(() => {
   font-size: var(--mi-fs-body);
   color: #1e293b;
   background: #f8fafc;
-  transition: all 0.2s ease;
+  transition: background-color var(--mi-dur-fast) var(--mi-ease-out), border-color var(--mi-dur-fast) var(--mi-ease-out), color var(--mi-dur-fast) var(--mi-ease-out), transform var(--mi-dur-fast) var(--mi-ease-out), box-shadow var(--mi-dur-fast) var(--mi-ease-out);
 }
 
 .item-node.highlighted .item-box {
@@ -895,7 +892,7 @@ onBeforeUnmount(() => {
   font-size: var(--mi-fs-caption);
   color: var(--mi-text, #1e293b);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--mi-dur-fast) var(--mi-ease-out), border-color var(--mi-dur-fast) var(--mi-ease-out), color var(--mi-dur-fast) var(--mi-ease-out);
 }
 .step-ctrl-btn:hover:not(:disabled) {
   background: var(--mi-blue-light, #eff6ff);
@@ -1003,7 +1000,7 @@ onBeforeUnmount(() => {
   background: var(--mi-card, #ffffff);
   cursor: pointer;
   text-align: left;
-  transition: all 0.15s ease;
+  transition: background-color var(--mi-dur-fast) var(--mi-ease-out), border-color var(--mi-dur-fast) var(--mi-ease-out), color var(--mi-dur-fast) var(--mi-ease-out);
 }
 .ask-option-btn:hover {
   border-color: var(--mi-blue-deep, #2563eb);

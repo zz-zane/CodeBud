@@ -1,6 +1,6 @@
 {
   "name": "miai-biancheng",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "CodeBud — 面向大学生与编程初学者的离线学习伴侣",
   "main": "./out/main/index.js",
   "private": true,
@@ -26,8 +26,6 @@
     "build:content:strict": "node scripts/content-build.mjs && node scripts/algo-build.mjs",
     "gen:notices": "node scripts/gen-third-party-notices.mjs",
     "test": "vitest run && node --test scripts/frontmatter.test.mjs",
-    "protocol:sync": "node scripts/protocol-sync.mjs copy",
-    "protocol:check": "node scripts/protocol-sync.mjs check",
     "check:foreign": "node scripts/模拟陌生电脑.mjs"
   },
   "dependencies": {
@@ -49,7 +47,6 @@
     "markdown-it": "^15.0.1",
     "markdown-it-container": "^4.0.0",
     "pinia": "^3.0.4",
-    "splitpanes": "^4.1.2",
     "unpdf": "2.1.0",
     "vue": "^3.5.42",
     "vue-router": "^4.6.4"
@@ -89,6 +86,7 @@
       "!**/AnthropicSerif*",
       "content/cet6/**/*",
       "content/cet4/**/*",
+      "content/animations/**/*",
       "package.json",
       "LICENSE",
       "THIRD-PARTY-NOTICES.md",

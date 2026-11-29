@@ -86,12 +86,6 @@ async function triggerGeneratePlan(): Promise<void> {
   }
 }
 
-function formatStatus(status: StudyMaterial['status']): string {
-  if (status === 'ready') return STUDY_COPY.MATERIALS.STATUS_READY
-  if (status === 'unsupported') return STUDY_COPY.MATERIALS.STATUS_UNSUPPORTED
-  return STUDY_COPY.MATERIALS.STATUS_ERROR
-}
-
 function formatTime(ts: number): string {
   if (!ts) return ''
   const d = new Date(ts)
@@ -222,7 +216,7 @@ function formatTime(ts: number): string {
 .material-note { display: flex; align-items: flex-start; gap: var(--mi-sp-2); font-size: var(--mi-fs-label); line-height: 1.5; }
 .material-note.warn { color: var(--mi-warn-deep); }
 .material-note.error { color: var(--mi-error-deep); }
-.raw-text-box { margin: 0; padding: var(--mi-sp-3); max-height: 280px; overflow-y: auto; border-radius: var(--radius-lg, 8px); background: var(--mi-code-bg); color: var(--mi-text); font: 12px/1.6 var(--mi-font-family); white-space: pre-wrap; word-break: break-word; }
+.raw-text-box { margin: 0; padding: var(--mi-sp-3); max-height: 280px; overflow-y: auto; border-radius: var(--radius-lg, 8px); background: var(--mi-code-bg); color: var(--mi-text); font: 13px/1.6 var(--mi-font-family); white-space: pre-wrap; word-break: break-word; }
 .generator-input-row { display: flex; gap: var(--mi-sp-2); }
 .goal-input { flex: 1; }
 .plan-card { padding-top: var(--mi-sp-3); border-top: 1px solid var(--mi-border); }

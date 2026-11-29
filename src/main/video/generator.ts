@@ -102,7 +102,7 @@ export async function generateExplainer(input: VideoGenerationInput, prompt: Pro
   }
   emit('judging', 'running')
   let plan: unknown
-  try { plan = parse(await prompt(judgePrompt(input), signal, 'video-judge')); abort() }
+  try { plan = parse(await prompt(judgePrompt(input, catalog.map(({ id, title, concept, keywords }) => ({ id, title, concept, keywords }))), signal, 'video-judge')); abort() }
   catch (error) { abort(); return fallback(error instanceof Error ? error.message : T.judgeFailed) }
   if (!object(plan)) return fallback(T.badJudge)
   if (plan.mode === 'builtin' && typeof plan.builtinId === 'string') {

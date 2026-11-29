@@ -11,9 +11,28 @@ type Handler = (event: IpcMainInvokeEvent, ...args: never[]) => unknown
 type Invoker = (event: unknown, args: unknown[]) => unknown
 
 const registry = new Map<string, Invoker>()
+const handledListeners = new Set<(channel: string, event: unknown) => void>()
+
+/** 订阅「某个 handler 成功执行完」（桌面与手机两条入口都算）；返回退订函数。双端即时同步靠它 */
+export function onHandled(fn: (channel: string, event: unknown) => void): () => void {
+  handledListeners.add(fn)
+  return () => { handledListeners.delete(fn) }
+}
+
+function notifyHandled(channel: string, event: unknown): void {
+  for (const fn of handledListeners) {
+    try { fn(channel, event) } catch (err) { console.warn('[miai] onHandled listener failed:', err) }
+  }
+}
 
 export function handle(channel: string, fn: Handler): void {
-  const loose = fn as (e: IpcMainInvokeEvent, ...a: unknown[]) => unknown
+  const raw = fn as (e: IpcMainInvokeEvent, ...a: unknown[]) => unknown
+  const loose = (e: IpcMainInvokeEvent, ...a: unknown[]): unknown => {
+    const out = raw(e, ...a)
+    if (out instanceof Promise) return out.then((v) => { notifyHandled(channel, e); return v })
+    notifyHandled(channel, e)
+    return out
+  }
   ipcMain.handle(channel, loose)
   registry.set(channel, (event, args) => (loose as (e: unknown, ...a: unknown[]) => unknown)(event, ...args))
 }

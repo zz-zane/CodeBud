@@ -33,16 +33,6 @@ export function memoHaystack(it: MemoItem): string {
 }
 
 /**
- * 一条备忘命中查询词没有。空查询（含纯空白）**全命中** ——
- * 搜索框空着就等于"不筛"，界面上的语义是"全部都要"。
- */
-export function memoMatches(it: MemoItem, query: string): boolean {
-  const q = query.trim().toLowerCase()
-  if (q === '') return true
-  return memoHaystack(it).includes(q)
-}
-
-/**
  * 搜索 + 分类过滤，返回**保持入参顺序**的子集（顺序是列表的事，这里不打乱它 ——
  * 否则列表的「最近写的在最上面」会在搜索时变成另一种顺序，用户会以为搜出了别的东西）。
  *

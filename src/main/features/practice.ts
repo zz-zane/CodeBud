@@ -2,6 +2,8 @@ import { handle } from '../ipc'
 import { IPC } from '../../shared/ipc-channels'
 import { appendPractice, normalizePractice } from '../store/practice-merge'
 import type { PracticeFile, PracticeRecordInput } from '../../shared/types'
+import { CURRENT_PRACTICE_VERSION } from '../../shared/types'
+import { isNewerFile } from '../store/json-store'
 import type { MainFeature } from '../context'
 
 export const practiceFeature: MainFeature = {
@@ -15,8 +17,9 @@ export const practiceFeature: MainFeature = {
     /** 读练习史（practice.json）：读口，清洗与裁剪都在 normalizePractice 里 */
     function readPractice(): PracticeFile {
       // installId 只为老会话回填 uid（v1→v2；回填结果会随 needsRewrite 落盘）
-      const { file, needsRewrite } = normalizePractice(practiceStore.read(), device().installId)
-      if (needsRewrite) {
+      const raw = practiceStore.read()
+      const { file, needsRewrite } = normalizePractice(raw, device().installId)
+      if (needsRewrite && !isNewerFile(raw, CURRENT_PRACTICE_VERSION)) {
         try {
           practiceStore.write(file)
         } catch {

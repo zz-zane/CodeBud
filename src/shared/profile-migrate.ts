@@ -30,11 +30,9 @@ import {
   type ProfileTombstones,
   type UserProfile
 } from './types'
-// 日键的格式正则**从冻结区 import，不在本文件重写一份**（C14）——
-// 两份「什么算合法日键」早晚会漂移，而漂移的症状是「主进程收得进的键、
-// 清洗不认」这种只在边界日期上出现的分歧。protocol.ts 零 import，无环。
-import { DATE_KEY_RE } from './cloud/protocol'
-import { parseDateKey, shiftDateKey } from './dates'
+// 日键的格式正则与主进程签到口共用 dates.ts 那一份，不在本文件重写（C14）——
+// 两份「什么算合法日键」早晚会漂移，症状是「主进程收得进的键、清洗不认」。
+import { DATE_KEY_RE, parseDateKey, shiftDateKey } from './dates'
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)

@@ -270,9 +270,12 @@ export function buildReviewPaper(input: ReviewPaperInput): ReviewPaperItem[] {
   // ── 第二轮：课不够 N 道时，从已经选过的课里再拿一道 ───────────────
   // （课数 < N 才会走到这里；每课池子里还有剩题就继续，取不到就停）
   const order = chosen.slice()
+  // 每课已派的席位数：席位不能超过这课池子里的题数，否则派出去的席位取不到题，卷子就缺题
+  const taken = new Map<string, number>()
+  for (const s of chosen) taken.set(s.lessonId, (taken.get(s.lessonId) ?? 0) + 1)
   while (chosen.length < size && order.length > 0) {
     // 每一轮都从"还有剩题的课"里按权重挑，挑空了就退出
-    const withLeft = order.filter((s) => (poolOf.get(s.lessonId)?.length ?? 0) > 0)
+    const withLeft = order.filter((s) => (taken.get(s.lessonId) ?? 0) < (poolOf.get(s.lessonId)?.length ?? 0))
     if (withLeft.length === 0) break
     const i = weightedIndex(
       withLeft.map((s) => s.weight),
@@ -280,6 +283,7 @@ export function buildReviewPaper(input: ReviewPaperInput): ReviewPaperItem[] {
     )
     if (i < 0) break
     chosen.push(withLeft[i])
+    taken.set(withLeft[i].lessonId, (taken.get(withLeft[i].lessonId) ?? 0) + 1)
   }
 
   // ── 每席取一道（课内洗牌后再取，同一课每次出的题也不同）──────────

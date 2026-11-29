@@ -196,16 +196,19 @@ function defineCetStore(level: CetLevel) {
       const cur = exam.value
       if (!cur) return false
       attemptRevision++
+      // 先停掉待发的防抖保存：它若在 resetRecord 在途时触发，会把旧答案写回刚清空的记录
+      const hadPendingSave = saveTimer !== null
+      if (saveTimer) {
+        clearTimeout(saveTimer)
+        saveTimer = null
+      }
       try {
         await window.miai[level].resetRecord(cur.id)
       } catch (err) {
         console.error(`[${level}] reset failed`, err)
         toast(CET6.RESET_FAILED, 'error')
+        if (hadPendingSave) scheduleSave() // 没清成：刚才停掉的保存照样补上，作答不丢
         return false
-      }
-      if (saveTimer) {
-        clearTimeout(saveTimer)
-        saveTimer = null
       }
       const { [cur.id]: _gone, ...rest } = records.value
       void _gone
@@ -227,6 +230,7 @@ function defineCetStore(level: CetLevel) {
       if (!cur) return false
       const { questionId } = input
       const revision = attemptRevision
+      const stale = (): boolean => revision !== attemptRevision || exam.value?.id !== cur.id
       const answer = input.answer
       grading.value = { ...grading.value, [questionId]: true }
       const nextErr = { ...gradeError.value }
@@ -253,12 +257,15 @@ function defineCetStore(level: CetLevel) {
         return true
       } catch (err) {
         console.error(`[${level}] gradeSubjective failed`, err)
-        gradeError.value = { ...gradeError.value, [questionId]: CET6.GRADE_FAILED }
+        if (!stale()) gradeError.value = { ...gradeError.value, [questionId]: CET6.GRADE_FAILED }
         return false
       } finally {
-        const nextGrading = { ...grading.value }
-        delete nextGrading[questionId]
-        grading.value = nextGrading
+        // 已切卷 / 重做：这个迟到的请求不许动新卷同题号的转圈和报错
+        if (!stale()) {
+          const nextGrading = { ...grading.value }
+          delete nextGrading[questionId]
+          grading.value = nextGrading
+        }
       }
     }
 

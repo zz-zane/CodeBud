@@ -460,7 +460,9 @@ export function runProcess(
       spawnError = e.message
       finish(null)
     })
-    child.on('exit', (code) => {
+    child.on('exit', () => liveChildren.delete(child))
+    // 'exit' 时管道里可能还有没读完的输出：等 'close'（stdio 都关了）再结算，否则末尾几行会丢
+    child.on('close', (code) => {
       liveChildren.delete(child)
       finish(code)
     })

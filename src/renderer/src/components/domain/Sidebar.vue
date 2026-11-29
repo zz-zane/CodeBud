@@ -183,7 +183,7 @@ function selectMainSession(): void {
 
 .brand-name {
   font-family: var(--mi-font-title);
-  font-size: var(--mi-fs-body);
+  font-size: var(--mi-fs-section);
   font-weight: 500;
   color: var(--mi-text);
   letter-spacing: -0.01em;

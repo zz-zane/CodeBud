@@ -1,10 +1,6 @@
 import { ALGO_COURSE } from './copy'
 import type { Lesson } from '../../../shared/types'
 
-export function catalogCategory(value: unknown): 'basics' | 'algo' {
-  return value === 'algo' ? 'algo' : 'basics'
-}
-
 export function lessonNoteTitle(lesson: Pick<Lesson, 'id' | 'title' | 'category'>): string {
   return lesson.category === 'algo' || lesson.id.startsWith('algo-')
     ? ALGO_COURSE.noteTitle(lesson.title)

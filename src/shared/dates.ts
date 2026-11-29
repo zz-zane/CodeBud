@@ -190,3 +190,6 @@ export function daysBetweenKeys(a: string, b: string): number | null {
   bt.setUTCHours(0, 0, 0, 0)
   return Math.round((bt.getTime() - at.getTime()) / 86_400_000)
 }
+
+/** 日键形状 YYYY-MM-DD（只管形状；真实日期再用 parseDateKey 回环校验） */
+export const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/

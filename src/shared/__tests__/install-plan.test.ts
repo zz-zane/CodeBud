@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  TOOLCHAIN,
-  TOOLCHAIN_ROOT,
-  languagesOf,
-  missingPackages,
-  planAll,
-  planFor
-} from '../install-plan'
-import { LANG_OF_CODE, type EnvReport, type LangEnv, type LangOfCode } from '../types'
+import { TOOLCHAIN, TOOLCHAIN_ROOT, planFor } from '../install-plan'
+import { LANG_OF_CODE, type LangEnv, type LangOfCode } from '../types'
 
 /**
  * M5-05 安装决策表的闸门。
@@ -26,16 +19,6 @@ import { LANG_OF_CODE, type EnvReport, type LangEnv, type LangOfCode } from '../
 
 const NONE: LangEnv = { found: false }
 const OK: LangEnv = { found: true, path: 'C:\\fake\\fake.exe', version: '1.0' }
-
-/** 按「哪几门语言已装好」拼一份检测报告，默认全没装 */
-function report(found: Partial<Record<LangOfCode, boolean>> = {}): EnvReport {
-  return {
-    c: found.c ? OK : NONE,
-    cpp: found.cpp ? OK : NONE,
-    java: found.java ? OK : NONE,
-    python: found.python ? OK : NONE
-  }
-}
 
 describe('这张表和四门语言对得上', () => {
   it('每门语言都有规格，一个不漏', () => {
@@ -186,45 +169,6 @@ describe('装完去哪儿找（这条错了用户会「装完还是没装」）'
   })
 })
 
-describe('缺什么、装几个', () => {
-  it('全缺时是 3 个包，不是 4 个（C 和 C++ 合并成一个）', () => {
-    const pkgs = missingPackages(report(), true)
-    expect(pkgs).toHaveLength(3)
-    expect(new Set(pkgs).size).toBe(pkgs.length) // 无重复
-  })
-
-  it('顺序稳定：按语言表的顺序出现，不随对象键序抖动', () => {
-    const pkgs = missingPackages(report(), true)
-    expect(pkgs[0]).toBe(TOOLCHAIN.c.wingetId) // C 排最前，因为它是第一个共包
-    expect(pkgs).toEqual([
-      TOOLCHAIN.c.wingetId,
-      TOOLCHAIN.java.wingetId,
-      TOOLCHAIN.python.wingetId
-    ])
-  })
-
-  it('只缺 C++ 时，仍然只装那一个包（不会因为 C 装好了就跳过）', () => {
-    // C 在、C++ 不在，是个真实会发生的组合：WinLibs 装了但只把 gcc 加进了 PATH
-    const pkgs = missingPackages(report({ c: true, java: true, python: true }), true)
-    expect(pkgs).toEqual([TOOLCHAIN.cpp.wingetId])
-  })
-
-  it('一台机器用不了 winget 时，不给任何安装任务', () => {
-    // 给了也装不了。界面据此走「手动指引」那条路，而不是排一个永远失败的队。
-    expect(missingPackages(report(), false)).toEqual([])
-  })
-
-  it('全装好了就没有任何待装项', () => {
-    expect(missingPackages(report({ c: true, cpp: true, java: true, python: true }), true)).toEqual([])
-  })
-
-  it('包 → 语言 是反查得通的', () => {
-    expect(languagesOf(TOOLCHAIN.c.wingetId)).toEqual(['c', 'cpp'])
-    expect(languagesOf(TOOLCHAIN.java.wingetId)).toEqual(['java'])
-    expect(languagesOf('Someone.Unknown.Package')).toEqual([])
-  })
-})
-
 describe('每门语言该显示什么', () => {
   it('三种状态分得清', () => {
     expect(planFor('c', OK, true).state).toBe('ready')
@@ -269,9 +213,5 @@ describe('每门语言该显示什么', () => {
         }
       }
     }
-  })
-
-  it('planAll 的顺序与语言表一致（界面每次渲染顺序都得一样）', () => {
-    expect(planAll(report(), true).map((p) => p.lang)).toEqual([...LANG_OF_CODE])
   })
 })

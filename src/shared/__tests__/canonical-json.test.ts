@@ -1,5 +1,5 @@
 /**
- * canonicalJson（src/shared/cloud/canonical-json.ts）—— 「同不同」判据的唯一尺子。
+ * canonicalJson（src/shared/canonical-json.ts）—— 「同不同」判据的唯一尺子。
  *
  * 【这个文件在守什么】
  *   1. **键序不参与**：同一份数据的两种键序 ⇒ 逐字节相同的串。同步引擎的
@@ -14,7 +14,7 @@
  * ⚠️ 本文件在 `src/` 下、被文案闸门扫，字符串一律英文。
  */
 import { describe, expect, it } from 'vitest'
-import { canonicalJson } from '../cloud/canonical-json'
+import { canonicalJson } from '../canonical-json'
 
 describe('canonicalJson：键序不参与', () => {
   it('★ 键序不同的同一份数据 ⇒ 逐字节相同的串（含嵌套）', () => {

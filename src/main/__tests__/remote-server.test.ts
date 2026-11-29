@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { IPC } from '../../shared/ipc-channels'
+import { isRemoteEvent } from '../../shared/remote-channels'
 import { DEVICE_ID_COOKIE, DEVICES_FILE_VERSION, PAIRING_MAX_FAILURES, type DevicesFile } from '../../shared/remote-auth'
 import type { JsonStore } from '../store/json-store'
 import { createDeviceRegistry, type DeviceRegistry } from '../remote/devices'
@@ -277,6 +278,20 @@ describe('/rpc', () => {
     expect(await bad.json()).toEqual({ ok: false, error: 'boom' })
     const none = await post('/rpc', { channel: IPC.checkinSubmit }, cookie)
     expect(await none.json()).toEqual({ ok: true, data: null })
+  })
+
+  it('手机调用的事件带 remote 标记，handler 能据此拒绝在电脑上起进程', async () => {
+    let seen: unknown
+    handlers.set(IPC.profileGet, (e) => {
+      seen = e
+      return null
+    })
+    const cookie = await pair()
+    await post('/rpc', { channel: IPC.profileGet, args: [] }, cookie)
+    expect(isRemoteEvent(seen)).toBe(true)
+    // 带上发起设备：双端同步推送时跳过它自己（不回声）
+    expect(typeof (seen as { deviceId?: unknown }).deviceId).toBe('string')
+    expect(isRemoteEvent({ sender: {} })).toBe(false)
   })
 
   it('不把本机路径交给手机：六级音频目录、IDE / 编译器路径、研学连接命令', async () => {

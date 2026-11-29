@@ -100,7 +100,7 @@ function sourceLabel(e: Cet6VocabEntry): string {
 }
 
 function openSource(e: Cet6VocabEntry): void {
-  if (e.source) void router.push({ path: `/cet6/${e.source.examId}`, query: { section: e.source.sectionType } })
+  if (e.source) void router.push({ path: `/${e.source.level ?? 'cet6'}/${e.source.examId}`, query: { section: e.source.sectionType } })
 }
 
 async function lookup(e: Cet6VocabEntry): Promise<void> {

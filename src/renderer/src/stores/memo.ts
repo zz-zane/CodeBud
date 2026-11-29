@@ -141,14 +141,15 @@ export const useMemoStore = defineStore('memo', () => {
       writer.noteStamp(env.stamp)
       // 读档返回前记下的操作：装入可能把它顶掉，交给写协议收账（空账本 = no-op）
       if (writer.pendingCount() > 0) writer.resolveNow()
+      ready = true
     } catch {
       /*
        * 读口真的失败了（主进程 IPC 抛了）：保持空档，但不再装没事（V1-53）。
        * 首次运行不走这条：主进程读口对缺失文件回清洗过的空档，不抛。
        */
       toast(TOAST.STORE_READ_FAILED, 'error')
+      // 读失败时不开写：此时没有戳，保存是无条件覆盖，会用空档把磁盘上的全部记录盖掉
     }
-    ready = true
     loaded.value = true
   }
   void load()

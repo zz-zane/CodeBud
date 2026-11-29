@@ -82,31 +82,7 @@ export const IPC = {
   runnerCancel: 'runner:cancel',
   aiGenerateQuestions: 'ai:generate-questions',
   aiTestConnection: 'ai:test-connection',
-  /**
-   * 掐掉正在飞的那个 AI 请求。
-   *
-   * 【为什么「取消」必须是一条真通道，而不是「界面不看了」】
-   * 不 abort 的话，请求还在跑、token 还在烧、**用户的钱还在花** ——
-   * 界面上却显示「已取消」，那是骗人。docs/04 硬规定 AI 等待中必须可取消。
-   *
-   * 通道不带参数，因为它只能表示「掐掉现在那个」——
-   * 这要求主进程**同一时刻只允许一个 AI 请求在飞**（见 main/index.ts 的单飞逻辑）。
-   * 要是有两个在飞，这一句「取消」就说不清是取消哪个了。
-   */
-  aiCancel: 'ai:cancel',
 
-  /**
-   * 读某一天的挑战批次 + 抽题要用的排除清单（见 types.ts 的 `ChallengeToday`）。
-   * `day` 为 `null` 表示今天还没抽过题 —— **不是错误**。
-   *
-   * 【为什么不叫 `challenge:today`】
-   * 「今天」是渲染进程算出来的（它才知道用户所在时区，见 shared/dates.ts），
-   * 主进程只认一个日期字符串。主进程自己算「今天」的话，两边时区一旦不一致，
-   * 会出现「抽的是今天的题、存的是昨天的档」这种查都没法查的问题。
-   */
-  challengeGet: 'challenge:get',
-  /** 写回**一天**。合并进 days 并裁掉 30 天以外的，都在主进程做 */
-  challengeSave: 'challenge:save',
   /**
    * 每日签到（P3 ①，2026-10-08）。
    *
@@ -157,16 +133,12 @@ export const IPC = {
    * 改配置」的入口都从这里广播一条，别再让渲染层猜。
    */
   configExternal: 'config:external',
-
   /**
-   * 挑战结算入队（P10.x 上行接线）：渲染层把一天的挑战成绩交上来，主进程
-   * **入队**（`.sync/pending-ops.json`）并触发一次上行，invoke 只回
-   * `{queued}`（"排上了没有"）—— 网络结果不在这条通道上等（断网/未登录
-   * 时排着，下次触达服务端再发；同一 dateKey 已在队 = queued:false）。
-   * 载荷形状 = shared/cloud/dto.ts 的 ChallengeSettlePayload（**不许**带
-   * submissionId/installId —— 那两个字段由主进程贴，见 pending-ops 注释）。
+   * 学习数据在另一端被改了（主进程 → 渲染层 / 手机，载荷 = `SyncDoc` 名字，见 shared/sync-docs.ts）。
+   * 收到的一端重读那一份；写的那一端自己不收（不回声）。
    */
-  cloudChallengeSettle: 'cloud:challenge-settle',
+  dataChanged: 'data:changed',
+
 
   // ---------------------------------------------------------------- AI Assistant (2026-10-27)
   aiChatSend: 'ai:chat-send',

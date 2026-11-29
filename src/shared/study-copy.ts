@@ -105,6 +105,7 @@ export const STUDY_TEXT = {
   MATH_NO_OUTPUT: "计算完成，无文本输出。",
   PLAN_MAIN_ONLY: "请回到主聊天制定教材计划",
   SETTINGS_RETRY: "请检查设置后重试",
+  MATH_REMOTE_DISABLED: "手机连接下不能运行计算，请在电脑上使用",
   MATH_REPLY: (output: unknown) => `
 **Octave 实际计算结果**
 

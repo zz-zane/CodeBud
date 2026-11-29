@@ -74,7 +74,8 @@ function glassUses(file: string): number {
  */
 const LITE_IN_SURFACES: Record<string, number> = {
   'components/base/MiCard.vue': 1,
-  'views/LessonDetailView.vue': 2
+  // 2 → 1（2026-11-29）：课程页没人用的 .required-item 规则随死 CSS 清理一并删除
+  'views/LessonDetailView.vue': 1
 }
 
 describe('自检：先证明真的扫到了东西', () => {
@@ -94,7 +95,7 @@ describe('tokens.css：玻璃令牌的静态定义（壁纸门控块已随壁纸
 })
 
 describe('IN/OUT 边界：玻璃令牌全库只允许出现在容器面上', () => {
-  it('消费点恰好是 Lite IN 清单那 2 个文件、共 3 处', () => {
+  it('消费点恰好是 Lite IN 清单那 2 个文件、共 2 处', () => {
     const found: Record<string, number> = {}
     for (const f of allFiles) {
       const n = glassUses(f)
@@ -154,7 +155,8 @@ describe('opacity 快照：本次改动零新增（新增必须人工过目）',
   // 44 → 45（2026-11-21 UI 动效优化）：styles/motion.css 新增列表错峰进场 @keyframes mi-stagger-in 的 `opacity: 0`（+1）。
   //   MiToast 退场改写只拆分了 enter/leave 选择器，opacity 声明数不变。
   // 45 → 46（2026-11-24 生词本重做）：views/Cet6VocabView.vue 翻卡背面进场 @keyframes cv-in（同一行，+1）。
-  it('全库 opacity 声明数 = 46（含动画讲解过渡、列表错峰进场与生词翻卡）', () => {
+  // 46 → 44（2026-11-28 删大白饭）：QuizOverlay.vue 答对回执 @keyframes rice-pop-in 的 from/to 两条随之删除。
+  it('全库 opacity 声明数 = 44（含动画讲解过渡、列表错峰进场与生词翻卡）', () => {
     const hits: string[] = []
     for (const f of allFiles) {
       const lines = maskComments(readFileSync(f, 'utf8')).split('\n')
@@ -162,6 +164,6 @@ describe('opacity 快照：本次改动零新增（新增必须人工过目）',
         if (/opacity\s*:/.test(line)) hits.push(`${rel(f)}:${i + 1}`)
       })
     }
-    expect(hits.length, `全部命中：\n${hits.join('\n')}`).toBe(46)
+    expect(hits.length, `全部命中：\n${hits.join('\n')}`).toBe(44)
   })
 })

@@ -51,10 +51,6 @@ const CHIPS: { value: MemoKindFilter; label: string }[] = [
   { value: 'knowledge', label: MEMO.KIND_KNOWLEDGE }
 ]
 
-function kindLabel(k: MemoKind): string {
-  return k === 'code' ? MEMO.KIND_CODE : MEMO.KIND_KNOWLEDGE
-}
-
 
 const quiz = useQuizStore()
 const exporting = ref(false)

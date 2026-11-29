@@ -441,4 +441,14 @@ describe('落盘', () => {
     expect(f.items).toEqual([])
     expect(toasts.some((t) => t.text === TOAST.STORE_READ_FAILED)).toBe(true)
   })
+
+  it('读档失败后不开写：收藏一题也不能把空夹 + 一条覆盖到磁盘上', async () => {
+    const stub = stubMiai({ readFails: true })
+    const f = useFavoritesStore()
+    await settle()
+    f.toggle('python-03:q1', choice('q1'), 'lesson')
+    f.flush()
+    await settle()
+    expect(stub.saved).toEqual([])
+  })
 })

@@ -48,10 +48,14 @@ function checkStatus(item: ExplainerVideo): string {
   const total = askCount(item)
   if (!item.lessonId || !total) return ''
   const prefix = `${item.lessonId}:video-${item.id}-`
-  const session = [...practice.history].reverse().find(entry => entry.mode === 'video-check' && entry.items.some(answer => answer.key.startsWith(prefix)))
-  const answers = session?.items.filter(answer => answer.key.startsWith(prefix)) ?? []
-  if (answers.length < total) return VIDEO_UI.CHECK_UNANSWERED
-  return answers.every(answer => answer.ok) ? VIDEO_UI.CHECK_RIGHT : VIDEO_UI.CHECK_WRONG
+  // 播放器每答一题记一条只含该题的练习（VideoPlayer.vue）：按题聚合每题最近一次的对错，而不是只看最后一条记录
+  const latest = new Map<string, boolean>()
+  for (const entry of practice.history) {
+    if (entry.mode !== 'video-check') continue
+    for (const answer of entry.items) if (answer.key.startsWith(prefix)) latest.set(answer.key, answer.ok)
+  }
+  if (latest.size < total) return VIDEO_UI.CHECK_UNANSWERED
+  return [...latest.values()].every(Boolean) ? VIDEO_UI.CHECK_RIGHT : VIDEO_UI.CHECK_WRONG
 }
 
 function itemSubtitle(item: ExplainerVideo): string {

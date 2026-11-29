@@ -138,14 +138,20 @@ const fontStyle = computed(() => ({ fontSize: `${16 + fontDelta.value}px` }))
 
 // ---- 音频：<audio> 常驻，只看第一个听力部分
 const listeningSection = computed(() => exam.value?.sections.find((s) => s.type === 'listening') ?? null)
-const audioSrc = computed(() => {
+/** 本卷有自己的录音（不是共用、也不是没有） */
+const hasOwnAudio = computed(() => {
   const ls = listeningSection.value
-  return ls && !ls.sharedWithExamId && ls.audio?.src ? mediaUrl(ls.audio.src, assetBase()[level]) : ''
+  return !!(ls && !ls.sharedWithExamId && ls.audio?.src)
+})
+// 音频目录没设好时不给播放器地址：给了它就会去请求、拿到 404 再报红字，盖掉「请先选择目录」的提示
+const audioSrc = computed(() => {
+  const src = listeningSection.value?.audio?.src
+  return hasOwnAudio.value && cet6.media.ok && src ? mediaUrl(src, assetBase()[level]) : ''
 })
 const audioTip = computed(() => {
   const ls = listeningSection.value
   if (!ls || ls.sharedWithExamId) return ''
-  if (audioSrc.value) return cet6.media.ok ? ls.audio?.note || '' : CET6.MEDIA_MISSING
+  if (hasOwnAudio.value) return cet6.media.ok ? ls.audio?.note || '' : CET6.MEDIA_MISSING
   const shared = ls.audio?.sharedWith
   return shared && shared.length > 0 ? CET6.sharedAudio(shared.join(', ')) : CET6.NO_AUDIO
 })
@@ -443,11 +449,18 @@ function onKey(e: KeyboardEvent): void {
 const onBeforeUnload = (): void => void cet6.flush()
 
 // ---- 载入
+/** 页面已卸载：载入途中离开时，后面那几步（装卷、起计时器）都不能再做，否则计时器没人停、考试模式会在后台自动交卷 */
+let disposed = false
 async function open(id: string): Promise<void> {
   stopTimer()
   if (!cet6.catalogLoaded) await cet6.loadCatalog()
   await cet6.loadState()
+  if (disposed) return
   await cet6.openExam(id, asMode(route.query.mode))
+  if (disposed) {
+    void cet6.closeExam()
+    return
+  }
   if (cet6.exam?.id !== id) return
   const target = route.query.section
   const idx = typeof target === 'string' ? cet6.exam.sections.findIndex((s) => s.type === target) : -1
@@ -470,6 +483,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  disposed = true
   cet6.examPageActive = false
   stopTimer()
   window.removeEventListener('keydown', onKey)
@@ -495,7 +509,7 @@ function stripClass(q: Cet6Question): Record<string, boolean> {
         <MiIcon name="arrow-left" :size="16" />
       </button>
       <span class="cet6-exam-title">{{ exam?.title || '' }}</span>
-      <span v-if="exam" class="pg-chip cet6-mode" aria-disabled="true" data-mode-badge>
+      <span v-if="exam" class="cet6-mode" data-mode-badge>
         <MiIcon v-if="isExamMode" name="clock" :size="14" />{{ isExamMode ? CET6.MODE_EXAM : CET6.MODE_PRACTICE }}
       </span>
       <nav v-if="exam" class="pg-chips" aria-label="Part">
@@ -711,8 +725,7 @@ function stripClass(q: Cet6Question): Record<string, boolean> {
 .cet6-timer { font-variant-numeric: tabular-nums; }
 .cet6-timer:disabled { color: var(--mi-text-3); cursor: default; }
 .cet6-timer.urgent, .cet6-timer.urgent:disabled { color: var(--mi-error-deep); }
-.cet6-mode { cursor: default; }
-.cet6-mode:hover { background: transparent; color: var(--mi-text-2); }
+.cet6-mode { display: inline-flex; align-items: center; gap: var(--mi-sp-1); color: var(--mi-text-3); font-size: var(--mi-fs-label); white-space: nowrap; }
 .cet6-vocab-btn { width: auto; gap: var(--mi-sp-1); padding: 0 var(--mi-sp-2); }
 .cet6-parts { display: flex; flex-wrap: wrap; gap: var(--mi-sp-1) var(--mi-sp-4); margin: 0 0 var(--mi-sp-2); font-size: var(--mi-fs-label); color: var(--mi-text-2); font-variant-numeric: tabular-nums; }
 .cet6-alert { margin-top: var(--mi-sp-3); }
@@ -728,7 +741,6 @@ function stripClass(q: Cet6Question): Record<string, boolean> {
 .cet6-strip-no.wrong { background: var(--mi-error-fill); color: var(--mi-error-deep); }
 .cet6-strip-no:focus-visible { outline: 2px solid var(--mi-blue-deep); outline-offset: 1px; }
 .cet6-progress { font: var(--mi-fs-caption) var(--mi-font-family); color: var(--mi-text-3); font-variant-numeric: tabular-nums; }
-.cet6-hint { margin: 0 0 var(--mi-sp-2); font-size: var(--mi-fs-caption); color: var(--mi-text-3); flex-shrink: 0; }
 
 .cet6-body { --sheet-w: 44%; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 6px var(--sheet-w); padding-top: var(--mi-sp-2); }
 .cet6-body.full { display: flex; flex-direction: column; }

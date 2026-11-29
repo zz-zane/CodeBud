@@ -79,7 +79,8 @@ function gradeHandler(ctx: MainContext, service: Cet6Service, level: CetLevel) {
     if (typeof req.answer !== 'string' || !req.answer.trim() || req.answer.length > CET6_LIMITS.valueLength) throw new Error(`${level}: invalid answer`)
     if (!service.gradeMatches(req.examId, req.questionId, req.answer)) return { ok: false, reason: 'stale' }
 
-    const hasKey = ctx.readConfig().ai.apiKey.trim() !== ''
+    let hasKey = false
+    try { hasKey = ctx.readConfig().ai.apiKey.trim() !== '' } catch { /* 密钥读不出：当作没配，下面仍可走 ACP */ }
     const hasAcp = Boolean(ctx.study.store.read().activeConnectionId)
     if (!hasKey && !hasAcp) return { ok: false, reason: 'no-key' }
 

@@ -33,14 +33,6 @@ import type {
 } from '../../../shared/types'
 import { MASCOT_SIZE_PX, type MascotPose, type MascotSize } from './mascot'
 
-// ──────────────────────────────────────────────────────────── 品牌
-
-export const BRAND = {
-  /** 与窗口标题、index.html 的 <title> 同源，见 shared/copy.ts */
-  NAME: APP_NAME,
-  SLOGAN: '轻松伴你学编程'
-} as const
-
 // ──────────────────────────────────────────────────────────── 难度
 
 /**
@@ -141,11 +133,6 @@ export const NAV = {
   OVERVIEW: '📊 总览',
   SETTINGS: '设置',
   /**
-   * 登录（⑤ 十项升级）。头像剪影 👤 是「一个人的账号」最不绕的图形；
-   * 🔑 会和「钥匙/密码」混，🔐 看不出是账号。
-   */
-  LOGIN: '👤 登录',
-  /**
    * 排行榜（⑤）。NAV.CHALLENGE 的注释说过 🏆 对「还没做的事」不合适
    * （看着像已得的奖杯）—— 排行榜正相反：它就是「看谁拿了奖杯」的地方，
    * 🏆 在这才是本义。
@@ -242,20 +229,8 @@ export const ACTION = {
   /** 知识点页：收藏（两种状态）—— 收的是**课程** */
   FAVORITE: '收藏',
   FAVORITED: '已收藏',
-  /**
-   * **题目**上的那颗 ⭐（学习闭环 §6），两种状态 + 两条读屏/悬停文案。
-   *
-   * 【为什么和上面两条分开】同名不同义：上面收的是"这一课我以后还想看"，
-   * 这颗收的是"这道题我要反复练"。共用一个串的话，两处迟早被改成同一个说法。
-   * 这颗只有图标没有字，所以 `..._TITLE` 那两条同时当 `title` 和 `aria-label` 用 ——
-   * 读屏用户听不到那个 ⭐。
-   */
-  QUESTION_FAV_ADD: '☆',
-  QUESTION_FAV_REMOVE: '⭐',
   QUESTION_FAV_ADD_TITLE: '收藏这道题，以后能反复练它',
   QUESTION_FAV_REMOVE_TITLE: '取消收藏这道题',
-  /** 知识点页底部：进练习 / 跑代码 */
-  ENTER_QUIZ: '📝 进入练习',
   lessonQuiz: (n: number): string => `本课练习 ${n} 题`,
   LESSON_NOTE: '记笔记',
   RUN_CODE: '运行代码',
@@ -267,11 +242,6 @@ export const ACTION = {
   NEXT_LESSON: '下一课',
   /** 上一颗按钮的悬停说明。带上下一课的名字：点之前就知道去哪儿 */
   nextLessonTitle: (title: string): string => `下一课：${title}`,
-  /** 设置页：重跑环境检测 */
-  REDETECT: '重新检测',
-  /** 设置页「本地 IDE 路径」那一行：挑一个 exe / 清空它 */
-  PICK_FILE: '选择文件',
-  CLEAR_PATH: '清除',
   /**
    * 自动找 IDE（2026-10-01）。设置页和练习场未配置提示里都有这颗按钮。
    * 【为什么值得做】用户自己都不一定知道 IDE 装在哪（安装器挑的目录、
@@ -289,22 +259,7 @@ export const ACTION = {
    * 这个按钮直接把他送到「下一节现在就能上的课」（`stores/content.ts` 的 nextUpId）。
    */
   GO_WRITTEN: '📖 去学写好的课',
-
-  /** 设置页 AI 区块：存 Key 并当场验一次 */
-  SAVE_AND_TEST: '保存并测试连接',
   CLEAR_KEY: '清除 Key',
-  /** Key 输入框的显示/隐藏。默认藏起来，但按钮要能让人看见自己粘了什么 */
-  SHOW_KEY: '显示',
-  HIDE_KEY: '隐藏',
-
-  /**
-   * 清 Key 的二次确认（V2-09）。这是**唯一能真的删掉 Key 的路**，
-   * 而且删了就得回平台重拿一把 —— 值得停下来问一句。按钮本体（红色那颗）
-   * 和确认键共用 CLEAR_KEY 这条文案，这里只补标题、正文与"手滑了"的出口。
-   */
-  CLEAR_KEY_TITLE: '清除 API Key',
-  CLEAR_KEY_BODY: '清除后 AI 功能将停用，如需再次使用需重新填入 API Key。确定要清除吗？',
-  CLEAR_KEY_CANCEL: '先留着'
 } as const
 
 // ──────────────────────────────────────────────────────────── 通用弹窗（MiModal）
@@ -416,8 +371,6 @@ export const TOAST = {
   NO_QUESTIONS_YET: '暂无练习题目，请先学习前置知识点',
   /** 练习页：随机卷出好了（带题数） */
   randomPaperReady: (count: number): string => `随机卷已生成（${count} 题），开始答题`,
-  /** 设置页：AI Key 清除成功（V2-09 的收尾回执 —— 破坏性动作做完要有一声） */
-  AI_KEY_CLEARED: 'API Key 已清除，如需使用 AI 请重新填入',
   /** 练习页：错题本里的题找不到对应课了 */
   WRONG_ENTRIES_BROKEN: '错题对应的课程已不存在',
   /** 练习页：重做错题（带题数） */
@@ -504,12 +457,6 @@ export const TOAST = {
   },
   /** 文件夹 */
   FOLDER_NAME_EMPTY: '请输入文件夹名称',
-  folderCreated: (name: string): string => `已创建「${name}」`,
-  folderRenamed: (name: string): string => `已重命名为「${name}」`,
-  folderDeleted: (moved: number): string =>
-    moved > 0
-      ? `文件夹已删除，其中的 ${moved} 条收藏已移至「未分组」`
-      : '文件夹已删除',
 
   // ── 大肥鱼备忘录（P3 ②）──
 
@@ -574,14 +521,6 @@ export const TOAST = {
 
   /** 开卷成功 */
   reviewStarted: (count: number): string => `复习开始，共 ${count} 道题目`,
-
-  // ── 搜索增强（学习闭环 §9）──
-
-  /**
-   * 开卷成功（搜索结果里点「相关题目练习」）。
-   * 题数=真开出去那卷的数（命中里的挑战题已滤掉，见 shared/search.ts）。
-   */
-  searchStarted: (count: number): string => `搜索练习开始，一共 ${count} 道`,
   /**
    * 奖励**没能记进档案**（主进程写盘失败）。
    *
@@ -591,15 +530,6 @@ export const TOAST = {
    * 也**不许装作没发生**：弹窗一弹就等于宣布图已经到手，那是句假话。
    */
   REWARD_FAILED: '奖励图记录保存失败，下次复习时将再次发放',
-  /**
-   * 每日复习**今天已经发过一张图**了（V1-38「每日一次」，2026-10-16 主人裁定）。
-   *
-   * 【为什么不是错误、为什么必须出声】一天只发一张是新规矩；2026-10-17 起
-   * 第一次**完成**复习就发（不看对错），所以后面每一轮复习都会走到这条
-   * toast。静默的话用户会以为自己的复习白做了 —— 说清"今天那张已经到手、
-   * 明天再来"就够了。全对的台账仍会照常累加，不在这句里承诺。
-   */
-  REWARD_DAILY_DONE: '今日已领取过奖励图，明天再来吧',
   /**
    * 图库已经**全收集**了（V1-38 满池不空弹）。
    *
@@ -661,19 +591,6 @@ export const TOAST = {
     streakReset
       ? '已重新开始连续签到；奖励仓已满，本次奖励未加入'
       : '签到已记录，奖励仓已满，本次奖励未加入',
-
-  // ── 每日挑战 · 写盘（极端[3]）──
-
-  /**
-   * 挑战存档没写进去（极端[3] 复核：saveDay 曾是**空 catch**，
-   * 只读臂实测「答题照常、全程无声、这一局静默丢账」）。
-   *
-   * 【为什么说不打断、却必须出声】设计上写盘失败**不打断答题**（这一局照常
-   * 做完）—— 这没变；变的是"不许静默"：答完一整局、下次进来从头再来，
-   * 用户查无实据。这句就是那份实据。说清两件事：这一局还能答完（别慌）、
-   * 下次进来可能要重抽（预期管理）。
-   */
-  CHALLENGE_SAVE_FAILED: '挑战进度保存失败，本次作答仍可完成，下次进入可能重新抽题',
 } as const
 
 // ──────────────────────────────────────────────────────────── 大肥鱼形象
@@ -687,21 +604,12 @@ export const TOAST = {
  * 那边只留数字，分工清楚：改尺寸去 mascot.ts，改说法来这儿。
  */
 export const MASCOT = {
-  /** 真图就位后的 alt。图本身是装饰性吉祥物，alt 给个名字即可，别描述长相 */
-  ARIA: '大肥鱼',
   /** 占位框上那行字。它是**临时状态**，所以直说「待替换」而不是起个好听的名字。
    *  ⚠️ 字数必须 === mascot.ts 的 PLACEHOLDER_CHARS（有单测钉着）；改名时
    *  「鱼娘图待替换」→「大肥鱼待替换」正是 6 字换 6 字（V1-16/V1-28 改名批）。 */
   PLACEHOLDER: '大肥鱼待替换',
   /** 占位框右下角的尺寸标注，给对图用：出图后可以直接比大小 */
   sizeLabel: (px: number): string => `${px} × ${px}`,
-  /**
-   * 图池里的变体编号，如「2/3」。
-   *
-   * 只在**这个姿态有多张图**时才显示：一张图的时候标「1/1」是纯噪音。
-   * 有了它，出图的人一眼看得出这个位置要出几张、现在缺的是第几张。
-   */
-  variantLabel: (n: number, total: number): string => `${n}/${total}`,
   /** 读屏用户听到的不是「一个空格子」 */
   aria: (pose: MascotPose, size: MascotSize): string =>
     `${pose} 姿态的大肥鱼立绘占位，${MASCOT_SIZE_PX[size]}×${MASCOT_SIZE_PX[size]} 像素`
@@ -867,12 +775,6 @@ export const EMPTY = {
 export const LOADING = {
   /** 设置页：环境检测进行中 */
   DETECTING_ENV: '正在检测环境…',
-  /**
-   * 设置页：测试连接中。
-   * 有这一行是硬要求（docs/04）——「正在跑」必须看得见，
-   * 否则用户会以为点下去没反应，然后连点好几下。
-   */
-  TESTING_CONNECTION: '正在测试连接…'
 } as const
 
 // ──────────────────────────────────────────────────────────── 练习与判分
@@ -934,7 +836,6 @@ export const QUIZ = {
    * （copy.test.ts）。
    */
   exitConfirmBody: (mode: string | undefined, favWrongToBook: boolean): string => {
-    if (mode === 'challenge') return CHALLENGE.EXIT_CONFIRM_BODY
     if (mode === 'fav' && !favWrongToBook) return QUIZ.EXIT_CONFIRM_BODY_NO_RECORD
     return QUIZ.EXIT_CONFIRM_BODY
   },
@@ -979,13 +880,6 @@ export const QUIZ = {
   /** 单题判分后的即时反馈 */
   CORRECT: '回答正确！',
   WRONG: '回答错误，解析如下：',
-  /**
-   * 答对时右上角冒一下的大白饭回执（V2-22）。此前答对一题 +1 元素是全应用
-   * 零反馈的收入 —— 学得最勤的动作感觉不到自己在赚饭。
-   * 单价从视图传（协议表 RICE_DELTA_BY_KIND.answer）——同 CHECKIN.HINT 的教训：
-   * 写了字面量的那行必然是会漂的假文案。
-   */
-  RICE_GAIN: (n: number): string => `🍚 大白饭 +${n}`,
 
   /** 填空题的占位提示 */
   FILL_PLACEHOLDER: '把答案写在这里',
@@ -1224,33 +1118,7 @@ export const CHALLENGE = {
    * 强调要靠措辞（「而且只从…出」）和语序，不靠 `**`。
    */
   INTRO: '每天只有一局：题目从已学课程中抽取，答对继续、答错即止，可连续作答；开始前可筛选考察语言，答错的题目会自动进入错题本。',
-
-  // ---- 空状态：还没学过任何课
-  EMPTY_TITLE: '请先完成课程学习',
-  EMPTY_BODY: '挑战题仅从已学课程中抽取，请至少完成第一课后再来参与挑战。',
   EMPTY_ACTION: '去学第一课',
-
-  // ---- 锁定态：一门语言都没学完（2026-10-10 主人令的解锁闸）
-  /**
-   * 【为什么锁要解释得这么细】
-   * 挡住入口却不给理由，用户只会以为功能坏了。这里必须讲清三件事：
-   * 解锁条件（任意一门语言的入门+中阶+精通全学完）、解锁后能玩什么
-   * （每天连对，答对继续、答错收工，连对多少道都行）、以及为什么值得
-   * （挑战只从学过的课里出题 —— 没学完就开，出的题也没几道）。
-   */
-  LOCKED_TITLE: '🔒 挑战尚未解锁',
-  LOCKED_BODY: '每日挑战对已学完任意一门语言全部三阶段课程的用户开放。解锁后每天均可参与连答挑战。',
-  LOCKED_PROGRESS_TITLE: '你的语言进度',
-  /** 某门语言三阶段全学完的小标 */
-  LOCKED_ROW_DONE: '学完啦',
-  LOCKED_ACTION: '去继续学习',
-  HOME_CARD_LOCKED: '学完任意一门语言的全部三阶段课程即可解锁',
-
-  // ---- 首页那张卡
-  HOME_CARD_TITLE: '🎯 今日挑战',
-  HOME_CARD_BODY: '答对继续、答错即止，检验今日学习成果',
-  HOME_CARD_DONE: '今日挑战已完成，明天再来吧',
-  HOME_CARD_ACTION: '开始挑战',
 
   // ---- 读取存档
   /**
@@ -1264,24 +1132,11 @@ export const CHALLENGE = {
 
   // ---- 抽题
   START: '开始今天的挑战',
-  /** 今天已经抽过题但没做完（比如中途退出了） */
-  RESUME: '继续今天的挑战',
   /** 抽题中。**必须有这句** —— AI 出题要等十几秒，没有提示用户会以为卡死 */
   GENERATING: '正在生成挑战题目…',
   /** 取消抽题。取消要**真的掐掉请求**，不是假装不看了（不然钱照烧） */
   CANCEL: '不出了',
   CANCELED: '已取消生成',
-
-  // ---- 语言勾选（v3 主人令：开始前自由勾选今天想考哪几门）
-  /** 勾选器标题。通用基础题不列出来（它恒在池里），列出的只有真正是一门语言的那几门 */
-  LANG_SELECT_TITLE: '今天想考哪几门？',
-  /**
-   * 把有题的语言全点掉时的提示（开始按钮同时禁用）。
-   * **不要加「通用基础题不受影响，一直会在」之类的安抚** —— selectedEmpty 为真
-   * 的充要条件是池里一道 common 题都没有（common 恒在过滤保留侧），那种场景下
-   * 这句话描述的正好是不存在的东西（2026-10-10 对抗核验抓到的假话，已删）。
-   */
-  LANG_SELECT_EMPTY: '请至少勾选一门语言',
 
   // ---- 这批题哪来的
   /**
@@ -1290,20 +1145,9 @@ export const CHALLENGE = {
    * （整批 97% 以上是课本题）。逐题归属以回顾页的 🐟 标为准（REVIEW_AI_HINT 同口径）。
    */
   SOURCE_AI: '这批题目部分由 AI 生成，其余来自课程题库',
-  SOURCE_LOCAL: '📚 这几道是从课本里抽的',
-  /** AI 没成、回退到本地题库时说明一句 —— 别让用户以为 AI 在偷懒（v3 回退落的是整池，不是「几道」） */
-  FELL_BACK: '（AI 出题未响应，已切换至本地课本题库，可正常练习）',
 
   // ---- 结算
   score: (correct: number, total: number): string => `答对 ${correct} / ${total} 题`,
-  /**
-   * 答题进行中的进度行（2026-10-10 改版；同日 v3 起题数上限取消）。
-   *
-   * 「第 n 题」用**已做到第几题**而不是「第 n / 总数」：v3 起总数是整池
-   * 几千道，而答错即停之后他大概率做不满 —— 写「第 3 / 4189 题」比 v2 的
-   * 「第 3 / 20 题」更没意义。「已连对」才是这一局的记分方式（答错就停）。
-   */
-  progressRun: (n: number, streak: number): string => `第 ${n} 题 · 已连对 ${streak} 题`,
   /**
    * 结算卡上那行积分。v3 起单题得分 = 难度分（语言权重全 100，
    * 详见排行榜的规则面板）。
@@ -1312,33 +1156,9 @@ export const CHALLENGE = {
    * 拿理论满分当分母，会让「连对 3 道拿 450 分」看起来像只赚了个零头。
    */
   points: (points: number, max: number): string => `本局积分 +${points}（满 ${max}）`,
-  /**
-   * 结算页积分行的去向（V1-25，2026-10-16 主人裁定「必须改一键跳转之类的
-   * 指示」）。攒分的地方（挑战结算）和看分的地方（排行榜）此前互不指路 ——
-   * 这行字明说分数的下落，GO_LEADERBOARD 那颗按钮把它做成一步。
-   * 只在积分行真出现时跟着出现（老批次没积分，也就没上榜）。
-   */
-  POINTS_TO_BOARD: '今日积分已计入日榜',
   /** 上一行那句的去处按钮（挑战结算 / 遮罩结果页各一颗，同一句话同一个动作） */
   GO_LEADERBOARD: '去排行榜',
-  /** 答错即停的收尾说明。**不写「失败」** —— 连对断了是规则，不是丢人 */
-  STOPPED_RESULT: '答错即止 —— 今日连对成绩已在下方记录，明天继续加油。',
-  /**
-   * 挑战里答错后，被锁住的那几个代码按钮上的悬停说明。
-   *
-   * 【为什么不能复用 `QUIZ.LOCKED_HINT`】那句是「这题已经答对啦」——
-   * 同一个锁位、相反的事实（见 QuizCodeRun 的 `lockedHint` prop）。
-   */
-  STOPPED_HINT: '本题已作答，今日挑战连答至此结束',
   DONE_TODAY: '今日挑战已完成！',
-  /**
-   * 今天这批题**已经抽好了、但还没做完**（比如上次中途退出了遮罩）。
-   *
-   * 【不能写成「今天已经挑战过啦」】
-   * 那句话的意思是「做完了」，而这里根本没做完 —— 用户会以为自己的成绩被吞了，
-   * 或者以为今天没得做了。它和 `DONE_TODAY` 是两个状态，措辞必须分开。
-   */
-  DRAWN: '今日挑战题已准备完毕，请继续答题',
 
   /**
    * 挑战模式下退出确认的正文。
@@ -1352,49 +1172,6 @@ export const CHALLENGE = {
    * flushWrongbook）。这句必须改成实话，否则是拿已经修掉的旧 bug 吓唬人。
    */
   EXIT_CONFIRM_BODY: '退出后本轮已答题目进度不会保留；已答错的题目已记录至错题本。今日题目依然保留，可重新开始。',
-  SEE_REWARD: '看看大肥鱼 🐟',
-
-  // ---- 大肥鱼奖励
-  REWARD_TITLE: '🐟 大肥鱼奖励',
-  REWARD_BODY: '恭喜完成挑战，获得一张奖励图！',
-  /**
-   * 【原先这里有一条 `REWARD_PLACEHOLDER`：「大肥鱼的样子本喵还在画…」】
-   * 2026-09-13 删掉。它当初存在是因为那一格是个光秃秃的 emoji，不解释一句
-   * 用户不知道怎么一回事；现在那一格换成 `MiMascot`，**图没出时占位框自己就写着
-   * 「大肥鱼待替换 160 × 160」**，再留这条提示就是同一件事说两遍。
-   * 更要紧的是：图一旦到位，那行字会变成一句**假话**（图明明在这儿，
-   * 却说还在画），而且没有任何东西会提醒去删它。
-   */
-
-  // ---- 逐题回顾
-  /** 做完之后那个按钮。**不叫「查看解析」** —— 用户要找的是「我哪道错了」，不是「解析」 */
-  REVIEW_ACTION: '看看错在哪',
-  REVIEW_TITLE: '📋 逐题回顾',
-  /**
-   * 回顾页顶部那句说明。
-   * 【不要在这里写 markdown 的星号】这句走 `{{ }}` 插值，Vue 不认 markdown，
-   * 写成 `**答错的**` 用户看到的就是带星号的字符。
-   */
-  REVIEW_HINT: '题目下方均附有详细解析与错因说明。',
-  REVIEW_OK: '答对了',
-  REVIEW_BAD: '答错了',
-  /** 这题当时压根没作答（中途退出过遮罩）。**必须和「答错了」分开** —— 那是两件事 */
-  REVIEW_SKIPPED: '没作答',
-  REVIEW_YOUR: '你写的',
-  /** 作答是空串（提交不了，所以正常到不了这儿；到了也别显示成一片空白） */
-  REVIEW_BLANK: '（空着）',
-  REVIEW_CORRECT: '正确答案',
-  /**
-   * 真跑题型（`codefix` / `codewrite`）那一行的标签。
-   *
-   * 【为什么不也叫「正确答案」】
-   * 这两类题的答案**不是一句话** —— 是一整段学员自己写的代码，改法有无数种。
-   * 唯一算数的东西是「跑出来应该是什么输出」，所以这一行给的是**输出**。
-   * 沿用「正确答案」会让用户以为漏了什么，或者以为那句话就是该抄的代码。
-   */
-  REVIEW_EXPECTED: '应该输出',
-  REVIEW_YOUR_CHOICE: '你的选择',
-  REVIEW_AI_TAG: 'AI 生成',
   /**
    * 给 AI 题的解析加一句说明。
    *
@@ -1404,17 +1181,6 @@ export const CHALLENGE = {
    * 而不是课本说的。不写这句，他会以为 AI 说的话和课本一样有分量。
    */
   REVIEW_AI_HINT: '带「AI 生成」标识的题目由 AI 动态生成，供灵活拓展练习。',
-  REVIEW_CLOSE: '知道啦',
-  /**
-   * 旧版存档的说明（无 format 戳：v2 错位档与「v2 之后、打戳之前」那版成对档
-   * 形状一致、无法区分——判据一律按保守走，见 store 的 reviewRows 格式闸）。
-   * 此时「看看错在哪」按钮根本不给（见 store 的 reviewRows 格式闸），但**沉默
-   * 不是选项** —— 用户会奇怪按钮去哪了。
-   * **不解释具体原因**：两种无戳档里有一种其实记下了对应关系（只是没有戳），
-   * 说死「当时没记下来」会对它说假话；对任何无戳档都诚实的表述只有
-   * 「旧版存档 + 回顾看不了 + 分数不受影响」这三句。
-   */
-  OLD_ARCHIVE: '该日期为历史旧版记录，不支持逐题回顾，积分不受影响。',
 
   BACK: '返回首页'
 } as const
@@ -1444,9 +1210,6 @@ export const ENV = {
     java: '装一个 JDK 21（Eclipse Temurin 版）：adoptium.net',
     python: '装一个 Python 3：python.org/downloads'
   } as Record<string, string>,
-  /** 检测过至少一次之后的说明行（带时间） */
-  lastChecked: (when: string): string =>
-    `上次检测：${when}。安装新环境后点击「重新检测」即可使用。`
 } as const
 
 // ──────────────────────────────────────────────────────────── 页面标题与卡片标题
@@ -1463,8 +1226,6 @@ export const TITLE = {
   CHALLENGE: CHALLENGE.TITLE,
   /** 与侧栏同名（2026-11-13 由「我的学习」改名，docs/31 §1） */
   OVERVIEW: '进度',
-  /** 总览页顶部那句副标题 */
-  OVERVIEW_SUB: '记录与追踪你在所有编程课程中的学习进度与知识积累',
   RADAR_CARD: '各模块完成度（雷达图）',
   /** 雷达图的系列名（会被 ECharts 画在图例/tooltip 上） */
   SERIES_PROGRESS: '学习进度',
@@ -1518,7 +1279,6 @@ export const TITLE = {
 
   /** 练习页三个页签 */
   TAB_PRACTICE: '练习',
-  TAB_WRONGBOOK: '错题本',
   /**
    * 阶段综合练习页签（2026-10-01 从总览页搬进来的入口）。
    * 总览页那排「综合练习」按钮已删 —— 入口挪到这里和侧栏课程列表的阶段末尾，
@@ -1531,44 +1291,12 @@ export const TITLE = {
   UNIT_CARD: '单元练习'
 } as const
 
-// ──────────────────────────────────────────────────────────── 学习首页 / 知识点页
-
-/** 学习首页（LearnView）：欢迎卡 + 当前模块卡 */
-export const HOME = {
-  /** 大肥鱼气泡里的话，两行用 <br> 隔开，所以分两条 */
-  GREETING: '欢迎使用',
-  GREETING_SUB: '今天也要和大肥鱼一起囤满大白饭～',
-  TITLE: '欢迎来到CodeBud',
-  INTRO:
-    '离线优先的桌面编程学习环境。通用知识、C、C++、Java、Python 五大模块持续更新中。在左侧选择模块即可开始学习。',
-  version: (v: string): string => `版本 v${v}`,
-  /**
-   * 欢迎卡那只 🐱 的悬停提示（V1-40 从 SIDEBAR.LOGO_CAT_HINT 迁居到此：
-   * 侧栏 Logo 那只猫随 UI 大修（2026-10-09）收掉了，这句提示跟着猫走）。
-   *
-   * 【为什么是一句反问，不是「点击播放音效」】
-   * 这行字的作用是**让人产生"点一下试试"的念头**，不是准确描述功能。
-   * 写成「点击播放猫叫」的话，点下去就再没有惊喜了 —— 而它响那一声的全部价值
-   * 恰恰在于"哦，它会叫"。（点它不影响任何数据，点错了也没有代价，
-   * 所以这里可以放心地用一个问号代替说明书。）
-   */
-  CAT_HINT: '开始学习',
-  /** 当前模块行：模块名后面接阶段后缀（通用知识没有阶段，传空串即可） */
-  currentModule: (name: string, stageSuffix: string): string => `📚 当前模块：${name}${stageSuffix}`,
-  /** 阶段后缀，「 · 入门阶段」。通用知识不算阶段，所以这里是可选的 */
-  stageSuffix: (stage: string): string => ` · ${stageBadge(stage)}`,
-  /** 模块概览：共 N 个知识点，其中 M 个已备好货 */
-  moduleSummary: (total: number, ready: number): string =>
-    `本模块共 ${total} 个知识点，其中 ${ready} 个已就绪。点击左侧列表即可开始学习。`
-} as const
-
 /** 知识点页（LessonDetailView）的徽章与元信息 */
 export const LESSON = {
   UNMARK_LEARNED: '点击取消已学标记',
   STATUS_LEARNED: '已学 ✓',
   STATUS_LEARNING: '学习中',
   RECOMMENDED_PREREQ: '建议先修（可自由学习）：',
-  PREREQ_TIP: '建议先完成前置知识点以获得更佳学习效果：',
   stageSuffix: stageBadge,
   /** 预计用时 */
   estMinutes: (n: number): string => `⏱ 约 ${n} 分钟`,
@@ -1673,15 +1401,6 @@ export const PAPER = {
   CANCEL: '再想想'
 } as const
 
-// ──────────────────────────────────────────────────────────── 输入框占位符
-
-export const PLACEHOLDER = {
-  /** 侧栏顶部的搜索入口（点击展开面板，不是真的输入框） */
-  SIDEBAR_SEARCH: '🔍 搜索（Ctrl+K）',
-  /** 搜索面板的输入框，顺带把快捷键写在里面（§9 起 Enter 也能开练题卷） */
-  SEARCH_PANEL: '搜索课程与题目'
-} as const
-
 /**
  * 每日复习（学习闭环 §7）。
  *
@@ -1726,7 +1445,6 @@ export const REVIEW = {
   DISABLED: '每日复习已关闭，可在「设置 → 学习与复习」中启用。',
   /** 组卷失败（学过但内容包里一道题都拿不出来）—— 正常不该出现 */
   EMPTY_POOL: '这一轮没有抽取到可用题目，完成更多课程后再来练习。',
-  WRONGBOOK_TITLE: '错题本专练',
   WRONGBOOK_DESC: '专攻历史做错的题目，逐题消灭薄弱点。',
   WRONGBOOK_BTN: '进入错题本',
   ALL_COURSES: '全部',
@@ -2244,30 +1962,10 @@ export const GALLERY = {
     g495: 'DeepSeek鲸娘青瓷鲸鱼碗躺睡插画表情包',
     g496: 'DeepSeek鲸娘『哈！』表情包'
   } as Record<string, string>,
-  /** 奖励弹窗的标题（全对那一轮：保留原来的庆祝话） */
-  REWARD_TITLE: '全对！奖励一张图鉴',
-  /**
-   * 奖励弹窗标题（不是全对、但已经完成今天这一轮）。
-   * 2026-10-17 主人改口径：每天第一次**完成**复习就发图，考得好不好都有；
-   * 全对仍然走上面那句更热烈的。两句话只差庆祝程度，不承诺分数。
-   */
-  REWARD_TITLE_DAILY: '复习完成！奖励一张图鉴',
-  /**
-   * 奖励弹窗标题的**兜底**：pending 的 id 为空时用这句。
-   *
-   * 【现在的正常路径不会走到这儿（V1-38 满池不空弹）】图库全收集完之后，
-   * 发奖那条路在 store 里就改说 TOAST.REWARD_ALL_COLLECTED、不再设 pending
-   * （弹窗根本不会开）。留着这一句是防御：万一 id 为空还是到了弹窗
-   * （将来某条新路径忘了判 kind），至少标题不是"奖励你一张"这句假话。
-   */
-  ALL_TITLE: '图鉴已全部集齐',
   /** 图鉴进度 */
   PROGRESS: (have: number, total: number): string => `图鉴 ${have}/${total}`,
-  SAVE_IMAGE: '保存图片',
   /** 保存成功（带文件名，用户知道东西去哪了） */
   SAVED: (name: string): string => `存好啦：${name}`,
-  /** 用户自己取消了保存框 —— 不是错误，不用报红 */
-  SAVE_CANCELLED: '已取消保存',
   SAVE_FAILED: '保存失败，请稍后重试。',
   /** 图全收集完了（如实说，不假装还有新的） */
   ALL_COLLECTED: '图库已全部收集完成。',
@@ -2320,7 +2018,6 @@ export const ADMONITION = {
  */
 export const LAYOUT = {
   COLLAPSE_PANEL: '收起辅助面板',
-  EXPAND_PANEL: '展开辅助面板',
   RAIL_SIDEBAR: '收成图标栏',
   HIDE_SIDEBAR: '隐藏侧边栏',
   EXPAND_SIDEBAR: '展开侧边栏'
@@ -2339,8 +2036,6 @@ export const PAGE_NAV = {
 export const SETTINGS = {
   ZOOM_RESET_BTN: '重置',
   TIMEOUT_HINT: '单次代码运行最大允许执行时间（3~60 秒）',
-  REVIEW_HINT: '控制复习模块启用状态与学习闭环入口',
-  ENV_CHECK_HINT: '检查系统 PATH 中各语言编译器与解释器的就绪状态',
   ENV_FALLBACK_HINT: '未检测到可用工具链时无法运行该语言，请配置本机有效的编译器或解释器。',
   ENV_INSTALLED: '已就绪',
   ENV_MISSING: '未检测到',
@@ -2355,15 +2050,12 @@ export const SETTINGS = {
   TAB_AI: 'AI 助教',
   TAB_ABOUT: '关于与更新',
   AI_CONFIG_TITLE: 'AI 模型服务与协议配置',
-  AI_CARD_DESC: '配置助教连接的上游模型供应商，API Key 经系统级加密安全存储',
   AI_PRESET_LABEL: '模型供应商预设',
-  AI_PRESET_HINT: '选择预设可自动填充官方推荐协议、Base URL 与默认模型',
   AI_PRESET_DEEPSEEK: 'DeepSeek',
   AI_PRESET_OPENAI: 'OpenAI',
   AI_PRESET_ANTHROPIC: 'Anthropic',
   AI_PRESET_CUSTOM: '自定义配置',
   AI_PROTOCOL_LABEL: '通信协议',
-  AI_PROTOCOL_HINT: 'OpenAI Chat Completions 协议或 Anthropic Messages 协议',
   AI_PROTOCOL_OPENAI: 'OpenAI 协议',
   AI_PROTOCOL_ANTHROPIC: 'Anthropic 协议',
   AI_BASE_URL_LABEL: '接口地址 (Base URL)',
@@ -2383,7 +2075,6 @@ export const SETTINGS = {
   AI_TEST_TESTING: '正在测试连接...',
   AI_CLEAR_KEY_BTN: '清除 Key',
   LABEL_ZOOM: '正文与代码缩放',
-  ZOOM_HINT: '调整正文与代码区域的显示比例',
   ENV_RECHECK: '重新检测环境',
   ENV_CHECKING: '正在检测系统编译与解释环境...',
   /**
@@ -2407,36 +2098,7 @@ export const SETTINGS = {
   FAV_WRONG_TO_BOOK_HINT:
     '关闭后，在收藏页练习中答错的题不会记入错题本（其他练习不受影响）。',
   LABEL_RUN_TIMEOUT: '代码运行超时（秒）',
-  /**
-   * 音效开关。
-   *
-   * 【为什么带一句"走路、打字这些不会响"】
-   * 关掉音效的人，绝大多数不是讨厌声音，而是**被某一种具体的噪音烦到了**——
-   * 常见的是"我滚一下页面它就沙沙响"。不说清楚这里关掉的是什么，他们要么
-   * 忍着不关，要么关掉之后发现"安静得不像话了"又觉得亏。
-   * 直接讲明白：这里管的是**反馈音**（点击、切换、学完一课的庆祝），
-   * 不含任何持续性的环境音 —— 因为本来就没有那种东西。
-   */
-  LABEL_SOUND: '音效',
   SOUND_HINT: '点击、切换课程、学完一课的提示音。打字和滚动不触发提示音。',
-  /**
-   * 音量滑块（3.0）。
-   *
-   * 【为什么标签和说明分开两句，而不是把「音量」两个字塞进上面那条 SOUND_HINT】
-   * 因为那条说明是**开关**的说明（它讲的是"关掉之后什么会安静"），
-   * 滑块在开关**下面一行**、管的是另一件事（多响）。两句混成一句的话，
-   * 音效关着的时候那句说明会同时指着两行控件，而其中一行还是灰的。
-   *
-   * 【说明里为什么要点出"关着的时候它是灰的"】
-   * 灰控件不解释就成了"坏了"。这里的灰有一个明确的原因（上面开关关着），
-   * 说一句就够；不说的话，用户会先去拨它、发现拨不动，再回头来猜是不是故障。
-   * （这也是本项目的规矩：**灰着的按钮必须给出理由**。）
-   *
-   * 【为什么说「拖动」而不是「滑动」】滑块是拖的，滚轮不管用（和缩放那条一样，
-   * 别让人以为滚一下就能调）。
-   */
-  LABEL_SFX_VOLUME: '音效音量',
-  SFX_VOLUME_HINT: '拖动滑块调整提示音音量。音效开启时生效。',
   /**
    * 原生编译环境开关（3.0）。**默认关**。
    *
@@ -2454,123 +2116,8 @@ export const SETTINGS = {
     '启用后默认在每次运行前询问，可在确认框中选择「不再提醒」。' +
     '选择使用本机环境时，将调用 PATH 中的 gcc / g++ / javac / python；' +
     '编译器版本不同时，运行结果和报错可能不同。',
-  /**
-   * 「每次运行前询问」开关（2026-10-01）。它管的是弹窗里那个「不再提醒」
-   * 勾选框的后续：勾过之后这里就变成关，是**唯一**能拨回来的地方
-   * （主人原话：「要修改再去设置里修改」）。文案要把「同一个开关的两个入口」
-   * 这层关系点破，不然用户不知道这个开关是干嘛的、什么时候会自己变。
-   *
-   * ⚠️ 「关掉 = 以后每趟直接走原生」是本字段的定义（`decideNativeRun` 第二道闸
-   * 直接返回 true），**不是**「记住上次按了哪个按钮」—— 本字段压根没有那种记忆。
-   * 第一版文案写「按上次的选择跑」是句假话（对抗式评审确认）：从没见过弹窗的
-   * 用户把它拨掉，也会静默换成原生编译器。宁可不提「上次」，把拨掉后会发生什么
-   * 直接写明。另外总开关关着时这一行显示的是关（不是「开但灰着」——显示口径
-   * 见 SettingsView 模板注释），末句负责解释这件事。
-   */
-  LABEL_NATIVE_ASK: '每次运行前询问',
-  NATIVE_ASK_HINT:
-    '关掉后点「运行」就直接走原生（用你自己 PATH 里的那个编译器），不再弹窗问「这一趟用谁」。' +
-    '与弹窗中的「不再提醒」共用同一状态。原生编译环境关闭时此项保持禁用。',
-  /**
-   * 本地 IDE 路径（2026-10-01；v9 起**每门语言各配一个**，由 v8 的单值迁移来）。
-   *
-   * 【为什么按语言分开配】主人验收实测：C 用 Dev-C++ 打开正常、Java/Python
-   * 在上面乱码；换 VS Code 又反过来 —— 每个程序按自己的编码读文件，一个程序
-   * 开所有语言必然乱一半。现在「打开」按语言各找各的程序，写盘编码也跟着
-   * 那个程序走（程序画像表在 shared/ide-profiles.ts）。
-   *
-   * 【为什么默认空着、也不替人猜一个】Dev-C++ / VS Code 的安装路径各家不同，
-   * 猜错了点「打开」就是去启动一个不存在的程序。而且这个路径决定的是
-   * **点按钮时打开哪个程序** —— 绝不能自作主张。空着时练习场按钮照样可点：
-   * 点击按语言**现检现荐**（直接选最优，找不到再说）。
-   */
-  LABEL_NATIVE_IDE_FOR: (lang: LangOfCode): string => `本地 IDE 路径（${langName(lang)}）`,
-  NATIVE_IDE_HINT:
-    '给每门语言选一个平时写代码的程序（Dev-C++、VS Code 的 exe 都行），' +
-    '练习场的「🛠 本地 IDE 打开」按当前语言用对应那一格。' +
-    '不确定就留空——点「打开」时会自动检测、帮你挑一个合适的，中文注释也不会乱码。' +
-    '请选择可执行程序本体（.exe），不支持快捷方式（.lnk）。',
-  NATIVE_IDE_PLACEHOLDER: '未选择——点击「🔍 自动检测」查找，或点击「选择文件」手动选择（留空则打开时自动选择）',
-  /**
-   * 自动检测的两种结局，**必须分开说**（同 IdeDetectResult 的两档）：
-   * 一个是「真没找到」（下一步：手动选），一个是「没查成」（下一步：再点一次）。
-   * 混用的话，「没查到」会被说成「你没装」——用户会去重装一个明明装着的 IDE。
-   */
-  IDE_DETECT_NONE: '未检测到可用 IDE，请点击「选择文件」手动指定',
   IDE_DETECT_FAILED: '检测发生异常，请重试或点击「选择文件」手动选择',
   ENV_CARD_TITLE: '本地编程环境',
-  /**
-   * 设置页底部那句话（2026-10-16 V2-08 改口）。
-   *
-   * 原来写「备份、导入导出这些设置项还没做完，之后陆续上线喵～」：开发排期口吻，
-   * 用户关心的是"现在能干什么、要不要自己兜底"，不是排期；且与账号页的
-   * 「错题本和收藏不怕丢」并读像在打架。现在只描述**已经具备的能力**：
-   * 数据在本机（离线优先）、登录后跟着账号走（云同步四份文档：profile/
-   * wrongbook/favorites/practice）。
-   * ⚠️ 老教训还在：写这句时**别提到还没做出来的东西**，也别给已做出来的东西
-   * 补排期 —— AI 接口上线后它还写着「AI 接口在 M6 上线」，而 AI 卡就紧贴在下面。
-   */
-  REST_COMING: '数据保存在本地；登录后，学习进度、错题本与收藏将跟随账号同步。',
-
-  // ---- 两个池子共用的零件（勾选区的按钮与提示；文案统一，交互才统一）
-  POOL_BTN_ALL: '全选',
-  POOL_BTN_INVERT: '反选',
-  POOL_COUNT: (n: number, total: number): string => `已选 ${n} / ${total}`,
-  POOL_KEEP_ONE: '至少需保留一项参与展示。',
-  IMPORT_FAILED: (detail: string): string => `导入失败：${detail}`,
-
-  // ---- 奖励图覆盖文件夹（2026-10-16，桌宠卡尾部；机制 =「丢文件即替换」）----
-  REWARD_DIR_LABEL: '🎁 奖励图文件夹',
-  REWARD_DIR_BTN: '打开文件夹',
-  /**
-   * 行下说明：count = 已认到的替换张数（0 也如实说），range = 在册编号区间
-   * （如 `g01–g200`，调用方按 GALLERY_IDS 现算——2026-10-17 扩池后不再是固定
-   * 的 g01–g50，这里不写死），位置由主进程 storageDir() 算好带来
-   */
-  REWARD_DIR_HINT: (count: number, dir: string, range: string): string =>
-    `已认到 ${count} 张替换图。把 ${range} 命名的图片（png/jpg/webp）放进这个文件夹就会替换对应奖励图，没放的那几张保持原样。位置：${dir}`,
-
-  // ---- AI 大肥鱼（M6-04；2026-10-16 V2-02 全库统一：这张卡的标题、挑战/回顾页
-  //      的「AI 大肥鱼」字样与 🐟 归属标一次对齐，🐱 只剩首页欢迎卡那个品牌位；
-  //      头像由 SettingsView 的 <MiMascot pose="think"> 出）
-  AI_CARD_TITLE: 'AI 助教（DeepSeek）',
-  AI_STATUS_ON: '已配置',
-  AI_STATUS_OFF: '未配置',
-  AI_LABEL_KEY: 'API Key',
-  AI_LABEL_BASE_URL: '服务地址',
-  AI_LABEL_MODEL: '模型',
-  /**
-   * 「AI 动态出题」总开关（2026-10-21，默认关）。
-   *
-   * 关着时每日挑战、延展练习**只从本地题库出题**，一次 API 都不调 ——
-   * 没配 Key / 断网 / 接口报错时也是同一条静默回退，不弹任何报错框。
-   */
-  AI_LABEL_DYNAMIC: 'AI 动态出题',
-  /**
-   * 开关旁边的知情说明。**这段话是主人 2026-10-21 亲口定的口径，别改字**：
-   * 说清楚「什么时候会调 API」「会花钱」「大概花多少」。
-   * 它必须紧挨着开关（下面模板里就是 `.row` 之后第一行），不能塞到卡片最底下 ——
-   * 用户是在拨这个开关的那一刻做决定的，说明得在他眼前。
-   */
-  AI_DYNAMIC_HINT:
-    '开启后，每日挑战或题池不足时将调用您配置的 API 生成新题，会消耗少量 Token（大肥鱼提示：每次约几分钱）',
-  /**
-   * Key 输入框里那句灰字。**两种状态必须分开写** ——
-   * 框里永远是空的（界面拿不到真 Key），所以「有 Key」时如果还写着
-   * 「把 Key 粘贴到这里」，用户会以为没配上，把同一把 Key 反复粘进来。
-   */
-  AI_KEY_PLACEHOLDER_EMPTY: '把 Key 粘贴到这里',
-  AI_KEY_PLACEHOLDER_SET: '已保存好了，要换一把就粘新的进来',
-  /** 上哪拿 Key。**直接给网址**，别让人去搜 —— 零基础用户搜出来的多半是广告 */
-  AI_KEY_WHERE: '在哪拿：platform.deepseek.com',
-  /**
-   * 隐私说明。**主动说「不填也能用」是这句里最要紧的一半** ——
-   * 它把「不填」从「功能不全」变成「一种正常选择」，
-   * 用户才不会为了「用完整功能」勉强把 Key 填进来。
-   */
-  AI_PRIVACY:
-    '🔒 你的 Key 只存在这台电脑上，不会发给除 DeepSeek 官方以外的任何人。\n' +
-    '不填也可正常使用其他功能，仅 AI 相关功能停用。',
   /**
    * 测试连接成功。**把模型名念出来**，因为这是「真的问过它了」的唯一证据 ——
    * 只说「连接成功」的话，跟界面上那个「已配置」标签没区别，用户仍然不知道能不能用。
@@ -2582,8 +2129,6 @@ export const SETTINGS = {
    * 或者 IPC 本身出事。照实说「本喵这边的问题」，别赖到网络或 Key 上。
    */
   AI_TEST_UNEXPECTED: '客户端连接异常，请重试或检查配置',
-  /** 排查用。详情是给能看懂的人看的，所以标出来源，别让人以为是自己的错 */
-  AI_DETAIL_PREFIX: '排查用：',
   /** 设置面板左栏的搜索框（只过滤五个分类名，不做「搜到某一行设置」的假能力） */
   SEARCH_PLACEHOLDER: '搜索分类',
   SEARCH_EMPTY: '未找到匹配的分类',
@@ -2632,31 +2177,6 @@ export const SETTINGS = {
   UPDATE_PLATFORM_UNSUPPORTED: '当前系统暂不支持自动更新'
 } as const
 
-/**
- * AI 请求失败 → 用户看到的那句话。
- *
- * 【为什么值得单独列一张表】
- * `AiFailReason` 有九个取值，每一个的**下一步动作都不一样**：
- * Key 错了要去改 Key，余额没了要去充值，断网了要查网络。
- * 合成一句「AI 出来问题喵」固然省事，但那等于把用户晾在原地 ——
- * 他唯一能做的就是反复点同一个按钮。
- *
- * 【键没列全会怎样】类型是 `Record<AiFailReason, string>`，
- * 少一个 `npm run typecheck` 直接报错。所以将来往类型里加取值时，
- * 编译器会逼着人回这里补一句人话，不会漏到线上变成一句空白。
- */
-export const AI_FAIL: Record<AiFailReason, string> = {
-  'no-key': '尚未填写 API Key，请在上方输入框填入后使用',
-  disabled: '「AI 动态出题」开关未开启，如需使用请前往设置开启',
-  unauthorized: 'API Key 验证失败，请检查 Key 是否准确或包含多余空格',
-  quota: 'API 额度不足，请前往平台充值',
-  offline: '无法连接至 AI 服务，请检查网络连接或代理设置',
-  timeout: '请求超时，请检查网络后稍后重试',
-  canceled: '请求已取消',
-  server: 'AI 服务器暂时繁忙，请稍后重试',
-  'bad-response': 'AI 返回内容格式不合规范，请重试'
-} as const
-
 // ──────────────────────────────────────────────────────────── 练习页杂项
 
 /**
@@ -2702,8 +2222,6 @@ export const PRACTICE = {
   /** 错题被移走时的占位题干 */
   MISSING_STEM: '（题目已被移走）',
   ACTIVE_SESSION: '请先完成或退出当前练习。',
-
-  RANDOM_DESC: '从全部开放课程中随机抽题组卷，检验学习效果。',
   RANDOM_START: '开始',
   /** 随机卡底部：当前题库总量 */
   poolSize: (n: number): string => `共 ${n} 题`,
@@ -2714,9 +2232,6 @@ export const PRACTICE = {
   POOL_EMPTY: '学过课程后才有题目',
   /** 池子空时的带路键（同 ReviewView 空态的措辞，学第一课） */
   GO_LEARN: '去学第一课',
-
-  UNIT_DESC:
-    '学完一节课后，在课程页底部点「本课练习」，即可做这一课的专属题目。',
   PLAYGROUND_CARD_TITLE: '代码练习场',
   PLAYGROUND_CARD_DESC: 'Python、Java、C、C++',
   PLAYGROUND_CARD_BTN: '运行代码',
@@ -2832,9 +2347,6 @@ export const FAVORITES = {
   /** `source` 落盘时就没带的条目 */
   OTHER_SOURCE: '其他',
 
-  /** 左上角总条数（题目分区） */
-  countAll: (n: number): string => `共 ${n} 道`,
-
   /** 题目分区的小标题（V1-23：大标题退回「⭐ 收藏」后，分野下移到两分区标题） */
   QUESTIONS_TITLE: '题目',
 
@@ -2844,8 +2356,6 @@ export const FAVORITES = {
    * 列表页消费它（只剩侧栏一个 ⭐ 和课文页按钮态），toast 说的家不存在。
    */
   COURSE_TITLE: '课程',
-  courseCount: (n: number): string => `共 ${n} 节`,
-  COURSE_EMPTY: '暂无收藏的课程，在课程页面点击收藏图标即可添加',
   /** 收藏的课在本机内容包里找不到出处时 —— 如实说，不悄悄吞掉（同 unknownHidden 的原则） */
   COURSE_MISSING: '本课程在本机内容中未找到。',
 
@@ -2958,31 +2468,13 @@ export const COMPARE = {
 // ──────────────────────────────────────────────────────────── 右侧辅助面板
 
 export const PANEL = {
-  TITLE_PRACTICE: '课后练习',
-  /** 有当前课时：引用课名 */
-  practiceDesc: (lessonTitle: string): string => `练习「${lessonTitle}」中的知识点。`,
-  practiceCount: (n: number): string => `本课题库共 ${n} 题。`,
   /** 与课文底部那颗同名 —— 两处点的是同一件事，不许叫两个名字（P2 统一） */
   START_PRACTICE: '开始本课练习',
   /** 没打开任何课时的兜底 */
   NO_LESSON: '打开一个知识点后，练习入口就出现啦～',
-
-  /*
-   * 右栏这张复习卡（每日复习上线后改的口径）。
-   *
-   * 【为什么不再说"今天有 N 份到期"】旧文案挂在 1/3/7 间隔阶梯上，
-   * 那套已经删了。现在每日复习**不限次数、随时能开**，还写"到期"就是假话。
-   * 这张卡要回答的只剩一个问题：「现在开一轮，有东西可练吗」——
-   * 有（学过至少一课）就给入口，没有就指向去学一课。
-   */
-  TITLE_REVIEW: '每日复习',
   /** 有可复习的课时 */
   reviewDesc: (lessonCount: number): string => `从学过的 ${lessonCount} 课中抽题复习。`,
   GO_REVIEW: '去复习',
-  /** 一课都没学过时 */
-  NO_REVIEW: '先完成一节课程，已学课程将进入复习池。',
-
-  TITLE_RELATED: '相关知识点'
 } as const
 
 // ──────────────────────────────────────────────────────────── 运行代码 / 练习场
@@ -3302,54 +2794,12 @@ export const SYNC = {
   /** 一次都没真跑过（skipped 轮不算 —— 那只是尝试） */
   NEVER: '还没有同步记录',
   LAST: (t: string): string => `上次同步：${t}`,
-  BTN_NOW: '立即同步',
-  /**
-   * V1-65 的取消口（2026-10-16）：一轮同步在飞时旁边多一颗「停止」——
-   * 停下是**协作式**的：正在飞的那次请求由它自己的 10s 超时收束，
-   * 之后一份文档都不再发。收束窗口里按钮显示「正在停下…」。
-   */
-  BTN_STOP: '停止',
-  STOPPING: '正在停下…',
   PENDING: (n: number): string => `还有 ${n} 份数据正在同步`,
-  ALL_OK: '数据已全部同步',
-  /** 手动按「立即同步」的三种结局（判定在 lib/sync-view.ts，带单测） */
-  TOAST_DONE: '同步完成',
-  /** V1-65：点了停止、这一轮真停下来了（剩下的下次触发接着同步） */
-  TOAST_STOPPED: '已停止同步，未完成项将在下次同步',
-  TOAST_SKIPPED: '本次同步已跳过（近期刚同步），请稍后再试',
-  TOAST_FAILED: '本次同步失败，请稍后重试',
-  /** 两条停闸横幅：成因与出路都写进去，不只报「坏了」 */
-  AUTH_INVALID: '登录已过期，重新登录后即可继续同步',
-  PROTOCOL_BLOCKED: '当前应用版本较旧，更新后即可继续同步'
-} as const
-
-// ──────────────────────────────────────────────────────────── 全屏菜单（⑦）
-
-/**
- * 全屏遮罩菜单（十项升级 ⑦，2026-10-08）。
- *
- * 【为什么值得一整页遮罩】六项升级把导航越铺越宽（侧栏整宽/rail/裸壳三种形态），
- * 全屏菜单是「所有去处在一处、盖满屏」的仪式感版本 —— 主人点名的第 7 项。
- * 宫格里的格子和侧栏是**同一批目的地**（语言 × 功能页），文案也取同一份
- * NAV / NAV_ICON / SIDEBAR.moduleIcon —— 菜单绝不自带第二张导航表。
- *
- * 【穿透底线】菜单开着时壁纸的双击动画照常能触发（遮罩空白不进
- * CLICK_FWD_BLOCK，见 FullscreenMenu.vue 头注释）—— 主人点名底线。
- */
-export const MENU = {
-  /** 入口按钮（App.vue 左缘、面板开合按钮上方那枚）的悬停说明 */
-  OPEN_TITLE: '打开全屏菜单',
-  /** 面板标题。问句口吻与全 app 的猫咪人格一致 */
-  TITLE: '功能导航',
-  CLOSE_TITLE: '关闭菜单（Esc）',
-  CLOSE: '✕'
 } as const
 
 
 export const APP_SIDEBAR = {
   TITLE: '编程学习',
-  SEARCH: '搜索课程与题目 (Ctrl+K)',
-  NAV_LEARN: '学习',
   NAV_TODAY: '今天',
   NAV_COURSES: '课程',
   NAV_PRACTICE: '练习',
@@ -3363,48 +2813,17 @@ export const APP_SIDEBAR = {
   ALL_COURSES: '全部课程',
   COURSE_OUTLINE: '课程目录',
   STATUS_LEARNED: '已学',
-  STATUS_OPEN: '可学',
-  STATUS_DRAFT: '待写',
   RECOMMENDED_PREREQ: '建议先修',
-  NO_LESSONS: '暂无课程'
 } as const
 
 
 export const LEARN_VIEW = {
   LANGUAGE_LABEL: '课程语言',
   TITLE: '课程学习中心',
-  SUBTITLE: '自由选择并学习任意语言、阶段与核心知识点，支持随时切入与实战运行。',
-  FREE_BADGE: '全部课程自由探索',
   FILTER_ALL: '全部语言',
-  LESSON_READY: '已上线课文',
-  LESSON_OUTLINE: '大纲规划中',
-  START_LEARN: '开始学习',
-  CONTINUE_LEARN: '继续学习',
-  REVIEW_AGAIN: '温故知新',
-  PREREQ_HINT: '建议先修：',
-  EMPTY_TITLE: '暂无对应课程',
-  EMPTY_DESC: '请切换其它语言或阶段进行探索。',
-  DESC_COMMON: '计算机常识、二进制、操作系统与跨语言通用基础',
-  DESC_C: '底层内存、指针操作与结构化编程经典基石',
-  DESC_CPP: '面向对象、STL标准模板库与现代C++工程范式',
-  DESC_JAVA: '跨平台虚拟机、强类型体系与企业级后端开发',
-  DESC_PYTHON: '极简语法、动态特性与现代化脚本/数据开发',
-  statsSummary: (learned: number, ready: number, total: number): string =>
-    `已学 ${learned} / 课文上线 ${ready} / 大纲 ${total} 课`,
   modLessonCount: (n: number): string => `${n} 课`,
   STATUS_COMPLETED: '已完成 ✓',
-  STATUS_FREE: '自由学习',
-  STATUS_PLANNING: '大纲规划中',
-  prereqCount: (n: number): string => `建议先修：${n} 门`,
-  CONTINUE_CARD_TITLE: '继续学习',
-  LAST_LEARNED_LABEL: '上次学到：',
-  CURRENT_PROGRESS_LABEL: '本课进度：',
-  TODAY_REVIEW_COUNT: (n: number): string => `今日复习：${n} 课`,
   CONTINUE_BTN: '继续学习 ›',
-  REVIEW_BTN: '去复习 ›',
-  NO_RECENT_LESSON: '还没有学习记录，挑选一门语言开始吧～',
-  PROGRESS_DONE: '已掌握 100%',
-  PROGRESS_LEARNING: '学习中'
 } as const
 
 export const AI_ASSISTANT = {
@@ -3418,7 +2837,6 @@ export const AI_ASSISTANT = {
 
   // Batch 2: solve tutor action
   TUTOR_SOLVE: '分步解题',
-  TUTOR_HINT_SOLVE: '渐进式引导推导，按步揭晓思路与实现',
 
   // Batch 2: ask-user card
   ASK_USER_BADGE: '助教追问澄清',
@@ -3426,7 +2844,6 @@ export const AI_ASSISTANT = {
 
   // Batch 2: solve-steps card
   SOLVE_STEPS_BADGE: '渐进式分步解题',
-  SOLVE_STEPS_STRATEGY: '解题策略与思路',
   SOLVE_STEPS_UNLOCK_NEXT: '解锁下一步',
   SOLVE_STEPS_UNLOCK_ALL: '全部展开',
   SOLVE_STEPS_REVEAL_STEP: '查看此步推导',
@@ -3437,11 +2854,7 @@ export const AI_ASSISTANT = {
   TAG_MEMORY: '学习画像',
   MEMORY_MOUNT_BTN: '让 AI 参考我的学习情况',
   MEMORY_UNMOUNT_BTN: 'AI 已参考学习情况（点击取消）',
-  MEMORY_L1_TITLE: 'L1 瞬时现场',
-  MEMORY_L2_TITLE: 'L2 薄弱点与错题',
-  MEMORY_L3_TITLE: 'L3 全局进度',
   MEMORY_WEAK_LESSONS: '错题较多的课：',
-  MEMORY_NO_WEAK: '还没有错题记录',
   MEMORY_ACTIVE_WRONGS: (wrongs: number, holes: number): string => `待攻克错题 ${wrongs} 道 · 知识漏洞 ${holes} 道`,
   MEMORY_PROGRESS_CAPSULE: (learned: number, total: number, pct: number): string => `进度 ${pct}% (${learned}/${total})`,
   MEMORY_CLICK_TO_REVIEW: '点击进入该课复习',
@@ -3459,13 +2872,6 @@ export const AI_ASSISTANT = {
   TUTOR_FEYNMAN: '费曼检验',
   TUTOR_VISUALIZE: '算法图解',
   TUTOR_MODE: '辅导方式',
-  TUTOR_HINT_DIRECT: '直接给答案与完整代码',
-  TUTOR_HINT_HINT: '只点一句，让你自己往下想',
-  TUTOR_HINT_APPROACH: '讲思路，不给完整代码',
-  TUTOR_HINT_EXPLAIN: '逐行讲清楚为什么',
-  TUTOR_HINT_DIAGNOSE: '分析代码或解题错因并给出自检追问',
-  TUTOR_HINT_FEYNMAN: '用费曼学习法检验或引导深入理解',
-  TUTOR_HINT_VISUALIZE: '生成交互式步进卡片与结构图解',
 
   // DeepTutor 错因诊断（4类错因）
   DIAGNOSIS_BADGE: 'DeepTutor 错因诊断',
@@ -3522,7 +2928,6 @@ export const AI_ASSISTANT = {
   ATTACH_TRUNCATED: '\n…（附件内容已截断）',
   ATTACH_REMOVE: (name: string): string => `移除 ${name}`,
   EFFORT: '思考程度',
-  EFFORT_HELP: '通过提示引导回答深度，不改变模型的原生推理参数。',
   EFFORT_LOW: '低',
   EFFORT_MEDIUM: '中',
   EFFORT_HIGH: '高',
@@ -3531,18 +2936,11 @@ export const AI_ASSISTANT = {
   EFFORT_HINT_MEDIUM: '默认：解释关键步骤',
   EFFORT_HINT_HIGH: '详细推导，逐步讲解',
   EFFORT_HINT_MAX: '最长推理，适合难题',
-  COURSE_SOURCES: '相关课程原文',
   TAB_ASSISTANT: 'AI 助教',
   PANEL_TITLE: 'AI 学习助手',
   STOPPED: '已停止生成',
-  OPEN_SETTINGS: '前往设置 → AI 助教',
   INPUT_LABEL: '向 AI 助教提问',
-  INPUT_SHORTCUTS: 'Enter 发送 · Shift+Enter 换行',
   removeContextLabel: (title: string): string => `移除${title}`,
-  PANEL_LESSON_TAB: '课程辅助',
-  statusInstalling: (pct: number): string => `安装中 ${pct}%`,
-  NEW_CHAT: '新建会话',
-  NEW_SESSION: '新对话',
   DEFAULT_SESSION_TITLE: '新对话',
   HISTORY: '会话记录',
   /** 「收起这一栏」。不是「关闭/退出」——面板只是藏起来，随时能再展开，
@@ -3560,11 +2958,7 @@ export const AI_ASSISTANT = {
   SUGGESTION_EXAMPLE_LABEL: '举一个实战例子',
   SUGGESTION_PITFALLS_PROMPT: '初学者在学这个知识点时，最容易踩哪些坑？',
   SUGGESTION_PITFALLS_LABEL: '常见问题与注意事项',
-  ROLE_USER: '我的提问',
-  ROLE_ASSISTANT: 'AI 学习助手',
-  ROLE_STREAMING: 'AI 学习助手（思考与回复中）',
   THINKING: '思考中...',
-  COPY_REPLY: '复制回答',
   COPY: '复制',
   RETRY: '重试',
   STOP: '停止',
@@ -3575,7 +2969,6 @@ export const AI_ASSISTANT = {
   TAG_CODE: '代码',
   TAG_SELECTION: '选区',
   TAG_ERROR: '报错',
-  CLEAR_CONTEXT: '清空上下文',
   CLEAR: '清空',
   MENU_CODE_BLOCK: '代码块',
   MENU_TEXT_SELECTION: '正文选区',
@@ -3591,11 +2984,6 @@ export const AI_ASSISTANT = {
   REF_SELECTION: '选中内容',
   PROMPT_EXPLAIN_REF: '请详细解释这段引用的内容，包括它的语法结构与核心原理。',
   PROMPT_EXAMPLE_REF: '请针对这段引用内容，提供 1~2 个易懂的代码示例并讲解。',
-
-  // ── AI 主界面 /ai（DESIGN CLAUDE-v1 §8；沿用本组中性语气） ──
-  WELCOME_SUB_MAIN: '直接提问，或先选一节课，我会带着课程背景回答。',
-  START_FROM_LESSON: '从课程开始',
-  TRY_ASKING: '试着问',
   PICK_LESSON: '选择课程',
   WS_EMPTY_TITLE: '今天想学点什么？',
   startFirstLesson: (title: string): string => `从第一课开始：${title}`,
@@ -3603,11 +2991,6 @@ export const AI_ASSISTANT = {
   PICK_LESSON_FILTER: '筛选课程',
   COURSE_CATEGORIES: '课程分类',
   COURSE_UNAVAILABLE: '正文尚未开放',
-  MODEL_UNCONFIGURED: '未配置',
-  MODEL_SETTINGS: 'AI 模型设置',
-  CURRENT_CONTEXT: '当前课程背景',
-  CHIP_NEXT: '下一节',
-  CHIP_LEARNED: '学过',
   RAIL_TITLE_TARGET: '学习对象',
   RAIL_NO_TARGET: '还没有选择课程，回答不会带课程背景。',
   RAIL_TITLE_CONTEXT: '本轮上下文',
@@ -3626,7 +3009,6 @@ export const AI_ASSISTANT = {
   lessonQuizCount: (n: number): string => `本课 ${n} 道练习题`,
   LESSON_NO_QUIZ: '这一课暂时没有练习题',
   ALGO_NO_QUIZ: '本节暂无配套练习题',
-  ASK_WITH_LESSON: '带着本课问 AI',
   OPEN_IN_MAIN: '在主界面打开',
   backToChat: (title: string): string => `← 回到 AI 对话「${title}」`,
   ASK_ABOUT_ERROR: '带上代码和报错问 AI',
@@ -3647,18 +3029,9 @@ export const AI_ASSISTANT = {
 export const ALGO_COURSE = {
   TITLE: 'Hello 算法',
   CAT_NAV: '算法与数据结构',
-  CAT_CARD_TITLE: '算法与数据结构 · Hello 算法',
   CAT_BADGE: 'Hello 算法',
-  SIDEBAR_TITLE: 'Hello 算法 · 目录',
-  HOME_CARD_SUB: '动画图解 · 119 节离线教程 · C / C++ / Java / Python 示例',
-  homeSummary: (chapters: number, lessons: number, withQuiz: boolean): string => `${chapters} 章 · ${lessons} 节 · 图解与四语言代码${withQuiz ? ' · 课后练习' : ''}`,
-  progressCount: (done: number, total: number): string => `已学 ${done} / ${total} 节`,
-  GO_COURSE: '前往算法课程',
-  NOTE_PREFIX: '【Hello 算法】',
   noteTitle: (title: string): string => `【Hello 算法】${title} 学习笔记`,
   lessonNoteTitle: (title: string): string => `【课程】${title} 学习笔记`,
-  CATEGORY_LABEL: '课程分类',
-  CAT_BASIC: '编程基础',
   OPEN_SOURCE_BADGE: '开源课程接入',
   UPSTREAM_COMMIT_PREFIX: '上游 commit: ',
   LICENSE_LABEL: '许可证: CC BY-NC-SA 4.0',
@@ -3669,7 +3042,6 @@ export const ALGO_COURSE = {
   PREV_LESSON: '上一节',
   NEXT_LESSON: '下一节',
   BACK_TO_CATALOG: '返回目录',
-  READ_ONLY_NOTICE: '官方离线讲义，图文与四语言代码对照；可在练兵场试跑，有题的章节可进行课后练习。',
   PAPER_BOOK: '纸质书（官方正版）',
   PAPER_BOOK_URL: 'https://item.jd.com/14352166.html',
   BUY_PAPER_BOOK: '前往官方购买渠道 ↗',
@@ -3682,7 +3054,6 @@ export const LEARNER_MEMORY = {
   FOCUS_CODE: '携带代码片段',
   FOCUS_STUDYING: '正在学习/研读',
   FOCUS_FREE_CHAT: '自由对话',
-  NO_ACTIVE_LESSON: '暂无选定课程背景',
   focusWithLesson: (title: string, focus: string): string => `${title} (现场焦点: ${focus})`,
   focusWithoutLesson: (focus: string): string => `暂无选定课程背景 (现场焦点: ${focus})`,
   NO_WRONGS_SUMMARY: '错题本暂无活跃错题，薄弱点分布良好。',
@@ -3737,13 +3108,10 @@ export const PRETEST = {
   CORRECT: '回答正确！继续保持',
   WRONG: '回答错误，查看下方解析',
   EXPLANATION_TITLE: '小测解析',
-  UNANSWERED_HINT: '请选择一个选项后再作答'
 } as const
 
 export const MARKDOWN_EXPORT = {
   BTN_LABEL: '导出 Markdown',
-  BTN_HINT: '把备忘录与错题本导出为本地 Markdown 文档（支持 Obsidian / 纯文本目录）',
-  EXPORTING: '正在导出中…',
   EMPTY: '暂无可导出的备忘或错题条目',
   CANCELED: '已取消选择目录',
   SUCCESS: (count: number, dir: string): string => `已成功导出 ${count} 个条目到：${dir}`,
@@ -3783,7 +3151,6 @@ export const CET6 = {
   yearMonth: (y: number, m: number): string => `${y} 年 ${m} 月`,
   setLabel: (n: number): string => `第 ${n} 套`,
   STATE_SUBMITTED: '已交卷',
-  answeredCount: (n: number): string => `已答 ${n} 题`,
   BACK: '返回试卷目录',
   FONT_DEC: '缩小字号',
   FONT_INC: '放大字号',
@@ -3812,8 +3179,6 @@ export const CET6 = {
   ESSAY_LABEL: '作文答题区',
   TRANSLATION_LABEL: '翻译答题区',
   wordCount: (n: number): string => `${n} 词`,
-  // 听力
-  SHARED_NOTE_PREFIX: '本套听力与',
   sharedNote: (title: string): string => `本套听力与 ${title} 相同。`,
   sharedGo: (title: string): string => `去做 ${title} 的听力`,
   NO_AUDIO: '本套真题缺少听力音频。',
@@ -3839,7 +3204,6 @@ export const CET6 = {
   VIEW_REVIEW: '查看解析',
   REDO_TITLE: '重新作答',
   REDO_BODY: '清除本套试卷的作答记录，重新作答？',
-  REDO_CONFIRM: '清除并重做',
   CANCEL: '取消',
   // 交卷后
   yourAnswer: (a: string): string => `你的答案 ${a || '未作答'}`,
@@ -3897,7 +3261,6 @@ export const CET6 = {
   // 选词工具条（§8.2）
   SEL_GLOSS: '释义',
   SEL_ADD: '生词本',
-  SEL_ADD_TIP: '加入生词本',
   SEL_IN_VOCAB: '已在生词本',
   SEL_LOADING: '正在查询…',
   SEL_ASK: '追问',
@@ -3919,7 +3282,6 @@ export const CET6 = {
   },
   // 生词本（§8.3）
   VOCAB_TITLE: '生词本',
-  VOCAB_BTN: '生词本',
   vocabBtn: (n: number): string => (n > 0 ? `生词本（${n} 条）` : '生词本'),
   vocabCount: (n: number): string => `${n} 条`,
   VOCAB_FILTER_LABEL: '筛选',
@@ -4000,14 +3362,12 @@ export const REMOTE = {
   DEVICES_TITLE: '已配对的设备',
   DEVICES_EMPTY: '还没有设备配对。',
   DEVICES_HINT: '同一浏览器保留设备标识时，重复配对会更新原记录。更换浏览器、访问地址或清除 Cookie 后，可能登记为新设备。',
-  DEVICE_UNKNOWN: '未知设备',
   deviceLabel: (name: string, shortId: string): string => `${name || '未知设备'} · ${shortId}`,
   devicePaired: (when: string): string => `配对于 ${when}`,
   LATEST_LOGIN_TITLE: '最新登录',
   LATEST_LOGIN_EMPTY: '暂无登录记录。',
   LOGIN_DEVICE: '登录设备',
   LOGIN_TIME: '登录时间',
-  REVOKE: '撤销',
   revokeDevice: (name: string): string => `撤销设备 ${name}`,
   REVOKE_ALL: '撤销全部设备',
   REVOKE_ALL_CONFIRM: '撤销后所有手机都需要重新配对。确定撤销全部设备吗？',
@@ -4141,11 +3501,8 @@ export const VIDEO_UI = {
   BUILTIN_SUB: (n: number) => `${n} 个 · 离线可看 · 只覆盖最容易卡住的抽象概念`,
   MY_GENERATED: '我生成的',
   GENERATED_COUNT: (n: number) => `${n} 份`,
-  ANIM_CARD_META: (acts: number, sec: number) => `${acts} 幕 · 约 ${sec} 秒 · 离线可看`,
   CARD_META: (acts: number, sec: number, asks: number) => `${acts} 幕 · 约 ${sec} 秒 · ${asks} 次猜一猜`,
-  VERIFIED_BADGE: '已核对',
   VERIFIED_SHORT: '代码已核对',
-  OFFLINE_BADGE: '离线可看',
   PHONE_GENERATE: '请在电脑上生成', PLAY_DEMO: '播放讲解', SELECTION: '用动画讲明白',
   WRONG: '看动画讲解', EMPTY: '还没有生成的动画', DELETE: '删除', PLAY: '播放', PAUSE: '暂停',
   PREVIOUS: '上一步', NEXT: '下一步', CLOSE: '关闭', SCENES: '讲解目录', UNKNOWN: '这一步没懂',
@@ -4161,21 +3518,13 @@ export const VIDEO_UI = {
   VERIFY_RUN: '运行并核对',
   VERIFY_SKIP_SHORT: '跳过（动画会标「代码未核对」）',
   CODE_LINES: (n: number) => `… 共 ${n} 行`,
-  QUESTION_TITLE: '你卡在哪里？', QUESTION_HINT: '说说你想弄明白的问题', EXCERPT: '参考内容',
-  OUTLINE: '确认讲解思路', CONFUSION: '你卡住的点', ANALOGY: '准备使用的类比',
-  GET_OUTLINE: '生成讲解思路', REGENERATE: '换一种讲法', START: '开始生成', BACK: '上一步',
-  GENERATING: '正在做动画讲解', CANCEL: '取消', FAILED: '没能做出合格的动画',
-  CONFIGURE: '需要先配置 AI', CONFIGURE_HINT: '课文里已有的演示可以直接播放，不需要配置。', SETTINGS: '前往设置', RETRY: '重试',
-  VERIFY_TITLE: '核对前请检查代码', VERIFY_HINT: '这段程序将使用本机工具链运行；拒绝后动画仍可播放，但代码不会验证。',
-  VERIFY_ACCEPT: '继续核对', VERIFY_SKIP: '跳过核对', UNVERIFIED: '代码未核对', VERIFIED: '代码已在本机运行验证',
-  CHECK_TITLE: '看看你是否理解', CHECK_SUBMIT: '提交答案', CHECK_NEXT: '下一题', CHECK_DONE: '完成',
+  QUESTION_TITLE: '你卡在哪里？', QUESTION_HINT: '说说你想弄明白的问题', EXCERPT: '参考内容', CONFUSION: '你卡住的点', ANALOGY: '准备使用的类比', REGENERATE: '换一种讲法', START: '开始生成', BACK: '上一步',
+  GENERATING: '正在做动画讲解', CANCEL: '取消', FAILED: '没能做出合格的动画', CONFIGURE_HINT: '课文里已有的演示可以直接播放，不需要配置。', SETTINGS: '前往设置', RETRY: '重试', VERIFY_HINT: '这段程序将使用本机工具链运行；拒绝后动画仍可播放，但代码不会验证。', VERIFY_SKIP: '跳过核对', UNVERIFIED: '代码未核对', VERIFIED: '代码已在本机运行验证', CHECK_SUBMIT: '提交答案', CHECK_NEXT: '下一题', CHECK_DONE: '完成',
   CHECK_RIGHT: '答对了', CHECK_WRONG: '再想一想', CHECK_UNANSWERED: '未答题', EXPLANATION: '解析',
   FILTER: '按课程筛选', ALL_LESSONS: '全部课程', LOADING: '正在加载', ESTIMATED_DURATION: '估计时长',
   STACK: '栈', HEAP: '堆', VARS: '变量', OUTPUT: '输出',
   STEP: (n: number, total: number) => `${n} / ${total}`,
-  CHECK_NUMBER: (n: number, total: number) => `第 ${n} / ${total} 题`,
-  QUESTION_FROM_WRONG: (question: string, answer: string) => `${question}\n我的错误答案：${answer}`,
-  DEMO_TITLE: '课文演示', REMOVE_CONFIRM: '确定删除这段动画？', UNKNOWN_STATE: '当前画面状态：', RETURN: '返回动画',
+  QUESTION_FROM_WRONG: (question: string, answer: string) => `${question}\n我的错误答案：${answer}`, REMOVE_CONFIRM: '确定删除这段动画？', UNKNOWN_STATE: '当前画面状态：', RETURN: '返回动画',
   WRONG_HINT: '要不要看一段动画讲解？', DISMISS: '不用'
 } as const
 

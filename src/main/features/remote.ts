@@ -4,7 +4,10 @@ import { IPC } from '../../shared/ipc-channels'
 import { clampRemotePort } from '../../shared/config-schema'
 import type { DevicesFile, RemoteStatus } from '../../shared/remote-auth'
 import { createJsonStore } from '../store/json-store'
-import { handle, lookupHandler } from '../ipc'
+import { BrowserWindow } from 'electron'
+import { handle, lookupHandler, onHandled } from '../ipc'
+import { syncDocOf } from '../../shared/sync-docs'
+import { isRemoteEvent } from '../../shared/remote-channels'
 import { listAddresses } from '../remote/addresses'
 import { createDeviceRegistry } from '../remote/devices'
 import { createRemoteServer, resolveBindHost, type RemoteServer } from '../remote/server'
@@ -37,7 +40,7 @@ export const remoteFeature: MainFeature = {
 
     /** 让服务状态与配置一致；调用串行，幂等 */
     function reconcile(): Promise<void> {
-      queue = queue.then(async () => {
+      const run = queue.then(async () => {
         const cfg = ctx.readConfig(false).remote
         if (!cfg.enabled) {
           await server.stop()
@@ -60,7 +63,9 @@ export const remoteFeature: MainFeature = {
           lastError = { code: r.code, detail: r.detail }
         }
       })
-      return queue
+      // 一次失败不能让后面的启停全部跳过：链上只保留吞掉错误的那一份
+      queue = run.catch(() => {})
+      return run
     }
 
     function status(): RemoteStatus {
@@ -119,11 +124,20 @@ export const remoteFeature: MainFeature = {
     // 设置变化（含 config:save 里带 remote 的情形）→ 推给手机，并让服务跟上配置
     const unsubscribe = ctx.addConfigSink((pub) => {
       server.broadcast(IPC.configExternal, pub)
-      void reconcile()
+      reconcile().catch((err) => console.error('[miai] remote reconcile failed:', err))
     })
     const unsubscribeChat = ctx.addChatSessionsSink(() => server.broadcast(IPC.aiSessionsChanged, null))
-    current = { server, unsubscribe: () => { unsubscribe(); unsubscribeChat() } }
-    void reconcile()
+    // 双端即时同步：一端写成功 → 告诉另一端重读那一份（手机写 → 电脑窗口 + 其它手机；电脑写 → 所有手机）
+    const unsubscribeSync = onHandled((channel, event) => {
+      const doc = syncDocOf(channel)
+      if (!doc) return
+      if (isRemoteEvent(event)) {
+        for (const w of BrowserWindow.getAllWindows()) if (!w.webContents.isDestroyed()) w.webContents.send(IPC.dataChanged, doc)
+      }
+      server.broadcast(IPC.dataChanged, doc, (event as { deviceId?: string } | null)?.deviceId)
+    })
+    current = { server, unsubscribe: () => { unsubscribe(); unsubscribeChat(); unsubscribeSync() } }
+    reconcile().catch((err) => console.error('[miai] remote reconcile failed:', err))
   },
   dispose() {
     current?.unsubscribe()

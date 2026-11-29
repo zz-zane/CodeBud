@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import * as echarts from 'echarts/core'
 import { RadarChart, HeatmapChart } from 'echarts/charts'
@@ -163,8 +163,8 @@ function updateCharts() {
       tooltip: {},
       radar: {
         indicator: radarData.value.map((d) => ({ name: d.name, max: 100 })),
-        radius: '56%',
-        axisName: { color: token('--mi-text-2'), fontSize: 12 }
+        radius: '50%',
+        axisName: { color: token('--mi-text-2'), fontSize: 13 }
       },
       series: [
         {
@@ -233,11 +233,22 @@ onMounted(() => {
     if (!store.catalogLoaded) void store.loadCatalog()
   }
   if (!practice.loaded) void practice.load()
-  if (radarEl.value) radarChart = echarts.init(radarEl.value)
-  if (calendarEl.value) calendarChart = echarts.init(calendarEl.value)
-  updateCharts()
+  syncCharts()
   window.addEventListener('resize', resize)
 })
+
+/**
+ * 图表容器会被换掉：切到「收藏」再切回来（v-if 重建 div）、进度晚到才挂出日历（v-if 等数据）。
+ * 实例要跟着容器走，数据变了也要重画 —— 只在 onMounted 画一次，回来就是两块空白。
+ */
+function syncCharts(): void {
+  if (radarChart && radarChart.getDom() !== radarEl.value) { radarChart.dispose(); radarChart = null }
+  if (calendarChart && calendarChart.getDom() !== calendarEl.value) { calendarChart.dispose(); calendarChart = null }
+  if (!radarChart && radarEl.value) radarChart = echarts.init(radarEl.value)
+  if (!calendarChart && calendarEl.value) calendarChart = echarts.init(calendarEl.value)
+  updateCharts()
+}
+watch([activeTab, radarData, calendarData], () => void nextTick(syncCharts))
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', resize)
@@ -267,7 +278,7 @@ onBeforeUnmount(() => {
           <div class="hero-stats">
             <span class="hero-stat" :title="OVERVIEW.STAT_LEARNED"><MiIcon name="circle-check" :size="14" /><b>{{ allLearned }}</b>{{ OVERVIEW.learnedOfTotal(allLessons.length) }}</span>
             <button type="button" class="hero-stat stat-link" :title="OVERVIEW.STAT_FAVORITES" @click="activeTab = 'favorites'"><MiIcon name="star" :size="14" /><b>{{ progress.profile.favorites.length }}</b>{{ OVERVIEW.UNIT_LESSON }}</button>
-            <button v-for="{ level, store, copy } in cetLevels" :key="level" type="button" class="hero-stat stat-link" :title="copy.STAT_TITLE" @click="router.push(`/${level}`)"><MiIcon name="graduation" :size="14" /><span v-if="level === 'cet4'">{{ copy.TITLE }}</span><b>{{ store.submittedCount }}</b>{{ copy.statUnit(store.metas.length) }}</button>
+            <button v-for="{ level, store, copy } in cetLevels" :key="level" type="button" class="hero-stat stat-link" :title="copy.STAT_TITLE" @click="router.push(`/${level}`)"><MiIcon name="graduation" :size="14" /><span>{{ copy.TITLE }}</span><b>{{ store.submittedCount }}</b>{{ copy.statUnit(store.metas.length) }}</button>
             <span class="hero-stat" :title="`${OVERVIEW.STAT_HISTORY}（${OVERVIEW.STAT_HISTORY_NOTE}）`"><MiIcon name="repeat" :size="14" /><b>{{ progress.profile.history.length }}</b>{{ OVERVIEW.UNIT_TIMES }}</span>
           </div>
         </div>

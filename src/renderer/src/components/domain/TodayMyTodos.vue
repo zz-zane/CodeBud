@@ -21,7 +21,8 @@ const router = useRouter()
 const draft = ref('')
 const editing = ref<string | null>(null)
 const editText = ref('')
-const editInput = ref<HTMLInputElement | null>(null)
+// 模板 ref 写在 v-for 里，Vue 给的是数组；同一时刻只有一个编辑框（v-if），取第一个
+const editInput = ref<HTMLInputElement[]>([])
 
 onMounted(() => { if (!todos.loaded) void todos.load() })
 // 自动加入：待办、任务组都载入后，以及跨零点换天时各跑一次
@@ -45,8 +46,8 @@ async function startEdit(i: TodoItem): Promise<void> {
   editing.value = i.id
   editText.value = i.title
   await nextTick()
-  editInput.value?.focus()
-  editInput.value?.select()
+  editInput.value[0]?.focus()
+  editInput.value[0]?.select()
 }
 async function finishEdit(i: TodoItem, save: boolean): Promise<void> {
   if (editing.value !== i.id) return

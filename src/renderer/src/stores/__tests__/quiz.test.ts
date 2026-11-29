@@ -269,14 +269,14 @@ describe('提交即记 + 半场退出补账（2026-10-01 实测回归）', () =>
   it('★ 半场 close 补了账，但**不设 finishedAt**（残卷不许被当成完卷走结算）', () => {
     const log = stubMiai()
     const quiz = useQuizStore()
-    quiz.startQuiz('challenge', '__challenge__', [choice('q1', '一', 0)])
+    quiz.startQuiz('random', '__random__', [choice('q1', '一', 0)])
     const s = quiz.session!
     quiz.answerCurrent(wrongAnswerOf(quiz.current!))
     quiz.submit()
     quiz.close()
     // close 之后 session 引用已置空，但上面抓着的代理还在 —— 它身上没有 finishedAt
     expect(s.finishedAt).toBeNull()
-    expect(recKeys(log)).toEqual(['__challenge__:q1']) // 挑战里交过的错题同样记
+    expect(recKeys(log)).toEqual(['__random__:q1']) // 半场交过的错题同样记
   })
 
   it('★ wrong 模式半场答对也照样消除（消除和记错走同一条快路径）', async () => {
@@ -648,11 +648,11 @@ describe('来源徽章：记账时带上「这次在哪错的」', () => {
     const log = stubMiai()
     const quiz = useQuizStore()
     const key = questionKey('common-01', 'ai-2026-09-29-1')
-    quiz.startQuiz('challenge', '__challenge__', [choice('ai-2026-09-29-1', 'AI 题', 0)], [key])
+    quiz.startQuiz('random', '__random__', [choice('ai-2026-09-29-1', 'AI 题', 0)], [key])
     answerAll(quiz, false)
     await Promise.resolve()
     const rec = log.recorded[0].find((it) => it.key === key)!
-    expect(rec.source).toBe('challenge')
+    expect(rec.source).toBe('random')
     expect(rec.ai).toBeDefined()
   })
 

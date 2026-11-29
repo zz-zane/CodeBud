@@ -26,7 +26,7 @@
  * 的东西**（"这题我当时填的什么？"——一片空白），而 `\n` 会规规矩矩换行显示。
  * 拿一个用户看得见的显示缺陷，去换一个校验器一行就能挡住的边界，不划算。
  */
-import type { CodeFillQuestion } from './types'
+
 
 /**
  * 空位标记：**连续 4 个及以上的下划线**。
@@ -42,11 +42,6 @@ export const CODE_FILL_MARKER = /_{4,}/
 /** 现造一个带 `g` 的同款正则。**别把这个函数的结果存进模块级变量** —— 那就又回到上面那个坑了 */
 export function globalMarker(): RegExp {
   return new RegExp(CODE_FILL_MARKER.source, 'g')
-}
-
-/** 代码里有几个空。内容校验器拿它跟 `blanks.length` 对账 */
-export function countCodeFillBlanks(code: string): number {
-  return code.match(globalMarker())?.length ?? 0
 }
 
 /** 空位的显示标记。①②③ 在代码里一眼就能跟变量名、跟 `[1]` 这种下标区分开 */
@@ -104,9 +99,4 @@ export function splitCodeFillAnswer(joined: string, count: number): string[] {
   const out: string[] = []
   for (let i = 0; i < count; i++) out.push(parts[i] ?? '')
   return out
-}
-
-/** 一道题是不是 codefill。给几处需要按题型分叉的地方共用一个判断 */
-export function isCodeFill(q: { type: string }): q is CodeFillQuestion {
-  return q.type === 'codefill'
 }

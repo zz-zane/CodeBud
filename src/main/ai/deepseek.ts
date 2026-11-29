@@ -14,7 +14,7 @@
  * 这里只回**原因码**（英文），由界面翻成人话。
  */
 import type { AppConfig, AiResult, AiFailReason, GlossaryTerm } from '../../shared/types'
-import { buildExplainPrompt, buildQuestionsPrompt, type TopicInput } from '../../shared/ai-prompt'
+import { buildQuestionsPrompt, type TopicInput } from '../../shared/ai-prompt'
 import { normalizeStem, parseAiQuestions, type AiParseResult } from '../../shared/ai-question'
 import type { PoolItem } from '../../shared/challenge'
 import { resolveAnthropicMessagesUrl } from './endpoint-url'
@@ -91,9 +91,6 @@ export const QUESTIONS_TIMEOUT_MS = 180_000
  */
 export const TEMP_QUESTIONS = 1.0
 
-/** 讲报错的温度。这个任务不需要花样，但要保住语气，同样取 1.0 */
-export const TEMP_EXPLAIN = 1.0
-
 /**
  * 出题的输出上限。
  *
@@ -104,9 +101,6 @@ export const TEMP_EXPLAIN = 1.0
  * deepseek-chat 的输出上限本身是 8192，写这个数不会越界。
  */
 const MAX_TOKENS_QUESTIONS = 8192
-
-/** 讲报错要求 200 字以内，512 足够；给多了它会开始长篇大论 */
-const MAX_TOKENS_EXPLAIN = 1024
 
 /** 测试连接只要一个字的回复 */
 const MAX_TOKENS_PING = 8
@@ -119,7 +113,8 @@ function fail(reason: AiFailReason, detail?: string): AiResult<never> {
 
 /** 把 baseUrl 拼成 chat/completions。用户可能填了结尾的斜杠，也可能填了 /v1 */
 function chatUrl(baseUrl: string): string {
-  return `${baseUrl.trim().replace(/\/+$/, '')}/chat/completions`
+  const base = baseUrl.trim().replace(/\/+$/, '')
+  return base.endsWith('/chat/completions') ? base : `${base}/chat/completions`
 }
 
 interface ChatMessage {
@@ -237,25 +232,6 @@ function extractContent(raw: string): AiResult<string> {
 
 // ---------------------------------------------------------------- 对外功能
 
-/** 讲报错：把代码和报错交给 AI，拿回一段人话 */
-export async function explainError(
-  deps: AiDeps,
-  input: { lang: Parameters<typeof buildExplainPrompt>[0]['lang']; code: string; error: string; terms: GlossaryTerm[] }
-): Promise<AiResult<string>> {
-  const cfg = deps.getConfig()
-  const { system, user } = buildExplainPrompt(input)
-  return postChat(deps, cfg, {
-    model: cfg.ai.model,
-    messages: [
-      { role: 'system', content: system },
-      { role: 'user', content: user }
-    ],
-    temperature: TEMP_EXPLAIN,
-    max_tokens: MAX_TOKENS_EXPLAIN,
-    stream: false
-  })
-}
-
 /**
  * 出题：把知识点交给 AI，拿回**已经校验过、能直接判分**的题。
  *
@@ -271,6 +247,8 @@ export async function generateQuestions(
   input: { topics: TopicInput[]; count: number; terms: GlossaryTerm[]; dateKey: string }
 ): Promise<AiResult<AiParseResult>> {
   const cfg = deps.getConfig()
+  // shortcut: 出题只实现了 OpenAI 兼容格式；Anthropic 协议直接回报，调用方回退本地题库。要支持时在这里加 messages 请求
+  if (cfg.ai.protocol === 'anthropic') return fail('bad-response', 'anthropic protocol is not supported for question generation')
   // dateKey 既写进提示词（每日换题 + 缓存键每日变），也用于铸题号。
   const { system, user } = buildQuestionsPrompt({ ...input, freshness: input.dateKey })
   const res = await postChat(deps, cfg, {
@@ -377,9 +355,18 @@ export async function testConnection(
     if (apiKey === '') return fail('no-key')
     if (deps.signal?.aborted) return fail('canceled')
     const url = resolveAnthropicMessagesUrl(cfg.ai.baseUrl)
+    const ac = new AbortController()
+    let timedOut = false
+    const timer = setTimeout(() => {
+      timedOut = true
+      ac.abort()
+    }, AI_TIMEOUT_MS)
+    const onExternalAbort = (): void => ac.abort()
+    deps.signal?.addEventListener('abort', onExternalAbort, { once: true })
     try {
       const res = await deps.fetch(url, {
         method: 'POST',
+        signal: ac.signal,
         headers: {
           'content-type': 'application/json',
           'x-api-key': apiKey,
@@ -397,8 +384,12 @@ export async function testConnection(
       if (!res.ok) return fail('bad-response', 'HTTP ' + res.status)
       return { ok: true, data: { model: cfg.ai.model } }
     } catch (err: any) {
+      if (timedOut) return fail('timeout')
       if (deps.signal?.aborted) return fail('canceled')
       return fail('offline', err?.message)
+    } finally {
+      clearTimeout(timer)
+      deps.signal?.removeEventListener('abort', onExternalAbort)
     }
   }
   const res = await postChat(deps, cfg, {
@@ -412,120 +403,6 @@ export async function testConnection(
   return { ok: true, data: { model: cfg.ai.model } }
 }
 
-// ---------------------------------------------------------------- 余额查询（V1-30）
-
-/**
- * 余额查询的等待上限。**比聊天短得多**：它不是"AI 在想"，而是一次读数 ——
- * 菜单点下去是交互动作，10 秒还问不到就别让用户对着菜单干等（超时后气泡
- * 会说「过会儿再点点看」，用户随时可以再点）。
- */
-export const BALANCE_TIMEOUT_MS = 10_000
-
-/**
- * 挑出来的余额四元组（全部字符串，原样保留供应商返回的数值格式
- * `{currency,total,granted,toppedUp}`；这里只挑字段，不替调用方算"还剩几成"）。
- */
-export interface DeepseekBalance {
-  currency: string
-  total: string
-  granted: string
-  toppedUp: string
-}
-
-/** 用户可能填了结尾的斜杠 —— 与 chatUrl 同款修剪 */
-function balanceUrl(baseUrl: string): string {
-  return `${baseUrl.trim().replace(/\/+$/, '')}/user/balance`
-}
-
-/**
- * 查一次 DeepSeek 余额（GET /user/balance）。**不花 token、不计费**，
- * 但照样走注入的 fetch / 现读配置 / 结构化失败 —— 与 postChat 同一套纪律
- * （超时掐掉与外部取消靠 `name` 分辨，异常一个都不许漏出去）。
- *
- * 【失败原因码复用 AiFailReason】调用方按原因码翻成人话小字；
- * 这里照旧零中文。
- */
-export async function fetchBalance(deps: AiDeps): Promise<AiResult<DeepseekBalance>> {
-  const cfg = deps.getConfig()
-  const apiKey = cfg.ai.apiKey.trim()
-  if (apiKey === '') return fail('no-key')
-  if (deps.signal?.aborted) return fail('canceled')
-
-  const ac = new AbortController()
-  let timedOut = false
-  const timer = setTimeout(() => {
-    timedOut = true
-    ac.abort()
-  }, BALANCE_TIMEOUT_MS)
-  const onExternalAbort = (): void => ac.abort()
-  deps.signal?.addEventListener('abort', onExternalAbort, { once: true })
-
-  try {
-    const res = await deps.fetch(balanceUrl(cfg.ai.baseUrl), {
-      method: 'GET',
-      headers: { Authorization: `Bearer ${apiKey}` },
-      signal: ac.signal
-    })
-    const raw = await res.text()
-    if (!res.ok) {
-      // 状态码分档口径与 postChat 逐条一致（同一套"用户下一步动作不同"的理由）
-      if (res.status === 401 || res.status === 403) return fail('unauthorized', detailOf(raw, res))
-      if (res.status === 402 || res.status === 429) return fail('quota', detailOf(raw, res))
-      if (res.status >= 500) return fail('server', detailOf(raw, res))
-      return fail('bad-response', detailOf(raw, res))
-    }
-    return extractBalance(raw)
-  } catch (e) {
-    const name = (e as { name?: string } | null)?.name
-    if (name === 'AbortError' || name === 'TimeoutError') {
-      return fail(timedOut ? 'timeout' : 'canceled')
-    }
-    return fail('offline', e instanceof Error ? e.message : String(e))
-  } finally {
-    clearTimeout(timer)
-    deps.signal?.removeEventListener('abort', onExternalAbort)
-  }
-}
-
-/**
- * 从余额响应里挑出四元组。响应形状（官方文档）：
- * `{is_available, balance_infos:[{currency, total_balance, granted_balance,
- * topped_up_balance}]}`。多币种时**优先 CNY** —— 气泡里的「¥」是写死的，
- * 拿到 USD 金额按 ¥ 显示就是报错账；没有 CNY 才退回第一条。
- * is_available=false 或列表为空都算 bad-response（拿不到数就是拿不到，
- * 不许编一个 0 出来）。
- */
-function extractBalance(raw: string): AiResult<DeepseekBalance> {
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(raw)
-  } catch {
-    return fail('bad-response', 'response is not JSON')
-  }
-  const infos = (parsed as { balance_infos?: unknown })?.balance_infos
-  if (!Array.isArray(infos) || infos.length === 0) return fail('bad-response', 'no balance_infos')
-
-  const objs = infos.filter(
-    (i): i is Record<string, unknown> => !!i && typeof i === 'object'
-  )
-  const info = objs.find((i) => i.currency === 'CNY') ?? objs[0]
-  if (!info || typeof info.total_balance !== 'string') return fail('bad-response', 'no total_balance')
-  return {
-    ok: true,
-    data: {
-      currency: typeof info.currency === 'string' ? info.currency : 'CNY',
-      total: info.total_balance,
-      granted: typeof info.granted_balance === 'string' ? info.granted_balance : '0',
-      toppedUp: typeof info.topped_up_balance === 'string' ? info.topped_up_balance : '0'
-    }
-  }
-}
-
-/**
- * 解析 JSON，失败也不抛 —— 上游只管拿到 `unknown` 交给校验器。
- * 开了 JSON 模式理论上一定合法，但「理论上」在这个项目里不算数：
- * 接口偶尔会在 JSON 外面裹一层 markdown 围栏，那就剥掉再试一次。
- */
 function safeJson(text: string): unknown {
   try {
     return JSON.parse(text)

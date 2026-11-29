@@ -18,13 +18,10 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import {
-  explainError,
   generateQuestions,
   testConnection,
-  fetchBalance,
   AI_TIMEOUT_MS,
   QUESTIONS_TIMEOUT_MS,
-  BALANCE_TIMEOUT_MS,
   TEMP_QUESTIONS,
   type AiDeps,
   type FetchLike,
@@ -121,10 +118,9 @@ describe('没配 Key：不是错误，是功能没开', () => {
     expect(d.calls).toHaveLength(0)
   })
 
-  it('三个功能都认这条', async () => {
+  it('测试连接同样认这条', async () => {
     const d = deps(() => Promise.reject(new Error('不该走到这里')), { apiKey: '' })
     expect((await testConnection(d)).ok).toBe(false)
-    expect((await explainError(d, { lang: 'python', code: 'x', error: 'e', terms: TERMS })).ok).toBe(false)
     expect(d.calls).toHaveLength(0)
   })
 })
@@ -227,7 +223,7 @@ describe('超时和取消要分得开', () => {
             })
           })
       )
-      const p = explainError(d, { lang: 'python', code: 'x', error: 'e', terms: TERMS })
+      const p = testConnection(d)
       await vi.advanceTimersByTimeAsync(AI_TIMEOUT_MS + 10)
       const r = await p
       expect(!r.ok && r.reason).toBe('timeout')
@@ -391,143 +387,6 @@ describe('发出去的请求长什么样', () => {
     expect(body.messages[1].content).toContain('python-stage1-08')
   })
 
-  it('讲报错用同样的套路，但**不开 JSON 模式**（要的是人话）', async () => {
-    const d = okDeps('这个错是因为……')
-    const r = await explainError(d, { lang: 'python', code: 'for i in range(3)', error: 'NameError', terms: TERMS })
-    expect(r.ok).toBe(true)
-    const body = JSON.parse(String(d.calls[0].init.body))
-    expect(body.response_format).toBeUndefined()
-    expect(body.messages[0].content).toContain('绕鱼干跑圈')
-  })
-})
-
-// ---------------------------------------------------------------- 余额查询（V1-30）
-
-/**
- * 菜单「查看余额」背后那一次读数（GET /user/balance）。它不花 token，但
- * 仍是**联网**动作：失败要落到与聊天同一套原因码（host 再翻成三档 reason
- * 和一句人话小字），不许编数字、不许把异常漏给上层。
- */
-describe('fetchBalance：菜单「查看余额」走的那一次读数', () => {
-  const okRes = (raw: string): HttpResponseLike => ({ ok: true, status: 200, text: () => Promise.resolve(raw) })
-  const balanceDeps = (res: HttpResponseLike, ai: Partial<AppConfig['ai']> = {}) =>
-    deps(() => Promise.resolve(res), ai)
-
-  const MULTI = JSON.stringify({
-    is_available: true,
-    balance_infos: [
-      { currency: 'USD', total_balance: '12.34', granted_balance: '0.00', topped_up_balance: '12.34' },
-      { currency: 'CNY', total_balance: '88.88', granted_balance: '5.00', topped_up_balance: '83.88' }
-    ]
-  })
-
-  it('成功：挑出四元组且**优先 CNY**（气泡里的 ¥ 是写死的，拿 USD 当 ¥ 就是报错账）', async () => {
-    const r = await fetchBalance(balanceDeps(okRes(MULTI)))
-    expect(r).toEqual({
-      ok: true,
-      data: { currency: 'CNY', total: '88.88', granted: '5.00', toppedUp: '83.88' }
-    })
-  })
-
-  it('没有 CNY 才退回第一条（四元组字节原样，绝不自己算"还剩几成"）', async () => {
-    const onlyUsd = JSON.stringify({
-      balance_infos: [{ currency: 'USD', total_balance: '12.34', granted_balance: '0', topped_up_balance: '12.34' }]
-    })
-    const r = await fetchBalance(balanceDeps(okRes(onlyUsd)))
-    expect(r).toEqual({ ok: true, data: { currency: 'USD', total: '12.34', granted: '0', toppedUp: '12.34' } })
-  })
-
-  it('URL 是 baseUrl + /user/balance，GET，且结尾斜杠不拼双斜杠', async () => {
-    const d = balanceDeps(okRes(MULTI), { baseUrl: 'https://api.deepseek.com/' })
-    await fetchBalance(d)
-    expect(d.calls[0].url).toBe('https://api.deepseek.com/user/balance')
-    expect(d.calls[0].init.method).toBe('GET')
-  })
-
-  it('没配 Key → no-key，一个请求都不发', async () => {
-    const d = deps(() => Promise.reject(new Error('不该走到这里')), { apiKey: '' })
-    expect(await fetchBalance(d)).toEqual({ ok: false, reason: 'no-key' })
-    expect(d.calls).toHaveLength(0)
-  })
-
-  it('开跑之前就被取消 → canceled，一个请求都不发（与聊天同款）', async () => {
-    const ac = new AbortController()
-    ac.abort()
-    const d = { ...balanceDeps(okRes(MULTI)), signal: ac.signal }
-    const r = await fetchBalance(d)
-    expect(!r.ok && r.reason).toBe('canceled')
-    expect(d.calls).toHaveLength(0)
-  })
-
-  it('状态码分档与聊天逐条同款：401/403→unauthorized、402/429→quota、5xx→server、其余→bad-response', async () => {
-    const cases: [number, string][] = [
-      [401, 'unauthorized'],
-      [403, 'unauthorized'],
-      [402, 'quota'],
-      [429, 'quota'],
-      [500, 'server'],
-      [503, 'server'],
-      [418, 'bad-response']
-    ]
-    for (const [status, reason] of cases) {
-      const r = await fetchBalance(balanceDeps(errorResponse(status, 'nope')))
-      expect(!r.ok && r.reason, `status ${status}`).toBe(reason)
-    }
-  })
-
-  it('形状不对（非 JSON / 缺 balance_infos / 空列表 / 缺 total_balance）→ bad-response，绝不编一个 0.00', async () => {
-    const bads = [
-      'not json at all',
-      '{}',
-      JSON.stringify({ balance_infos: [] }),
-      JSON.stringify({ balance_infos: [{ currency: 'CNY' }] })
-    ]
-    for (const raw of bads) {
-      const r = await fetchBalance(balanceDeps(okRes(raw)))
-      expect(!r.ok && r.reason, raw).toBe('bad-response')
-    }
-  })
-
-  it('网络异常 → offline（一个异常都不许漏出去）', async () => {
-    const d = deps(() => Promise.reject(new TypeError('fetch failed')))
-    const r = await fetchBalance(d)
-    expect(!r.ok && r.reason).toBe('offline')
-  })
-
-  it('10 秒没回话 → timeout（比聊天的 30 秒短：这是读数，不是"AI 在想"）', async () => {
-    vi.useFakeTimers()
-    try {
-      const d = deps(
-        (_url, init) =>
-          new Promise((_resolve, reject) => {
-            init.signal?.addEventListener('abort', () => {
-              const e = new Error('aborted')
-              e.name = 'AbortError'
-              reject(e)
-            })
-          })
-      )
-      const p = fetchBalance(d)
-      await vi.advanceTimersByTimeAsync(BALANCE_TIMEOUT_MS + 10)
-      const r = await p
-      expect(!r.ok && r.reason).toBe('timeout')
-      // 与聊天不同档的证据：到 AI_TIMEOUT_MS（30s）之前就该结束了——上面等的是 10s+10ms，
-      // 若误用聊天档位，这里会挂在 pending（advance 只推进了 10s）
-      expect(BALANCE_TIMEOUT_MS).toBeLessThan(AI_TIMEOUT_MS)
-    } finally {
-      vi.useRealTimers()
-    }
-  })
-
-  it('正常返回后超时定时器被清掉（否则会挂住进程）', async () => {
-    vi.useFakeTimers()
-    try {
-      expect((await fetchBalance(balanceDeps(okRes(MULTI)))).ok).toBe(true)
-      expect(vi.getTimerCount()).toBe(0)
-    } finally {
-      vi.useRealTimers()
-    }
-  })
 })
 
 // ---------------------------------------------------------------- 出题结果收口

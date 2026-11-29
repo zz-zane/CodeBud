@@ -50,6 +50,7 @@ export class AcpClient {
   private usage = new Map<string, Record<string, unknown>>()
   private buffer = ''
   private listener: ((text: string) => void) | null = null
+  private busy = false
   private activeSession: string | null = null
   private protocol = 1
   private refused = 0
@@ -150,6 +151,14 @@ export class AcpClient {
   }
 
   async prompt(appSessionId: string, text: string, signal: AbortSignal, onChunk: (text: string) => void): Promise<{ text: string; usage: ProviderUsage | null }> {
+    // 同步占位：promptInner 在设 listener 之前要 await 建会话，两路并发会同时通过 listener 检查、互相覆盖输出
+    if (this.busy) throw new Error(STUDY_TEXT.ACP_BUSY)
+    this.busy = true
+    try { return await this.promptInner(appSessionId, text, signal, onChunk) }
+    finally { this.busy = false }
+  }
+
+  private async promptInner(appSessionId: string, text: string, signal: AbortSignal, onChunk: (text: string) => void): Promise<{ text: string; usage: ProviderUsage | null }> {
     if (this.listener) throw new Error(STUDY_TEXT.ACP_BUSY)
     signal.throwIfAborted()
     let sessionId = this.sessions.get(appSessionId)
@@ -351,8 +360,11 @@ export class StudyConnections {
     if (!this.store.read().connections.some(item => item.id === id)) throw new Error(STUDY_TEXT.CONNECTION_MISSING)
     const client = this.clients.get(id)
     if (client?.connected) await client.setModel(model)
-    this.store.update(state => { state.connections.find(item => item.id === id)!.model = model })
-    return this.store.read().connections.find(item => item.id === id)!
+    // 切模型要等子进程回应，这期间连接可能被删掉：别对已不存在的连接写字段
+    this.store.update(state => { const conn = state.connections.find(item => item.id === id); if (conn) conn.model = model })
+    const updated = this.store.read().connections.find(item => item.id === id)
+    if (!updated) throw new Error(STUDY_TEXT.CONNECTION_MISSING)
+    return updated
   }
 
   async remove(value: unknown): Promise<void> {

@@ -68,7 +68,8 @@ export interface RemoteServer {
   regenerateCode(): void
   lockedUntil(): number
   /** 向所有已连接设备推一条消息（配置变化广播） */
-  broadcast(channel: string, payload: unknown): void
+  /** 推给所有已连上的手机；`exceptDeviceId` = 发起这次改动的那台（不给它回声） */
+  broadcast(channel: string, payload: unknown, exceptDeviceId?: string): void
   /** 设备被撤销：掐掉它的事件流 */
   dropDevice(id: string): void
   dropAllDevices(): void
@@ -162,8 +163,10 @@ export function createRemoteServer(deps: RemoteServerDeps): RemoteServer {
   }
 
   /** 给远程调用的仿事件对象：sender.send 只写到发起设备自己的事件流 */
-  function fakeEvent(deviceId: string): { sender: { send(channel: string, payload: unknown): void; isDestroyed(): boolean } } {
+  function fakeEvent(deviceId: string): { remote: true; deviceId: string; sender: { send(channel: string, payload: unknown): void; isDestroyed(): boolean } } {
     return {
+      remote: true,
+      deviceId,
       sender: {
         send(channel, payload) {
           for (const res of streams.get(deviceId) ?? []) writeEvent(res, channel, redactForRemote(channel, payload))
@@ -375,8 +378,11 @@ export function createRemoteServer(deps: RemoteServerDeps): RemoteServer {
       if (server) code = generatePairingCode()
     },
     lockedUntil: () => (guard.lockedUntil > now() ? guard.lockedUntil : 0),
-    broadcast(channel, payload) {
-      for (const set of streams.values()) for (const res of set) writeEvent(res, channel, redactForRemote(channel, payload))
+    broadcast(channel, payload, exceptDeviceId) {
+      for (const [id, set] of streams) {
+        if (id === exceptDeviceId) continue
+        for (const res of set) writeEvent(res, channel, redactForRemote(channel, payload))
+      }
     },
     dropDevice: dropDeviceStreams,
     dropAllDevices() {

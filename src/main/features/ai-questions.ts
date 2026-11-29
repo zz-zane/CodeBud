@@ -1,3 +1,4 @@
+import { isRemoteEvent } from '../../shared/remote-channels'
 import { handle } from '../ipc'
 import { IPC } from '../../shared/ipc-channels'
 import { createJsonStore } from '../store/json-store'
@@ -123,9 +124,9 @@ export const aiQuestionsFeature: MainFeature = {
      * 以及**仍然走 withAi 的真生成**（单飞 + 取消的规矩一个字没少）。
      * 命中缓存时不经过 withAi：没发请求，就没有"在飞的请求"可取消。
      */
-    handle(IPC.aiGenerateQuestions, (_e, input: AiGenerateInput) => {
+    handle(IPC.aiGenerateQuestions, (event, input: AiGenerateInput) => {
       assertAiGenerate(input)
-      const cfg = readConfig()
+      const cfg = readConfig(false)
       return questionsWithCache({
         dynamicEnabled: cfg.ai.dynamicEnabled === true,
         model: cfg.ai.model,
@@ -137,19 +138,11 @@ export const aiQuestionsFeature: MainFeature = {
           withAi((deps) =>
             // verifyCode 只在**真生成**这条路上注入；命中缓存时用的就是当时
             // 已经验过的结果，不会再跑一遍编译器。
-            generateQuestions({ ...deps, verifyCode: verifyAiCodeQuestion }, input)
+            generateQuestions({ ...deps, verifyCode: isRemoteEvent(event) ? async () => false : verifyAiCodeQuestion }, input)
           )
       })
     })
 
     handle(IPC.aiTestConnection, () => withAi((deps) => testConnection(deps)))
-
-    /**
-     * 取消。**没有请求在飞时调用它是安全的** —— abort 一个已经结束的控制器
-     * 是空操作，这是 AbortController 保证的，不用额外判空。
-     */
-    handle(IPC.aiCancel, () => {
-      aiAbort?.abort()
-    })
   }
 }

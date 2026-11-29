@@ -169,17 +169,6 @@ function cancelOverwrite() {
   border-radius: var(--mi-radius-sm);
   background: var(--mi-blue-light);
 }
-.samples-title {
-  display: block;
-  margin-bottom: var(--mi-sp-2);
-  font-size: var(--mi-fs-caption);
-  color: var(--mi-text-2);
-}
-.sample-btns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--mi-sp-2);
-}
 
 .panel-slot {
   flex: 1;

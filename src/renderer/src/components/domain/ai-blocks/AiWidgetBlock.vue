@@ -50,15 +50,15 @@ p{margin:6px 0}
 .muted{color:var(--muted)}.soft{color:var(--soft)}
 .mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .label{font-size:13px;color:var(--muted)}
-.caption{margin:10px 0 0;font-size:12px;color:var(--soft);text-align:center}
-.tag{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px}
+.caption{margin:10px 0 0;font-size:13px;color:var(--soft);text-align:center}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px}
 /* 分类色：给对象加 tone-1..5，边框 / 底 / 连线都跟着变 */
 .tone-1{--t:var(--c1);--ts:var(--c1-soft)}.tone-2{--t:var(--c2);--ts:var(--c2-soft)}.tone-3{--t:var(--c3);--ts:var(--c3-soft)}.tone-4{--t:var(--c4);--ts:var(--c4-soft)}.tone-5{--t:var(--c5);--ts:var(--c5-soft)}
 .bad{--t:var(--bad);--ts:var(--bad-soft)}.ok{--t:var(--ok);--ts:var(--ok-soft)}
 /* 格子：内存块 / 页 / 段 / 数组元素 */
 .cells{display:flex;gap:6px;flex-wrap:wrap}.cells.col{flex-direction:column}
 .cell{flex:1 1 0;min-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 6px;border:1.5px solid var(--t,var(--rule-strong));border-radius:8px;background:var(--ts,var(--paper));color:var(--t,var(--ink));font-size:13px;text-align:center;transition:background-color .15s,border-color .15s}
-.cell small{font-size:12px;color:var(--muted)}
+.cell small{font-size:13px;color:var(--muted)}
 .cell.on{border-width:2px;box-shadow:0 0 0 3px var(--ts,var(--accent-soft))}
 .cell.dim{border-color:var(--rule);background:var(--paper);color:var(--soft)}
 /* 两段式说明卡：如「页号 P / 页内偏移 W」 */
@@ -70,7 +70,7 @@ p{margin:6px 0}
 .stat{padding:10px 12px;border-radius:10px;background:var(--fill)}
 .stat .k{font-size:13px;color:var(--muted)}.stat .v{font-size:22px;font-weight:500;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--t,var(--ink))}
 .result{font-size:28px;font-weight:500;font-family:var(--mono);color:var(--ok)}
-.alert{display:flex;align-items:center;gap:6px;color:var(--bad);font-weight:500}.alert::before{content:'!';display:inline-grid;place-items:center;width:18px;height:18px;border:1.5px solid currentColor;border-radius:50%;font-size:12px}
+.alert{display:flex;align-items:center;gap:6px;color:var(--bad);font-weight:500}.alert::before{content:'!';display:inline-grid;place-items:center;width:18px;height:18px;border:1.5px solid currentColor;border-radius:50%;font-size:13px}
 .formula{margin:8px 0;padding:8px 12px;border-radius:8px;background:var(--fill);font-family:var(--mono);font-size:14px;text-align:center;overflow-x:auto}
 hr{border:0;border-top:1px solid var(--rule);margin:12px 0}
 .btn,button{font:inherit;font-size:13px;padding:6px 14px;border:1px solid var(--rule-strong);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
@@ -87,8 +87,8 @@ table{border-collapse:collapse;font-size:13px}td,th{border:1px solid var(--rule)
 img{max-width:100%;border-radius:8px}
 .mi-photo{display:inline-flex;flex-direction:column;gap:4px;max-width:100%;margin:0}
 .mi-photo img{display:block;width:100%;object-fit:cover;background:var(--accent-soft)}
-.mi-photo figcaption{font-size:12px;color:var(--soft);overflow-wrap:anywhere}
-.mi-photo-ph{display:flex;align-items:center;justify-content:center;min-height:120px;padding:12px;border:1px dashed var(--rule-strong);border-radius:8px;color:var(--soft);font-size:12px;text-align:center}
+.mi-photo figcaption{font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+.mi-photo-ph{display:flex;align-items:center;justify-content:center;min-height:120px;padding:12px;border:1px dashed var(--rule-strong);border-radius:8px;color:var(--soft);font-size:13px;text-align:center}
 @media (max-width:480px){body{padding:12px}.result{font-size:22px}}
 `
 /*

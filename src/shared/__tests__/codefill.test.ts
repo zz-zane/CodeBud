@@ -24,17 +24,7 @@
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import { describe, expect, it } from 'vitest'
-import {
-  blankMark,
-  CODE_FILL_MARKER,
-  countCodeFillBlanks,
-  globalMarker,
-  isCodeFill,
-  joinCodeFillAnswer,
-  numberCodeFillBlanks,
-  splitCodeFillAnswer,
-  stripNewlines
-} from '../codefill'
+import { blankMark, CODE_FILL_MARKER, globalMarker, joinCodeFillAnswer, numberCodeFillBlanks, splitCodeFillAnswer, stripNewlines } from '../codefill'
 import { maskComments } from './mask-comments'
 
 // 注意是**三层**：本文件在 `src/shared/__tests__/` 下，而 `scripts/` 在仓库根，
@@ -45,35 +35,6 @@ const root = join(__dirname, '..', '..', '..')
 // ---------------------------------------------------------------- 空位标记
 
 describe('CODE_FILL_MARKER：什么算一个空', () => {
-  it('连续 4 个下划线算一个空', () => {
-    expect(countCodeFillBlanks('int ____ = 0;')).toBe(1)
-  })
-
-  it('**3 个下划线不算** —— 它是标识符，不是空位', () => {
-    // `___` 在真实代码里到处都是（`__init__`、`_private`）。
-    // 门槛放到 3 的话，一道 Python 题会被数出好几个不存在的空。
-    expect(countCodeFillBlanks('___')).toBe(0)
-    expect(countCodeFillBlanks('__init__')).toBe(0)
-  })
-
-  it('超过 4 个也算**一个**空（不是两个）', () => {
-    expect(countCodeFillBlanks('____')).toBe(1)
-    expect(countCodeFillBlanks('________')).toBe(1)
-    expect(countCodeFillBlanks('____________')).toBe(1)
-  })
-
-  it('多个空各算各的', () => {
-    expect(countCodeFillBlanks('for (____ i = 0; i < ____; i++)')).toBe(2)
-  })
-
-  it('空位夹在下划线标识符里也能认出来（前后不要求是空白）', () => {
-    expect(countCodeFillBlanks('a____b')).toBe(1)
-  })
-
-  it('没有空的代码返回 0，不抛错', () => {
-    expect(countCodeFillBlanks('')).toBe(0)
-    expect(countCodeFillBlanks('print(1)')).toBe(0)
-  })
 
   it('**CODE_FILL_MARKER 不带 g 标志** —— 带 g 的正则记 lastIndex，共用会时灵时不灵', () => {
     // 这条守的是一个很阴的坑，而且**它就在上面那条断言里现演了一遍**：
@@ -124,13 +85,6 @@ describe('numberCodeFillBlanks()：给学员看的那一份', () => {
     numberCodeFillBlanks(code)
     expect(code).toBe('int ____ = 0;')
   })
-
-  it('**编号个数恒等于空位个数** —— 界面上的 ① 和输入框必须一样多', () => {
-    for (const code of ['____', 'a ____ b ____ c', '____ ____ ____ ____ ____ ____ ____ ____ ____ ____ ____']) {
-      const marks = numberCodeFillBlanks(code).match(/①|②|③|④|⑤|⑥|⑦|⑧|⑨|⑩|\(\d+\)/g) ?? []
-      expect(marks.length).toBe(countCodeFillBlanks(code))
-    }
-  })
 })
 
 // ---------------------------------------------------------------- 拆 / 拼
@@ -174,14 +128,6 @@ describe('joinCodeFillAnswer()：各输入框 → 一串', () => {
   it('拼了再拆回来是原样（往返稳定）', () => {
     const vals = ['int', 'for', 'i++']
     expect(splitCodeFillAnswer(joinCodeFillAnswer(vals), 3)).toEqual(vals)
-  })
-})
-
-describe('isCodeFill()', () => {
-  it('认得出 codefill，不认别的题型', () => {
-    expect(isCodeFill({ type: 'codefill' })).toBe(true)
-    expect(isCodeFill({ type: 'code' })).toBe(false)
-    expect(isCodeFill({ type: 'fill' })).toBe(false)
   })
 })
 

@@ -208,10 +208,6 @@ function nextCard(): void {
   color: #ffffff;
 }
 
-.flip-hint {
-  color: var(--mi-text-sub, #9ca3af);
-}
-
 .card-content {
   margin-top: var(--mi-sp-3);
   margin-bottom: var(--mi-sp-1);

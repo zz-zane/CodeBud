@@ -9,7 +9,7 @@
  * 假实现上也是绿的。
  */
 import { describe, expect, it } from 'vitest'
-import { MEMO_KIND_ALL, memoMatches, memoSummary, searchMemo } from '../memo-search'
+import { MEMO_KIND_ALL, memoSummary, searchMemo } from '../memo-search'
 import type { MemoItem } from '../../../../shared/types'
 
 function item(id: string, over: Partial<MemoItem> = {}): MemoItem {
@@ -18,42 +18,6 @@ function item(id: string, over: Partial<MemoItem> = {}): MemoItem {
 
 const PY = item('m1', { kind: 'code', title: '列表去重', body: "seen = set()\nfor x in xs:" })
 const TIP = item('m2', { kind: 'knowledge', title: 'Python 的 GIL', body: '同一时刻只有一个线程在跑字节码' })
-
-describe('memoMatches（单条判定）', () => {
-  it('★ 尺子自证：先喂一条**必不匹配**的（它必须为假），再喂匹配的（必须为真）', () => {
-    // 若把实现改成"恒真"，第一条立刻红 —— 这才说明第二条的绿是有信息的
-    expect(memoMatches(PY, 'zzz-不存在-zzz')).toBe(false)
-    expect(memoMatches(PY, 'for x')).toBe(true)
-  })
-
-  it('空查询 / 纯空白查询 = 全命中（搜索框空着就是"不筛"）', () => {
-    for (const q of ['', '   ']) {
-      expect(memoMatches(PY, q), JSON.stringify(q)).toBe(true)
-    }
-  })
-
-  it('大小写不敏感：两边都试（标题大写搜、正文小写搜）', () => {
-    const t = item('m3', { title: 'Reading Files', body: 'pathlib.Path' })
-    expect(memoMatches(t, 'reading')).toBe(true)
-    expect(memoMatches(t, 'READING')).toBe(true)
-    expect(memoMatches(t, 'PATHLIB')).toBe(true)
-    // 对照：换掉一个字母就不该命中
-    expect(memoMatches(t, 'readinng')).toBe(false)
-  })
-
-  it('匹配面含标题与正文；查询词两头空白会被去掉', () => {
-    expect(memoMatches(PY, '去重')).toBe(true)
-    expect(memoMatches(PY, '  seen  ')).toBe(true)
-  })
-
-  it('★ 标题尾巴与正文开头**不会**粘成一个词（中间垫了换行）', () => {
-    // 不垫换行的话，标题"循环"+正文"for" 会拼出"循环for"，搜"环f"也会命中 ——
-    // 那是用户从没写过的一串字
-    const t = item('m4', { title: '循环', body: 'for i in xs:' })
-    expect(memoMatches(t, '环f')).toBe(false)
-    expect(memoMatches(t, '循环')).toBe(true)
-  })
-})
 
 describe('searchMemo（搜索 + 分类过滤）', () => {
   it('★ 命中：不匹配的词先给出空数组，匹配的词给出那条，顺序与入参一致', () => {

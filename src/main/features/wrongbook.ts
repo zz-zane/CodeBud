@@ -3,6 +3,7 @@ import { IPC } from '../../shared/ipc-channels'
 import { applyWrongRecord, applyWrongUpdate, normalizeWrongbook } from '../store/wrongbook-merge'
 import type { WrongBookEntry, WrongRecordItem, WrongUpdateItem } from '../../shared/types'
 import { CURRENT_WRONGBOOK_VERSION } from '../../shared/types'
+import { isNewerFile } from '../store/json-store'
 import type { MainFeature } from '../context'
 
 export const wrongbookFeature: MainFeature = {
@@ -25,8 +26,9 @@ export const wrongbookFeature: MainFeature = {
      * 写失败不阻塞读取：内存里这份是好的，顶多下次读再迁一遍（幂等）。
      */
     function readWrongbook(): WrongBookEntry[] {
-      const { file, needsRewrite } = normalizeWrongbook(wrongbookStore.read())
-      if (needsRewrite) {
+      const raw = wrongbookStore.read()
+      const { file, needsRewrite } = normalizeWrongbook(raw)
+      if (needsRewrite && !isNewerFile(raw, CURRENT_WRONGBOOK_VERSION)) {
         try {
           wrongbookStore.write(file)
         } catch {

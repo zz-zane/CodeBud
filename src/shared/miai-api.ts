@@ -1,15 +1,15 @@
 import { IPC } from './ipc-channels'
 import type { StudyApi } from './study-companion'
-import type { AiChatSendPayload, AiChatSession, AiChatStreamEvent, AiGenerateInput, AiResult, ChallengeDay, ChallengeToday, CheckinSubmitResult, ConfigSavePayload, EnvReport, ExportCodeResult, FavoritesFile, IdeDetectResult, IdeOpenResult, LangOfCode, MemoFile, MarkdownExportFile, MarkdownExportResult, PracticeFile, PracticeRecordInput, PublicAppConfig, RunRequest, RunResult, UserProfile, WrongBookEntry, WrongRecordItem, WrongUpdateItem } from './types'
+import type { AiChatSendPayload, AiChatSession, AiChatStreamEvent, AiGenerateInput, AiResult, CheckinSubmitResult, ConfigSavePayload, EnvReport, ExportCodeResult, FavoritesFile, IdeDetectResult, IdeOpenResult, LangOfCode, MemoFile, MarkdownExportFile, MarkdownExportResult, PracticeFile, PracticeRecordInput, PublicAppConfig, RunRequest, RunResult, UserProfile, WrongBookEntry, WrongRecordItem, WrongUpdateItem } from './types'
 import type { AiParseResult } from './ai-question'
 import type { Cet6MediaStatus, Cet6Mode, Cet6Record, Cet6State } from './cet6'
 import type { TodoFile } from './today-todo'
 import type { Cet6LookupResult, Cet6VocabEntry, Cet6VocabGrade, Cet6VocabInput } from './cet6-vocab'
 import type { BoxStamp, DocWriteResult, StampedDoc } from './doc-write'
-import type { ChallengeSettlePayload } from './cloud/dto'
 import type { RemoteStatus } from './remote-auth'
 import type { ExplainerVideo, VideoGenerationInput, VideoGenerationResult, VideoProgress, VideoVerifyPrompt } from './video'
 import type { UpdateSnapshot } from './update'
+import { isSyncDoc, type SyncDoc } from './sync-docs'
 
 /**
  * 传输层：preload 用 ipcRenderer 实现，手机浏览器用 HTTP（POST /rpc + SSE /events）实现。
@@ -200,33 +200,6 @@ export function createMiaiApi(t: MiaiTransport) {
   aiTestConnection: (): Promise<AiResult<{ model: string }>> =>
     t.invoke(IPC.aiTestConnection),
 
-  /**
-   * 掐掉在飞的那个 AI 请求（真的 abort，不是假装不看了）。
-   * 没有请求在飞时调用它是安全的，什么都不会发生。
-   */
-  aiCancel: (): Promise<void> => t.invoke(IPC.aiCancel),
-
-  /**
-   * 读某天的挑战批次**和抽题要用的排除清单**（见 types.ts 的 `ChallengeToday`）。
-   *
-   * 两个一起给，是因为抽题时两样都要用，而分两次拿会有个缝：
-   * 中间记录被改了的话，「今天那批」和「排除清单」就来自两个时间点。
-   * `day` 为 `null` 表示今天还没抽过 —— **不是错误**，该去抽一批新的。
-   */
-  getChallenge: (dateKey: string): Promise<ChallengeToday> =>
-    t.invoke(IPC.challengeGet, dateKey),
-
-  /**
-   * 写回**一天**。合并进 `days` 并裁掉 30 天以外的都由主进程做，
-   * 渲染进程不需要（也不该）知道文件整体有多大。
-   *
-   * 入参是**整天的快照**（抽完题存一次、做完题带着分数再存一次），
-   * 不是增量 —— 增量合并要处理「字段这次没传是表示不改还是不想要了」，
-   * 而这里根本没有那种歧义：一天的数据就那么多。
-   */
-  saveChallenge: (day: ChallengeDay): Promise<void> =>
-    t.invoke(IPC.challengeSave, day),
-
   /** 导出 Markdown 文档到用户选择的本地目录 */
   exportMarkdown: (files: MarkdownExportFile[]): Promise<MarkdownExportResult> =>
     t.invoke(IPC.exportMarkdown, files),
@@ -236,7 +209,7 @@ export function createMiaiApi(t: MiaiTransport) {
    * 返回值三态 unconfigured / missing / failed 的下一步各不相同，见 IdeOpenResult。
    *
    * `own`（2026-10-06）：这段代码是不是用户自己写的（渲染层种子比对的判定）。
-   * 主进程用它决定要不要挂**编译观察**（native-watch）——
+   * 原先供主进程决定要不要挂编译观察（native-watch，2026-11-28 已随桌宠奖励一并删除），现主进程不读它 ——
    * 官方示例代码原样打开/导出不挂表。缺省（不传）= false。
    */
   openInIde: (input: { lang: LangOfCode; code: string; own?: boolean }): Promise<IdeOpenResult> =>
@@ -258,36 +231,12 @@ export function createMiaiApi(t: MiaiTransport) {
    * 回调只收载荷、返回退订函数。
    * 载荷与 `getConfig()` 同形（apiKey 已抹成 hasKey），整份换上即可。
    */
+  /** 订阅「这份学习数据在另一端被改了」（手机与电脑即时同步）；返回退订函数 */
+  onDataChanged: (cb: (doc: SyncDoc) => void): (() => void) =>
+    t.on(IPC.dataChanged, (doc) => { if (isSyncDoc(doc)) cb(doc) }),
+
   onConfigExternal: (cb: (cfg: PublicAppConfig) => void): (() => void) =>
     t.on(IPC.configExternal, (cfg) => cb(cfg as PublicAppConfig)),
-
-  // ---- 云账号（P10.3 第一步，2026-10-10）
-  //
-  // **失败是值不是异常**：网络类结果一律走 `CloudResult<T>`（`{ok:true,data}`
-  // 或 `{ok:false,failure:{code,...}}`）—— 跨 IPC 抛错误时 Electron 只带得走
-  // message，code 会整个丢掉，而渲染层的下一步动作完全由 code 决定
-  // （改密码 / 稍后再试 / 回登录页）。只有「我们传错了形状」主进程才抛。
-  //
-  // ⚠️ **token 不在这一层的任何出入参里**：注册/登录成功返回的是
-  // `CloudAuthView`（服务端 AuthResponse 减掉 token），token 由主进程自己
-  // 保管（P10.5 起是 safeStorage 加密的 session.bin，见 main/cloud/session-store.ts）
-  // —— 渲染层连"看不见"都是类型保证的，不是口头约定。
-  //
-  // `session()` 的 `data` 为 null = 未登录（本地没令牌，或服务端判定令牌
-  // 已死）；失败（NETWORK/TIMEOUT 等）时令牌**原样保留** —— 断网不等于被登出。
-  cloud: {
-    /**
-     * 交一天的挑战成绩（结算入队；P10.x 上行接线）。主进程入队 + 触发一次
-     * 上行，invoke 只回 `{queued}`（"排上了没有"）—— **网络结果不在这里等**：
-     * 断网/未登录时排着，下次触达服务端再发；同一 dateKey 已在队 = queued:false
-     * （不报错：收工 watcher 自己也有一次性守卫，这是第二道闸；P10.6 ⑤ 起
-     * 补交通道同样把 queued:false 当"已在队 = 已交付"，据此写「已提交」标记）。
-     * 载荷**不许**带 submissionId/installId（由主进程贴）；形状不合法主进程抛
-     * （"我们自己传错了参数"才抛的先例，同 register/login）。
-     */
-    settleChallenge: (payload: ChallengeSettlePayload): Promise<{ queued: boolean }> =>
-      t.invoke(IPC.cloudChallengeSettle, payload),
-  },
 
   study: {
     createHtmlPreview: (html: string, opts?: { network?: boolean }): ReturnType<StudyApi['createHtmlPreview']> => t.invoke(IPC.studyCreateHtmlPreview, html, opts),

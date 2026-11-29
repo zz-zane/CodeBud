@@ -22,10 +22,9 @@ export const REMOTE_ALLOWED_KEYS = [
   'cet6VocabList', 'cet6VocabAdd', 'cet6VocabUpdate', 'cet6VocabRemove', 'cet6VocabLookup',
   'practiceRecord', 'practiceGet',
   'configGet',
-  'aiGenerateQuestions', 'aiCancel',
-  'challengeGet', 'challengeSave',
+  'aiGenerateQuestions',
   'checkinSubmit',
-  'configExternal',
+  'configExternal', 'dataChanged',
   'aiChatSend', 'aiChatStream', 'aiChatCancel', 'aiSessionsGet', 'aiSessionsSave', 'aiSessionsChanged',
   'studyGetState', 'studySaveMemory', 'studyForgetMemory', 'studyUpdatePosition',
   'studySaveNote', 'studyArchiveNote', 'studyReadMaterial', 'studyGeneratePlan',
@@ -50,8 +49,6 @@ export const REMOTE_DENIED_KEYS = [
   // 研学：导入 / 导出（系统对话框）、外部连接（ACP，会启动本机程序）、数学计算（启动本机 Octave）
   'studyImportMaterials', 'studyExportVault', 'studySaveConnection', 'studyConnect',
   'studyAuthenticate', 'studyDisconnect', 'studySelectConnection', 'studySetModel', 'studyRemoveConnection', 'studyRunMath', 'studyDetectAgent', 'studyListModels',
-  // 云结算
-  'cloudChallengeSettle',
   // 手机连接自身的管理口（只有电脑上的设置页能调）
   'remoteGetStatus', 'remoteSetEnabled', 'remoteSetPort', 'remoteRevokeDevice',
   'remoteRevokeAll', 'remoteRegenerateCode',
@@ -65,4 +62,9 @@ const ALLOWED_CHANNELS: ReadonlySet<string> = new Set(REMOTE_ALLOWED_KEYS.map((k
 /** 通道是否在手机白名单里（未知通道 = false） */
 export function isRemoteChannelAllowed(channel: unknown): boolean {
   return typeof channel === 'string' && ALLOWED_CHANNELS.has(channel)
+}
+
+/** 来自手机连接的调用（remote/server.ts 的仿事件带 remote: true）：这类调用不得在电脑上起编译器 / Octave 等进程（docs/29） */
+export function isRemoteEvent(event: unknown): boolean {
+  return (event as { remote?: unknown } | null)?.remote === true
 }

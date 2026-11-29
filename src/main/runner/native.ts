@@ -165,7 +165,7 @@ export function probeCommand(
     child.stdout.on('data', (c: Buffer) => chunks.push(c))
     child.stderr.on('data', () => {})
     child.on('error', (e: Error) => finish({ found: false, broken: e.message }))
-    child.on('exit', (code) => {
+    child.on('close', (code) => {
       if (code !== 0) return finish({ found: false })
       const first = decodeOutput(Buffer.concat(chunks))
         .split(/\r?\n/)
@@ -309,6 +309,9 @@ export async function runCodeNative(
   // ① 预检。**先查再说**：这一步给出的是一句能照做的解释，
   //    而直接跑的话用户只会拿到一句「'gcc' 不是内部或外部命令」。
   const probe = await probeCommand(whereExe, command, env, signal)
+  if (signal?.aborted) {
+    return done({ ok: false, phase: 'compile', stdout: '', stderr: '', exitCode: null, timedOut: false, truncated: false, canceled: true, message: RUNNER.CANCELED })
+  }
   if (!probe.found && !probe.broken) {
     return done({
       ok: false,

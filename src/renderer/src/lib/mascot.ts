@@ -49,33 +49,8 @@ export const MASCOT_SIZE_PX: Record<MascotSize, number> = {
   xl: 160
 }
 
-/** 占位框内边距（px），参与「文字放不放得下」的计算，所以导出 */
-export const PLACEHOLDER_PADDING = 6
-
 /** 占位文字「大肥鱼待替换」的字数，同样是给上面那个计算用的 */
 export const PLACEHOLDER_CHARS = 6
-
-/**
- * 这一档放不放得下「大肥鱼待替换」六个字。
- *
- * xs(32) / s(48) 放不下——硬塞的结果是换行三四行、每行两三个字，比不放还难看。
- * 所以小档位只留一个 🐟 图形，完整信息走 title 悬浮提示。
- */
-export function showsPlaceholderText(size: MascotSize): boolean {
-  return MASCOT_SIZE_PX[size] >= MASCOT_SIZE_PX.m
-}
-
-/**
- * 占位文字的字号：跟着框走。
- *
- * 除以 7 是解出来的，不是拍脑袋：六个汉字占 6×字号，加两边内边距要 ≤ 边长，
- * 即 6f + 12 ≤ size → f ≤ (size-12)/6 = size/6 - 2。取 size/7 留出富余，
- * 免得字体渲染的细微差异把字顶出框外。下限 10px 是给 m 档兜底的：
- * 再小用户就真看不清那行字了。
- */
-export function placeholderFontPx(size: MascotSize): number {
-  return Math.max(10, Math.round(MASCOT_SIZE_PX[size] / 7))
-}
 
 // ──────────────────────────────────────────────────────────── 情绪
 
@@ -89,20 +64,6 @@ export function placeholderFontPx(size: MascotSize): number {
  * 附带好处：色调是纯数据，可以单测；色值没法测。
  */
 export type MascotTone = 'neutral' | 'busy' | 'good' | 'care'
-
-/** 十张姿态各归哪一类。分组依据是 docs/13 §3 那张表的「情绪」一列 */
-export const MASCOT_POSE_TONE: Record<MascotPose, MascotTone> = {
-  welcome: 'neutral',
-  expect: 'neutral',
-  proud: 'good',
-  think: 'neutral',
-  yay: 'good',
-  soothe: 'care',
-  milestone: 'good',
-  busy: 'busy',
-  remind: 'neutral',
-  guide: 'neutral'
-}
 
 /** 运行面板输出区的三种状态 —— 那块小鱼要跟着变 */
 export type RunMascotState = 'running' | 'ok' | 'fail'
@@ -150,53 +111,6 @@ export function pickVariantIndex(count: number, seed: number): number {
 }
 
 /**
- * 第 index 张变体的文件名主干（不含 `.png`）。
- *
- * **编号从 01 起、一律两位**（`busy_01.png` … `busy_10.png`）。
- * 之所以不是「第 1 张不编号、后面才加」：那样出图的人得记住「第一张要改名」这条
- * 额外规矩，批量出图时一定会忘。全部带编号则是一句话的规则，整批丢进去就行。
- */
-export function variantBase(key: string, index: number): string {
-  return `${key}_${String(index + 1).padStart(2, '0')}`
-}
-
-/** 从 glob 给的路径里取出文件名主干：`../../assets/mascot/yay_02.png` → `yay_02` */
-export function mascotBaseOf(path: string): string {
-  return path.slice(path.lastIndexOf('/') + 1).replace(/[.]png$/i, '')
-}
-
-/**
- * 某个 key 当前有哪些图可用，按编号排好。
- *
- * 认两种名字：
- *   `<key>_<N>`   标准写法，例 `busy_01`、`busy_10`
- *   `<key>`       宽容写法，例 `busy`（只放一张、懒得编号时用，算第 1 张）
- *
- * 【为什么宽容写法要留着】
- * 用户是零编程经验的人。他丢了一张 `busy.png` 进去、界面纹丝不动，
- * 只会得到「这软件坏了」的结论，而不会猜到是文件名少了两个字符。
- * 多认一个名字的成本是两行代码，收益是这类困惑根本不会发生。
- *
- * **必须按数字排，不能按字符串排**：字符串序下 `yay_10` 会排在 `yay_02` 前面，
- * 于是「第几张是哪张」就取决于图库里有没有第 10 张 —— 同一份代码在两台机器上
- * 抽出来的图不一样，还是个只在图变多之后才发作的 bug。
- */
-export function variantsOf(key: string, available: string[]): string[] {
-  // 转义正则元字符：key 目前只有小写字母和连字符（都是安全的），
-  // 但这里拼的是正则，将来谁加个 `x.y` 之类的 key 就会静默匹配到别的图
-  const safe = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const re = new RegExp(`^${safe}(?:_([0-9]+))?$`)
-  const hits: { base: string; n: number }[] = []
-  for (const base of available) {
-    const m = re.exec(base)
-    if (m) hits.push({ base, n: m[1] === undefined ? 1 : Number(m[1]) })
-  }
-  return hits
-    .sort((a, b) => a.n - b.n || (a.base < b.base ? -1 : a.base > b.base ? 1 : 0))
-    .map((h) => h.base)
-}
-
-/**
  * 这一档是不是必须用**半身/头像**构图。
  *
  * 【这条规矩从哪来】docs/13 §2.2：全身图 512 缩到 32px 是 16 倍压缩，
@@ -220,21 +134,4 @@ export function needsPortrait(size: MascotSize): boolean {
  */
 export function mascotKeysFor(pose: MascotPose, size: MascotSize): string[] {
   return needsPortrait(size) ? [`${pose}${HEAD_SUFFIX}`, pose] : [pose]
-}
-
-/**
- * 从一串稳定的字符（日期键、课号之类的）算一个抽签种子。
- *
- * 【什么时候用它】当一个位置「每次出现都该换一张脸，但没有天然的计数」时
- * ——比如挑战结算页：它每天只会出现一次，没有「第几次」这种数，
- * 但**同一天反复进出必须始终是同一张**（否则就是 `pickVariantIndex` 注释里那个「图在抖」）。
- * 拿日期键当种子正好：每天换一张，当天纹丝不动。
- *
- * 逐字符加权而不是直接 `Number(key)`：后者遇到带连字符的日期键
- * （`'2026-09-13'`）会得到 `NaN`，抽签直接退化成永远第一张。
- */
-export function seedFromKey(key: string): number {
-  let n = 0
-  for (let i = 0; i < key.length; i++) n = (n * 31 + key.charCodeAt(i)) % 2147483647
-  return n
 }

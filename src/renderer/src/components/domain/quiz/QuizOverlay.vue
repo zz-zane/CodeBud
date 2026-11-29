@@ -2,7 +2,6 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuizStore } from '../../../stores/quiz'
-import { useChallengeStore } from '../../../stores/challenge'
 import { useSettingsStore } from '../../../stores/settings'
 import { useProgressStore } from '../../../stores/progress'
 import MiProgressBar from '../../base/MiProgressBar.vue'
@@ -16,7 +15,7 @@ import QuizCodeRun from './QuizCodeRun.vue'
 import MiRichText from '../../base/MiRichText.vue'
 import FavoriteStar from '../FavoriteStar.vue'
 import { isRunGraded } from '../../../../../shared/run-grading'
-import { CHALLENGE, QUIZ, VIDEO_UI } from '../../../lib/copy'
+import { QUIZ, VIDEO_UI } from '../../../lib/copy'
 import { useVideoStore } from '../../../stores/video'
 import { VIDEO_GENERATION_TEXT as VT } from '../../../../../shared/video-copy'
 import { isSentinelLesson, parseQuestionKey } from '../../../../../shared/question-key'
@@ -25,60 +24,29 @@ import { usePhoneBackClose } from '../../../lib/phone-back-close'
 // M4-01：全局练习遮罩（一次一题、顶部进度、计时、退出确认、结果页猫咪评价）
 const quiz = useQuizStore()
 const video = useVideoStore()
-// 挑战模式的两处专属展示（进度行的「已连对」、结算页的积分行）要读挑战存档 ——
-// 积分的写入方也在挑战 store（finish watcher，flush:'sync'），判分与它同 tick 完成，
-// 所以结果页读到的就是刚记完的那一份
-const challenge = useChallengeStore()
 // 退出确认的正文要读设置（fav 模式 + 开关关着时不记账，文案得跟着变）——
 // 选择逻辑在 QUIZ.exitConfirmBody 里（copy.ts），组件只负责取值
 const settings = useSettingsStore()
 const videoPreferred = computed(() => (settings.config as typeof settings.config & { learning?: { explainMode?: string } }).learning?.explainMode === 'video')
 const dismissedVideoHints = ref(new Set<string>())
 const videoCollapsed = ref(false)
-// 答对时闪的那枚「🍚 +1」回执（V2-22）读它的 riceInTick —— 见下面的 watcher。
-// 组件不自己发 grant、也不自己数答对：加一的判据在 stores/quiz.ts（真涨了才 ping）
-// pet store decoupled
 // 课后练习结果页的自动已学回写（V2-14）走它 —— 判据与理由见下面 finished 的 watcher
 const progress = useProgressStore()
-// 结果页两颗去处按钮（去错题本 V1-22 / 去排行榜 V1-25）跳路由用
+// 结果页「去错题本」按钮（V1-22）跳路由用
 const router = useRouter()
 
-const isChallenge = computed(() => quiz.session?.mode === 'challenge')
 const isReview = computed(() => quiz.session?.mode === 'review')
 
 /**
- * 结果页**不给「再来一遍」**的模式。
- *
- * 【挑战】今天的挑战重做一遍没有意义，而且会重复记账（第二次做完又会往
- * challenge.json 里写一次分数）。
- *
- * 【每日复习】它是"每天第一次做完发奖励"的模式，而同一张卷子刚做完、解析都看过了 ——
- * 「再来一遍」等于拿着答案再填一遍，那条捷径不能留。要接着练，关掉遮罩
- * 回复习页点「开始复习」，组的是**另一张**卷子（课和题都会重新抽）。
- * 挑战那边也是同一个落点：关掉就回到挑战页的结算区。
+ * 结果页**不给「再来一遍」**的模式：每日复习。它是"每天第一次做完发奖励"的模式，同一张卷子
+ * 刚做完、解析都看过了 —— 「再来一遍」等于拿着答案再填一遍。要接着练，关掉遮罩回复习页
+ * 点「开始复习」，组的是**另一张**卷子。
  */
-const noRestart = computed(() => isChallenge.value || isReview.value)
+const noRestart = computed(() => isReview.value)
 
 const exitConfirmOpen = ref(false)
 const now = ref(Date.now())
 let timer: ReturnType<typeof setInterval> | null = null
-
-/**
- * 答对回执「🍚 大白饭 +1」的显示状态（V2-22）。
- *
- * 【为什么是"事件计数 + 布尔"而不是一个 toast 队列】同一局里每答对一题都要
- * 闪一次，连对时两枚之间不能叠着 —— 计数（ricePopKey）让 v-if 里的节点
- * 换 key 重挂、动画从头播；布尔（ricePopOn）管 1.1 秒后的收场。
- *
- * 【它只做"显示"】"这一笔账真涨了"的判据在 stores/quiz.ts 的
- * grantPetRiceOnce（拿 grant 回话里的新快照跟发之前的余额比）——
- * 日上限、满仓、通道不在那几笔，ping 根本不会发出来，这里也就不会闪。
- */
-const ricePopKey = ref(0)
-const ricePopOn = ref(false)
-let ricePopTimer: number | null = null
-/** 回执在屏幕上停多久（毫秒）。够看清 +1，又不至于压着下一题的作答区 */
-const RICE_POP_MS = 1100
 
 const s = computed(() => quiz.session)
 const finished = computed(() => s.value?.finishedAt != null)
@@ -101,51 +69,8 @@ const elapsedText = computed(() => {
 
 const verdict = computed(() => QUIZ.resultOf(total.value === 0 ? 0 : quiz.correctCount / total.value, total.value))
 
-/**
- * 挑战里**这一题答错了** —— 也就是「答错即停」落刀的那一刻（2026-10-10 改版）。
- *
- * 【判据为什么就是 `isCurrentCorrect === false`】它是 `checked && !verdict`：
- * 选择/填空提交即定；真跑题型交过之后还能改再交 —— 哪种都算数。
- * 只对 challenge 生效：别的模式答错了当然还能接着做/接着改。
- *
- * 【真跑题型拿它当锁】挑战里答错之后编辑器与「运行/提交」全锁（`locked` 通道）——
- * 不锁的话，重交一次翻成对的，等于「答错没停」。文案走 `lockedHint` 挑挑战专用的
- * 那句（默认那句说的是「已经答对啦」，在这里是假话）。
- */
-const challengeStopped = computed(() => isChallenge.value && quiz.isCurrentCorrect === false)
-
-/** QuizCodeRun 的两个锁合一：答对封口（原有）× 挑战答错即停（新增） */
-const codeRunLocked = computed(() => quiz.isCurrentCorrect === true || challengeStopped.value)
-const codeRunLockedHint = computed(() =>
-  challengeStopped.value ? CHALLENGE.STOPPED_HINT : undefined
-)
-
-/**
- * 挑战结算页的积分行数据。`null` = 不显示（不是挑战、或旧批次没记过积分）。
- *
- * 旧批次（2026-10-10 改版前收工的）`score` 里没有 `points` —— 按「没有就不显示」
- * 处理，不能拿 0 顶替（「0 分」和「当时还没有积分制」是两件事）。
- */
-const challengePoints = computed(() => {
-  if (!isChallenge.value) return null
-  const sc = challenge.scoreToday
-  if (!sc || sc.points === undefined || sc.pointsMax === undefined) return null
-  return { points: sc.points, max: sc.pointsMax }
-})
-
-/**
- * 「答错即停」提前收工的那一局 —— 结算页要说一句为什么只做了这几道。
- *
- * 判据收敛到 store 的 `challenge.stoppedEarly`（答对数 < 结算总题数）。
- * 【为什么旧判据必须换】v2 这里写的是「整批题数 > 结算总题数」；v3 收工记账
- * 把 questions 与 answers 成对重写为做过的前缀之后，两者**永远相等**，
- * 旧判据恒假 —— 结算页从此不再解释「为什么只做了这几道」，且不报错。
- * 判据搬去 store 是因为挑战页结算卡（ChallengeView）也要用同一句话，
- * 两处各写一套迟早漂移（v3 发现时就是两处都写过、两处都过期了）。
- */
-const challengeStoppedEarly = computed(
-  () => isChallenge.value && finished.value && challenge.stoppedEarly
-)
+/** QuizCodeRun 的锁：答对即封口 */
+const codeRunLocked = computed(() => quiz.isCurrentCorrect === true)
 
 /**
  * 错题本毕业行（V1-26）：本局有几道错题答对后**真写盘**毕业了。
@@ -280,23 +205,10 @@ watch(
   { immediate: true }
 )
 
-/**
- * 「这一碗大白饭真进盒了」→ 闪回执（V2-22）。
- *
- * 【为什么还要在组件里再挡一道 finishedAt】ping 的来源在 store，它不知道
- * 结果页开没开。收尾那几笔（比如复习发图的一笔）回话稍慢时，结果页已经
- * 盖上来 —— 那时候再飘一枚「+1」会被读成"答对这道题又加了一碗"，
- * 而它其实是另一笔账。宁可漏闪，不许点错名（与 grantPetRiceOnce 的
- * 「真涨了才 ping」同一条口径）。
- */
-// ricePop watch removed
-
 onBeforeUnmount(() => {
   // 键盘监听同款兜底（V2-37）：卸载时可能没走过 watch 的关闭分支
   window.removeEventListener('keydown', onQuizKey)
   if (timer) clearInterval(timer)
-  // 回执的收场定时器（V2-22）：组件没了就不必再收场
-  if (ricePopTimer !== null) window.clearTimeout(ricePopTimer)
 })
 
 /**
@@ -432,16 +344,6 @@ function goWrongbook(): void {
   void router.push({ path: '/practice', query: { tab: 'wrongbook' } })
 }
 
-/**
- * 结果页的「去排行榜」（V1-25，主人裁定「必须改一键跳转之类的指示」）。
- * 挑战分数在 finish 那一刻已同步落账（challenge store 的 finish watcher，
- * flush:'sync'），此刻排行榜读到的就是刚记完的那一份。
- */
-function goLeaderboard(): void {
-  quiz.close()
-  void router.push('/leaderboard')
-}
-
 function confirmExit() {
   quiz.close()
   exitConfirmOpen.value = false
@@ -461,25 +363,13 @@ function confirmExit() {
           aria-modal="true"
           :aria-label="QUIZ.DIALOG_LABEL"
         >
-          <!-- 答对回执（V2-22）：饭盒真涨了一碗才闪（判据在 stores/quiz.ts）。
-               :key 逐次换新 → 连对时每枚都从头播；aria-hidden 因为它只是
-               把刚落下的账念一声，读屏用户从总览页的余额读同一件事。 -->
-
           <!-- 顶栏：进度 + 计时 + 退出 -->
           <div class="quiz-head">
-            <!--
-              挑战的进度行与别的模式不同：写「第 n 题 · 已连对 x 题」而不是
-              「第 n / 总数」。v3 起一次抽整个已学题库（几千道），
-              写「第 3 / 4189 题」比 v2 的「第 3 / 20 题」更没意义 ——
-              答错即停之后做不满是常态，总数字只会让人以为还剩几千道要做。
-            -->
             <span class="quiz-count">
               {{
                 finished
                   ? QUIZ.FINISHED
-                  : isChallenge
-                    ? CHALLENGE.progressRun(s.index + 1, quiz.correctCount)
-                    : QUIZ.progress(s.index, total)
+                  : QUIZ.progress(s.index, total)
               }}
             </span>
             <span v-if="!finished" class="quiz-timer">⏱ {{ elapsedText }}</span>
@@ -493,10 +383,7 @@ function confirmExit() {
               ✕
             </button>
           </div>
-          <!-- 挑战**不给进度条**（v3 起）：它的分母是整池几千道，而答错即停让现实局
-               通常连对不足 20 道 —— 条形整局读 0%，是个常量死读数。进度看顶栏那行
-               「第 n 题 · 已连对 x 题」（progressRun），那才是这一局的真实记分方式。 -->
-          <MiProgressBar v-if="!isChallenge" :percent="finished ? 100 : percent" :height="5" />
+          <MiProgressBar :percent="finished ? 100 : percent" :height="5" />
 
           <!-- 结果页 -->
           <div v-if="finished" class="quiz-body quiz-result">
@@ -505,15 +392,6 @@ function confirmExit() {
               <svg v-else width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             </div>
             <div class="result-score">{{ QUIZ.score(quiz.correctCount, total) }}</div>
-            <!-- 挑战专属：积分行（2026-10-10 加权计分改版；旧批次没有积分就不显示） -->
-            <div v-if="challengePoints" class="result-points">
-              {{ CHALLENGE.points(challengePoints.points, challengePoints.max) }}
-            </div>
-            <!-- 积分行下面接一句去向（V1-25）：攒分的地方（这里）和看分的地方
-                 （排行榜）此前互不指路，点按钮之前先说清分数落到了哪 -->
-            <div v-if="challengePoints" class="result-board">
-              {{ CHALLENGE.POINTS_TO_BOARD }}
-            </div>
             <!-- 错题本毕业行（V1-26）：只在 wrong 模式真毕业过才出现 -->
             <div v-if="graduatedCount > 0" class="result-graduated">
               {{ QUIZ.graduated(graduatedCount) }}
@@ -527,24 +405,14 @@ function confirmExit() {
               {{ QUIZ.AUTO_LEARNED }}
             </div>
             <div class="result-text">{{ verdict.text }}</div>
-            <!-- 挑战专属：答错即停提前收工的一句话（只做 2 道就结算，得说清为什么） -->
-            <div v-if="challengeStoppedEarly" class="result-stopped">
-              {{ CHALLENGE.STOPPED_RESULT }}
-            </div>
             <div class="result-actions">
-              <!-- 挑战与复习**不给「再来一遍」**（理由见上面 noRestart 的注释）：
-                   挑战是「去看看奖励」（落到挑战页结算区），复习是「收工」
-                   （关掉遮罩就回到复习页，想接着练在那儿点「开始复习」）。
-                   两颗去处按钮（V1-22 去错题本 / V1-25 去排行榜）都是 ghost：
-                   它们是"顺路看看"，不是这一拍的主动作（主动作在右侧）。 -->
-              <MiButton v-if="challengePoints" variant="ghost" @click="goLeaderboard">
-                {{ CHALLENGE.GO_LEADERBOARD }}
-              </MiButton>
+              <!-- 复习**不给「再来一遍」**（理由见上面 noRestart 的注释）。
+                   「去错题本」是 ghost：顺路看看，不是这一拍的主动作（主动作在右侧）。 -->
               <MiButton v-if="showWrongReceipt" variant="ghost" @click="goWrongbook">
                 {{ QUIZ.GO_WRONGBOOK }}
               </MiButton>
               <MiButton v-if="noRestart" variant="primary" @click="quiz.close()">
-                {{ isChallenge ? CHALLENGE.SEE_REWARD : QUIZ.DONE }}
+                {{ QUIZ.DONE }}
               </MiButton>
               <template v-else>
                 <MiButton variant="secondary" @click="restart">{{ QUIZ.RESTART }}</MiButton>
@@ -633,7 +501,6 @@ function confirmExit() {
               :wrong="quiz.isCurrentCorrect === false"
               :auto-reveal="quiz.shouldAutoRevealReference"
               :locked="codeRunLocked"
-              :locked-hint="codeRunLockedHint"
               @update="quiz.answerCurrent"
               @run="quiz.recordRun"
               @submit="quiz.submitRun()"
@@ -773,51 +640,12 @@ function confirmExit() {
   border-radius: var(--mi-radius-lg);
   box-shadow: 0 16px 48px color-mix(in srgb, var(--mi-overlay) 30%, transparent);
   overflow: hidden;
-  /* 答对回执（V2-22）绝对定位的包含块 —— 没有它 .rice-pop 会以视口定位，
-     fixed 遮罩下看着"也对"，但退出动画/缩放层里会漂走 */
   position: relative;
 }
 /* 面板的 tabindex="-1" 只为接住焦点并当 Tab 陷阱的边界（V2-37），
    不是可见控件：整块面板描焦点环既吵又随主题串味，压掉。 */
 .quiz-panel:focus {
   outline: none;
-}
-/*
- * 答对回执「🍚 大白饭 +1」（V2-22）。
- *
- * 摆位在顶栏下缘右侧：那是眼睛刚点完「提交」后自然回落的位置，
- * 又不会盖住题干与选项。底色用 --mi-warn + --mi-on-fill 这对已验过
- * 对比度的组合（同 SearchPanel 的标记底色），暗亮两套主题都过 4.5。
- *
- * 【动效与 prefers-reduced-motion】结束帧必须"看得见"（opacity: 1）：
- * motion.css 的全局降级只把时长压成 1ms、保留结束帧 —— 动画若收在
- * opacity: 0，降级用户看到的是一枚从未出现过的回执。fill: both 保证
- * 起手帧（透明）在延迟阶段也生效，否则首帧会先闪一下全亮。
- */
-.rice-pop {
-  position: absolute;
-  top: 47px;
-  right: 20px;
-  z-index: 1;
-  padding: 3px var(--mi-sp-3);
-  border-radius: 999px;
-  background: var(--mi-warn);
-  color: var(--mi-on-fill);
-  font-size: var(--mi-fs-caption);
-  font-weight: 500;
-  white-space: nowrap;
-  pointer-events: none;
-  animation: rice-pop-in 0.28s ease-out both;
-}
-@keyframes rice-pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 .quiz-head {
   display: flex;
@@ -940,32 +768,12 @@ function confirmExit() {
   font-weight: 500;
   margin: var(--mi-sp-3) 0 var(--mi-sp-2);
 }
-/* 挑战积分行：和「答对 x / y 题」同排出现，用蓝墨那支（对比度审计过的 token） */
-.result-points {
-  font-family: var(--mi-font-title);
-  font-size: var(--mi-fs-body);
-  font-weight: 500;
-  color: var(--mi-blue-ink);
-  margin-bottom: var(--mi-sp-2);
-}
-/* 答错即停的说明行：收在正文行下方、按钮上方，语气是解释不是警告 */
-.result-stopped {
-  font-size: var(--mi-fs-label);
-  color: var(--mi-text-2);
-  margin: -12px 0 var(--mi-sp-6);
-}
-/* 错题本毕业行（V1-26）：蓝墨那支（与 result-points 同 token，对比度审计过） */
+/* 错题本毕业行（V1-26）：蓝墨那支（对比度审计过） */
 .result-graduated {
   font-size: var(--mi-fs-label);
   font-weight: 500;
   color: var(--mi-blue-ink);
   margin-bottom: var(--mi-sp-2);
-}
-/* 积分行的去向说明（V1-25）：比积分行弱一档 —— 它是注解，不是又一笔账 */
-.result-board {
-  font-size: var(--mi-fs-label);
-  color: var(--mi-text-2);
-  margin: -2px 0 var(--mi-sp-2);
 }
 /* 错题回执行（V1-22）：与毕业行同族（蓝墨 13px 600，同为"账目行"） */
 .result-wrongs {

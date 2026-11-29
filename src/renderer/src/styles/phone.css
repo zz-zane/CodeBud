@@ -436,8 +436,7 @@
   :root:root #app .hero-text { min-width: 0; }
   :root:root #app .hero-continue { max-width: 100%; white-space: normal; height: auto; min-height: 40px; }
   :root:root #app canvas,
-  :root:root #app .echarts,
-  :root:root #app .chart-box { max-width: 100%; }
+  :root:root #app .echarts { max-width: 100%; }
   :root:root #app table { max-width: 100%; }
 }
 

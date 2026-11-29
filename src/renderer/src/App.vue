@@ -33,6 +33,7 @@ import { installPhoneFocus } from './lib/phone-focus'
 import { installOverlayRouterGuard, usePhoneBackClose } from './lib/phone-back-close'
 import { directionOf, isDetailRoute, parentRouteOf, slideKind, type SlideDir } from './lib/phone-nav'
 import { createScrollMemory } from './lib/scroll-memory'
+import { reloadSyncDoc } from './lib/sync-reload'
 
 const content = useContentStore()
 const settings = useSettingsStore()
@@ -336,7 +337,10 @@ onMounted(() => {
   refreshStudy()
   if (!quizStore.wrongbookLoaded) void quizStore.loadWrongbook()
   if (!practice.loaded) void practice.load()
+  // 手机与电脑即时同步：另一端改了哪份学习数据，这里就重读哪份
+  disposeDataSync = window.miai.onDataChanged(reloadSyncDoc)
 })
+let disposeDataSync: (() => void) | null = null
 
 const studyStore = useStudyStore()
 const progress = useProgressStore()
@@ -405,6 +409,7 @@ watch(
 
 onBeforeUnmount(() => {
   phoneMq?.removeEventListener('change', onPhoneMq)
+  disposeDataSync?.()
   disposeKb?.()
   disposeFocus?.()
   disposeGuard()

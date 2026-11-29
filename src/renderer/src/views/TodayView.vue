@@ -209,8 +209,8 @@ function ask(): void {
     <!-- 页头 -->
     <header class="t-head">
       <div class="t-head-left">
-        <div class="t-date">{{ dateLine }}</div>
         <h1 v-if="!isPhone" class="t-title pg-title">{{ TODAY.TITLE }}</h1>
+        <div class="t-date">{{ dateLine }}</div>
         <div v-if="isPhone && streak > 0" class="t-streak-n">
           <MiIcon name="flame" :size="16" />{{ TODAY.STREAK_LEAD }} <b>{{ streak }}</b> {{ TODAY.STREAK_UNIT }}
         </div>
@@ -233,8 +233,8 @@ function ask(): void {
     <!-- 继续学习卡 -->
     <section v-if="progress.loaded && lesson && !allLearned" class="t-card t-cont">
       <div class="t-cont-body">
-        <div class="t-cap">{{ TODAY.continueCaption(moduleLabel, lessonNo, moduleLessons.length) }}</div>
         <div class="t-cont-title">{{ lesson.title }}</div>
+        <div class="t-cap">{{ TODAY.continueCaption(moduleLabel, lessonNo, moduleLessons.length) }}</div>
         <div class="t-bar" role="progressbar" :aria-label="TODAY.progressLabel(moduleLabel)" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="modulePercent">
           <i :style="{ width: modulePercent + '%' }" />
         </div>
@@ -348,7 +348,7 @@ function ask(): void {
 /* 页头 */
 .t-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--mi-sp-3); }
 .t-date { font-size: var(--mi-fs-caption); line-height: var(--mi-lh-caption); color: var(--mi-text-3); }
-#app .claude-app-container main.content .t-title { margin: 2px 0 0; }
+#app .claude-app-container main.content .t-title { margin: 0 0 2px; }
 .t-streak { display: flex; align-items: center; gap: var(--mi-sp-3); }
 /* 连续天数：小胶囊，火苗上色 */
 .t-streak-n { display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 8px; border-radius: 999px; background: var(--mi-warn-fill); font-size: var(--mi-fs-label); color: var(--mi-text-2); }
@@ -370,13 +370,14 @@ function ask(): void {
 /* 卡片 */
 .t-card { box-sizing: border-box; background: var(--mi-card); border: 1px solid var(--mi-border); border-radius: var(--mi-radius-box); }
 .t-cap { font-size: var(--mi-fs-caption); line-height: var(--mi-lh-caption); color: var(--mi-text-3); }
+.t-cont-body .t-cap { margin-bottom: var(--mi-sp-3); }
 .t-bar { position: relative; height: 4px; border-radius: 2px; background: var(--mi-blue); }
 .t-bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--mi-blue-deep); }
 
 /* 继续学习卡 */
 .t-cont { display: flex; align-items: center; gap: 20px; padding: 20px; }
 .t-cont-body { flex: 1; min-width: 0; }
-.t-cont-title { margin: 2px 0 var(--mi-sp-3); font-size: var(--mi-fs-section); font-weight: 500; line-height: var(--mi-lh-caption); color: var(--mi-text); }
+.t-cont-title { margin: 0 0 2px; font-size: var(--mi-fs-section); font-weight: 500; line-height: var(--mi-lh-caption); color: var(--mi-text); }
 .t-cont-title-plain { margin: 0; }
 .t-bar-meta { display: flex; justify-content: space-between; margin-top: 6px; font-size: var(--mi-fs-caption); color: var(--mi-text-3); font-variant-numeric: tabular-nums; }
 .t-cont :deep(.mi-btn) { border-radius: var(--mi-radius-ctl); gap: 6px; }

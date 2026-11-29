@@ -12,61 +12,13 @@
  * 它取决于真正发出去的那串字。拼装是纯函数，就能把「发出去的到底是什么」
  * 钉在测试里、也能原样打印出来给人过目。发出去之前能看见，才谈得上调。
  */
-import type { AiTopicInput, GlossaryTerm, LangOfCode } from './types'
-import { AI_PROMPT, langName } from './copy'
+import type { AiTopicInput, GlossaryTerm } from './types'
+import { AI_PROMPT } from './copy'
 
 /** 一次请求的两段提示词。字段名对齐 OpenAI / DeepSeek 的 messages 角色 */
 export interface PromptPair {
   system: string
   user: string
-}
-
-/**
- * 报错文本最多留几行 —— **20 行，docs/04 的硬规定**。
- * 注意这个数指的是**报错原文**的上限，中间那行省略标记不算在内。
- */
-export const ERROR_MAX_LINES = 20
-
-/** 20 行里，开头留 12 行 */
-const ERROR_HEAD_LINES = 12
-
-/** 讲报错时，代码最多留几行（防止有人贴一大坨进来把额度烧光） */
-export const CODE_MAX_LINES = 80
-
-// ---------------------------------------------------------------- 截断
-
-/**
- * 按行截断，**两头留、中间省略**。
- *
- * 为什么不直接砍尾巴：这两类报错的要害在相反的两头 ——
- *   - 编译错（gcc / g++ / javac）：要害在**开头**，`file.c:3:5: error: ...`；
- *   - 运行错（Python）：要害在**结尾**，最后一个 `NameError: name 'x' is not defined`。
- * 只留头会丢掉 Python 的错因，只留尾会丢掉 C 的出错位置。
- *
- * 行数没超就**原样返回**（行内缩进一个字都不动），不做任何「顺手美化」——
- * 截断函数只干截断，多干一件事就多一个让人意外的地方。
- * 唯一的例外是全空白：那等于「没有报错」，返回空串。
- * 不特判的话 `'   \n\n  '` 会返回 `'   '`，提示词里凭空多出一段空白，
- * 而 `\s+$` 只吃尾部、吃不到第一行前面那几个空格。
- */
-export function truncateLines(raw: string, maxLines: number, headLines: number): string {
-  const lines = raw.replace(/\r\n?/g, '\n').replace(/\s+$/, '').split('\n')
-  if (lines.length <= maxLines) {
-    const body = lines.join('\n')
-    return body.trim() === '' ? '' : body
-  }
-  const tailLines = Math.max(0, maxLines - headLines)
-  const dropped = lines.length - headLines - tailLines
-  return [
-    ...lines.slice(0, headLines),
-    AI_PROMPT.ELISION(dropped),
-    ...(tailLines > 0 ? lines.slice(lines.length - tailLines) : [])
-  ].join('\n')
-}
-
-/** 报错文本的截断（20 行） */
-export function truncateError(raw: string): string {
-  return truncateLines(raw, ERROR_MAX_LINES, ERROR_HEAD_LINES)
 }
 
 // ---------------------------------------------------------------- 术语表
@@ -220,39 +172,5 @@ export function buildQuestionsPrompt(input: QuestionsPromptInput): PromptPair {
   return { system, user }
 }
 
-// ---------------------------------------------------------------- 讲报错
 
-export interface ExplainPromptInput {
-  lang: LangOfCode
-  code: string
-  /** 原始报错文本。截断在这里做，调用方不用管 */
-  error: string
-  terms: GlossaryTerm[]
-}
 
-/** 讲报错提示词。代码和报错都过一遍截断，避免用户贴一大坨进来把额度烧光 */
-export function buildExplainPrompt(input: ExplainPromptInput): PromptPair {
-  const system = [
-    AI_PROMPT.EXPLAIN_PERSONA,
-    AI_PROMPT.VOICE,
-    glossaryBlock(input.terms),
-    AI_PROMPT.EXPLAIN_TASK_TITLE,
-    AI_PROMPT.EXPLAIN_TASK,
-    AI_PROMPT.EXPLAIN_SHAPE
-  ].join('\n\n')
-
-  const user = [
-    AI_PROMPT.EXPLAIN_USER_TITLE(langName(input.lang)),
-    fence(truncateLines(input.code, CODE_MAX_LINES, 40)),
-    AI_PROMPT.EXPLAIN_ERROR_TITLE,
-    fence(truncateError(input.error)),
-    AI_PROMPT.EXPLAIN_ASK
-  ].join('\n\n')
-
-  return { system, user }
-}
-
-/** 用三引号围栏包一段原文。围栏本身是 ASCII，不含中文 */
-function fence(body: string): string {
-  return '```\n' + body + '\n```'
-}

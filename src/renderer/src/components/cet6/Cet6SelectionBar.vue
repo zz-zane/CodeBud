@@ -224,10 +224,11 @@ function onKeyDown(e: KeyboardEvent): void {
   if (e.key === 'Escape' && shown.value) hide()
 }
 
-const spot = (): { text: string; context: string; source: { examId: string; sectionType: string } } => ({
+const spot = (): { text: string; context: string; source: { examId: string; sectionType: string; level: CetLevel } } => ({
   text: selText.value,
   context: context.value,
-  source: { examId: props.examId, sectionType: props.sectionType }
+  // 记下等级：四六级卷号格式相同，生词本「查看原题」要靠它跳对卷
+  source: { examId: props.examId, sectionType: props.sectionType, level: props.level ?? 'cet6' }
 })
 
 async function addToVocab(): Promise<void> {

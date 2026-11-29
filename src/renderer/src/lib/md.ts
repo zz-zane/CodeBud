@@ -87,9 +87,6 @@ const slotClass = (kind: SlotKind): string => `${kind}-slot`
 
 export const COMPARE_SLOT_CLASS = slotClass('compare')
 export const DEMO_SLOT_CLASS = slotClass('demo')
-export const FLASH_CARDS_SLOT_CLASS = slotClass('flash-cards')
-export const PRETEST_SLOT_CLASS = slotClass('pretest')
-export const ANIM_SLOT_CLASS = slotClass('anim')
 
 /**
  * 这是「正文里的占位元素长什么样」的唯一凭据。
@@ -235,17 +232,6 @@ function isFlashCardsFence(info: string): boolean {
   return (info || '').trim().split(/\s+/)[0] === 'flash-cards'
 }
 
-export function collectFlashCards(body: string): FlashCardsBlock[] {
-  const out: FlashCardsBlock[] = []
-  for (const t of md.parse(body, {})) {
-    if (t.type === 'fence' && isFlashCardsFence(t.info)) {
-      const p = parseFlashCards(t.content)
-      if (p) out.push(p)
-    }
-  }
-  return out
-}
-
 export interface AnimBlock {
   id: string
 }
@@ -262,30 +248,8 @@ function isAnimFence(info: string): boolean {
   return (info || '').trim() === 'anim'
 }
 
-export function collectAnim(body: string): AnimBlock[] {
-  const out: AnimBlock[] = []
-  for (const t of md.parse(body, {})) {
-    if (t.type === 'fence' && isAnimFence(t.info)) {
-      const p = parseAnim(t.content)
-      if (p) out.push(p)
-    }
-  }
-  return out
-}
-
 function isPretestFence(info: string): boolean {
   return (info || '').trim().split(/\s+/)[0] === 'pretest'
-}
-
-export function collectPretest(body: string): PretestBlock[] {
-  const out: PretestBlock[] = []
-  for (const t of md.parse(body, {})) {
-    if (t.type === 'fence' && isPretestFence(t.info)) {
-      const p = parsePretest(t.content)
-      if (p) out.push(p)
-    }
-  }
-  return out
 }
 
 // ---------------------------------------------------------------- 可运行代码块提取

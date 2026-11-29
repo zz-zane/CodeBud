@@ -6,12 +6,10 @@ import { IPC } from '../../shared/ipc-channels'
 import { envMissingResult } from '../../shared/env-cache'
 import type { EnvReport } from '../../shared/types'
 import { RUNNER, EXPORT_MARKDOWN_PICK } from '../../shared/copy'
-import { codeFingerprint } from '../../shared/code-hash'
 import { refreshLangs, nativeEnv } from '../env/detect'
 import { enqueueRun, killAllLiveChildren, MAX_CODE_BYTES, MAX_STDIN_BYTES } from '../runner/runner'
 import { enqueueNativeRun, nativeGateReason } from '../runner/native'
 import { exportCodeToFile, openInNativeIde } from '../runner/native-ide'
-import { createNativeWatcher, type NativeWatcher } from '../runner/native-watch'
 import { detectIdes } from '../runner/detect-ide'
 import type { ExportCodeResult, IdeDetectResult, IdeOpenResult, LangOfCode, MarkdownExportFile, MarkdownExportResult, RunRequest } from '../../shared/types'
 import { LANG_OF_CODE } from '../../shared/types'
@@ -46,58 +44,12 @@ function parseCodePayload(input: unknown): { lang: LangOfCode; code: string; own
   return { lang, code, own: rawOwn === true }
 }
 
-// register 时建；dispose() 没有 ctx 参数，靠它收摊
-let nativeWatcherRef: NativeWatcher | null = null
-
 export const runnerFeature: MainFeature = {
   name: 'runner',
   register(ctx) {
     const { readConfig, commitEnvReport } = ctx
-    let activeRun: AbortController | null = null
-
-    /**
-     * 原生编译路径的运行观察器（native-watch）：用户把练习场代码「本地 IDE 打开」
-     * 或「导出」后，盯着同目录产物（.exe/.class）mtime 越过源文件那一刻 ——
-     * 编译成功 = 用户自己写的代码跑起来了 = 大白饭 +1（经济闭环的第三条奖励来源，
-     * 另两条是渲染层的内置运行与原生查看器）。接线口在 runnerOpenIde /
-     * runnerExportCode 两个 handler 里（trackNativeCompile）。
-     */
-    const nativeWatcher = createNativeWatcher({
-      onCompiled: (ev) => {
-      }
-    })
-    nativeWatcherRef = nativeWatcher
-
-    /**
-     * 「本地 IDE 打开 / 导出」成功后的编译观察挂表（2026-10-06，原生路径的运行奖）。
-     *
-     * 【为什么只认 own】own 是渲染层发起这一次导出时的种子比对 ——
-     * 「编辑器里这段不是官方示例代码」。示例代码导出/打开不挂表，于是「跑官方示例不奖励」这条
-     * 规则在原生路径上也有机械保障（内置编辑器那条路同样只带 own 上报）。
-     *
-     * 【为什么指纹在这里算一次随表带入】用户接着会在 IDE 里改代码再编译（这正是
-     * 「导出到本地」的用法）；确认那一刻重算指纹，奖励会记到一段我们**从没交出去**
-     * 的代码头上（native-watch.ts 的契约注释写过这条）。指纹的身份是「交出去的那份」。
-     *
-     * python 不收（没有编译产物可观察）—— 由 native-watch 自己按语言划界，
-     * 这里不做第二份判断。
-     */
-    function trackNativeCompile(
-      result: IdeOpenResult | ExportCodeResult,
-      lang: LangOfCode,
-      code: string,
-      own: boolean
-    ): void {
-      if (!result.ok || !own) return
-      // ok 分支的 path 在两条返回类型里都是必填 string；再挡一手空串（防御性）
-      if (result.path === '') return
-      nativeWatcher.track({
-        sourceFile: result.path,
-        fingerprint: codeFingerprint(code),
-        lang,
-        startedAt: Date.now()
-      })
-    }
+    /** 所有排队中 / 运行中的任务：停止要停掉全部，不能只停最后一个请求 */
+    const activeRuns = new Set<AbortController>()
 
     // ---- 代码运行（M5-02）：入参校验 → 环境报告（缓存保鲜）→ 单任务队列
     //
@@ -107,7 +59,7 @@ export const runnerFeature: MainFeature = {
     // 静默换回去的后果是用户以为自己跑的是自己装的编译器，其实不是。
     handle(IPC.runnerRun, async (_e, req: RunRequest) => {
       const controller = new AbortController()
-      activeRun = controller
+      activeRuns.add(controller)
       const canceled = () => ({
         ok: false as const, phase: 'compile' as const, stdout: '', stderr: '', exitCode: null,
         timedOut: false, truncated: false, canceled: true, message: RUNNER.CANCELED, durationMs: 0
@@ -123,6 +75,7 @@ export const runnerFeature: MainFeature = {
       ) {
         throw new Error('invalid run payload')
       }
+      if (req.timeoutSec != null && !Number.isFinite(req.timeoutSec)) throw new Error('invalid run payload')
       if (req.native !== undefined && typeof req.native !== 'boolean') {
         throw new Error('invalid run payload')
       }
@@ -204,13 +157,13 @@ export const runnerFeature: MainFeature = {
         if (controller.signal.aborted) return canceled()
         throw error
       } finally {
-        if (activeRun === controller) activeRun = null
+        activeRuns.delete(controller)
       }
     })
 
     handle(IPC.runnerCancel, () => {
-      if (!activeRun) return false
-      activeRun.abort()
+      if (activeRuns.size === 0) return false
+      for (const run of activeRuns) run.abort()
       return true
     })
 
@@ -309,20 +262,16 @@ export const runnerFeature: MainFeature = {
     )
 
     handle(IPC.runnerOpenIde, async (_e, input: unknown): Promise<IdeOpenResult> => {
-      const { lang, code, own } = parseCodePayload(input)
+      const { lang, code } = parseCodePayload(input)
       // deps 只给 readConfig：exe 的来源必须是那个带迁移的唯一读口（不是配置快照）
-      const result = await openInNativeIde(lang, code, { readConfig })
-      trackNativeCompile(result, lang, code, own)
-      return result
+      return openInNativeIde(lang, code, { readConfig: () => readConfig(false) })
     })
 
     handle(IPC.runnerExportCode, (_e, input: unknown): ExportCodeResult => {
-      const { lang, code, own } = parseCodePayload(input)
+      const { lang, code } = parseCodePayload(input)
       // deps 只给 readConfig：导出编码跟随该语言配好的 IDE（v9 起），
       // 来源同样必须是那个带迁移的唯一读口（不是配置快照）。
-      const result = exportCodeToFile(lang, code, { readConfig })
-      trackNativeCompile(result, lang, code, own)
-      return result
+      return exportCodeToFile(lang, code, { readConfig: () => readConfig(false) })
     })
 
     // 自动探测本机装了哪些 IDE（设置页 / 练习场「🔍 自动检测」）。
@@ -338,7 +287,5 @@ export const runnerFeature: MainFeature = {
   // 死循环程序直接点 X 时定时器随进程消亡 —— 不收割就是孤儿进程继续烧 CPU
   dispose() {
     killAllLiveChildren()
-    // 原生编译观察器收摊（清表 + 停轮询）
-    nativeWatcherRef?.stop()
   }
 }

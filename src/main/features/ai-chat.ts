@@ -3,6 +3,7 @@ import * as path from 'path'
 import { handle } from '../ipc'
 import { IPC } from '../../shared/ipc-channels'
 import { STUDY_TEXT } from '../../shared/study-copy'
+import { isRemoteEvent } from '../../shared/remote-channels'
 import { ensureMainSession, STUDY_MAIN_SESSION_ID, studyContext } from '../../shared/study-companion'
 import { recordStudyUsage } from '../study/usage'
 import { applyStudyActions, STUDY_ACTION_INSTRUCTIONS } from '../study/actions'
@@ -24,7 +25,7 @@ export const aiChatFeature: MainFeature = {
     const { readConfig, storageDir, studyMathPath } = ctx
     const { store: studyStore, connections: studyConnections, harness: nativeHarness, lessonIds: studyLessonIds, generateLearningPlan } = ctx.study
 
-    const aiSessionsStore = createJsonStore<AiChatSession[]>(storageDir, 'ai-sessions.json')
+    const aiSessionsStore = createJsonStore<AiChatSession[]>(storageDir, 'ai-sessions.json', { validate: Array.isArray })
     function writeChatSessions(sessions: AiChatSession[]): void {
       aiSessionsStore.write(sessions)
       ctx.notifyChatSessionsChanged()
@@ -75,7 +76,9 @@ export const aiChatFeature: MainFeature = {
         if (!event.sender.isDestroyed()) event.sender.send(IPC.aiChatStream, { ...data, sessionId: payload.sessionId, turnId: payload.turnId })
       }
       try {
-        const cfg = readConfig()
+        // 密钥读不出时仍允许走 ACP 连接；内置 API 那条路会因 Key 为空给出「未配置」提示
+        let cfg: ReturnType<typeof readConfig>
+        try { cfg = readConfig() } catch { cfg = readConfig(false) }
         const learningState = studyStore.read()
         const currentMastery = (state: ReturnType<typeof studyStore.read>) => {
           const lessonId = state.position?.lessonId
@@ -86,7 +89,7 @@ export const aiChatFeature: MainFeature = {
         const prompt = studyContext(learningState, payload.userMessage, currentMastery(learningState)) + STUDY_TEXT.SESSION_CONTEXT(payload.sessionId === STUDY_MAIN_SESSION_ID ? STUDY_TEXT.MAIN_HINT : STUDY_TEXT.TOPIC_HINT) + buildStudentUserPrompt(payload.userMessage, payload.contextTags, payload.references, payload.tutoringAction, showEffortForModel(cfg.ai.model || 'deepseek-chat') ? payload.reasoningEffort : undefined, payload.attachments)
         const completeTurn = async (text: string) => {
           const enriched = await runStudyAsyncActions({ text, sessionId: payload.sessionId,
-            calculate: input => runMathViaMcp(input, studyMathPath, storageDir),
+            calculate: input => isRemoteEvent(event) ? Promise.reject(new Error(STUDY_TEXT.MATH_REMOTE_DISABLED)) : runMathViaMcp(input, studyMathPath, storageDir),
             createPlan: input => generateLearningPlan(input, ac.signal)
           })
           if (ac.signal.aborted) return
@@ -170,7 +173,8 @@ export const aiChatFeature: MainFeature = {
         if (result.ok && !ac.signal.aborted) await completeTurn(result.data.text)
         else emit({ type: 'error', error: result.ok ? 'canceled' : result.reason })
       } catch {
-        emit({ type: 'error', error: AI_APP.ERR_PROCESS_ABORTED })
+        // 用户按了停止（ACP 路径会把中止重新抛到这里）：和内置 API 一样报 canceled，不报「进程中断」
+        emit({ type: 'error', error: ac.signal.aborted ? 'canceled' : AI_APP.ERR_PROCESS_ABORTED })
       } finally {
         if (activeChatControllers.get(payload.sessionId) === ac) activeChatControllers.delete(payload.sessionId)
       }

@@ -138,8 +138,6 @@
   font-family: var(--mi-code);
   font-size: var(--mi-fs-caption);
   color: var(--mi-text-3);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   padding: 0 4px;
 }
 .markdown-body .code-copy {
@@ -367,11 +365,6 @@
   border-radius: var(--mi-radius-sm);
   border-left: 4px solid var(--mi-blue-deep);
   background: var(--mi-blue-light);
-}
-.markdown-body .mi-admonition.mi-warn {
-  /* 原先是写死的 #f5b33d / #fff7e6 —— 夜间模式下会变成深色课文里一个亮黄块 */
-  border-left-color: var(--mi-warn-edge);
-  background: var(--mi-warn-fill);
 }
 .markdown-body .mi-admonition-title {
   font-weight: 500;

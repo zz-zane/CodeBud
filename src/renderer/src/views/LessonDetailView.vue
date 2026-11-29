@@ -270,6 +270,7 @@ function onBodyClick(e: MouseEvent) {
   }
   const link = target.closest('[data-lesson]')
   if (link) {
+    e.preventDefault() // 链接是 href="#"，不拦的话哈希路由会跟着跳回 /today
     const targetId = link.getAttribute('data-lesson') ?? ''
     if (targetId) openLesson(targetId)
   }
@@ -858,71 +859,11 @@ onBeforeUnmount(() => {
 .block-card {
   margin-top: 40px;
 }
-.required-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mi-sp-2);
-  max-width: 420px;
-  margin: var(--mi-sp-3) auto 0;
-}
-.required-item {
-  display: flex;
-  align-items: center;
-  gap: var(--mi-sp-3);
-  padding: var(--mi-sp-2) var(--mi-sp-4);
-  border: 1px solid var(--mi-border);
-  border-radius: var(--mi-radius-sm);
-  /* glass 令牌：恒等于 --mi-card（壁纸已移除，令牌为静态值） */
-  background: var(--mi-card-glass);
-  cursor: var(--mi-cursor, pointer);
-  /*
-   * 原先这里是 `transition: all .15s ease`。改成把属性一个个写出来 ——
-   * `all` 会连**你没打算动的东西**一起过渡（这个元素身上有 border-radius、
-   * padding、font-size），将来谁调一下 padding，它会莫名其妙地「滑」过去。
-   * 而且 `all` 和 auto-animate 的内联 transform 会抢同一个属性，埋雷。
-   */
-  transition:
-    background var(--mi-dur-fast) var(--mi-ease),
-    border-color var(--mi-dur-fast) var(--mi-ease),
-    transform var(--mi-dur-fast) var(--mi-ease),
-    box-shadow var(--mi-dur-fast) var(--mi-ease);
-}
 /*
  * button.required-item 重置（V2-41）：铺满 + 左对齐 + 字体/行高继承
  * （与 Sidebar button.lesson-item、RightPanel button.ref-item 同一份账）。
  * border 不动 —— 上面类里那条 1px 描边是它的卡片外观。
  */
-button.required-item {
-  width: 100%;
-  text-align: left;
-  color: inherit;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  margin: 0;
-}
-button.required-item:focus-visible {
-  outline: 2px solid var(--mi-blue-deep);
-  outline-offset: 2px;
-}
-.required-item:hover {
-  background: var(--mi-blue-light);
-  border-color: var(--mi-blue);
-  transform: translateX(2px);
-  box-shadow: var(--mi-shadow);
-}
-.required-icon {
-  flex-shrink: 0;
-  font-size: var(--mi-fs-label);
-}
-.required-title {
-  flex: 1;
-  font-size: var(--mi-fs-label);
-  color: var(--mi-text);
-}
-.required-arrow {
-  color: var(--mi-text-3);
-}
 .block-actions {
   display: flex;
   /* 备课中那个分支现在有两个按钮（去学写好的课 / 返回），没有缝它们会贴在一起。
@@ -934,11 +875,6 @@ button.required-item:focus-visible {
 }
 .lesson-head {
   margin-bottom: var(--mi-sp-6);
-}
-.lesson-badges {
-  display: flex;
-  gap: var(--mi-sp-2);
-  margin-bottom: var(--mi-sp-3);
 }
 /*
  * 标题用衬线、字重 500、22/28 —— 与页面标题同一套阅读尺度。
@@ -1108,19 +1044,10 @@ button.required-item:focus-visible {
   align-items: center;
   gap: var(--mi-sp-2);
 }
-.mastery-icon {
-  font-size: var(--mi-fs-read);
-}
 .mastery-title {
   font-size: var(--mi-fs-body);
   font-weight: 500;
   color: var(--mi-text);
-}
-.mastery-desc {
-  font-size: var(--mi-fs-label);
-  line-height: 1.6;
-  color: var(--mi-text-2);
-  margin: var(--mi-sp-2) 0 var(--mi-sp-3);
 }
 .mastery-checklist {
   display: flex;
@@ -1350,12 +1277,6 @@ button.required-item:focus-visible {
   line-height: 1.4;
   margin: 0;
 }
-.note-drawer-tip {
-  font-size: var(--mi-fs-caption);
-  line-height: 1.5;
-  color: var(--mi-text-3);
-  margin: 0;
-}
 .note-textarea {
   flex: 1;
   min-height: 120px;
@@ -1420,7 +1341,7 @@ button.required-item:focus-visible {
   font-size: var(--mi-fs-caption);
   color: var(--mi-blue-ink);
   cursor: pointer;
-  transition: all var(--mi-dur-fast) ease;
+  transition: background-color var(--mi-dur-fast) var(--mi-ease-out), border-color var(--mi-dur-fast) var(--mi-ease-out), color var(--mi-dur-fast) var(--mi-ease-out);
 }
 .prereq-recommend-chip:hover {
   background: var(--mi-blue);
@@ -1435,7 +1356,7 @@ button.required-item:focus-visible {
   border-radius: var(--mi-radius-sm);
   background: var(--mi-blue-light);
   border: 1px solid var(--mi-border);
-  transition: all var(--mi-dur-fast) ease;
+  transition: background-color var(--mi-dur-fast) var(--mi-ease-out), border-color var(--mi-dur-fast) var(--mi-ease-out), color var(--mi-dur-fast) var(--mi-ease-out);
 }
 .algo-official-link:hover {
   background: var(--mi-blue);

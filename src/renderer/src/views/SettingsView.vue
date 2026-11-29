@@ -1038,7 +1038,7 @@ onMounted(() => {
   color: var(--mi-text-2);
   font-size: var(--mi-fs-label);
   cursor: pointer;
-  transition: all var(--mi-dur) var(--mi-ease);
+  transition: background-color var(--mi-dur-fast) var(--mi-ease-out), border-color var(--mi-dur-fast) var(--mi-ease-out), color var(--mi-dur-fast) var(--mi-ease-out);
 }
 .preset-chip:hover {
   background: var(--mi-card);

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { blankReport, checkCachedEnv, envMissingResult, langsToRecheck, shouldCommitEnvReport } from '../env-cache'
+import { blankReport, envMissingResult, langsToRecheck, shouldCommitEnvReport } from '../env-cache'
 import { RUNNER } from '../copy'
 import { LANG_OF_CODE, type EnvReport, type LangEnv, type LangOfCode } from '../types'
 
@@ -76,23 +76,6 @@ describe('langsToRecheck：哪些结论必须当场复核', () => {
 
   it('只关心一门、而那门恰好已找到时，什么都不查', () => {
     expect(langsToRecheck(report({ c: true }), 'c')).toEqual([])
-  })
-})
-
-describe('checkCachedEnv 运行前预检判据', () => {
-  it('没有缓存或该语言从未检测过时返回 unknown（放行首次检测）', () => {
-    expect(checkCachedEnv(undefined, 'python')).toBe('unknown')
-    const partialReport = { python: { found: true } } as any
-    expect(checkCachedEnv(partialReport, 'java')).toBe('unknown')
-  })
-
-  it('缓存明确记录已找到时返回 ready', () => {
-    expect(checkCachedEnv(report({ java: true }), 'java')).toBe('ready')
-  })
-
-  it('缓存明确记录未找到时返回 missing（由主进程进行带上限的复核）', () => {
-    expect(checkCachedEnv(report({ python: true }), 'java')).toBe('missing')
-    expect(checkCachedEnv(blankReport(), 'c')).toBe('missing')
   })
 })
 

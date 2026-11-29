@@ -14,14 +14,10 @@
 
 import { describe, expect, it } from 'vitest'
 import {
-  buildExplainPrompt,
   buildQuestionsPrompt,
-  ERROR_MAX_LINES,
   MAX_STYLE_STEMS_PER_TOPIC,
   pickStyleStems,
-  renderGlossary,
-  truncateError,
-  truncateLines
+  renderGlossary
 } from '../ai-prompt'
 import type { GlossaryTerm } from '../types'
 
@@ -46,56 +42,6 @@ const TERMS: GlossaryTerm[] = [
     example: '' // 没例句的退路
   }
 ]
-
-// ---------------------------------------------------------------- 截断
-
-/** n 行，内容形如 L1 / L2 / …，方便数行 */
-const lines = (n: number): string => Array.from({ length: n }, (_, i) => `L${i + 1}`).join('\n')
-
-describe('truncateLines / truncateError：按行截断', () => {
-  it('没超上限就原样返回，一个字都不动', () => {
-    expect(truncateLines(lines(10), 20, 12)).toBe(lines(10))
-  })
-
-  it('**正好等于上限**也原样返回（边界不插省略号）', () => {
-    // 差一错误最容易出在这儿：写成 < 的话，20 行的报错会莫名其妙被截一次
-    expect(truncateLines(lines(20), 20, 12)).toBe(lines(20))
-    expect(truncateError(lines(ERROR_MAX_LINES))).toBe(lines(ERROR_MAX_LINES))
-  })
-
-  it('超一行就截：省略中间，两头都在，省略行数如实写', () => {
-    const got = truncateError(lines(21))
-    const out = got.split('\n')
-    // 头 12 行 + 省略标记 1 行 + 尾 8 行 = 21 行，但**报错原文**只剩 20 行
-    expect(out.slice(0, 12)).toEqual(Array.from({ length: 12 }, (_, i) => `L${i + 1}`))
-    expect(out.slice(-8)).toEqual(Array.from({ length: 8 }, (_, i) => `L${21 - 8 + i + 1}`))
-    expect(got).toContain('省略')
-    expect(got).toContain('1 行') // 中间砍掉的正好是 L13
-    expect(got).not.toContain('L13')
-  })
-
-  it('**两头各留一个真实案例的要害**', () => {
-    // 这条是核心：编译错的要害在开头，运行错的要害在结尾
-    const gccError = "main.c:3:5: error: expected ';' before '}' token"
-    const pyError = "NameError: name 'x' is not defined"
-    const raw = [gccError, ...Array.from({ length: 28 }, () => '    ^~~~'), pyError].join('\n')
-    const got = truncateError(raw)
-    expect(got).toContain(gccError) // 头留住了：知道是哪一行
-    expect(got).toContain(pyError) // 尾留住了：知道是什么错
-  })
-
-  it('CRLF 换行也当普通换行数（Windows 上拉出来的报错都是 \\r\\n）', () => {
-    const raw = Array.from({ length: 30 }, (_, i) => `L${i + 1}`).join('\r\n')
-    const got = truncateError(raw)
-    expect(got).not.toContain('\r')
-    expect(got.split('\n').length).toBe(ERROR_MAX_LINES + 1)
-  })
-
-  it('空 / 只有空白：返回空串，不返回一行空格', () => {
-    expect(truncateError('')).toBe('')
-    expect(truncateError('   \n\n  ')).toBe('')
-  })
-})
 
 // ---------------------------------------------------------------- 术语表渲染
 
@@ -275,53 +221,5 @@ describe('pickStyleStems：抽样规则', () => {
 
   it('题干少于上限时有几道给几道（去掉空项与重复项）', () => {
     expect(pickStyleStems(['a', ' ', 'b', 'b'], 'seed', 5)).toEqual(['a', 'b'])
-  })
-})
-
-// ---------------------------------------------------------------- 讲报错提示词
-
-const explainPrompt = (error: string, code = 'print(x)', lang: 'python' | 'c' = 'python') =>
-  buildExplainPrompt({ lang, code, error, terms: TERMS })
-
-describe('buildExplainPrompt', () => {
-  it('术语表照样带着（不然 AI 会说「变量」而不是「小鱼干仓库」）', () => {
-    expect(explainPrompt('NameError').system).toContain('小鱼干仓库')
-  })
-
-  it('语言名按全项目统一口径写（C 要写成「C 语言」）', () => {
-    expect(explainPrompt('error', 'int main(){}', 'c').user).toContain('C 语言')
-    expect(explainPrompt('error').user).toContain('Python')
-  })
-
-  it('代码和报错都围在代码块里，且都在 user 段', () => {
-    const { user } = explainPrompt('NameError: name x', 'print(x)')
-    expect(user).toContain('print(x)')
-    expect(user).toContain('NameError: name x')
-    expect(user).toContain('```')
-  })
-
-  it('报错超过 20 行照样两头留', () => {
-    const raw = [
-      "main.c:3:5: error: expected ';'",
-      ...Array.from({ length: 30 }, () => '    ^'),
-      "NameError: name 'x' is not defined"
-    ].join('\n')
-    const { user } = explainPrompt(raw, 'int main(){}', 'c')
-    expect(user).toContain("main.c:3:5: error")
-    expect(user).toContain('NameError')
-    expect(user).toContain('省略')
-  })
-
-  it('**讲报错不要求 JSON**（那是出题才有的格式）', () => {
-    const { user, system } = explainPrompt('NameError')
-    expect(system + user).not.toContain('"questions"')
-    expect(system).toContain('不要输出 JSON')
-  })
-
-  it('超长代码也会被截断（防有人贴一大坨进来烧额度）', () => {
-    const big = Array.from({ length: 200 }, (_, i) => `line${i}`).join('\n')
-    const { user } = explainPrompt('NameError', big)
-    expect(user).toContain('省略')
-    expect(user).not.toContain('line100')
   })
 })

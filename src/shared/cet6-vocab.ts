@@ -22,7 +22,8 @@ export interface Cet6VocabEntry {
   text: string
   kind: 'word' | 'sentence'
   context: string
-  source: { examId: string; sectionType: string } | null
+  /** level 缺省 = cet6（四级上线前加的词都没有这个字段） */
+  source: { examId: string; sectionType: string; level?: 'cet4' | 'cet6' } | null
   addedAt: string
   mastered: boolean
   gloss: Cet6Gloss | null
@@ -48,7 +49,8 @@ export interface Cet6VocabFile {
 export interface Cet6VocabInput {
   text: string
   context: string
-  source: { examId: string; sectionType: string } | null
+  /** level 缺省 = cet6（四级上线前加的词都没有这个字段） */
+  source: { examId: string; sectionType: string; level?: 'cet4' | 'cet6' } | null
 }
 
 export type Cet6LookupFail = 'no-key' | 'network' | 'timeout' | 'bad-response' | 'full'
@@ -103,7 +105,8 @@ export function sanitizeVocabInput(raw: unknown): Cet6VocabInput | null {
     const s = r.source as Record<string, unknown>
     if (typeof s !== 'object' || typeof s.examId !== 'string' || !CET6_EXAM_ID.test(s.examId)) return null
     if (typeof s.sectionType !== 'string' || !SECTION_TYPES.includes(s.sectionType)) return null
-    source = { examId: s.examId, sectionType: s.sectionType }
+    if (s.level !== undefined && s.level !== 'cet4' && s.level !== 'cet6') return null
+    source = { examId: s.examId, sectionType: s.sectionType, ...(s.level ? { level: s.level } : {}) }
   }
   return { text, context: r.context.trim(), source }
 }
@@ -137,7 +140,7 @@ function normalizeEntry(raw: unknown): Cet6VocabEntry | null {
   const src = r.source as Record<string, unknown> | null | undefined
   const source =
     src && typeof src === 'object' && typeof src.examId === 'string' && CET6_EXAM_ID.test(src.examId) && typeof src.sectionType === 'string'
-      ? { examId: src.examId, sectionType: src.sectionType }
+      ? { examId: src.examId, sectionType: src.sectionType, ...(src.level === 'cet4' || src.level === 'cet6' ? { level: src.level as 'cet4' | 'cet6' } : {}) }
       : null
   return {
     id,

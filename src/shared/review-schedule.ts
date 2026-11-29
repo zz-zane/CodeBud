@@ -77,13 +77,14 @@ export function scheduleLesson(p: {
   const maxStage = days.length - 1
   const t = p.learnedAt ? Date.parse(p.learnedAt) : NaN
   const learnedKey = Number.isNaN(t) || t < BACKFILL_BEFORE ? null : localDateKeyOf(p.learnedAt as string)
-  const anchor = learnedKey ?? events[0]?.day ?? todayKey
+  // 学会时间未知（回填值）且从没练过：当天就算到期（2026-11-28 主人定）。原先以「今天」为起点 = 到期日每天顺延一天，永远轮不到
+  const anchor = learnedKey ?? events[0]?.day ?? null
 
   let stage = 0
-  let due = plus(anchor, days[0])
+  let due = anchor === null ? todayKey : plus(anchor, days[0])
   let lastDay: string | null = null
   for (const e of events) {
-    if (e.day < anchor) continue
+    if (anchor !== null && e.day < anchor) continue
     const acc = e.ok / e.total
     if (acc < REVIEW_FAIL) {
       stage = Math.max(0, stage - 1)

@@ -81,7 +81,7 @@ describe('ROOT-PLAN-v1 · AI 输入框底排与微调契约', () => {
   })
 
   it('底排文字字号取 label 档（13px）', () => {
-    expect(panelSrc).toMatch(/\.lead-chip,\s*\.model-chip,\s*\.lead-select\s*\{[^}]*font-size:\s*var\(--mi-fs-label\)/)
+    expect(panelSrc).toMatch(/\.lead-chip,\s*\.model-chip\s*\{[^}]*font-size:\s*var\(--mi-fs-label\)/)
   })
 
   it('AiPanel 声明 typing-activity 事件并在 textarea input 时触发', () => {
