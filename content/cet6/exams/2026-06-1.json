@@ -6,6 +6,7 @@
   "set": 1,
   "status": "partial",
   "issues": [
+    "按解析册与听力原文重写解析（原解析的自动匹配原文定位引错句子）或补全翻译难点解析（2026-12-01）",
     "听力文本含 7 段 G 盘音频机器转写草稿，尚未逐句核验，可能有识别错误；不计入完整原文统计。",
     "严格质检：听力原文 0/7；听力译文 0/7。",
     "写作题干已清理（2026-11-08）：去除版面残片、补齐指令。",
@@ -1319,7 +1320,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "一年安排多次休息，会让人持续有所期待，从而增加快乐。\n【原文定位·自动匹配】As tempting as it might be to use all your days to take one long summer break, your overall goal should be to achieve the perfect balance between length plus joy and frequency.\n【正确选项】D) Planning multiple breaks throughout the year will add to one's happiness.\n【标注】依据听力原文自动定位（与正确选项词汇匹配约 72%）（原文为机器转写草稿），非官方解析，可能不准，请听录音核对。",
+          "explanation": "【定位】听力音频机器转写稿：Frequency is important because planning multiple breaks throughout the year means you always have something to look forward to. Planning things and the anticipation that comes with it tends to make us happier.\n【精析】一年分几次休假，会让人持续有可期待的事情；计划与期待本身能增加快乐。D 项概括了这两句的关系，故选 D。\n【避错】一次用完假期是讲话者提醒要慎重考虑的做法；这里强调的是多次休假的频率与期待感。",
           "source": {
             "fileId": "1lCxaeXjDV2XvE5xrVz0w7JgqzVzqvEBp",
             "pages": [
@@ -1478,7 +1479,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "讲座指出，疲劳驾驶与欧盟约五分之一的道路事故有关。\n【原文定位·自动匹配】She said the aim was to really make sure that the transition from the driver to the vehicle is done in a safe way, so we can take into consideration the driver's state, and so we do not give control to a driver who is under pressure of fatigue, stress, anxiety, and so on.\n【正确选项】A) Driver fatigue.\n【标注】依据听力原文自动定位（与正确选项词汇匹配约 105%）（原文为机器转写草稿），非官方解析，可能不准，请听录音核对。",
+          "explanation": "【定位】听力音频机器转写稿：Driver fatigue is thought to be responsible for as many as a fifth of road crashes across the EU, although there are certain times of the day when more accidents happen.\n【精析】讲话者明确说，疲劳驾驶被认为可能导致欧盟多达五分之一的道路事故，对应 A 项 Driver fatigue。\n【避错】前文的分心、焦虑和疲劳是传感系统监测的不同状态；五分之一这一统计对应疲劳驾驶。",
           "source": {
             "fileId": "1lCxaeXjDV2XvE5xrVz0w7JgqzVzqvEBp",
             "pages": [
@@ -3601,7 +3602,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "末段：“…with increasing pressure to succeed in education and in life… often cited as a source of unhappiness…”即资源不足的学校和医疗服务也是因素之一。",
+          "explanation": "【定位】第一篇末段：inadequately resourced schools and health services。\n【精析】作者指出，政客容易把社交媒体公司当作批评目标，借此转移对学校和医疗服务资源不足的关注。A 项 Poorly financed schools and health services 对应这处表述，故选 A。\n【避错】政客转移注意力是文中描述的行为。题目要找的是社交媒体之外、被这种做法掩盖的资源问题。",
           "source": {
             "fileId": "1lCxaeXjDV2XvE5xrVz0w7JgqzVzqvEBp",
             "pages": [
@@ -3924,7 +3925,7 @@
           "blockId": "translation-topic-block",
           "options": [],
           "answer": "Technological advances have led to rapid development in China's healthcare sector. In recent years, telemedicine has made quality medical resources accessible to more patients. Medical experts can provide consultations via video to patients in remote areas and guide local doctors in formulating and implementing treatment plans. AI-assisted diagnostic systems help doctors identify early symptoms in patients and improve diagnostic accuracy. The widespread use of electronic health records enables doctors to quickly understand patients' medical histories and avoid redundant examinations. Online medical consultation platforms have greatly facilitated patient access to healthcare. The deep integration of technology and medicine better meets the health needs of the people.",
-          "explanation": "【参考译文】\nTechnological advances have led to rapid development in China's healthcare\nsector. In recent years, telemedicine has made quality medical resources\naccessible to more patients. Medical experts can provide consultations via\nvideo to patients in remote areas and guide local doctors in formulating and\nimplementing treatment plans. AI-assisted diagnostic systems help doctors\nidentify early symptoms in patients and improve diagnostic accuracy. The\nwidespread use of electronic health records enables doctors to quickly\nunderstand patients' medical histories and avoid redundant examinations.\nOnline medical consultation platforms have greatly facilitated patient access\nto healthcare. The deep integration of technology and medicine better\nmeets the health needs of the people.\n翻译要点解析：\n“科技进步”：译为“Technological advances”，也可用“progress in science and\ntechnology”。\n“远程医疗”：“telemedicine”是标准术语。\n“惠及”：译为“made…accessible to”，体现“使可获得”。\n“制定并实施”：“formulating and implementing”。\n“早期症状”：“early symptoms”。\n“电子健康档案”：“electronic health records”。\n“避免重复检查”：“avoid redundant examinations”。\n“极大地方便了”：“have greatly facilitated”。\n全真试题整理  · 答案解析  · 仅供学习参考",
+          "explanation": "【参考译文】\nTechnological advances have led to rapid development in China's healthcare sector. In recent years, telemedicine has made quality medical resources accessible to more patients. Medical experts can provide consultations via video to patients in remote areas and guide local doctors in formulating and implementing treatment plans. AI-assisted diagnostic systems help doctors identify early symptoms in patients and improve diagnostic accuracy. The widespread use of electronic health records enables doctors to quickly understand patients' medical histories and avoid redundant examinations. Online medical consultation platforms have greatly facilitated patient access to healthcare. The deep integration of technology and medicine better meets the health needs of the people.\n\n【难点解析】\n1. “远程医疗”用 telemedicine；“使优质医疗资源惠及更多患者”用 make quality medical resources accessible to more patients，突出患者能够获得资源。\n2. “指导当地医生制定并实施治疗方案”用 guide local doctors in formulating and implementing treatment plans。两个动名词并列，共用宾语 treatment plans。\n3. “人工智能辅助诊断系统”用 AI-assisted diagnostic systems；“电子健康档案”用 electronic health records。“避免重复检查”用 avoid redundant examinations。\n4. “极大地方便了患者就诊”用 have greatly facilitated patient access to healthcare；“满足健康需求”用 meet the health needs。",
           "source": {
             "fileId": "1lCxaeXjDV2XvE5xrVz0w7JgqzVzqvEBp",
             "pages": [

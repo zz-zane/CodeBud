@@ -6,6 +6,8 @@
   "set": 2,
   "status": "partial",
   "issues": [
+    "解析重新整理：按解析册补全在句中截断、混入参考译文或两题串行的解析；翻译解析改为参考译文 + 一份难点解析（原重复两遍）（2026-12-01）",
+    "听力第 23 题答案由 A 更正为 D：录音原文为 I built friendships that I thought would last a lifetime，解析册自身分析也是“以为友谊会持续一生”，结论印错；写作范文去掉开头多余引号、截掉混入的下一部分题头（2026-12-01）",
     "严格质检：听力译文 0/7。",
     "翻译题干已据原卷文字层补回（2026-11-08）。",
     "写作题干：已对照原卷页面图像核对（2026-11-08）。",
@@ -68,8 +70,8 @@
           "stem": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “In an era of information explosion, it is vitally important to develop the ability to think critically and make rational choices.” You can make statements, give reasons, or cite examples to develop your essay. You should write at least 150 words but no more than 200 words.",
           "blockId": "writing-prompt-block",
           "options": [],
-          "answer": "\"lhe importance of Developing the Ability tO Think Critically\n【 1 】 In an era Of information explosion. it is vitally important\nto develop the ability to think critically and make rational choices.\n【 2 】 In today's world. we have access to vast amounts of\ninformatlon. data. facts and research than ever before. which\nmay be a blessing to some, but a nightmare to others. 【 3 】 A key\nfactor in managing such information overload is the ability tO use\ncritical thinking skills. 【 4 】 For one thing. critical thinking skills are crucial to\nmaking well-informed decisions In an age Of information overload\nand fake news. Making a decision solely on the basis of emotion or\ngut instinct can result in unhealthy lifestyles. dire financial\ncircumstances or unsound investments. Critical thinking. on the\nother hand. facilitates the development of informed. healthy\ndecisions based on facts rather than faulty assumptions and also\nassists In sorting through extra noise. 【 5 】 For another. being able\nto think critically will define one as a problem solver. who can see\nthings from multiple perspectives and come up with creative\nsolutions that others may not have considered.\n【 6 】 To sum up. it is important to develop critical thinking\nskills SO that we can form informed opinions and set ourselves apart\nfrom our peers in a competitive environment.\nPart\nSection A",
-          "explanation": "【审题思路】\n\n\n【全文翻译】\n\n\n【点评与要点】\n第 1 段引出话题 : 在信息爆炸的时代，培养批判性思维和做出理选择的能力至关重要。\n” 0 : 第 2 段具体阐述培养批判性思维能力至关重要的原因。\n第 3 段总结全文，重申观点。\n精彩点评\n【1】引出话题 : 在信息爆炸的时代，培养批判性思维和做出理性选择的能力至关重要。\n【2】【3】指出解决信息过载问题的关键在于使用批判性思维的能力。\n【4】【5】分别使用 \"For one thing.。\n\"For another . . “”具体阐述培养批判性思维和做出理性选择的能力至关重要的原因。\n【6】用“To sum up. · ·”总结全文，再次强调培养批判性思维能力的重要性。\n话题词汇 ·\nadapt to 适应\npersonal bias 个人偏见\nlogical reasoning 逻辑推理\nobjective analysis 客观分析\ndistinguish fact from opinion 区分事实和观点\nexplore multiple perspectives 探索多种视角\nadjust assumptions in light of facts 根据事实调整假，没\nmake hasty or thoughtless judgments 做出草率或轻率的判断",
+          "answer": "The importance of Developing the Ability tO Think Critically\n【 1 】 In an era Of information explosion. it is vitally important\nto develop the ability to think critically and make rational choices.\n【 2 】 In today's world. we have access to vast amounts of\ninformatlon. data. facts and research than ever before. which\nmay be a blessing to some, but a nightmare to others. 【 3 】 A key\nfactor in managing such information overload is the ability tO use\ncritical thinking skills. 【 4 】 For one thing. critical thinking skills are crucial to\nmaking well-informed decisions In an age Of information overload\nand fake news. Making a decision solely on the basis of emotion or\ngut instinct can result in unhealthy lifestyles. dire financial\ncircumstances or unsound investments. Critical thinking. on the\nother hand. facilitates the development of informed. healthy\ndecisions based on facts rather than faulty assumptions and also\nassists In sorting through extra noise. 【 5 】 For another. being able\nto think critically will define one as a problem solver. who can see\nthings from multiple perspectives and come up with creative\nsolutions that others may not have considered.\n【 6 】 To sum up. it is important to develop critical thinking\nskills SO that we can form informed opinions and set ourselves apart\nfrom our peers in a competitive environment.",
+          "explanation": "【点评与要点】\n第 1 段引出话题 : 在信息爆炸的时代，培养批判性思维和做出理选择的能力至关重要。\n” 0 : 第 2 段具体阐述培养批判性思维能力至关重要的原因。\n第 3 段总结全文，重申观点。\n精彩点评\n【1】引出话题 : 在信息爆炸的时代，培养批判性思维和做出理性选择的能力至关重要。\n【2】【3】指出解决信息过载问题的关键在于使用批判性思维的能力。\n【4】【5】分别使用 \"For one thing.。\n\"For another . . “”具体阐述培养批判性思维和做出理性选择的能力至关重要的原因。\n【6】用“To sum up. · ·”总结全文，再次强调培养批判性思维能力的重要性。\n话题词汇 ·\nadapt to 适应\npersonal bias 个人偏见\nlogical reasoning 逻辑推理\nobjective analysis 客观分析\ndistinguish fact from opinion 区分事实和观点\nexplore multiple perspectives 探索多种视角\nadjust assumptions in light of facts 根据事实调整假，没\nmake hasty or thoughtless judgments 做出草率或轻率的判断",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -266,7 +268,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "答案：A\n2 ) I most certainly was. I earned millions. but by the time I quit my job four years ago to become a\nwriter. I owed over $ 30. 000. M: So how did you escape that pattern? And what would you advise other people to do?\nW: The first change IS in what we value. We need to emphasize things that actually make us happy. like\nrelationshlps. the environment or even our hobbies. (3)Once we make",
+          "explanation": "【精析】细节推断题。根据句（2）可知，女士此前是一名高管，薪水很高，但债务也在不断累积，女士则以数字情况具体讲述了她的财务状况，四年前她辞去工作开始写书时，已经有了几百万的收入，但却还欠着3万美元的债务。综上，女士在成为作家之前，是负有债务的。因此答案为A）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -306,7 +308,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "答案：D\nWhat does the woman say about one's financial\nbehavior?\nD) 【精析】细节推断题。女士说我们应该重视真正使我们快乐的事物，接着句 ( 3 ) 提到，一旦我们把这些事物放在首位，我们的人生目标就会改变，而我们的财务行为也会随之而发生改变，由此可知，我们的财务行为受我们的生活目标影响，会与之一起发生变化。因此答案为 D)O\nWhat does the man say about sharing a home?",
+          "explanation": "【精析】细节推断题。女士说我们应该重视真正使我们快乐的事物，接着句（3）提到，一旦我们把这些事物放在首位，我们的人生目标就会改变，而我们的财务行为也会随之而发生改变，由此可知，我们的财务行为受我们的生活目标影响，会与之一起发生变化。因此答案为D）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -509,7 +511,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "答案：B\nWhy does the woman say she can feel immersed in\nthe scene in the painting?\nB) 【精析】细节推断题。根据句 ( 7 ) . 女士先感慨于画",
+          "explanation": "【精析】细节推断题。根据句（7），女士先感慨于画作中有大量的细节，之后向男士感叹她有一种身临其境的感觉，由此可以推断，是那些细节让她有了这样沉浸其中的感觉。因此答案为B）。虽然女士马上也指出她特别喜欢画面中湖光山色所形成的对称之美，但C）选项中的perfectly symmetrical过于绝对，故排除。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -558,7 +560,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "答案：B\nHow does the man describe Daniel Gregory?\nB) 【精析】细节推断题。男士说，画家丹尼尔 · 格雷戈里一点儿都不古怪。接着句 ( 8 ) 提到，她非常平易近人，也特别聪明。选项中用近义词 nice 替代了原文中的 easygoing . 保留了原文中的\nintelligent, 并且没有采用原文中的 \"one of the\nmost. . .”这样的表达方式，而是直接使用副词 very\n来修饰形容词 nice 和 intelligent . 但这些小的变化并不改变意思的表达。因此答案为 B)O\nQuestions 9 to 11 are b on the passage you have just heard.\nForgiveness is the release of resentment orange",
+          "explanation": "【精析】细节推断题。男士说，画家丹尼尔·格雷戈里一点儿都不古怪。接着句（8）提到，她非常平易近人，也特别聪明。选项中用近义词nice替代了原文中的easygoing，保留了原文中的intelligent，并且没有采用原文中的one of the most...这样的表达方式，而是直接使用副词very来修饰形容词nice和intelligent，但这些小的变化并不改变意思的表达。因此答案为B）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -776,7 +778,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "答案：C\nWhy was the Glasgow subway closed in 1977?\nO 【精析】细节推断题。句 ( 13 ) 明确指出 . 1977 年，这条线路被关闭，是因为新的运营商投人大量资金进行现代化改造，换句话说，关闭地铁是为了完",
+          "explanation": "【精析】细节推断题。句（13）明确指出，1977年，这条线路被关闭，是因为新的运营商投入大量资金进行现代化改造，换句话说，关闭地铁是为了完成线路的现代化改造。因此答案为C）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -972,7 +974,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "答案：A\nWhat does the speaker say about visitors feeding\nbears in national parks?\nA) 【精析】细节辨认题。句 ( 17 ) 明确指出，在公园中是严格禁止对熊进行喂食的，违反规定者会被逮捕。因此答案为 A)O\n1 & What is the speakers advice to people who carry\nsome food while hiking on a park trail?\nB) 【精析】细节推断题。句 ( 18 ) 提到，虽然徒步旅行者在公园小路上遇到熊的概率很小，但这也不是绝对不可能发生的事情，因为熊似乎有某种天赋，能够看出来人们身上是否有吃的 .；而且他还可能会坚持索要。由此推测，讲话者是想告诉那些在公园小路上徒步旅行的人，他们还是有",
+          "explanation": "【精析】细节辨认题。句（17）明确指出，在公园中是严格禁止对熊进行喂食的，违反规定者会被逮捕。因此答案为A）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -1022,7 +1024,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "答案：B\nB) 【精析】细节推断题。句 ( 18 ) 提到，虽然徒步旅行者在公园小路上遇到熊的概率很小，但这也不是绝对不可能发生的事情，因为熊似乎有某种天赋，能够看出来人们身上是否有吃的 .；而且他还可能会坚持索要。由此推测，讲话者是想告诉那些在公园小路上徒步旅行的人，他们还是有可能会碰上需要食物的大熊的。因此答案为 B)。\nQuestions 19 to 21 are b on the recording you have just heard.\nWhy do we form opinions or attitudes about someone or something without really knowing much about\nthem? Just hearing something good or bad about a person",
+          "explanation": "【精析】细节推断题。句（18）提到，虽然徒步旅行者在公园小路上遇到熊的概率很小，但这也不是绝对不可能发生的事情，因为熊似乎有某种天赋，能够看出来人们身上是否有吃的，而且他还可能会坚持索要。由此推测，讲话者是想告诉那些在公园小路上徒步旅行的人，他们还是有可能会碰上需要食物的大熊的。因此答案为B）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -1120,7 +1122,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "答案：D\nWhy does the speaker say prejudiced attitudes are\ndangerous?\nD) 【精析】细节推断题。由问题中的 dangerous 一词可以比较容易地找到答案在句 ( 20 ) . 讲话者提到，偏见很危险，因为它们使我们无法了解某人或某事的真相。因此答案为 D)O\n21\nWhen does the speaker say we begin to develop\nprejudiced attitudes?\nA) 【精析】细节辨认题。句 ( (1) 提到，当我们的自豪感开始转变为优越感时，我们就会开始形成带有偏见的态度。因此答案为 A)。",
+          "explanation": "【精析】细节推断题。由问题中的dangerous一词可以比较容易地找到答案在句（20），讲话者提到，偏见很危险，因为它们使我们无法了解某人或某事的真相。因此答案为D）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -1275,8 +1277,8 @@
               "text": "They would last a lifetime."
             }
           ],
-          "answer": "A",
-          "explanation": "答案：A\nWhat did the speaker once think of teenage\nfriendships?\nA) 【精析】细节推断题。根据句 ( 23 ) . 讲话者说，很多人在十几岁的时候都认为那时候形成的友谊可以持续一生，但其实，慢慢地，工作，家庭，悲剧事件会让人们逐渐疏远，友谊也不复存在。虽然原文中没有提到时间的推移，但其他三个选项都无法从原文中找到依据，所以只有 A ) 选项与讲座中的这段话意思相近。因此答案为 A)。",
+          "answer": "D",
+          "explanation": "答案：D\nWhat did the speaker once think of teenage friendships?\n【精析】细节辨认题。讲话者说 “During those teenage years, I built friendships that I thought would last a lifetime.”，即他十几岁时建立的友谊，他曾以为会持续一生，故答案为 D）。随后他才说人们会渐渐疏远，工作、家庭和变故会让友谊不复存在，这是后来的经历，不是他当时的想法，故 A）“会随时间而改变”不对；B）、C）原文均未提及。\n【说明】解析册此题答案印为 A），与录音原文不符，这里按录音原文更正为 D）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -1289,7 +1291,16 @@
               1
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "listening-rec-3",
+              "field": "transcript",
+              "start": 721,
+              "end": 778,
+              "quote": "I\nbuilt friendships that I thought would last a lifetime."
+            }
+          ]
         },
         {
           "id": "2022-12-2-q24",
@@ -2279,7 +2290,7 @@
             }
           ],
           "answer": "E",
-          "explanation": "【考点】动词辨析题。\nE) 【语法判断】空格前面是介词短语 of . 后面两个动词的现在分词 renewing “更新”和\nenhancing\" 增强”由并列连词 and 连接起来，说明空格处也应该填人一个动词的现在分词，保持并列关系。\n【语义判断】此处意思是 : 全球赢家通常是通过\n. 更新和增强其核心能力的系统化过程来建立和维持其国际影响力。备选项中的\nexp iting “开发；利用 \" 用在这里符合语义逻辑，故答案为 E)。\n参考译文企业全球战略家的任务是建立一个能力平台，从多地运营单位的资源，经验和创新中获取能力，在适当的地方迁移这些能力，然后系统地升级和更新它们，使其领先于竞争对手。\n苹果公司就是一个杰出的案例，其独特的能力使其在全球范围内具有竞争优势，特别是其在整合了功能和美学设计的产品基础",
+          "explanation": "【考点】动词辨析题。\n【语法判断】空格前面是介词短语of，后面两个动词的现在分词renewing“更新”和enhancing“增强”由并列连词and连接起来，说明空格处也应该填入一个动词的现在分词，保持并列关系。\n【语义判断】此处意思是：全球赢家通常是通过________、更新和增强其核心能力的系统化过程来建立和维持其国际影响力。备选项中的exploiting“开发；利用”用在这里符合语义逻辑，故答案为E）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -2367,7 +2378,7 @@
             }
           ],
           "answer": "F",
-          "explanation": "【定位】由题干中的 parents . aversion to certain\nanimals 和 pass on to their children 定位到文章\nF ) 段第一句和最后一句。\nF) 【精析】细节推断题。 F ) 段第一句提到，这项新研究确实含有一个意想不到的发现 : 许多接受调查的孩子透露，他们的父母也对同样的动物表现出恐惧或厌恶。由该句中 also 和 the same animals\n可知，这些孩子和他们的父母一样恐惧或厌恶这些动物。该段最后一句强调该研究结果表明上一代对自然持负面态度的人数增加会导致下一代持类似态度的人数进一步增加。由此可以推知，家长对某些动物的厌恶会导致其孩子同样厌恶这些动物 . . 题干中的 parents' aversion to certain\nanimals 对应原文中的 their parent",
+          "explanation": "【定位】由题干中的parents' aversion to certain animals和pass on to their children定位到文章F）段第一句和最后一句。\n【精析】细节推断题。F）段第一句提到，这项新研究确实含有一个意想不到的发现：许多接受调查的孩子透露，他们的父母也对同样的动物表现出恐惧或厌恶。由该句中also和the same animals可知，这些孩子和他们的父母一样恐惧或厌恶这些动物。该段最后一句强调该研究结果表明上一代对自然持负面态度的人数增加会导致下一代持类似态度的人数进一步增加。由此可以推知，家长对某些动物的厌恶会导致其孩子同样厌恶这些动物，题干中的parents' aversion to certain animals对应原文中的their parents also expressed fear or disgust of the same animals，题干中的pass on to their children是根据原文中lead to a further increase in people with similar attitudes in the next generation推断而出的结论，故答案为F）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -2471,7 +2482,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "【定位】由题干中的 species and ecological systems\n和 our ability to keep what is left 定位到 A ) 段最后一句。\nA) 【精析】同义转述题。 A ) 段最后一句提到，越来越多的研究表明，随着物种和生态系统的消亡，这也逐步削弱了我们保护剩余资源的能力。题干中的\nthe disappearance of species and ecological\nsystems 扌应原文中的 species and ecosystems\nvanish . : 题干中的 erodes our ability 和 keep what\nis left 分别是对原文中 chips away at our ability\n和 preserve what remains 的同义转述，故答案为",
+          "explanation": "【定位】由题干中的species and ecological systems和our ability to keep what is left定位到A）段最后一句。\n【精析】同义转述题。A）段最后一句提到，越来越多的研究表明，随着物种和生态系统的消亡，这也逐步削弱了我们保护剩余资源的能力。题干中的the disappearance of species and ecological systems对应原文中的species and ecosystems vanish，题干中的erodes our ability和keep what is left分别是对原文中chips away at our ability和preserve what remains的同义转述，故答案为A）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -2665,7 +2676,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "【定位】由题干中的 the fear of living organisms\n和 more worrisome 定位到文章 C) 段最后一句。\nO 【精析】同义转述题。 C ) 段最后一句指出，最糟糕的情况是变成更加令人担忧的问题 : “生物恐惧症” . 即对生物的恐惧和对自然的完全厌恶。题干中的 the fear of living orgamsms 对应原文中的\nbiophobia 和 the fear of living things . 题干中的\nworrisome 是原文中 concermng 的近义词，故答案为 C)。",
+          "explanation": "【定位】由题干中的the fear of living organisms和more worrisome定位到文章C）段最后一句。\n【精析】同义转述题。C）段最后一句指出，最糟糕的情况是变成更加令人担忧的问题：“生物恐惧症”，即对生物的恐惧和对自然的完全厌恶。题干中的the fear of living organisms对应原文中的biophobia和the fear of living things，题干中的worrisome是原文中concerning的近义词，故答案为C）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -3151,7 +3162,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "【定位】由题干中的 a large survey of school\nchildren 和 negative feelings grew 定位到文章 D)\n段第四句和最后一句。\nD) 【精析】同义转述题。 D ) 段第四句提到一项对粝木县 5 300 多名学龄儿童的调查，研究了他们对\n14 种当地昆虫和 1 种蜘蛛的看法。由 5 300 多名学龄儿童可知，这是一项大型调查。然后该段最后一句指出调查结果发现学生对自然的体验越少，他们的感受就越负面。题干中的 a large\nsurvey of sc № 01 children 对应原文中的 a survey\nof more than 5 . 300 school children . 题干中的\ntheir negative feelings grew as their experience\nwith n",
+          "explanation": "【定位】由题干中的a large survey of school children和negative feelings grew定位到文章D）段第四句和最后一句。\n【精析】同义转述题。D）段第四句提到一项对栃木县5300多名学龄儿童的调查，研究了他们对14种当地昆虫和1种蜘蛛的看法。由5300多名学龄儿童可知，这是一项大型调查。然后该段最后一句指出调查结果发现学生对自然的体验越少，他们的感受就越负面。题干中的a large survey of school children对应原文中的a survey of more than 5,300 school children，题干中的their negative feelings grew as their experience with nature diminished是对原文中the less experience the students had with nature, the more negative their feelings的同义转述，故答案为D）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -3248,7 +3259,7 @@
             }
           ],
           "answer": "N",
-          "explanation": "【定位】由题干中的 Elizabeth Lev 和 increased\ncontact with more wildlife 定位到文章 N) 段最后\nN) 【精析】细节推断题。 N ) 段最后一句指出，伊丽莎白 · 列夫表示如果我们能让人们了解到与大自然更多类型的野生动植物进行更多接触所带来的意义和价值，那么也许我们可以停止这一循环，并朝着保护和恢复我们剩余资源的方向迈进。由此可以推知，与更多类型的野生动植物进行更多接触有助于保护和恢复我们的剩余资源，即保护生物多样性。 . 题干中的 increased contact with more\nwildlife 对应原文中的 having more experiences\nwith more wild forms of nature, 题干中的 helps\nconserve biodiversity 是",
+          "explanation": "【定位】由题干中的Elizabeth Lev和increased contact with more wildlife定位到文章N）段最后一句。\n【精析】细节推断题。N）段最后一句指出，伊丽莎白·列夫表示如果我们能让人们了解到与大自然更多类型的野生动植物进行更多接触所带来的意义和价值，那么也许我们可以停止这一循环，并朝着保护和恢复我们剩余资源的方向迈进。由此可以推知，与更多类型的野生动植物进行更多接触有助于保护和恢复我们的剩余资源，即保护生物多样性。题干中的increased contact with more wildlife对应原文中的having more experiences with more wild forms of nature，题干中的helps conserve biodiversity是根据原文中move toward conserving and restoring what we have left推断而出的结论，故答案为N）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -3346,7 +3357,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "【定位】由题干中的 the Federal Reserve data 定位到第二段第三句。\nB) 【精析】推理判断题。定位句指出，根据美联储的数据，在未偿还的学生债务中，约 60 ％ 是收人排在前 40 ％ 的家庭欠下的，而收人排在后 40 ％ 的家庭的欠款只占不到 20 ％ . 而之前一句则说，免除学生债务只是给大学和最富裕的在校学生送钱，综合这两句可知，作者引用美联储的这一数据就是为了说明取消学生债务对富裕家庭最有利，故答案\n【避错】 A ) 项是对定位句的误解，原句是说在未偿还的学生债务中，富裕家庭占 60 ％ . 而不是指现有欠款有 60 ％ 未偿还； c ) 项与第二段第二句相悖，该句明确指出免除大学生债务是给大学和富人送钱；根据定位句，低收人家庭欠款只占总数的\n20 ％ . 而高收人家庭则占 60 ％",
+          "explanation": "【定位】由题干中的the Federal Reserve data定位到第二段第三句。\n【精析】推理判断题。定位句指出，根据美联储的数据，在未偿还的学生债务中，约60%是收入排在前40%的家庭欠下的，而收入排在后40%的家庭的欠款只占不到20%，而之前一句则说，免除学生债务只是给大学和最富裕的在校学生送钱，综合这两句可知，作者引用美联储的这一数据就是为了说明取消学生债务对富裕家庭最有利，故答案为B）。\n【避错】A）项是对定位句的误解，原句是说在未偿还的学生债务中，富裕家庭占60%，而不是指现有欠款有60%未偿还；C）项与第二段第二句相悖，该句明确指出免除大学生债务是给大学和富人送钱；根据定位句，低收入家庭欠款只占总数的20%，而高收入家庭则占60%，可知D）项所述与原文相反，故排除。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -3395,7 +3406,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "【定位】由题干中的 if they know 和 needn . t repay\ntheir loans 定位到第四段最后一句。\nA) 【精析】推理判断题。定位句指出，如果学生们知道自己的贷款会被免除，那么他们更容易做出不负责任的决定，主修不切实际或理想主义的科目，而不惜签下数万美元的债务。由此可知，作者认为学生提前知道学费债务免除的后果，主要是导致他们选择的专业不实际。再结合该段首句中所说的，学生因此会选择主修低收人学位课程，概括而言，如果学生知道债务可以免除，那么他们就会不太考虑就业后的收人前景，主修不切实际的课程，故 A ) 为答案。\n【避错】 B ) 项具有干扰性，但原文所说的“做出不负责任的决定” . 学习“不切实际或理想主义的科目”明显是负面含义，不可等同于自由追求目标，故",
+          "explanation": "【定位】由题干中的if they know和needn't repay their loans定位到第四段最后一句。\n【精析】推理判断题。定位句指出，如果学生们知道自己的贷款会被免除，那么他们更容易做出不负责任的决定，主修不切实际或理想主义的科目，而不惜签下数万美元的债务。由此可知，作者认为学生提前知道学费债务免除的后果，主要是导致他们选择的专业不实际。再结合该段首句中所说的，学生因此会选择主修低收入学位课程，概括而言，如果学生知道债务可以免除，那么他们就会不太考虑就业后的收入前景，主修不切实际的课程，故A）为答案。\n【避错】B）项具有干扰性，但原文所说的“做出不负责任的决定”，学习“不切实际或理想主义的科目”明显是负面含义，不可等同于自由追求目标，故排除；原文说学生可能会不惜欠下数万债务，但并未说这样做是否会导致其生活入不敷出，C）项为过度推断，故排除；D）项所述内容在相关部分并未提及，故排除。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -3444,7 +3455,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "【定位】由题干中的 online education 定位到第五段第二句。\n0 【精析】推理判断题。定位句提到，大流行病期间，学生们每年支付数万美元却只是待在家里，接受网上授课。在随后一句，作者批评这些大学收取高昂的费用而只提供低于平均水平的服务，可知其学费与服务质量不相匹配，故答案为 O。\n【避错】 A ) 表述含糊不清，文中并未提到在线教育会对大学产生什么后果，故排除；根据定位段可知，提供在线教育的大学并未降低学费，可知 B)\n所说的遭受巨大损失并无依据；作者只提到提供在线教育的大学收取高昂的学费，但没有说它们是否提高了学费，故排除 D)。",
+          "explanation": "【定位】由题干中的online education定位到第五段第二句。\n【精析】推理判断题。定位句提到，大流行病期间，学生们每年支付数万美元却只是待在家里，接受网上授课。在随后一句，作者批评这些大学收取高昂的费用而只提供低于平均水平的服务，可知其学费与服务质量不相匹配，故答案为C）。\n【避错】A）表述含糊不清，文中并未提到在线教育会对大学产生什么后果，故排除；根据定位段可知，提供在线教育的大学并未降低学费，可知B）所说的遭受巨大损失并无依据；作者只提到提供在线教育的大学收取高昂的学费，但没有说它们是否提高了学费，故排除D）。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -3484,7 +3495,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "【定位】由题干中的 student debt plans 和\nimplemented 定位到倒数第二段。\n0 【精析】事实细节题。定位段首句指出，无论施行何种学生债务计划，都是让美国工薪阶层资助专业阶层的教育，随后采用举例的方式，说管道工和零售工人将为医生和律师的学位支付学费，也就是蓝领阶层将为高收人的专业人士承担教育费\n\n用，故答案为 O。\n【避错】选项 A) 和 B ) 均混淆了原句概念，定位段的意思是管道工和零售工人为他人的教育买单，工薪阶层资助专业人士的教育，而不是自己受教育成为专业人士或获得更多资助，故均排除； D ) 项偏离了定位段主题，该段主要探讨的是免除学生债务是否公平，是否不利于工人阶层，并未涉及获得学位的学生是否会增多的问题，故排除。\n参考译文\n( 46 . 1) 一些美国人断言 .",
+          "explanation": "【定位】由题干中的student debt plans和implemented定位到倒数第二段。\n【精析】事实细节题。定位段首句指出，无论施行何种学生债务计划，都是让美国工薪阶层资助专业阶层的教育，随后采用举例的方式，说管道工和零售工人将为医生和律师的学位支付学费，也就是蓝领阶层将为高收入的专业人士承担教育费用，故答案为C）。\n【避错】选项A）和B）均混淆了原句概念，定位段的意思是管道工和零售工人为他人的教育买单，工薪阶层资助专业人士的教育，而不是自己受教育成为专业人士或获得更多资助，故均排除；D）项偏离了定位段主题，该段主要探讨的是免除学生债务是否公平，是否不利于工人阶层，并未涉及获得学位的学生是否会增多的问题，故排除。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -3589,7 +3600,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "【定位】由题干中的 new AAP guidelines 和\nadvocate 定位到第四段和七段。\nA) 【精析】推理判断题。文章第四段第一句指出，这项新的指导方针，特别是针对非常年幼的儿童的部分，将重点从屏幕上的内容转向房间里的其他\n\n人。文章第七段第一句指出，只有当父母和孩子一起观看视频，并且对孩子重复视频中的内容，或者提示孩子注意屏幕上的内容时，孩子才能从教育媒体中学到新单词。由此可知，新指南提倡在看屏幕期间，年幼的孩子应该有父母陪伴，故答案为 A)。\n【避错】第四段第一句指出，新指南提倡在看屏幕期间，年幼的孩子应该有父母陪伴，但这并不能说明，父母应该在情感上参与孩子的成长 . B ) 选项为过度推理，故排除；根据第四段第一句可知，新指南提倡的是陪伴，而不是强调孩子具体观看的视",
+          "explanation": "【定位】由题干中的new AAP guidelines和advocate定位到第四段和第七段。\n【精析】推理判断题。文章第四段第一句指出，这项新的指导方针，特别是针对非常年幼的儿童的部分，将重点从屏幕上的内容转向房间里的其他人。文章第七段第一句指出，只有当父母和孩子一起观看视频，并且对孩子重复视频中的内容，或者提示孩子注意屏幕上的内容时，孩子才能从教育媒体中学到新单词。由此可知，新指南提倡在看屏幕期间，年幼的孩子应该有父母陪伴，故答案为A）。\n【避错】第四段第一句指出，新指南提倡在看屏幕期间，年幼的孩子应该有父母陪伴，但这并不能说明，父母应该在情感上参与孩子的成长，B）选项为过度推理，故排除；根据第四段第一句可知，新指南提倡的是陪伴，而不是强调孩子具体观看的视频内容，C）项表述与原文不符，故排除；本文第二段明确指出2岁以下不适合看屏幕的规则已经不适用了，同时根据第五至七段可知，新指南建议在家长的陪同下，孩子可以观看视频，而非父母应该保护孩子免受过多的媒体曝光，D）项表述与原文不符，故排除。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -3629,7 +3640,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "【定位】由题干中的 families 和 live video chat 定位到第五段。\nA) 【精析】推理判断题。文章第五段第二句指出，调查显示，美国家庭已经普遍认为“实时视频聊天没事” . 或者至少他们认为云端看望祖父母或其他亲戚的好处要大于让婴儿接触笔记本电脑或智能手机的潜在危害。由此可知，调查表明，家庭认为实时视频聊天不应被视为屏幕时间，故答案为 A)。\n【避错】定位句并未提及美国家庭认为和家人实时视频聊天有助于婴儿发展他们的语言技能 . B) 项表述与原文不符，故排除；根据定位句可知 . “实时视频聊天没事” . 或者至少他们认为云端看望祖父母或其他亲戚的好处，要大于让婴儿接触笔记本电脑或智能手机的潜在危害。这里是指与家人实时聊天的好处大于孩子接触电脑或者手机，文章没有把实时视频聊天和在电脑上打游戏的",
+          "explanation": "【定位】由题干中的families和live video chat定位到第五段。\n【精析】推理判断题。文章第五段第二句指出，调查显示，美国家庭已经普遍认为“实时视频聊天没事”，或者至少他们认为云端看望祖父母或其他亲戚的好处要大于让婴儿接触笔记本电脑或智能手机的潜在危害。由此可知，调查表明，家庭认为实时视频聊天不应被视为屏幕时间，故答案为A）。\n【避错】定位句并未提及美国家庭认为和家人实时视频聊天有助于婴儿发展他们的语言技能，B）项表述与原文不符，故排除；根据定位句可知，“实时视频聊天没事”，或者至少他们认为云端看望祖父母或其他亲戚的好处要大于让婴儿接触笔记本电脑或智能手机的潜在危害。这里是指与家人实时聊天的好处大于孩子接触电脑或者手机，文章没有把实时视频聊天和在电脑上打游戏的危害做比较，故排除C）项；根据定位句可知，美国家庭认为实时视频聊天不算屏幕时间，但该调查并没有指出美国家庭认为实时视频聊天可以替代视频观看，D）项为过度推理，故排除。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -3669,7 +3680,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "【定位】由题干中的 kids solo viewing educational\nvideos 定位到第八段第一句。\nC) 【精析】事实细节题。文章第八段第一句指出，另一方面，许多研究实际表明，孩子语言技能较差与其早期单独观看“教育”视频相关。由此可知，孩子自己看视频，会阻碍他们语言技能的发展，故答案为 O。\n【避错】定位句指出，孩子语言技能较差与其早期单独观看“教育”视频相关，即孩子自己看视频会影响语言发展，而非引起了他们对语言学习的兴趣，故排除 A) 项；第七段最后一句指出，把视频或应用程序当作一本图画书，这种方法最佳，但并没有把自己单独看视频和读图画书相比较，故排除\nB ) 项；定位句指出孩子自己单独看视频会影响语言发展，而非会帮助他们获得独立的学习技能，故排除 D )",
+          "explanation": "【定位】由题干中的kids solo viewing educational videos定位到第八段第一句。\n【精析】事实细节题。文章第八段第一句指出，另一方面，许多研究实际表明，孩子语言技能较差与其早期单独观看“教育”视频相关。由此可知，孩子自己看视频，会阻碍他们语言技能的发展，故答案为C）。\n【避错】定位句指出，孩子语言技能较差与其早期单独观看“教育”视频相关，即孩子自己看视频会影响语言发展，而非引起了他们对语言学习的兴趣，故排除A）项；第七段最后一句指出，把视频或应用程序当作一本图画书，这种方法最佳，但并没有把自己单独看视频和读图画书相比较，故排除B）项；定位句指出孩子自己单独看视频会影响语言发展，而非会帮助他们获得独立的学习技能，故排除D）项。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -3718,7 +3729,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "【定位】由题干中的 ages 2 to 5 定位到最后一段第\nD) 【精析】推理判断题。文章最后一段第一句指出，对于 2 至 5 岁的学龄前儿童，有更多证据表明他们有能力将知识从屏幕转移到现实世界，包括早期识字和数学。由此可知 . 2 至 5 岁的学龄前儿童可以将屏幕上学到的内容与现实生活情境联系起来，故答案为 D)。\n【避错】最后一段第一句指出 . 2 至 5 岁的学龄前儿童可以将屏幕上学到的内容与现实生活情境联系起来，而非可以很好地理解他们在屏幕上看到的内容，故排除 A ) 项；最后一段最后一句指出，正如与更年幼的孩子一起观看一样，该指南希望照顾者也能参与到屏幕时间中，与孩子共同观看，而非孩子可以在没有父母指导的情况下自学，故排除 B) 项；文章最后一段第一句指出，对于 2 至 5 岁的学龄前儿童 .",
+          "explanation": "【定位】由题干中的ages 2 to 5定位到最后一段第一句。\n【精析】推理判断题。文章最后一段第一句指出，对于2至5岁的学龄前儿童，有更多证据表明他们有能力将知识从屏幕转移到现实世界，包括早期识字和数学。由此可知，2至5岁的学龄前儿童可以将屏幕上学到的内容与现实生活情境联系起来，故答案为D）。\n【避错】最后一段第一句指出，2至5岁的学龄前儿童可以将屏幕上学到的内容与现实生活情境联系起来，而非可以很好地理解他们在屏幕上看到的内容，故排除A）项；最后一段最后一句指出，正如与更年幼的孩子一起观看一样，该指南希望照顾者也能参与到屏幕时间中，与孩子共同观看，而非孩子可以在没有父母指导的情况下自学，故排除B）项；文章最后一段第一句指出，对于2至5岁的学龄前儿童，有更多证据表明他们有能力将知识从屏幕转移到现实世界，包括早期识字和数学，文中提到的是数学，而不是digital literacy“数字素养”，故排除C）项。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [
@@ -3772,7 +3783,7 @@
           "blockId": "translation-topic-block",
           "options": [],
           "answer": "The Loess Plateau is the third largest plateau in China, with an area of about 600,000 square kilometers and an average altitude of 1,000-2,000 meters. Most of the plateau is covered with 50-80 meters thick loess, which has the most concentrated distribution and the greatest thickness in the world. This is a miracle created by nature, and it is unique in the world.\nThe Loess Plateau is one of the birthplaces of the Chinese nation. As early as 5,500 years ago, people have already started farming on the Loess Plateau. With the continuous development of farming, the population of the Loess Plateau continued to increase, and it became the political and economic center of China during the Qin and Han Dynasties. Nowadays, with the implementation of strategy for large-scale development of western China, the economy of the Loess Plateau region has been developing rapidly.",
-          "explanation": "【参考译文】\n与难点注释\n1. 第一句介绍了黄土高原的基本地理信息。本句较长，翻译时可以将前三个分句译为一句，将最后两个分句译为一句。“面积”和“海拔”\n属于并列关系，翻译时可以选择像参考译文那样，采用介词 with 引导伴随状语的方式；或者也可以用现在分词 covering 和介词 with\n分别引导伴随状语，即 covering an area of about 600 . 000 square\nkilometers . with an average altitude of 1 . 000 一 2 . 000 meters。在翻译后两个分句时，可以像参考译文那样，将后一句译为定语从句，也可以将两个分句单独翻译，用 and 连接，即 \"Most of the plateau is\ncovered with 50 一 80 meters thick loess . and it is the region with\nthe most concentrated distribution and the greatest thickness Of\nloess in the world . 2 . 第二句指出黄土高原的黄土分布集中程度和厚度在世界上绝无仅有。本句表达比较简短，翻译时前后两个分句可以用 and 连接。\n3 . 第三句指出黄土高原是中华民族的发祥地之一。本句表达比较简短，可以直接按照参考译文那样翻译。\n4 . 第四句指出人们 5 500 年前就开始在黄土高原上农耕。翻译时要注意，本句应使用现在完成时。\n5 . 第五句介绍黄土高原上人口的增加和政治经济的发展。翻译时可以像参考译文那样，第一个分句采用介词短语作伴随状语的方式；\n后面两个分句之间是递进关系，翻译时可以用 and 连接。\n6 . 第六句指出，在实施西部大开发战略后，黄土高原的经济迅速发展。\n两个分句是因果关系 . “随着““的实施”可以采用介词短语作伴随状语的方式来翻译；第二个分句可以像参考译文那样，将“经济”作为主语，也可以将“黄土高原地区”作为主语，即 the Loess Plateau\nregion has developed its economy rapidly。\n话题词汇\ndebns flow 泥石流\ncave dwelling 窑洞\nAnsai . s waist drums 安塞腰鼓\na kind of Shanxi local melody 信天游\n\n【难点解析】\n1. 第一句介绍了黄土高原的基本地理信息。本句较长，翻译时可以将前三个分句译为一句，将最后两个分句译为一句。“面积”和“海拔”\n属于并列关系，翻译时可以选择像参考译文那样，采用介词 with 引导伴随状语的方式；或者也可以用现在分词 covering 和介词 with\n分别引导伴随状语，即 covering an area of about 600 . 000 square\nkilometers . with an average altitude of 1 . 000 一 2 . 000 meters。在翻译后两个分句时，可以像参考译文那样，将后一句译为定语从句，也可以将两个分句单独翻译，用 and 连接，即 \"Most of the plateau is\ncovered with 50 一 80 meters thick loess . and it is the region with\nthe most concentrated distribution and the greatest thickness Of\nloess in the world . 2 . 第二句指出黄土高原的黄土分布集中程度和厚度在世界上绝无仅有。本句表达比较简短，翻译时前后两个分句可以用 and 连接。\n3 . 第三句指出黄土高原是中华民族的发祥地之一。本句表达比较简短，可以直接按照参考译文那样翻译。\n4 . 第四句指出人们 5 500 年前就开始在黄土高原上农耕。翻译时要注意，本句应使用现在完成时。\n5 . 第五句介绍黄土高原上人口的增加和政治经济的发展。翻译时可以像参考译文那样，第一个分句采用介词短语作伴随状语的方式；\n后面两个分句之间是递进关系，翻译时可以用 and 连接。\n6 . 第六句指出，在实施西部大开发战略后，黄土高原的经济迅速发展。\n两个分句是因果关系 . “随着““的实施”可以采用介词短语作伴随状语的方式来翻译；第二个分句可以像参考译文那样，将“经济”作为主语，也可以将“黄土高原地区”作为主语，即 the Loess Plateau\nregion has developed its economy rapidly。\n话题词汇\ndebns flow 泥石流\ncave dwelling 窑洞\nAnsai . s waist drums 安塞腰鼓\na kind of Shanxi local melody 信天游",
+          "explanation": "【参考译文】\nThe Loess Plateau is the third largest plateau in China, with an area of about 600,000 square kilometers and an average altitude of 1,000-2,000 meters. Most of the plateau is covered with 50-80 meters thick loess, which has the most concentrated distribution and the greatest thickness in the world. This is a miracle created by nature, and it is unique in the world.\nThe Loess Plateau is one of the birthplaces of the Chinese nation. As early as 5,500 years ago, people have already started farming on the Loess Plateau. With the continuous development of farming, the population of the Loess Plateau continued to increase, and it became the political and economic center of China during the Qin and Han Dynasties. Nowadays, with the implementation of strategy for large-scale development of western China, the economy of the Loess Plateau region has been developing rapidly.\n【难点解析】\n1. 第一句介绍了黄土高原的基本地理信息。本句较长，翻译时可以将前三个分句译为一句，将最后两个分句译为一句。“面积”和“海拔”属于并列关系，翻译时可以选择像参考译文那样，采用介词with引导伴随状语的方式；或者也可以用现在分词covering和介词with分别引导伴随状语，即covering an area of about 600,000 square kilometers, with an average altitude of 1,000-2,000 meters。在翻译后两个分句时，可以像参考译文那样，将后一句译为定语从句，也可以将两个分句单独翻译，用and连接，即“Most of the plateau is covered with 50-80 meters thick loess, and it is the region with the most concentrated distribution and the greatest thickness of loess in the world.”。\n2. 第二句指出黄土高原的黄土分布集中程度和厚度在世界上绝无仅有。本句表达比较简短，翻译时前后两个分句可以用and连接。\n3. 第三句指出黄土高原是中华民族的发祥地之一。本句表达比较简短，可以直接按照参考译文那样翻译。\n4. 第四句指出人们5500年前就开始在黄土高原上农耕。翻译时要注意，本句应使用现在完成时。\n5. 第五句介绍黄土高原上人口的增加和政治经济的发展。翻译时可以像参考译文那样，第一个分句采用介词短语作伴随状语的方式；后面两个分句之间是递进关系，翻译时可以用and连接。\n6. 第六句指出，在实施西部大开发战略后，黄土高原的经济迅速发展。两个分句是因果关系，“随着……的实施”可以采用介词短语作伴随状语的方式来翻译；第二个分句可以像参考译文那样，将“经济”作为主语，也可以将“黄土高原地区”作为主语，即the Loess Plateau region has developed its economy rapidly。",
           "source": {
             "fileId": "1ReUzLCl4-tBG0r6wF0ngAjn3yPNPcso4",
             "pages": [

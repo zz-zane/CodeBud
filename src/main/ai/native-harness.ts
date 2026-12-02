@@ -520,6 +520,7 @@ export class NativeHarness {
     let text = ''
     let reasoning = ''
     let finishReason = ''
+    let sawDone = false
     let totalBytes = 0
     let usage: Record<string, unknown> = {}
 
@@ -538,7 +539,7 @@ export class NativeHarness {
     for await (const rawData of parseSseStream(response.body, signal)) {
       const trimmed = rawData.trim()
       if (!trimmed || trimmed === '[DONE]') {
-        if (trimmed === '[DONE]') break
+        if (trimmed === '[DONE]') { sawDone = true; break }
         continue
       }
       let parsed: any
@@ -570,6 +571,8 @@ export class NativeHarness {
           }
         } else if (parsed.type === 'message_delta' && parsed.delta?.stop_reason) {
           finishReason = String(parsed.delta.stop_reason)
+        } else if (parsed.type === 'message_stop') {
+          sawDone = true
         } else if (parsed.type === 'error') {
           throw new Error(parsed.error?.message || 'Anthropic stream error')
         }
@@ -592,6 +595,12 @@ export class NativeHarness {
       }
     }
     } finally { onUsage?.(normalizeProviderUsage(protocol, usage)) }
+    // 连接正常关闭却没收到完成信号（finish_reason / [DONE] / message_stop）= 中途被截断，不能把半截回答当成功
+    if (!sawDone && !finishReason && !signal.aborted) {
+      const err: any = new Error('Provider stream ended before completion')
+      err.status = 502
+      throw err
+    }
 
     for (const [kind, segment] of filter.feed('', true)) {
       if (kind === 'content') {

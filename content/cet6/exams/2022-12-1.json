@@ -6,6 +6,8 @@
   "set": 1,
   "status": "partial",
   "issues": [
+    "解析重新整理：按解析册补全在句中截断、混入参考译文或两题串行的解析；翻译解析改为参考译文 + 一份难点解析（原重复两遍）（2026-12-01）",
+    "第 37、43 题答案按解析册更正为 I（解析册写作 I)，原被 OCR 误读为 D、L）；第 5 题解析原为录音原文，重写，题干改为统一的听力提示（原只剩后半句）；写作范文截掉混入的下一部分题头（2026-12-01）",
     "严格质检：听力译文 0/7；匹配段落标签或答案待核查；疑似 OCR 乱码或英文粘连待核查。",
     "翻译题干已据原卷文字层补回（2026-11-08）。",
     "写作题干：已对照原卷页面图像核对（2026-11-08）。",
@@ -61,8 +63,8 @@
           "stem": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “With the application of information technology in education, college students can now learn in more diverse and efficient ways.” You can make statements, give reasons, or cite examples to develop your essay. You should write at least 150 words but no more than 200 words.",
           "blockId": "writing-prompt-block",
           "options": [],
-          "answer": "The Use of information Technology in Education\n【 1 】 With the application of information technology in\neducation. college students can now learn in more diverse and\nefficient ways. 【 2 】 Advances in technology have literally\ntransformed the way in which students learn and study.\n【 3 】 In the first place. information technology has\nenabled the use of audio and video materials as teaching aids. which can enhance students. understanding of the subject.\n【 4 】 Furthermore. the databases and libraries are available at\nan affordable price. allowing learners to access a wide range\nof educational resources 【 5 】 In addition to the diversified\nmaterials. online resources provide students with instant\naccess tO a variety Of information about any subject. Gone are\nthe days when students spent long days studying in the library\nfor a research paper. Now. the availability of e-books and\npast examination papers IS now just a few clicks away. These\nmaterials can all be used tO supplement lessons taken in the\nclassroom efficiently. 【 6 】 As a result of the integration of information\ntechnology intO education' learmng process has been made\nmore efficient. effective and diverse. Thus. college students\nshould be proactive in adapting to the various learmng styles\nand make use of them effectively.\nPart\nSection A",
-          "explanation": "【审题思路】\n\n\n【全文翻译】\n\n\n【点评与要点】\n精彩点评\n【1】引出话题 : 随着信息技术在教育中的应用，大学生现在可以以更加多样和有效的方式学习。\n【2】进一步指出技术的进步确实改变了学生们学习的方式。\n【3】【4】【5】分别使用 \"ln the first place'\n和“ln addition\nFurthermore . to . “.”具体阐述信息技术使学生学习方式更多样，更高效。\n【6】用“小 a result of. · ·”总结全文，再次强调信息技术对教育的影响，呼吁学生要积极主动地适应这些变化。\n话题词汇 : diverse 多种多样的\nenhance 增强\nefficiency 效，率\ngrasp 理解\naccess to 接触“. “. 的机会\ndistance learning 远程学习\nonline forum 在线论坛\ninformation retrieval 信息检索",
+          "answer": "The Use of information Technology in Education\n【 1 】 With the application of information technology in\neducation. college students can now learn in more diverse and\nefficient ways. 【 2 】 Advances in technology have literally\ntransformed the way in which students learn and study.\n【 3 】 In the first place. information technology has\nenabled the use of audio and video materials as teaching aids. which can enhance students. understanding of the subject.\n【 4 】 Furthermore. the databases and libraries are available at\nan affordable price. allowing learners to access a wide range\nof educational resources 【 5 】 In addition to the diversified\nmaterials. online resources provide students with instant\naccess tO a variety Of information about any subject. Gone are\nthe days when students spent long days studying in the library\nfor a research paper. Now. the availability of e-books and\npast examination papers IS now just a few clicks away. These\nmaterials can all be used tO supplement lessons taken in the\nclassroom efficiently. 【 6 】 As a result of the integration of information\ntechnology intO education' learning process has been made\nmore efficient. effective and diverse. Thus. college students\nshould be proactive in adapting to the various learning styles\nand make use of them effectively.",
+          "explanation": "【点评与要点】\n精彩点评\n【1】引出话题 : 随着信息技术在教育中的应用，大学生现在可以以更加多样和有效的方式学习。\n【2】进一步指出技术的进步确实改变了学生们学习的方式。\n【3】【4】【5】分别使用 \"ln the first place'\n和“ln addition\nFurthermore . to . “.”具体阐述信息技术使学生学习方式更多样，更高效。\n【6】用“小 a result of. · ·”总结全文，再次强调信息技术对教育的影响，呼吁学生要积极主动地适应这些变化。\n话题词汇 : diverse 多种多样的\nenhance 增强\nefficiency 效，率\ngrasp 理解\naccess to 接触“. “. 的机会\ndistance learning 远程学习\nonline forum 在线论坛\ninformation retrieval 信息检索",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -390,7 +392,7 @@
           "id": "2022-12-1-q5",
           "number": 5,
           "kind": "single-choice",
-          "stem": "fascinated with your work?",
+          "stem": "Question 5（请根据录音作答）",
           "blockId": "listening-conv-2",
           "options": [
             {
@@ -411,7 +413,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "答案：C\n2 ) considering that your four books have sold a total of seven million\ncopies worldwide. and they've been translated into 12 different languages.. Mhat makes people so\nfascinated with your work?\nM: (6)Well. people read my books because more than 60 ％ of Americans are overweight or obese. And other\ncountries are facing similar problems. Basically. we all want to know how to fix things. 22",
+          "explanation": "【精析】细节辨认题。对话中女士提到 “your four books have sold a total of seven million copies worldwide, and they've been translated into 12 different languages”，即男士的四本书在全球共售出七百万册，并被译成 12 种语言，可见他的书在全球都很畅销，故答案为 C）。\n【避错】A）把“书被译成 12 种语言”曲解为“他翻译了 12 本书”；D）“最新一本书卖出一百万册”与原文不符；B）“他是著名营养学家”原文未提及（女士介绍他是写科学题材的知名作家）。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -424,7 +426,23 @@
               1
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "listening-conv-2",
+              "field": "transcript",
+              "start": 354,
+              "end": 443,
+              "quote": "2 ) considering that your four books have sold a total of seven million\ncopies worldwide."
+            },
+            {
+              "blockId": "listening-conv-2",
+              "field": "transcript",
+              "start": 444,
+              "end": 501,
+              "quote": "and they've been translated into 12 different languages.."
+            }
+          ]
         },
         {
           "id": "2022-12-1-q6",
@@ -500,7 +518,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "答案：D\nWho does the man say his last ok was mainly\nwritten for?\nD) 【精析】细节辨认题。男士在句 ( 7 ) 中明确提到，他的上一部书主要是为医学界写的。因此答案为",
+          "explanation": "【精析】细节辨认题。男士在句（7）中明确提到，他的上一部书主要是为医学界写的。因此答案为D）。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -914,7 +932,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "答案：A\nHow can a manager best avoid being distracted\nby email?\nA) 【精析】细节辨认题。短文中提到，领导者必须从其他任务中转移资源来查看，过滤和回复电子邮件。根据句 ( 15 ) 可知，这一问题的解决方法是培养自制力，就像肌肉一样一一一随着时间的推移，肌肉可以通过锻炼得到加强或改善。因此答案",
+          "explanation": "【精析】细节辨认题。短文中提到，领导者必须从其他任务中转移资源来查看、过滤和回复电子邮件。根据句（15）可知，这一问题的解决方法是培养自制力，就像肌肉一样——随着时间的推移，肌肉可以通过锻炼得到加强或改善。因此答案为A）。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -1585,7 +1603,7 @@
             }
           ],
           "answer": "F",
-          "explanation": "【考点】动词辨析题。\n28 · 【考点】动词辨析题。\nF) 【语法判断】空格前面是第一人称代词 we 和限定\nE) 【语法判断】空格处前面为并列连词 and . and 前词 all . 后面直接句点结尾，可推断出空格处是一个面是一个动词的过去分词短语，说明空格处也应不及物动词。结合文章时态可知，空格处应为动该是一个动词的过去分词形式。\n词的过去式。\n【语义判断】空格所在句描述的是这个女人被摔倒\n【语义判断】空格所在句的前一句提到，有个女人在地，之后又被送进医院的一系列动作，由动作发表示自己有枪并且想要使用它们，由此可推断教生的先后顺序可推断出，女人在被送进医院之前室中的人都受到惊吓很害怕 . froze “( 因害怕等 ) 不应该是先被送出教室 . be escorted\" 被护送”是被动，停住；",
+          "explanation": "【考点】动词辨析题。\n【语法判断】空格前面是第一人称代词we和限定词all，后面直接句点结尾，可推断出空格处是一个不及物动词。结合文章时态可知，空格处应为动词的过去式。\n【语义判断】空格所在句的前一句提到，有个女人表示自己有枪并且想要使用它们，由此可推断教室中的人都受到惊吓很害怕，froze“（因害怕等）不动，停住；吓呆”符合语境，故答案为F）。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -1669,7 +1687,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "【考点】名词辨析题。\n29 · 【考点】副词辨析题。\nA) 【语法判断】空格前后的词分别为 without 和 to . K) 【语法判断】空格前面是谓语动词 passed . 且空格说明此处应是一个介词短语，可推断出空格处是所在句有主语，可推断出空格处是一个副词，用来一个名词。\n修饰动词 passedo\n【语义判断】空格所在句的意思是闯人教室的女人\n【语义判断】空格所在句描述的是这次危险事件结后来被证明患有精神分裂症，空格所在介词短语束后作者的状态 : 尽管我们在校园里的余下日子用来进一步描述提到的这个女人，介词 to 后面提\n. 我仍然很不安。 despite 引导让步过得到“药物” . 结合空格所在段内容可推断出这个女状语从句，说明前后语义有矛盾 . peacefully\" 平静人应该没有进行药物治疗。此处",
+          "explanation": "【考点】名词辨析题。\n【语法判断】空格前后的词分别为without和to，说明此处应是一个介词短语，可推断出空格处是一个名词。\n【语义判断】空格所在句的意思是闯入教室的女人后来被证明患有精神分裂症，空格所在介词短语用来进一步描述提到的这个女人，介词to后面提到“药物”，结合空格所在段内容可推断出这个女人应该没有进行药物治疗。此处应指“未获得药物治疗”，access“（使用的）机会，权利”符合句意，故答案为A）。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -1753,7 +1771,7 @@
             }
           ],
           "answer": "E",
-          "explanation": "【考点】动词辨析题。\nF) 【语法判断】空格前面是第一人称代词 we 和限定\nE) 【语法判断】空格处前面为并列连词 and . and 前词 all . 后面直接句点结尾，可推断出空格处是一个面是一个动词的过去分词短语，说明空格处也应不及物动词。结合文章时态可知，空格处应为动该是一个动词的过去分词形式。\n词的过去式。\n【语义判断】空格所在句描述的是这个女人被摔倒\n【语义判断】空格所在句的前一句提到，有个女人在地，之后又被送进医院的一系列动作，由动作发表示自己有枪并且想要使用它们，由此可推断教生的先后顺序可推断出，女人在被送进医院之前室中的人都受到惊吓很害怕 . froze “( 因害怕等 ) 不应该是先被送出教室 . be escorted\" 被护送”是被动，停住；吓呆”符合语境，故答案为 F)",
+          "explanation": "【考点】动词辨析题。\n【语法判断】空格处前面为并列连词and，and前面是一个动词的过去分词短语，说明空格处也应该是一个动词的过去分词形式。\n【语义判断】空格所在句描述的是这个女人被摔倒在地，之后又被送进医院的一系列动作，由动作发生的先后顺序可推断出，女人在被送进医院之前应该是先被送出教室，be escorted“被护送”是被动语态，且符合句意，故答案为E）。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -1838,7 +1856,7 @@
             }
           ],
           "answer": "K",
-          "explanation": "【考点】副词辨析题。\nA) 【语法判断】空格前后的词分别为 without 和 to . K) 【语法判断】空格前面是谓语动词 passed . 且空格说明此处应是一个介词短语，可推断出空格处是所在句有主语，可推断出空格处是一个副词，用来一个名词。\n修饰动词 passedo\n【语义判断】空格所在句的意思是闯人教室的女人\n【语义判断】空格所在句描述的是这次危险事件结后来被证明患有精神分裂症，空格所在介词短语束后作者的状态 : 尽管我们在校园里的余下日子用来进一步描述提到的这个女人，介词 to 后面提\n. 我仍然很不安。 despite 引导让步过得到“药物” . 结合空格所在段内容可推断出这个女状语从句，说明前后语义有矛盾 . peacefully\" 平静人应该没有进行药物治疗。此处应指“未获得药地”与“不安",
+          "explanation": "【考点】副词辨析题。\n【语法判断】空格前面是谓语动词passed，且空格所在句有主语，可推断出空格处是一个副词，用来修饰动词passed。\n【语义判断】空格所在句描述的是这次危险事件结束后作者的状态：尽管我们在校园里的余下日子过得________，我仍然很不安。despite引导让步状语从句，说明前后语义有矛盾，peacefully“平静地”与“不安”语义相反，且符合句意，由此确定K）为答案。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -2343,7 +2361,7 @@
             }
           ],
           "answer": "O",
-          "explanation": "【考点】形容词辨析题。\n0 ) 【语法判断】空格前面是 it was . 可知空格处应填人一个形容词或动词的分词形式。\n【语义判断】空格所在句的意思是这段插曲的每一个部分都令人难以忘怀 . as 引导原因状语从句，解释难以忘怀的原因。备选项中的形容词\nterrifying 表示“可怕的” . 用在这里表示因为可怕，所以难以忘怀，符合语境，故答案为 O)O\n参考译文夏天，当我在州外驻留期间做访问诗人时，一个愤怒的，糊涂的女人走进我的课堂，说 : “我有三把枪，我想使用它们。”我们都愣住了。不清楚她是否有枪，但我们每个人都知道，在美国教书便意味着我们已经处于危险之中。\n我被吓得头晕目眩。那个女人后来被证明是一个未能获得药物治疗的精神分裂症患者，当时在某种力量的作用下，她被摔倒在地并护送离开 .",
+          "explanation": "【考点】形容词辨析题。\n【语法判断】空格前面是it was，可知空格处应填入一个形容词或动词的分词形式。\n【语义判断】空格所在句的意思是这段插曲的每一个部分都令人难以忘怀，as引导原因状语从句，解释难以忘怀的原因。备选项中的形容词terrifying表示“可怕的”，用在这里表示因为可怕，所以难以忘怀，符合语境，故答案为O）。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -2527,8 +2545,8 @@
               "text": "Paragraph O"
             }
           ],
-          "answer": "D",
-          "explanation": "【定位】由题干中的 Wardian hopes 和 cause 定位到 l) 段倒数第二句。\nD 【精析】同义转述题。 D 段倒数第二句提到，沃迪恩也希望他的参与能给他一个促进事业的平台。\n而结合前文，这是在讲述沃迪恩打算参加一个 7\n天马拉松系列赛的情况，题干是对该处信息的转述。题干中的 his participation 对应原文中的 his\ninvolvement . 题干中的 contribute to 是对原文中\ngive him a platform to promote 的同义转述，故答案为 l)。",
+          "answer": "I",
+          "explanation": "【定位】由题干中的 Wardian hopes 和 cause 定位到 I）段倒数第二句。\n【精析】同义转述题。I）段倒数第二句提到，沃迪恩也希望他的参与能给他一个促进事业的平台。结合前文，这是在讲述沃迪恩打算参加一个 7 天马拉松系列赛的情况，题干是对该处信息的转述。题干中的 his participation 对应原文中的 his involvement，题干中的 contribute to 是对原文中 give him a platform to promote 的同义转述，故答案为 I）。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -2541,7 +2559,16 @@
               1
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "reading-sec-b-passage",
+              "field": "text",
+              "start": 5104,
+              "end": 5183,
+              "quote": "Wardian too, hopes his involvement will give him a platform to promote a cause."
+            }
+          ]
         },
         {
           "id": "2022-12-1-q38",
@@ -2798,7 +2825,7 @@
             }
           ],
           "answer": "F",
-          "explanation": "【定位】由题干中的 race director 和 sense of\nadventure 定位到文章 F) 段前三句。\nF) 【精析】细节归纳题。 F ) 段第一句说，理查德。多诺万的举止吸引了沃迪恩，接着提到，吸引沃迪恩的就是他们在 2010 年的 50K 锦标赛上首次相遇时多诺万表现出来的冒险感，在爱尔兰戈尔韦举行的锦标赛上，多诺万担任比赛总监。可知题干是对该处信息的概括。题干中的 very much\nimpressed 对应原文中的 appealed to . 故答案",
+          "explanation": "【定位】由题干中的race director和sense of adventure定位到文章F）段前三句。\n【精析】细节归纳题。F）段第一句说，理查德·多诺万的举止吸引了沃迪恩，接着提到，吸引沃迪恩的就是他们在2010年的50K锦标赛上首次相遇时多诺万表现出来的冒险感，在爱尔兰戈尔韦举行的锦标赛上，多诺万担任比赛总监。可知题干是对该处信息的概括。题干中的very much impressed对应原文中的appealed to，故答案为F）。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -3090,8 +3117,8 @@
               "text": "Paragraph O"
             }
           ],
-          "answer": "L",
-          "explanation": "【定位】由题干中的 completing the race 定位到文章 1) 段第二句。\n【精析】同义转述题。 1) 段定位句指出，对旅途中\nD\n的其他人来说，只要完成任务，这本身就是一种嘉奖了。根据前文，这里所说的旅途就是为期一周的马拉松赛事。题干中的“to many of the.•\nparticipants”对应原文中的 to others on the trip . 题干中的 a success 对应原文中的 reward . 题干中的 ln itself 对应原文中的“simply . · “its own” . 故答案为 l)。",
+          "answer": "I",
+          "explanation": "【定位】由题干中的 completing the race 定位到文章 I）段第二句。\n【精析】同义转述题。I）段定位句指出，对旅途中的其他人来说，只要完成任务，这本身就是一种嘉奖。根据前文，这里所说的旅途就是为期一周的马拉松赛事。题干中的 to many of the… participants 对应原文中的 to others on the trip，题干中的 a success 对应原文中的 reward，题干中的 in itself 对应原文中的 simply… its own，故答案为 I）。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -3269,7 +3296,7 @@
             }
           ],
           "answer": "G",
-          "explanation": "【定位】由题干中的 his wife 定位到文章 G ) 段第\nG) 【精析】细节归纳题。 G ) 段定位句提到，沃迪恩于\n2014 年开始为旅行存钱，与赞助商联系，并在承诺报名之前获得妻子詹妮弗的认可。题干中的 to\nparticipate in the seven-day marathon series 只扌，应原文中的 for the trip in 2014 . 题干中的 raise a lot\nof money 是对原文中 savrng 和 connecting with\nsponsors 的概括性转述，题干中的 have his wife . s\nsupport 扌应原二虻中的 getting approval from his\nwife . 故答案为 G)。\n参考译文这个人将在 7 天内在 7 大洲跑 7 场马拉松\nA) 迈克尔 · 沃",
+          "explanation": "【定位】由题干中的his wife定位到文章G）段第三句。\n【精析】细节归纳题。G）段定位句提到，沃迪恩于2014年开始为旅行存钱，与赞助商联系，并在承诺报名之前获得妻子詹妮弗的认可。题干中的to participate in the seven-day marathon series对应原文中的for the trip in 2014，题干中的raise a lot of money是对原文中saving和connecting with sponsors的概括性转述，题干中的have his wife's support对应原文中的getting approval from his wife，故答案为G）。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -3318,7 +3345,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "【定位】由题干中的 work-related self-esteem 定位到第一，二段。\nA) 【精析】事实细节题。文章首段指出，根据最近的研究，追求与工作相关的自尊会同时产生积极和消极的结果。第二段第二至四句又指出，如果人们因工作成就增强了自尊心而感到快乐，就会试 : 第 1 段点出主题 : 许多人将自我价值与工作联系在一起，这会同时产生消极和积极的结果。\n一 0 《第 2 一 4 段介绍了把增强自尊心作为工作动机带来的消极后果。\n. 第 5 段提到，根据最近的研究，将自尊心与工作挂钩也有积极的影响 . . 即对目标的追求可能会变成一种享受和快乐。\n: 第 6 段转而又指出，在这种动机驱使下去追求目标会对人们的个人生活\n: 产生不健康的影响。\n答案详解图重复这种",
+          "explanation": "【定位】由题干中的work-related self-esteem定位到第一、二段。\n【精析】事实细节题。文章首段指出，根据最近的研究，追求与工作相关的自尊会同时产生积极和消极的结果。第二段第二至四句又指出，如果人们因工作成就增强了自尊心而感到快乐，就会试图重复这种成就，但这往往并不现实，因为如果没有再取得这样的成就，就可能会导致严重的负面情绪后果。因此这种形式的动机被广泛认为是一种消极的动机。由此可知，作者认为追求与工作相关的自尊可能导致消极的动机，故答案为A）。\n【避错】文章第二段第二句指出，工作中获得成就可能会增强人们的自尊，从而激励他们不断追求这种可以增强自尊的成就，因此可以推断出，是这种成就进一步推动人们对增强自尊的追求，而非这种追求有助于人们的成就，B）项与文章意思不符，故排除；第二段第三句指出，这种对与工作相关的自尊的追求很可能会带来负面的情绪，因此C）项中“可以增强人的活力”说法不准确，故排除；整篇文章虽然指出这种追求可能会使人产生极大的破坏性情绪，但第五段也指出在这个过程中，人们也能获得情感回报，并因此获得激励和快乐，总而言之，这种追求既有消极后果，又有积极结果，D）项与文章意思不符，故排除。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -3367,7 +3394,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "【定位】由题干中的 employees 定位到第三段。\nB) 【精析】事实细节题。文章第三段第三，四句提到，为了避免与失败相关的羞耻感和无价值感，员工非常拼命，不惜一切代价获得成功，这不利于他们获得幸福。由此可知，员工在追求与工作相关的自尊时往往是以牺牲幸福为代价的，故答案\n【避错】文章第三段前两句指出，员工内心迫切想要感觉到自己的强大和自信，于是他们只完成那些满足自我驱动需求的任务和目标 . A ) 项“承担远远超出其实际能力的任务”不符合原文意思，故排除；文章第三段第四句提到，这些员工不惜一切代价想要获得成功，但这指的是他们不惜牺牲自己的幸福 . C ) 项的表述偏贬义，意思是员工可能会选择采取不光彩的手段来获得成功，不符合原文意思，故排除；第三段第三句提到，为了避免与失败相关的",
+          "explanation": "【定位】由题干中的employees定位到第三段。\n【精析】事实细节题。文章第三段第三、四句提到，为了避免与失败相关的羞耻感和无价值感，员工非常拼命，不惜一切代价获得成功，这不利于他们获得幸福。由此可知，员工在追求与工作相关的自尊时往往是以牺牲幸福为代价的，故答案为B）。\n【避错】文章第三段前两句指出，员工内心迫切想要感觉到自己的强大和自信，于是他们只完成那些满足自我驱动需求的任务和目标，A）项“承担远远超出其实际能力的任务”不符合原文意思，故排除；文章第三段第四句提到，这些员工不惜一切代价想要获得成功，但这指的是他们不惜牺牲自己的幸福，C）项的表述偏贬义，意思是员工可能会选择采取不光彩的手段来获得成功，不符合原文意思，故排除；第三段第三句提到，为了避免与失败相关的羞耻感和无价值感，这些员工会拼命努力追求目标，说明员工努力的目的恰恰是为了避免这种羞耻感和无价值感，D）项不符合原文意思，故排除。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -3423,7 +3450,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "【定位】由题干中的 over-concerned 和 work-\nrelated self-esteem 定位到第四段。\nB) 【精析】事实细节题。文章第四段第一句指出，这些负面情绪上升为高度焦虑，影响了他们尽情享受个人生活的能力。由此可知，这些员工过度关注与工作相关的自尊，以至于无法充分享受个人生活，故答案为 B)O\n【避错】第四段第二句提到，这些员工想要避免自卑的渴望最终却让他们在交友和休闲能力下降时感到自卑 . A ) 项将文章意思扩大到“常常觉得自己不如同事” . 不符合原文意思，故排除；第二段第二句指出，如果人们因工作成就增强了自尊而感到快乐，就会试图重复这种成就，这只是为了不断增强自尊，而非因为不满足于自己的成就 . c ) 项不符合原文意思，故排除；第四段第二句只提及他们在交友和休闲能力",
+          "explanation": "【定位】由题干中的over-concerned和work-related self-esteem定位到第四段。\n【精析】事实细节题。文章第四段第一句指出，这些负面情绪上升为高度焦虑，影响了他们尽情享受个人生活的能力。由此可知，这些员工过度关注与工作相关的自尊，以至于无法充分享受个人生活，故答案为B）。\n【避错】第四段第二句提到，这些员工想要避免自卑的渴望最终却让他们在交友和休闲能力下降时感到自卑，A）项将文章意思扩大到“常常觉得自己不如同事”，不符合原文意思，故排除；第二段第二句指出，如果人们因工作成就增强了自尊而感到快乐，就会试图重复这种成就，这只是为了不断增强自尊，而非因为不满足于自己的成就，C）项不符合原文意思，故排除；第四段第二句只提及他们在交友和休闲能力下降时感到自卑，并未提及他们对友谊和休闲有什么看法，故排除D）项。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -3472,7 +3499,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "【定位】由题干中的 good news 和 recent research\n定位到第五段。\nA) 【精析】事实细节题。第五段第二至四句提到，该研究还发现了几个积极的结果，那就是 : 尽管这种类型的员工的动机是避免消极后果，但他们也会被追求情感回报的兴奋感所激励。这种兴奋感使追求目标变得愉快，并激发了成功带来的快乐和自豪感。由此可知，研究新发现的好消息就是 : 追求目标也可能是一种享受和快乐，故答案为 A)。\n【避错】第五段第三句提到，尽管这种类型的员工的动机是避免消极后果，但他们也会被追求情感回报的兴奋感所激励，但这只是说明追求目标可以带来让人兴奋的情感回报，并未指出它因此而值得所付出的痛苦，故排除 B ) 项；第五段最后一句提到，积极动机有一个作用，即它可以抵消消极动机的存在，但这不能说明消极后",
+          "explanation": "【定位】由题干中的good news和recent research定位到第五段。\n【精析】事实细节题。第五段第二至四句提到，该研究还发现了几个积极的结果，那就是：尽管这种类型的员工的动机是避免消极后果，但他们也会被追求情感回报的兴奋感所激励。这种兴奋感使追求目标变得愉快，并激发了成功带来的快乐和自豪感。由此可知，研究新发现的好消息就是：追求目标也可能是一种享受和快乐，故答案为A）。\n【避错】第五段第三句提到，尽管这种类型的员工的动机是避免消极后果，但他们也会被追求情感回报的兴奋感所激励，但这只是说明追求目标可以带来让人兴奋的情感回报，并未指出它因此而值得所付出的痛苦，故排除B）项；第五段最后一句提到，积极动机有一个作用，即它可以抵消消极动机的存在，但这不能说明消极后果是可以避免的，C）项与文章意思不符，故排除；根据全文内容来看，实现增强自尊的目标需要不断努力，但是否只要不断努力就能实现这一目标，文章中并未提及，而且由第四段第二句可知，员工越是在工作中想增强自尊、摆脱自卑，在生活中面对自己交友和休闲能力减弱的情况时反而越自卑，D）项不符合原文意思，故排除。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -3528,7 +3555,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "【定位】由题干中的 last paragraph 定位到最后\nD) 【精析】推理判断题。最后一段最后一句指出，人们对工作的感觉与他们是否受到维护自尊的激励关系不大，而更多与他们仅仅受到激励这一事实有关。说明人们是否能积极面对工作主要和他们受到激励有关，而具体这种激励是从何而来并不是很重要，由此可以推断，只要有激励，有动力，人们就会积极面对工作，故答案为 D)。\n【避错】文章最后一段第一句提到，这些员工往往认为必须牺牲掉休闲活动，从而满足工作和家庭的需求，从而维护和增强自尊，但这是员工的做法，而非一种被认同的观点 . A ) 项不符合题意，故排除；由文章第二段第二句可知，当员工获得巨大成就时自尊心会增强，但这并非最后一段所推断出的结论 . B ) 项不符合题意，故排除；文章最后一段第一句提",
+          "explanation": "【定位】由题干中的last paragraph定位到最后一段。\n【精析】推理判断题。最后一段最后一句指出，人们对工作的感觉与他们是否受到维护自尊的激励关系不大，而更多与他们仅仅受到激励这一事实有关。说明人们是否能积极面对工作主要和他们受到激励有关，而具体这种激励是从何而来并不是很重要，由此可以推断，只要有激励，有动力，人们就会积极面对工作，故答案为D）。\n【避错】文章最后一段第一句提到，这些员工往往认为必须牺牲掉休闲活动，从而满足工作和家庭的需求，从而维护和增强自尊，但这是员工的做法，而非一种被认同的观点，A）项不符合题意，故排除；由文章第二段第二句可知，当员工获得巨大成就时自尊心会增强，但这并非最后一段所推断出的结论，B）项不符合题意，故排除；文章最后一段第一句提到，追求与工作相关的自尊会对人们的个人生活产生不健康的影响，C）项符合原文意思，但属于可以直接从文章中辨认出的细节内容，不属于推断得出的结论，故排除。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -3577,7 +3604,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "【定位】由题干中的 UN environmental study 定位 O 【精析】事实细节题。文章第二段第二句指出，如果不采取激进的行动，这种令人绝望的情况几乎到第一段。\n无法得到改善。由此可知，如果不采取严厉措施 . B) 【精析】事实细节题。文章首段第一句指出，最近很难缓解缺水问题，故答案为 C)。\n一项联合国环境研究发现，人类对世界自然资源\n【避错】根据第二段第二句可知，如果采取严厉的的破坏正快速超过地球承受伤害的能力。由此可措施，缺水问题是可以得到缓解的，而非解决的希知，人类对地球造成的破坏已经超出了地球所能望渺茫 . A ) 项表述与原文矛盾，故排除；第二段第承受的范围，故答案为 B)。\n一句指出，缺水对于地球上一些最贫穷地区来说\n【避错】首段第二句指出，如果不采取激",
+          "explanation": "【定位】由题干中的UN environmental study定位到第一段。\n【精析】事实细节题。文章首段第一句指出，最近一项联合国环境研究发现，人类对世界自然资源的破坏正快速超过地球承受伤害的能力。由此可知，人类对地球造成的破坏已经超出了地球所能承受的范围，故答案为B）。\n【避错】首段第二句指出，如果不采取激进行动，发达国家数百万人赖以维系的繁荣水平将无法维持，而非指人类活动使得地球母亲几乎不适宜居住，也非指目前环境问题已经严重削弱了人类的繁荣，也无法推断出发达国家的环境破坏更加严重，故排除A）、C）和D）。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -3725,7 +3752,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "【定位】由题干中的 dilemma 和 developing\ncountries 定位到第六段。\n0 【精析】事实细节题。文章第六段第一至三句指出，全球碳排放量一直居高不下，这对发展中经济体养活本国人民将会造成长期的压力。在 2000\n年至 2010 年期间，农业生产中化学肥料和天然肥料的使用量增加了四分之一以上，其所产生的温室气体排放加剧了气候变化。由此可知，发展中国家要想提高作物产量，需要借助现代化农业手段，这一定会造成温室气体排放，故答案为 O。\n【避错】第五段指出，在一些追求采用现代农业方法而不计长期后果的地区，需要遏制土地退化问题 . A ) 项与原文相反，故排除；本文并未提及工业化和水污染的问题 . B ) 项为无中生有，故排除；最后一段第一句指出发达国家牺牲环境去追求经济增长，最后一",
+          "explanation": "【定位】由题干中的dilemma和developing countries定位到第六段。\n【精析】事实细节题。文章第六段第一至三句指出，全球碳排放量一直居高不下，这对发展中经济体养活本国人民将会造成长期的压力。在2000年至2010年期间，农业生产中化学肥料和天然肥料的使用量增加了四分之一以上，其所产生的温室气体排放加剧了气候变化。由此可知，发展中国家要想提高作物产量，需要借助现代化农业手段，这一定会造成温室气体排放，故答案为C）。\n【避错】第五段指出，在一些追求采用现代农业方法而不计长期后果的地区，需要遏制土地退化问题，A）项与原文相反，故排除；本文并未提及工业化和水污染的问题，B）项为无中生有，故排除；最后一段第一句指出发达国家牺牲环境去追求经济增长，最后一句指出发展中国家发展经济要兼顾环境问题，但并未提及发展中国家需要牺牲环境，才能赶上富裕国家，故排除D）项。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -3781,7 +3808,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "【定位】由题干中的 developing countries 和\nfuture development 定位到最后一段。\nD) 【精析】推理判断题。文章最后一段最后一句指出，在发展中国家，未来的发展道路充满了变数，这鼓励了国际机构设计更多的可持续增长途径，既能减少贫困，又能保护环境。由此可知，发展中国家要走可持续经济增长道路，在保护环境的前提下，发展经济，改善人们的生活，故答案为 D)。\n【避错】文中并未提及有关发展中国家向发达国家寻求援助的内容 . A ) 项为无中生有，故排除；最后一段最后一句指出，发展中国家要走可持续经济增长道路，兼顾经济和环境，并没有指出要通过减缓经济增长来弥补对环境的破坏 . B ) 项为过度推理，故排除；文章最后一段最后一句指出，在发展中国家，未来的发展道路",
+          "explanation": "【定位】由题干中的developing countries和future development定位到最后一段。\n【精析】推理判断题。文章最后一段最后一句指出，在发展中国家，未来的发展道路充满了变数，这鼓励了国际机构设计更多的可持续增长途径，既能减少贫困，又能保护环境。由此可知，发展中国家要走可持续经济增长道路，在保护环境的前提下，发展经济，改善人们的生活，故答案为D）。\n【避错】文中并未提及有关发展中国家向发达国家寻求援助的内容，A）项为无中生有，故排除；最后一段最后一句指出，发展中国家要走可持续经济增长道路，兼顾经济和环境，并没有指出要通过减缓经济增长来弥补对环境的破坏，B）项为过度推理，故排除；文章最后一段最后一句指出，在发展中国家，未来的发展道路充满了变数，这鼓励了国际机构设计更多的可持续增长途径，而非要避免受到国际机构的破坏性干预，故排除C）项。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [
@@ -3835,7 +3862,7 @@
           "blockId": "translation-topic-block",
           "options": [],
           "answer": "The Qinghai-Tibet Plateau is situated in the southwest of China, covering an area of about 2.3 million square kilometers, with an average altitude of over 4,000 meters. It is known as the \"Roof of the World\". The Qinghai-Tibet Plateau is abundant in natural resources, boasts beautiful scenery and has a variety of rare wild animals.\nThe low temperature of the plateau has created a large area of alpine glaciers. It is the source of many famous rivers in Asia and is the main source of fresh water supply in China and Southeast Asia. The Qinghai-Tibet Plateau is vital to the global ecosystem.\nGlaciers on the Qinghai-Tibet Plateau are melting at an accelerated rate due to climate change. China has been committed to protecting the ecosystem of the Qinghai-Tibet Plateau, with increasing grassland coverage and more effective protection of many endangered species.",
-          "explanation": "【参考译文】\n与难点注释\n1 . 第一句介绍青藏高原的基本地理信息。翻译“面积”和“海拔”时，可以选择像参考译文那样，处理为现在分词 covering 和介词 with . 分别作伴随状语；也可以将这两个分句合译为 with an area of about 2 . 3\nmillion square kilometers and an average altitude of over 4. 000\nmeterso 此外，本句中的四个分句逻辑关系紧密，可以选择将其合并翻译为一句，将其中描述地理位置的分句翻译为地点状语，将描述面积和海拔的分句翻译为定语从句，即“Located in the southwest of\nChina. the Qinghai-Tibet Plateau. which covers an area of about 2. 3\nmillion square kilometers and has an average altitude of over 4. 000\nmeters. is known as the ' Roof of the. Morld'.”\n2 . 第二句介绍青藏高原的自然资源，风景和野生动物。翻译时要特别注意的是，此句中“丰富”只是修饰自然资源，不能用来修饰风景，因此需要给“风景秀丽”单独搭配合适的动词，可以像参考译文那样处理为\nboasts。\n3 . 第三句指出，由于气温低，青藏高原形成大面积高山冰川。翻译时可以像参考译文那样，将“低气温”作为主语，将“形成 \" 处理为谓语；或者将“青藏高原气温很低”翻译为主句，将第二个分句翻译为现在分词形式，即 \"The temperature on the Qinghai-Tibet Plateau is very low,\nthus forming a large area of mountain glaciers.\n4 . 第四句指出，青藏高原是很多河流的源头，也是一个主要的淡水供应源。两个分句呈并列关系，可以翻译为 and 或 \"not only... but\nalso . . ·”连接的并列句。\n5 . 第五句指出青藏高原对全球生态系统的重要性。本句表达比较简短，可以直接将“青藏高原”作为主语来翻译，表示“至关重要”可灵活使用以上任意一种表达。\n6 . 第六句指出，青藏高原的冰川因气候变化加速融化。第一个分句说明原因，翻译时可以像参考译文那样，作为原因状语置于句末，更符合英文表达习惯；也可以选择将原因状语置于句首，并用逗号隔开，即 \"Due\nto climate change. glaciers on the Qinghai-Tibet Plateau are melting\nat an accelerated rate . 7 . 第七句指出，中国在保护青藏高原的生态系统方面取得了很大成效。\n本句共有三个分句，逻辑关系紧密，可以像参考译文那样，将第一个分句翻译为主句，将后面两个分句翻译为介词短语作结果状语的形式，把“增加”“得到保护”转换为名词来翻译，更符合英文表达习惯；也可以将第一个分句独立翻译，将后两个分句合并翻译，即“China has\nbeen workmg hard to protect the ecosystem of the Qinghai-Tibet\nPlateau. GrassIand coverage is increasing. and many endangered\nspecies are being protected more effectively.\n话题词汇\nYarlung Zangbu Grand Canyon 雅鲁藏布大峡谷\nPotala Palace 布达拉宫\nQinghai-Tibet Railway 青藏铁路\nTibet 西藏\npilgrimage 朝圣\n22 年 12 月六级真题第 1 套详解\nyak 牦牛\nbuttered tea 酥油茶\nplain 平原\nearthquake 地震\ndesert if i cation of land 土地沙化\nwater and soil loss 水土流失 .\n【难点解析】\n1 . 第一句介绍青藏高原的基本地理信息。翻译“面积”和“海拔”时，可以选择像参考译文那样，处理为现在分词 covering 和介词 with . 分别作伴随状语；也可以将这两个分句合译为 with an area of about 2 . 3\nmillion square kilometers and an average altitude of over 4. 000\nmeterso 此外，本句中的四个分句逻辑关系紧密，可以选择将其合并翻译为一句，将其中描述地理位置的分句翻译为地点状语，将描述面积和海拔的分句翻译为定语从句，即“Located in the southwest of\nChina. the Qinghai-Tibet Plateau. which covers an area of about 2. 3\nmillion square kilometers and has an average altitude of over 4. 000\nmeters. is known as the ' Roof of the. Morld'.”\n2 . 第二句介绍青藏高原的自然资源，风景和野生动物。翻译时要特别注意的是，此句中“丰富”只是修饰自然资源，不能用来修饰风景，因此需要给“风景秀丽”单独搭配合适的动词，可以像参考译文那样处理为\nboasts。\n3 . 第三句指出，由于气温低，青藏高原形成大面积高山冰川。翻译时可以像参考译文那样，将“低气温”作为主语，将“形成 \" 处理为谓语；或者将“青藏高原气温很低”翻译为主句，将第二个分句翻译为现在分词形式，即 \"The temperature on the Qinghai-Tibet Plateau is very low,\nthus forming a large area of mountain glaciers.\n4 . 第四句指出，青藏高原是很多河流的源头，也是一个主要的淡水供应源。两个分句呈并列关系，可以翻译为 and 或 \"not only... but\nalso . . ·”连接的并列句。\n5 . 第五句指出青藏高原对全球生态系统的重要性。本句表达比较简短，可以直接将“青藏高原”作为主语来翻译，表示“至关重要”可灵活使用以上任意一种表达。\n6 . 第六句指出，青藏高原的冰川因气候变化加速融化。第一个分句说明原因，翻译时可以像参考译文那样，作为原因状语置于句末，更符合英文表达习惯；也可以选择将原因状语置于句首，并用逗号隔开，即 \"Due\nto climate change. glaciers on the Qinghai-Tibet Plateau are melting\nat an accelerated rate . 7 . 第七句指出，中国在保护青藏高原的生态系统方面取得了很大成效。\n本句共有三个分句，逻辑关系紧密，可以像参考译文那样，将第一个分句翻译为主句，将后面两个分句翻译为介词短语作结果状语的形式，把“增加”“得到保护”转换为名词来翻译，更符合英文表达习惯；也可以将第一个分句独立翻译，将后两个分句合并翻译，即“China has\nbeen workmg hard to protect the ecosystem of the Qinghai-Tibet\nPlateau. GrassIand coverage is increasing. and many endangered\nspecies are being protected more effectively.\n话题词汇\nYarlung Zangbu Grand Canyon 雅鲁藏布大峡谷\nPotala Palace 布达拉宫\nQinghai-Tibet Railway 青藏铁路\nTibet 西藏\npilgrimage 朝圣\n22 年 12 月六级真题第 1 套详解\nyak 牦牛\nbuttered tea 酥油茶\nplain 平原\nearthquake 地震\ndesert if i cation of land 土地沙化\nwater and soil loss 水土流失 .",
+          "explanation": "【参考译文】\nThe Qinghai-Tibet Plateau is situated in the southwest of China, covering an area of about 2.3 million square kilometers, with an average altitude of over 4,000 meters. It is known as the \"Roof of the World\". The Qinghai-Tibet Plateau is abundant in natural resources, boasts beautiful scenery and has a variety of rare wild animals.\nThe low temperature of the plateau has created a large area of alpine glaciers. It is the source of many famous rivers in Asia and is the main source of fresh water supply in China and Southeast Asia. The Qinghai-Tibet Plateau is vital to the global ecosystem.\nGlaciers on the Qinghai-Tibet Plateau are melting at an accelerated rate due to climate change. China has been committed to protecting the ecosystem of the Qinghai-Tibet Plateau, with increasing grassland coverage and more effective protection of many endangered species.\n【难点解析】\n1. 第一句介绍青藏高原的基本地理信息。翻译“面积”和“海拔”时，可以选择像参考译文那样，处理为现在分词covering和介词with，分别作伴随状语；也可以将这两个分句合译为with an area of about 2.3 million square kilometers and an average altitude of over 4,000 meters。此外，本句中的四个分句逻辑关系紧密，可以选择将其合并翻译为一句，将其中描述地理位置的分句翻译为地点状语，将描述面积和海拔的分句翻译为定语从句，即“Located in the southwest of China, the Qinghai-Tibet Plateau, which covers an area of about 2.3 million square kilometers and has an average altitude of over 4,000 meters, is known as the 'Roof of the World'.”。\n2. 第二句介绍青藏高原的自然资源、风景和野生动物。翻译时要特别注意的是，此句中“丰富”只是修饰自然资源，不能用来修饰风景，因此需要给“风景秀丽”单独搭配合适的动词，可以像参考译文那样处理为boasts。\n3. 第三句指出，由于气温低，青藏高原形成大面积高山冰川。翻译时可以像参考译文那样，将“低气温”作为主语，将“形成”处理为谓语；或者将“青藏高原气温很低”翻译为主句，将第二个分句翻译为现在分词形式，即“The temperature on the Qinghai-Tibet Plateau is very low, thus forming a large area of mountain glaciers.”。\n4. 第四句指出，青藏高原是很多河流的源头，也是一个主要的淡水供应源。两个分句呈并列关系，可以翻译为and或“not only... but also...”连接的并列句。\n5. 第五句指出青藏高原对全球生态系统的重要性。本句表达比较简短，可以直接将“青藏高原”作为主语来翻译，表示“至关重要”可灵活使用以上任意一种表达。\n6. 第六句指出，青藏高原的冰川因气候变化加速融化。第一个分句说明原因，翻译时可以像参考译文那样，作为原因状语置于句末，更符合英文表达习惯；也可以选择将原因状语置于句首，并用逗号隔开，即“Due to climate change, glaciers on the Qinghai-Tibet Plateau are melting at an accelerated rate.”。\n7. 第七句指出，中国在保护青藏高原的生态系统方面取得了很大成效。本句共有三个分句，逻辑关系紧密，可以像参考译文那样，将第一个分句翻译为主句，将后面两个分句翻译为介词短语作结果状语的形式，把“增加”“得到保护”转换为名词来翻译，更符合英文表达习惯；也可以将第一个分句独立翻译，将后两个分句合并翻译，即“China has been working hard to protect the ecosystem of the Qinghai-Tibet Plateau. Grassland coverage is increasing, and many endangered species are being protected more effectively.”。",
           "source": {
             "fileId": "1ZGBUljnorjSrN7Gbc0zkFaxIILUJnWjy",
             "pages": [

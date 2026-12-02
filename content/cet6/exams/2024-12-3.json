@@ -6,6 +6,7 @@
   "set": 3,
   "status": "partial",
   "issues": [
+    "按解析册与原卷整理：补全截断、串题或混入页码的解析，补全听力题干、写作范文与翻译解析，更正 OCR 错字（2026-12-01）",
     "本套听力共用第2套音频，原卷未重复排题",
     "本套听力与 2024-12-2 完全相同（依据源目录《听力说明.txt》，共用第2套音频与听力解析）。",
     "内容待完善：听力译文 0/7 段，35 道听力或阅读题缺详细解析，阅读材料与 OCR 内容尚需逐篇核对",
@@ -68,8 +69,8 @@
           "stem": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “College provides a great opportunity for students to explore various possibilities and find the right path for themselves.” You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words.",
           "blockId": "writing-topic-block",
           "options": [],
-          "answer": "College provides a great opportunity for students to explore\nvarious possibilities and find the right path for themselves · This\nperiod of exploration plays a crucial role in shaping their future\nOne of the most compelling aspects of college is the\nopportunity it provides fO r academic exploration · In college, students have the freedom tO choose their courses and create a\npersonalized academic path · This flexibility offers students access to\ndifferent subJects, which is crucial in helping them identify what\nthey are truly passionate about · Beyond the academic aspect, college alSO offers students the chance tO explore their personal\ninterests through extracurricular activities. Diversified clubs and\nsocieties provide countless ways for students tO enJoy campus life\nand develop new interests · Moreover, college also provides\nopportunities for students tO connect with others from diverse\nbackgrounds · These interactions broaden students' perspectives and\nencourage them tO think critically about whO they are\nTo conclude, college is a place no t only for academic\nlearning but alSO for personal exploration · lt Offers students the\nfreedom tO try and make mistakes, and ultimately gives them an\nopportunity to find who they are and what they really want",
-          "explanation": "【参考范文】\nThe Journey of Exploration in College 〖1〗 College provides a great opportunity for students to explore various possibilities and find the right path for themselves · 〖2〗 This period of exploration plays a crucial role in shaping their future · 〖3〗 One of the most compelling aspects of college is the opportunity it provides for academic exploration · ln college， students have the freedom to choose their courses and create a personalized academic path · This flexibility offers students access to different subjects， which is crucial in helping them identify what they are truly passionate about · 〖4〗 Beyond the academic aspect， college also offers students the chance to explore their personal interests through extra curricular activities. Diversified clubs and societies provide countless ways for students to enjoy campus life and develop new interests · 〖5〗 Moreover， college also provides opportunities for students to connect with others from diverse backgrounds · These interactions broaden students' perspectives and encourage them to think critically about who they are · 〖6〗 To conclude， college is a place not only for academic learning but also for personal exploration · lt Offers students the freedom to try and make mistakes， and ultimately gives them an opportunity to find who they are and what they really want · 精彩点评〖1〗引出话题：大学为学生提供了很好的机会，让他们去探索各种可能性并找到正确的道路。〖2〗进一步指出这段探索时期对塑造他们的未来起着至关重要的作用。〖3〗〖4〗〖5〗分别使用“One of the most compelling aspects of college IS. Beyond the academic”和 \"Moreover，一 ·”逐 aspect，条阐述大学为学生在学术、个人兴趣和自我方面的探索提供了机会。”总结全文，重〖6〗用 \"To conclude，申大学不仅是学术学习的地方，也是个人探索的地方。它为学生提供了尝试和犯错的自由，并让他们最终有机会发现自己是谁以及真正想要的是什么。话题词汇： professional career 职业生涯 interpersonal skills 人际关系技巧 a wide range of subjects 广泛的科目 invaluable 无价的 self-discovery 自我发现 foster personal growth 促进个人成长 a turning point 转折 interact with peers 与同伴互动 redefine 重新定义，重新界定 guidance 指导，指引 Part Section A Reading Comprehens ion 〖文章来源〗本文选自 2022 年 1 月 25 日发表在网站： / / idebate · ' / 上一篇名为“This House would Give to Charity \" （《这所房子将捐给慈善机构》）的文章。解析册 ． 2024 年 12 月六级真题（三） 31",
+          "answer": "College provides a great opportunity for students to explore various possibilities and find the right path for themselves. This period of exploration plays a crucial role in shaping their future.\n\nOne of the most compelling aspects of college is the opportunity it provides for academic exploration. In college, students have the freedom to choose their courses and create a personalized academic path. This flexibility offers students access to different subjects, which is crucial in helping them identify what they are truly passionate about. Beyond the academic aspect, college also offers students the chance to explore their personal interests through extracurricular activities. Diversified clubs and societies provide countless ways for students to enjoy campus life and develop new interests. Moreover, college also provides opportunities for students to connect with others from diverse backgrounds. These interactions broaden students' perspectives and encourage them to think critically about who they are.\n\nTo conclude, college is a place not only for academic learning but also for personal exploration. It offers students the freedom to try and make mistakes, and ultimately gives them an opportunity to find who they are and what they really want.",
+          "explanation": "【审题思路】\n第一段引出话题：大学为学生提供了很好的机会，去探索各种可能性并找到正确的道路。第二段阐述大学在学术、个人兴趣和自我认识方面提供的探索机会。第三段总结全文。\n【点评与要点】\n1. 开头引出话题，并指出这段探索时期对塑造未来至关重要。\n2. 分别用 One of the most compelling aspects of college is …、Beyond the academic aspect 和 Moreover 逐条展开。\n3. 用 To conclude 总结：大学不仅是学术学习的地方，也是个人探索的地方，给学生尝试和犯错的自由。",
           "source": {
             "fileId": "1KDBLgAKLiUMwLGHyl0lraE685ZN78-f6",
             "pages": [
@@ -135,7 +136,7 @@
         {
           "id": "reading-passage-1",
           "title": "Section C Passage One",
-          "text": "There are hundreds of personality quizzes online that assert they can ascertain whether the right or left half of your brain is dominant. Left-brained people are supposedly logical and excel at language and math while right-brained people are more imaginative, emotionally intelligent and skilled with spatial reasoning. There's just one problem: That's not how brains work.\nPopular science enthusiasts sort of took this idea and ran with it, and it's become woven in popular culture now, and it's not going away.\nDespite this enduring belief, there's no such thing as being \"right-brained\" or \"left-brained\". Whether you're someone who tends more towards creativity or logic has nothing to do with one hemisphere of your brain being dominant over the other. But the actual science of how the two halves of our brains work together is sometimes stranger than fiction.\nThe human brain is divided into two hemispheres, the left and right. In all vertebrate (脊椎的) animals, the right hemisphere controls the left side of the body and vice versa. And scientists have long known, thanks to the behaviors of patients who suffered brain injuries, that different areas of the brain do different things.\nBut many scientists struggled with this idea, because the very suggestion that the left and right halves of the brain operate differently disrupted the idea that nature tends toward perfect symmetry.\nWork by neuroscientists (神经科学家) has revealed the importance of different hemispheres of the brain for different activities. However, their research quickly saw some mis interpretations in the general public:\nSome presumed creative people must be right-brained and logical people left-brained. It is proven that not only is personality unrelated to the different halves of the brain, but people aren't really right- or left-brained to begin with. The idea that we have left-dominant people and right-dominant people, and that this is related to personality, is categorically false. That's never been supported in the neuroscience community. Neuroscientists don't believe that and never have.\nWhat scientists learned is that there are really important differences between the left hemisphere and the right hemisphere. It's just that they have nothing to do with personality or whether cognitive strategy is more logical or free spirited or creative. While researchers have shown the limitations of how the hemispheres of our brains influence our lives, it's not difficult to understand the appeal of such ideas. People are endlessly fascinated by themselves and their friends, and the subtle differences in how people think about the world are really meaningful to them. When you come up with an online quiz that tells us something about ourselves, we're drawn to that. It's irresistible. But you have to take it with an enormous grain of salt.",
+          "text": "There are hundreds of personality quizzes online that assert they can ascertain whether the right or left half of your brain is dominant. Left-brained people are supposedly logical and excel at language and math while right-brained people are more imaginative, emotionally intelligent and skilled with spatial reasoning. There's just one problem: That's not how brains work.\nPopular science enthusiasts sort of took this idea and ran with it, and it's become woven in popular culture now, and it's not going away.\nDespite this enduring belief, there's no such thing as being \"right-brained\" or \"left-brained\". Whether you're someone who tends more towards creativity or logic has nothing to do with one hemisphere of your brain being dominant over the other. But the actual science of how the two halves of our brains work together is sometimes stranger than fiction.\nThe human brain is divided into two hemispheres, the left and right. In all vertebrate (脊椎的) animals, the right hemisphere controls the left side of the body and vice versa. And scientists have long known, thanks to the behaviors of patients who suffered brain injuries, that different areas of the brain do different things.\nBut many scientists struggled with this idea, because the very suggestion that the left and right halves of the brain operate differently disrupted the idea that nature tends toward perfect symmetry.\nWork by neuroscientists (神经科学家) has revealed the importance of different hemispheres of the brain for different activities. However, their research quickly saw some misinterpretations in the general public:\nSome presumed creative people must be right-brained and logical people left-brained. It is proven that not only is personality unrelated to the different halves of the brain, but people aren't really right- or left-brained to begin with. The idea that we have left-dominant people and right-dominant people, and that this is related to personality, is categorically false. That's never been supported in the neuroscience community. Neuroscientists don't believe that and never have.\nWhat scientists learned is that there are really important differences between the left hemisphere and the right hemisphere. It's just that they have nothing to do with personality or whether cognitive strategy is more logical or free spirited or creative. While researchers have shown the limitations of how the hemispheres of our brains influence our lives, it's not difficult to understand the appeal of such ideas. People are endlessly fascinated by themselves and their friends, and the subtle differences in how people think about the world are really meaningful to them. When you come up with an online quiz that tells us something about ourselves, we're drawn to that. It's irresistible. But you have to take it with an enormous grain of salt.",
           "source": {
             "fileId": "1KDBLgAKLiUMwLGHyl0lraE685ZN78-f6",
             "pages": [
@@ -1221,7 +1222,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "同义转述题。 c）段提到，在贸易作为一个\n讨论话题的领域可能会发生富有成效的辩论，而\n不是我们已经习惯了的谴责与反谴责的熟悉惯\n例。题干中的 productive 是原文中 fruitful 的同\n义词，题干中的 in contrast to 是原文中 as\nopposed to 的同义词组，题干中的 the familiar\nmutual condemnation in discussmg other issues 疋\n对原文中 the familiar ritual we've become\naccustomed to of condemnatlon met with counter-\ncondemnation 的同义转述，故答案为 C)。",
+          "explanation": "同义转述题。 c）段提到，在贸易作为一个讨论话题的领域可能会发生富有成效的辩论，而不是我们已经习惯了的谴责与反谴责的熟悉惯例。题干中的 productive 是原文中 fruitful 的同义词，题干中的 in contrast to 是原文中 asopposed to 的同义词组，题干中的 the familiarmutual condemnation in discussmg other issues 疋对原文中 the familiar ritual we've becomeaccustomed to of condemnatlon met with counter-condemnation 的同义转述，故答案为 C)。",
           "source": {
             "fileId": "1KDBLgAKLiUMwLGHyl0lraE685ZN78-f6",
             "pages": [
@@ -1414,7 +1415,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "同义转述题。 D）段定位句提到，现代世界\n的贸易问题并不是美元和美分的问题，这是一个错\n误意识的问题。即贸易问题源于错误的意识，而不\n是金钱。题干中的 stems from 是对原文中 it's a\nmatter of 的同义转述，题干中的 msconceptions 是\n原文中 false consciousness 的同义词，故答案为 D)。",
+          "explanation": "同义转述题。 D）段定位句提到，现代世界的贸易问题并不是美元和美分的问题，这是一个错误意识的问题。即贸易问题源于错误的意识，而不是金钱。题干中的 stems from 是对原文中 it's amatter of 的同义转述，题干中的 msconceptions 是原文中 false consciousness 的同义词，故答案为 D)。",
           "source": {
             "fileId": "1KDBLgAKLiUMwLGHyl0lraE685ZN78-f6",
             "pages": [
@@ -1886,7 +1887,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "细节归纳题。 A）段第一句指出民粹主义\n者和传统自由主义者之间关于贸易政策存在敌\n意，第二句指出自由贸易者的观点，第三句接着提\n到，保护主义者指出，国内生产者为全球化经济付\n出了代价，失去了生计，社区被掏空。综合可知，\n保护主义者用国内生产者和社区遭受的损失来据\n理反对自由贸易。题干中的 referring to 和原文\n中的 point to 是同义词组，题干中的 the losses\nsuffered by domestic producers and communities\n对应原文中的 the domestic producers who， ve\npaid the price for this globalized economy in the\nform of lost\nlivelihoods and hollowed-out\ncommunities，故答案为 A)。",
+          "explanation": "细节归纳题。 A）段第一句指出民粹主义者和传统自由主义者之间关于贸易政策存在敌意，第二句指出自由贸易者的观点，第三句接着提到，保护主义者指出，国内生产者为全球化经济付出了代价，失去了生计，社区被掏空。综合可知，保护主义者用国内生产者和社区遭受的损失来据理反对自由贸易。题干中的 referring to 和原文中的 point to 是同义词组，题干中的 the lossessuffered by domestic producers and communities对应原文中的 the domestic producers who， vepaid the price for this globalized economy in theform of lostlivelihoods and hollowed-outcommunities，故答案为 A)。",
           "source": {
             "fileId": "1KDBLgAKLiUMwLGHyl0lraE685ZN78-f6",
             "pages": [
@@ -2044,7 +2045,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "事实细节题。第一段第一句指出，网上有\n数百种性格测试，声称能够确定你的大脑是左脑\n还是右脑占主导地位，即确定人们是左脑型人还\n是右脑型人，故答案为 B)。\n〖避错〗由第一段第一句可知，这些在线性格测试\n声称能够确定你的大脑是左脑还是右脑占主导地\n位，而不是区分大脑的左右半球，故排除 A) 项；该\n段第二句提到左脑型人被认为擅长语言和数学，\n由此可知，在线性格测试并不能判断一个人更像\n是语言学家还是数学家，因为他们都属于左脑型\n人，故排除）项；该段最后一句指出这并非大脑\n的工作方式，由此可知，在线性格测试不能确定一\n个人的大脑如何执行不同的任务，故排除 D) 项。",
+          "explanation": "事实细节题。第一段第一句指出，网上有数百种性格测试，声称能够确定你的大脑是左脑还是右脑占主导地位，即确定人们是左脑型人还是右脑型人，故答案为 B)。\n【避错】由第一段第一句可知，这些在线性格测试声称能够确定你的大脑是左脑还是右脑占主导地位，而不是区分大脑的左右半球，故排除 A) 项；该段第二句提到左脑型人被认为擅长语言和数学，由此可知，在线性格测试并不能判断一个人更像是语言学家还是数学家，因为他们都属于左脑型人，故排除）项；该段最后一句指出这并非大脑的工作方式，由此可知，在线性格测试不能确定一个人的大脑如何执行不同的任务，故排除 D) 项。",
           "source": {
             "fileId": "1KDBLgAKLiUMwLGHyl0lraE685ZN78-f6",
             "pages": [
@@ -2101,7 +2102,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "事实细节题。第三段最后一句指出，关于\n我们大脑的两个半球如何协同工作的实际科学有\n时比小说还要奇特，选项 c）的意思与此一致，故\n为本题答案。\n〖避错〗第三段第二句提到了 creativity 和 one\nhemisphere of your brain being dominant over\nthe other，但该句是指无论你是一个更倾向于创\n造力还是逻辑的人，这都与你大脑的一个半球支\n配另一个半球毫无关系，而不是指大脑的一个半\n球如何影响创造力或者大脑的一半如何支配另一\n半，故同时排除 A) 项和 D）项；第三段最后一句指\n出我们大脑的两个半球如何协同工作，而不是交\n替工作， B）项与原文表述不符，故排除。",
+          "explanation": "事实细节题。第三段最后一句指出，关于我们大脑的两个半球如何协同工作的实际科学有时比小说还要奇特，选项 c）的意思与此一致，故为本题答案。\n【避错】第三段第二句提到了 creativity 和 onehemisphere of your brain being dominant overthe other，但该句是指无论你是一个更倾向于创造力还是逻辑的人，这都与你大脑的一个半球支配另一个半球毫无关系，而不是指大脑的一个半球如何影响创造力或者大脑的一半如何支配另一半，故同时排除 A) 项和 D）项；第三段最后一句指出我们大脑的两个半球如何协同工作，而不是交替工作， B）项与原文表述不符，故排除。综上，答案为 C)。",
           "source": {
             "fileId": "1KDBLgAKLiUMwLGHyl0lraE685ZN78-f6",
             "pages": [
@@ -2165,7 +2166,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "推理判断题。文章第五段提到，许多科学\n家对此想法感到困惑，因为大脑左右半球运作方\n式不同的这一说法颠覆了自然界倾向于完美对称\n的观点。由上一段最后一句可知，令许多科学家\n感到困惑的想法是，大脑的不同区域有不同的功\n能。由此可推断出，科学家们难以认同大脑不同\n区域有不同功能的想法是因为该想法颠覆了自然\n界倾向于完美对称的观点，故答案为 A)。\n〖避错〗原文中并未提到宇宙一直在以一致的方式\n进化的观点，选项 B）为无中生有，故排除；第三段\n最后一句提到了 the two halves of our brains\nwork together，指的是关于我们大脑的两个半球\n如何协同工作的实际科学有时比小说还要奇特，\n而不是与大脑不同区域有不同功能的想法相矛\n盾，故排除 c）项；第四段第二句中提到了在所有\n脊椎动物中，右脑半球控制身体的左侧，这是为了\n说明大脑的不同区域有不同的功能，故排除\nD) 项。",
+          "explanation": "推理判断题。文章第五段提到，许多科学家对此想法感到困惑，因为大脑左右半球运作方式不同的这一说法颠覆了自然界倾向于完美对称的观点。由上一段最后一句可知，令许多科学家感到困惑的想法是，大脑的不同区域有不同的功能。由此可推断出，科学家们难以认同大脑不同区域有不同功能的想法是因为该想法颠覆了自然界倾向于完美对称的观点，故答案为 A)。\n【避错】原文中并未提到宇宙一直在以一致的方式进化的观点，选项 B）为无中生有，故排除；第三段最后一句提到了 the two halves of our brainswork together，指的是关于我们大脑的两个半球如何协同工作的实际科学有时比小说还要奇特，而不是与大脑不同区域有不同功能的想法相矛盾，故排除 c）项；第四段第二句中提到了在所有脊椎动物中，右脑半球控制身体的左侧，这是为了说明大脑的不同区域有不同的功能，故排除D) 项。",
           "source": {
             "fileId": "1KDBLgAKLiUMwLGHyl0lraE685ZN78-f6",
             "pages": [
@@ -2222,7 +2223,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "事实细节题。第六段第四句指出，那种认\n为我们有左脑或右脑主导者且这与性格相关的想\n法是绝对错误的。紧接着该段最后一句提到，神\n经科学家不相信，也从未相信过。由此可知，神经\n科学家长期以来拒绝相信的是存在左脑或右脑主\n导者，且他们的性格不同，故答案为 A)。\n〖避错〗最后一段第一句提到了左右脑半球之间确\n实存在着重要差异，但这是指科学家们所了解到\n的，而不是他们拒绝相信的， B）与原文表述不符，\n故排除；第六段第三句指出性格与大脑不同半球\n无关，并表明这是经过证明的，也就是说这也并非\n神经科学家拒绝相信的观点，故排除 C) 项；第四\n段最后一句提到科学家们早已知晓，大脑的不同",
+          "explanation": "事实细节题。第六段第四句指出，那种认为我们有左脑或右脑主导者且这与性格相关的想法是绝对错误的。紧接着该段最后一句提到，神经科学家不相信，也从未相信过。由此可知，神经科学家长期以来拒绝相信的是存在左脑或右脑主导者，且他们的性格不同，故答案为 A)。\n【避错】最后一段第一句提到了左右脑半球之间确实存在着重要差异，但这是指科学家们所了解到的，而不是他们拒绝相信的， B）与原文表述不符，故排除；第六段第三句指出性格与大脑不同半球无关，并表明这是经过证明的，也就是说这也并非神经科学家拒绝相信的观点，故排除 C) 项；第四段最后一句提到科学家们早已知晓，大脑的不同区域有不同功能，因此这也不是他们拒绝相信的观点，故排除 D) 项。综上，答案为 A)。",
           "source": {
             "fileId": "1KDBLgAKLiUMwLGHyl0lraE685ZN78-f6",
             "pages": [
@@ -2243,7 +2244,23 @@
             "pages": [
               6
             ]
-          }
+          },
+          "evidence": [
+            {
+              "blockId": "reading-passage-1",
+              "field": "text",
+              "start": 1839,
+              "end": 1973,
+              "quote": "The idea that we have left-dominant people and right-dominant people, and that this is related to personality, is categorically false."
+            },
+            {
+              "blockId": "reading-passage-1",
+              "field": "text",
+              "start": 2033,
+              "end": 2083,
+              "quote": "Neuroscientists don't believe that and never have."
+            }
+          ]
         },
         {
           "id": "2024-12-3-q50",
@@ -2296,8 +2313,8 @@
             {
               "blockId": "reading-passage-1",
               "field": "text",
-              "start": 2781,
-              "end": 2836,
+              "start": 2780,
+              "end": 2835,
               "quote": "But you have to take it with an enormous grain of salt."
             }
           ]
@@ -2327,7 +2344,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "事实细节题。定位句提到了团队教学，而\n在第三段中介绍了这种教学模式的基本情况，其\n中该段最后一句说，这种课堂形式虽看似混乱，但\n实际上是一个精心策划的计划，经过了团队的开\n会商谈，而该段第一句也提到课堂上教师们轮流\n开展各种教学形式的活动，可见这种教学是密切\n协调过的，故答案为 D)。\n〖避错〗第二段最后一句提到这种教学模式消除了\n物理上的壁垒，指的是班级扩大，将分割小班级的\n墙壁打通，而不是教室没有墙壁，故排除 A)；根据",
+          "explanation": "事实细节题。定位句提到团队教学，第三段介绍了这种教学模式的基本情况：教师轮流开展各种形式的教学活动；该段最后一句说，这种课堂看似混乱，实际上是经过团队开会商议、精心策划的方案。可见这种教学是密切协调的，故答案为 D)。\n【避错】第二段最后一句提到这种模式消除了物理上的壁垒，指的是班级扩大、打通分隔小班的墙壁，而非教室没有墙壁，故排除 A) 项；原文未提及让学生选择喜欢的教师，也未提及同伴合作优先于课堂教学，故排除 B)、C) 两项。综上，答案为 D)。",
           "source": {
             "fileId": "1KDBLgAKLiUMwLGHyl0lraE685ZN78-f6",
             "pages": [
@@ -2375,7 +2392,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "推理判断题。定位句提到，初步研究表明，\n教学内容，孩子更无法理解，并指出如果不是通过\n这场赌博可能会得到回报，结合前文所述，可知这\n新的教学模式，科学老师是无法发现这个问题的。\n句话所说的意思是，韦斯特伍德有可能像其希望\n换言之，新的教学模式帮助教师了解学生是否能\n的那样，通过创新教学模式，给教师更多的合作机\n接受教学内容，故答案为 C)O\n会，来填补人员缺口，提高教师士气和留任率，即\n〖避错〗原文中突出的是其他老师难以理解科学老\n师的教学内容，没有谈到两者的互补，故排除 A）；\n创新教学初见成效，故答案为 B)。\n〖避错〗第六段首句明确指出，创新教学方法不能\nB）项就事论事，没有点出英语老师难以理解科学\n改变教师低工资的情况， A）与原文相悖，故排除；\n教学内容的情况在这次教学模式创新中有何意\n新教学方法可能带来的益处主要在第四段首句陈\n义，且将英语过度推断成艺术与文学，故排除；根\n述，其中没有提到能降低整体成本，故排除 C)； D)\n据定位部分可知，科学老师了解教学对象的困惑，\n只抓住了定位句的只言片语，作者在这里所说的\n是通过其他同事的反馈，而不是绩效评估，故排\n“赌博 \" 不能做字面理解，而是指创新教学的结果\n除 D)。\n像赌博一样，难以预知其结果，故排除。\n55 · 〖定位〗由题干中的 difficult problems 定位到文章",
+          "explanation": "【定位】由题干中的 initial research 定位到第四段第二句。\n【精析】推理判断题。定位句提到初步研究表明这场赌博可能会得到回报。结合前文可知，韦斯特伍德有可能如其所愿，通过创新教学模式给教师更多合作机会，从而填补人员缺口、提高教师士气和留任率，即创新教学初见成效。故答案为 B)。\n【避错】第六段首句明确指出创新教学方法不能改变教师低工资的状况，A) 项与原文相悖；新教学方法可能带来的益处主要见于第四段首句，其中没有提到降低整体成本，故排除 C) 项；作者所说的“赌博”不能从字面理解，而是指创新教学的结果像赌博一样难以预知，故排除 D) 项。综上，答案为 B)。",
           "source": {
             "fileId": "1KDBLgAKLiUMwLGHyl0lraE685ZN78-f6",
             "pages": [
@@ -2495,7 +2512,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "推理判断题。定位句提到英语老师对科学\n52 · 〖定位〗由题干中的 initial research 定位到第四段\n老师的教学内容感到困惑，并在随后一段进一步\n第二句。\n解释了其意义，即如果其他科目的老师不能理解\nB) 〖精析〗推理判断题。定位句提到，初步研究表明，\n教学内容，孩子更无法理解，并指出如果不是通过\n这场赌博可能会得到回报，结合前文所述，可知这\n新的教学模式，科学老师是无法发现这个问题的。\n句话所说的意思是，韦斯特伍德有可能像其希望\n换言之，新的教学模式帮助教师了解学生是否能\n的那样，通过创新教学模式，给教师更多的合作机\n接受教学内容，故答案为 C)O\n会，来填补人员缺口，提高教师士气和留任率，即\n〖避错〗原文中突出的是其他老师难以理解科学老\n师的教学内容，没有谈到两者的互补，故排除 A）；\n创新教学初见成效，故答案为 B)。\n〖避错〗第六段首句明确指出，创新教学方法不能\nB）项就事论事，没有点出英语老师难以理解科学\n改变教师低工资的情况， A）与原文相悖，故排除；\n教学内容的情况在这次教学模式创新中有何意\n新教学方法可能带来的益处主要在第四段首句陈\n义，且将英语过度推断成艺术与文学，故排除；根\n述，其中没有提到能降低整体成本，故排除 C)； D)\n据定位部分可知，科学老师了解教学对象的困惑，\n只抓住了定位句的只言片语，作者在这里所说的\n是通过其他同事的反馈，而不是绩效评估，故排\n“赌博 \" 不能做字面理解，而是指创新教学的结果\n除 D)。\n像赌博一样，难以预知其结果，故排除。",
+          "explanation": "【定位】定位到英语老师 Jeff Hall 对科学老师的教学内容感到困惑一处。\n【精析】推理判断题。定位句提到英语老师对科学老师的教学内容感到困惑，随后进一步解释其意义：如果其他科目的老师都不能理解教学内容，孩子更无法理解；并指出若不是通过新的教学模式，科学老师无法发现这个问题。换言之，新教学模式能帮助教师了解学生是否接受了教学内容。故答案为 C)。\n【避错】原文突出的是其他老师难以理解科学老师的教学内容，没有谈两者互补，故排除 A) 项；B) 项就事论事，没有点出此事在教学模式创新中的意义，且把英语过度推断为艺术与文学；科学老师是通过同事的反馈了解到学生的困惑，而不是通过绩效评估，故排除 D) 项。综上，答案为 C)。",
           "source": {
             "fileId": "1KDBLgAKLiUMwLGHyl0lraE685ZN78-f6",
             "pages": [
@@ -2606,8 +2623,8 @@
           "stem": "遨游太空历来是中华民族的梦想。2003年，神舟五号飞船发射成功，杨利伟成为第一个飞入太空的中国宇航员。2008年，神舟七号升空，翟志刚成为中国历史上首位进行太空行走的宇航员。近年来，中国航天进入创新发展“快车道”，太空基础设施建设稳步推进，中国空间站于2022年全面建成。中国航天事业的迅速发展在中华民族的历史上写下了辉煌一页，也为人类文明进步做出了巨大贡献。未来，中国探索太空的脚步将迈得更稳、更远。",
           "blockId": "translation-topic-block",
           "options": [],
-          "answer": "Exploring outer space has long been a dream of the Chinese nation. ln 2003, the Shenzhou-5 spacecraft was successfully launched, enabling Yang Liwei to become the first Chinese astronaut sent intO space. the Shenzhou-7 spacecraft ln 2008, rocketed into sky, making Zhai Zhigang the first Chinese astronaut to conduct a spacewalk in China's history. In recent years, China s aerospace industry has fast lane ” Of innovative entered the development, with steady progress achieved in the construction of space infrastructure and the China Space Station fully completed in 2022. Not only has the rapid development of China s aerospace industry written a glorious chapter in the history of the Chinese nation, bu t it has also made great contributions to the progress of human civilization. Looking ahead, China's Journey to explore space will be steadier and further-reaching.",
-          "explanation": "【参考译文】\n全球约有 23 ％ 的人生活在赤贫之中。在发展中国家，人们的预期寿命很短，婴儿死亡率很高，失业率和文盲率也很高，营养水平低于可接受的标准，疾病泛滥，而医疗援助却很少或者质量很差。另外一些人却过着无比富裕和奢侈的生活，可见财富的分配非常不平等。尽管慈善还包括许多其他领域，比如帮助老年人，但这些才是慈善问题的核心所在。非常富有的人承诺捐出他们数十亿美元财产中的大部分时，我们都会为他们鼓掌，但他们通常会留下数百万美元传给后代，这仍然远远超过大多数人一生的预期收人。即便是西方国家相对中等的收人，与全球范围相比也是非常高的薪水。一个收人达到两万英镑的人每年可以轻松捐出 2 000 英镑，仍有足够的钱来生活和购买一些奢侈品。大多数人都认为，从道义上讲，乐善好施是值得称赞的，但慈善行为往往被认为是超出义务范畴的行为。然而，有些人认为，慈善行为是道德所要求的。这就意味着，不做慈善就是错误的。这方面的大多数论点都主张向贫穷国家提供援助，但也会主张在自己的社区内做义工。这些论点往往对不同收人阶层的人提出不同的慈善要求，而对那些仅能维持生计的人完全不做要求。有些人认为，所有人都应捐出其收人的一定比例来做慈善。我将把所有那些对人们进行慈善捐赠提出道德要求的论点归为一类，尽管人们对这种道德要求的程度还存在着广泛的分歧。 Section B 〖文章来源〗本文选自 2019 年刊登在 № 加（《外交》）上一篇标题为“The Free-Trade Paradox”（《自由贸易悖论》）的文章。〖结构框图〗本文指出免关税贸易产生的争议，并阐述了现代世界的贸易问题是一个错误意识的问题及其产生的原因。文章最后还提出了自由贸易支持者面临的挑战和赢得辩论的解决方法。《A)—c）段引出话题：民粹主义者和传统自由主义者在贸易领域存在分歧，：并指出两者之间的讨论是一场富有成效的辩论。： D)—G) 段引出主旨“现代世界的贸易悖论 ' '：由亚历克西斯 ． 德 · 托：：克维尔提出的现代世界关于贸易的问题并不是钱的问题，而是一个错误：《意识的问题的观点，即当我们越来越依赖别人的时候，我们就越来越不：：会意识到我们对别人的依赖。《H) (K) 段指出这个悖论产生的错误意识使我们很少怀着感激之情思考全：：球化的自由贸易之路，并阐述产生此情况的两个原因。 · 0 L)、 M) 段提出作者的观：自由贸易支扌寺者面临的挑战和赢得的方法。解析册 ． 2024 年 12 月六级真题（三） 33",
+          "answer": "Exploring outer space has long been a dream of the Chinese nation. In 2003, the Shenzhou-5 spacecraft was successfully launched, enabling Yang Liwei to become the first Chinese astronaut sent into space. In 2008, the Shenzhou-7 spacecraft rocketed into the sky, making Zhai Zhigang the first Chinese astronaut to conduct a spacewalk in China's history. In recent years, China's aerospace industry has entered the \"fast lane\" of innovative development, with steady progress achieved in the construction of space infrastructure and the China Space Station fully completed in 2022. Not only has the rapid development of China's aerospace industry written a glorious chapter in the history of the Chinese nation, but it has also made great contributions to the progress of human civilization. Looking ahead, China's journey to explore space will be steadier and further-reaching.",
+          "explanation": "【参考译文】\nExploring outer space has long been a dream of the Chinese nation. In 2003, the Shenzhou-5 spacecraft was successfully launched, enabling Yang Liwei to become the first Chinese astronaut sent into space. In 2008, the Shenzhou-7 spacecraft rocketed into the sky, making Zhai Zhigang the first Chinese astronaut to conduct a spacewalk in China's history. In recent years, China's aerospace industry has entered the \"fast lane\" of innovative development, with steady progress achieved in the construction of space infrastructure and the China Space Station fully completed in 2022. Not only has the rapid development of China's aerospace industry written a glorious chapter in the history of the Chinese nation, but it has also made great contributions to the progress of human civilization. Looking ahead, China's journey to explore space will be steadier and further-reaching.\n【难点解析】\n1. 第一句：“历来是……的梦想”用现在完成时 has long been a dream of the Chinese nation；“遨游太空”译为动名词短语 exploring outer space 作主语。\n2. 第二句：“发射成功”译为 was successfully launched；结果部分用 enabling Yang Liwei to become …。\n3. 第三句：“升空”译为 rocketed into the sky；“首位进行太空行走的宇航员”译为 the first Chinese astronaut to conduct a spacewalk。\n4. 第四句：“进入创新发展‘快车道’”译为 entered the \"fast lane\" of innovative development；后两个分句可用 with 复合结构 with steady progress achieved in … and the China Space Station fully completed in 2022。\n5. 第五句：可用 Not only … but also … 的倒装结构；“写下辉煌一页”译为 write a glorious chapter。\n6. 第六句：“迈得更稳、更远”译为 will be steadier and further-reaching。",
           "source": {
             "fileId": "1KDBLgAKLiUMwLGHyl0lraE685ZN78-f6",
             "pages": [

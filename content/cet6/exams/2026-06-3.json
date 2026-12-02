@@ -6,6 +6,7 @@
   "set": 3,
   "status": "partial",
   "issues": [
+    "按解析册与听力原文重写解析（原解析的自动匹配原文定位引错句子）或补全翻译难点解析（2026-12-01）",
     "G 盘听力说明指向第二套；本卷入口依据本卷解析册更正为第一套。",
     "严格质检：所指向的共用听力仍有缺失或待核实内容。",
     "写作题干已清理（2026-11-08）：去除版面残片、补齐指令。",
@@ -2060,7 +2061,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "第二段：“trained on billions of copyrighted images…without compensation or consent”即侵犯了知识产权。",
+          "explanation": "【定位】第一篇第二段：The lawsuit claims that the Stable Diffusion tool used by Stability AI, DeviantArt, and Midjourney was trained on billions of copyrighted images downloaded from the internet；原文还说这些图片被使用时 “without compensation or consent from the artists.”\n【精析】题目问艺术家为何提起诉讼。原告指称三家公司未经艺术家许可、未支付报酬，就使用受版权保护的图像训练工具，所以 B 项概括了原告关于知识产权受侵害的主张。\n【避错】原文说的是诉讼中的主张。A 项把具体争议概括成使用工具本身违法，超出了这段所说的内容。",
           "source": {
             "fileId": "1giHj5FT-Y2Su8301ortD2TyclnMyCo2E",
             "pages": [
@@ -2587,7 +2588,7 @@
           "blockId": "translation-topic-block",
           "options": [],
           "answer": "In recent years, China's drone industry has witnessed remarkable growth, with its export volume leaping to the top worldwide. Chinese drones are favored by global consumers for their excellent stability, high-definition imaging capabilities, and user-friendly operation, and have been widely applied in the civilian sector. Drones have been included in the national strategic emerging industries and are gradually becoming intelligent assistants capable of meeting diverse needs. In rural areas, drones can accurately identify crop pests and diseases and efficiently spray pesticides. In cities, they can rapidly deliver fresh food. In the near future, drones will be able to realize their unique value in more fields, injecting new momentum into economic and social development.",
-          "explanation": "【参考译文】\n",
+          "explanation": "【参考译文】\nIn recent years, China's drone industry has witnessed remarkable growth, with its export volume leaping to the top worldwide. Chinese drones are favored by global consumers for their excellent stability, high-definition imaging capabilities, and user-friendly operation, and have been widely applied in the civilian sector. Drones have been included in the national strategic emerging industries and are gradually becoming intelligent assistants capable of meeting diverse needs. In rural areas, drones can accurately identify crop pests and diseases and efficiently spray pesticides. In cities, they can rapidly deliver fresh food. In the near future, drones will be able to realize their unique value in more fields, injecting new momentum into economic and social development.\n\n【难点解析】\n1. “产业蓬勃发展”用 the industry has witnessed remarkable growth；with its export volume leaping to the top worldwide 补充说明出口量跃居世界首位。\n2. “高清拍摄能力”和“便捷的操作”可分别译为 high-definition imaging capabilities 和 user-friendly operation。“民用领域”用 the civilian sector。\n3. “被纳入战略性新兴产业”用 have been included in the national strategic emerging industries；capable of meeting diverse needs 修饰 intelligent assistants。\n4. “精准识别农作物病虫害”用 accurately identify crop pests and diseases；“高效喷洒农药”用 efficiently spray pesticides，与前一动作并列。结尾用 injecting new momentum into economic and social development 表达“为经济社会发展注入新动能”。",
           "source": {
             "fileId": "1giHj5FT-Y2Su8301ortD2TyclnMyCo2E",
             "pages": [

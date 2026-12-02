@@ -6,6 +6,7 @@
   "set": 1,
   "status": "partial",
   "issues": [
+    "按解析册与原卷整理：补全截断或串行的解析、写作范文与解析、翻译解析去重，补回原文漏词与 OCR 错字（2026-12-01）",
     "严格质检：听力译文 0/7。",
     "翻译题干已据原卷文字层补回（2026-11-08）。",
     "写作题干：已对照原卷页面图像核对（2026-11-08）。",
@@ -61,8 +62,8 @@
           "stem": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Today there is a growing awareness that mental well-being needs to be given as much attention as physical health.” You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words.",
           "blockId": "writing-prompt-block",
           "options": [],
-          "answer": "importance of Mental Wellness\n【 1 】 Today there is a growmg awareness that mental well-being\nneeds to be given as much attention as physical health. Mental\nhealth is critical to overall health and well-being. yet it has often\nbeen neglected. 【 2 】 Mental health issues can lmpact anyone at any\ntime. regardless of age. gender. or background.\n【 3 】 First. mental well-being affects our happiness. When we\nhave good mental well-being. we can experience positive emotions\nsuch as JOY. gratitude. and satisfaction. These emotions can\nadversity. 【 4 】 Second. mental well-being has a great impact on our\nproductivity. When we have good mental well-being. we can be\nmore motivated. creative. and efficient in our and studies. We can also cope better with challenges and difficulties.\n【 5 】 Third. mental well-being also has a great influence on our\nrelationships. Mentally healthy people are not only more\nempathetic. compassionate. and cooperative with others. but alSO\ncommunicate better and resolve the conflict more effectively. 【 6 】 Therefore. we should all pay more attention to our mental\nwell-being and seek help when needed. Mental well-being is as\nimportant as physical health for our overall well-being.\n【 6 】 用 “ Therefore. 强调我们应该更加关注心理健康. 并在需要的时候寻求帮助. 心理健康和身体健康同样重要 。\nPart ll\nSection A",
-          "explanation": "【审题思路】\n\n\n【全文翻译】\n\n\n【点评与要点】\nlmprove our 1 月 00d. and make us more resilient to stress and\n精彩点评\n【1】引出话题: 如今，人们越来越意识到心理健康需要像身体健康一样得到重视。\n【2】进一步指出心理健康问题可以在任何时候影响任何人。\n【3】【4】【5】分别使用“First. \"Second. 一.”和 \"Third. 一.”逐条阐述心理健康影响我们的快乐，生产力和人际关系。\n.”总结全文，再次\n话题词汇: positive emotions 积极的情绪\nas important as 和“““一样重要\nresilient 适应力强的；对困境有承受力的\noverall well-being 整体幸福感\nempathetic 移情作用的；同感的\nregardless of 不管\ncompassionate 富有同情心的\nadversity 逆境\ngratitude 感激\nhave a great impact on 对“““有很大的影响",
+          "answer": "The Importance of Mental Wellness\nToday there is a growing awareness that mental well-being needs to be given as much attention as physical health. Mental health is critical to overall health and well-being, yet it has often been neglected. Mental health issues can impact anyone at any time, regardless of age, gender, or background.\nFirst, mental well-being affects our happiness. When we have good mental well-being, we can experience positive emotions such as joy, gratitude, and satisfaction. These emotions can improve our mood, and make us more resilient to stress and adversity. Second, mental well-being has a great impact on our productivity. When we have good mental well-being, we can be more motivated, creative, and efficient in our work and studies. We can also cope better with challenges and difficulties. Third, mental well-being also has a great influence on our relationships. Mentally healthy people are not only more empathetic, compassionate, and cooperative with others, but also communicate better and resolve the conflict more effectively.\nTherefore, we should all pay more attention to our mental well-being and seek help when needed. Mental well-being is as important as physical health for our overall well-being.",
+          "explanation": "【审题思路】\n第1段引出话题：如今，人们越来越意识到心理健康需要像身体健康一样得到重视。\n第2段具体阐述心理健康影响我们的快乐、生产力和人际关系。\n第3段总结全文，重申观点。\n\n【点评与要点】\n【1】引出话题：如今，人们越来越意识到心理健康需要像身体健康一样得到重视。\n【2】进一步指出心理健康问题可以在任何时候影响任何人。\n【3】【4】【5】分别使用“First, ...”“Second, ...”和“Third, ...”逐条阐述心理健康影响我们的快乐、生产力和人际关系。\n【6】用“Therefore, ...”总结全文，再次强调我们应该更加关注心理健康，并在需要的时候寻求帮助，心理健康和身体健康同样重要。\n\n【话题词汇】\npositive emotions 积极的情绪\nas important as 和……一样重要\nresilient 适应力强的；对困境有承受力的\noverall well-being 整体幸福感\nempathetic 移情作用的；同感的\nregardless of 不管\ncompassionate 富有同情心的\nadversity 逆境\ngratitude 感激\nhave a great impact on 对……有很大的影响",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -93,7 +94,7 @@
         {
           "id": "listening-conv-1",
           "title": "Section A Conversation One",
-          "text": "M: Hi. Lily. how's the new apartment?\nW: It's Okay. M: What? How can it be just Okay when last week you were thrilled about the place and kept posting photos of\nit online?\nW: Well. (l)last week when I moved in. the apartment seemed cozy. Just the right size for one person. But\nnow it Just seems tiny. shabby and solitary.\nM: Ah. that's the problem. You miss your roommates from umversity. don't you?\n／: (2)I'm going to sound like an idiot. because I used to complain to you all the time about how crowded our\ndormitory room was. and about all the things they did to irritate me. like watching movies late at night\nwithout headphones. or talking loudly early in the morning. But now I miss them terribly.\nM: Of course you do. That's perfectly normal. ( 3 ) When I got my first place I remember thinking I couldn't\nwalt to live by myself and get away from my juvenile roommates and all their annoying habits. But then I\nbegan missing them and feeling lonely and thinking that our dormitory was like paradise. even though there\nwere six of us guys in one small room. ／: I thought it was just me who felt like that. M: Look. you hved at home with us. and then you had three roommates. and this is your first time living\nalone. SO it's hard. But your first apartment is a milestone in your life. and you should celebrate it. Tell me\nabout the apartment.\n／: Actually. it's not bad. In fact. it s pretty adorable. now that I have decorated it and it has everything I\nneed. I have a kitchen to cook in and a bathroom all to myself. and then another room with my bed at one\nend. and a sofa. a small table and chairs at the other end.\nM: (4)That does sound adorable and I can't wait to see it. and neither can mom and dad.",
+          "text": "M: Hi. Lily. how's the new apartment?\nW: It's Okay. M: What? How can it be just Okay when last week you were thrilled about the place and kept posting photos of\nit online?\nW: Well. (1)last week when I moved in. the apartment seemed cozy. Just the right size for one person. But\nnow it Just seems tiny. shabby and solitary.\nM: Ah. that's the problem. You miss your roommates from university. don't you?\nW: (2)I'm going to sound like an idiot. because I used to complain to you all the time about how crowded our\ndormitory room was. and about all the things they did to irritate me. like watching movies late at night\nwithout headphones. or talking loudly early in the morning. But now I miss them terribly.\nM: Of course you do. That's perfectly normal. ( 3 ) When I got my first place I remember thinking I couldn't\nwait to live by myself and get away from my juvenile roommates and all their annoying habits. But then I\nbegan missing them and feeling lonely and thinking that our dormitory was like paradise. even though there\nwere six of us guys in one small room. W: I thought it was just me who felt like that. M: Look. you lived at home with us. and then you had three roommates. and this is your first time living\nalone. So it's hard. But your first apartment is a milestone in your life. and you should celebrate it. Tell me\nabout the apartment.\nW: Actually. it's not bad. In fact. it's pretty adorable. now that I have decorated it and it has everything I\nneed. I have a kitchen to cook in and a bathroom all to myself. and then another room with my bed at one\nend. and a sofa. a small table and chairs at the other end.\nM: (4)That does sound adorable and I can't wait to see it. and neither can mom and dad.",
           "source": {
             "fileId": "1sIbKWprxBc_aYwHe9rWf87SdodG1nl7Q",
             "pages": [
@@ -101,13 +102,13 @@
               2
             ]
           },
-          "transcript": "M: Hi. Lily. how's the new apartment?\nW: It's Okay. M: What? How can it be just Okay when last week you were thrilled about the place and kept posting photos of\nit online?\nW: Well. (l)last week when I moved in. the apartment seemed cozy. Just the right size for one person. But\nnow it Just seems tiny. shabby and solitary.\nM: Ah. that's the problem. You miss your roommates from umversity. don't you?\n／: (2)I'm going to sound like an idiot. because I used to complain to you all the time about how crowded our\ndormitory room was. and about all the things they did to irritate me. like watching movies late at night\nwithout headphones. or talking loudly early in the morning. But now I miss them terribly.\nM: Of course you do. That's perfectly normal. ( 3 ) When I got my first place I remember thinking I couldn't\nwalt to live by myself and get away from my juvenile roommates and all their annoying habits. But then I\nbegan missing them and feeling lonely and thinking that our dormitory was like paradise. even though there\nwere six of us guys in one small room. ／: I thought it was just me who felt like that. M: Look. you hved at home with us. and then you had three roommates. and this is your first time living\nalone. SO it's hard. But your first apartment is a milestone in your life. and you should celebrate it. Tell me\nabout the apartment.\n／: Actually. it's not bad. In fact. it's pretty adorable. now that I have decorated it and it has everything I\nneed. I have a kitchen to cook in and a bathroom all to myself. and then another room with my bed at one\nend. and a sofa. a small table and chairs at the other end.\nM: (4)That does sound adorable and I can't wait to see it. and neither can mom and dad.",
+          "transcript": "M: Hi. Lily. how's the new apartment?\nW: It's Okay. M: What? How can it be just Okay when last week you were thrilled about the place and kept posting photos of\nit online?\nW: Well. (1)last week when I moved in. the apartment seemed cozy. Just the right size for one person. But\nnow it Just seems tiny. shabby and solitary.\nM: Ah. that's the problem. You miss your roommates from university. don't you?\nW: (2)I'm going to sound like an idiot. because I used to complain to you all the time about how crowded our\ndormitory room was. and about all the things they did to irritate me. like watching movies late at night\nwithout headphones. or talking loudly early in the morning. But now I miss them terribly.\nM: Of course you do. That's perfectly normal. ( 3 ) When I got my first place I remember thinking I couldn't\nwait to live by myself and get away from my juvenile roommates and all their annoying habits. But then I\nbegan missing them and feeling lonely and thinking that our dormitory was like paradise. even though there\nwere six of us guys in one small room. W: I thought it was just me who felt like that. M: Look. you lived at home with us. and then you had three roommates. and this is your first time living\nalone. So it's hard. But your first apartment is a milestone in your life. and you should celebrate it. Tell me\nabout the apartment.\nW: Actually. it's not bad. In fact. it's pretty adorable. now that I have decorated it and it has everything I\nneed. I have a kitchen to cook in and a bathroom all to myself. and then another room with my bed at one\nend. and a sofa. a small table and chairs at the other end.\nM: (4)That does sound adorable and I can't wait to see it. and neither can mom and dad.",
           "translation": ""
         },
         {
           "id": "listening-conv-2",
           "title": "Section A Conversation Two",
-          "text": "W:. Welcome to our program Book Talk. Our guest today is Frank Jones. (5)a critic of our education system. and the author of a new book. How Reform 0 况 ／ U 淝历. M: He110. Susan. W: Frank. you support radically changing universities in America ？\nM: Yes. (6)1 believe that the puyp_e_}e of higher education is to prepare young people to enter the workforce.\n\nand that our current system fails to dO this. We're allocating too many resources to disciplines that don't\nmatch the needs Of employers. W: I think your attitude to education is a bit cymcal. Frank. Surely the purpose of university is to prepare\nyoung people to parucipate fully in civic life. rather than just to find well-pald jobs.\nM: Susan. many young graduates struggle to find any job. let alone a good one. The job market is gnm\nparticularly for students who study the arts. W: I agree that it isn't easy for young people to find work. but you propose closing down all departments that\naren't directly related to science and technology. Is that really the solution?\nM: You're overstating my point. (7)My arbument is that we need to use more of our budget on areas like\nscience and engineering. To dO that. we need to take money from subjects like literature and music.\nW: But the arts have value. They're an important part Of our culture. Studying literature or music or sculpture\nmight not result in a job in that area. (8)but it helps young people to think about the world in a deeper\nwa. which makes them better citizens and makes for a better societ\nM: I agree that the arts are valuable to society. but it's naive to think that not only the most talented. but all\nstudents should study them at university level. The artS are very competitive. and most graduates will end\nup with a great deal of debt. obtaining a degree that has little value on the job market.",
+          "text": "W:. Welcome to our program Book Talk. Our guest today is Frank Jones. (5)a critic of our education system. and the author of a new book. How to Reform Our Universities. M: Hello. Susan. W: Frank. you support radically changing universities in America ？\nM: Yes. (6)I believe that the purpose of higher education is to prepare young people to enter the workforce.\n\nand that our current system fails to do this. We're allocating too many resources to disciplines that don't\nmatch the needs of employers. W: I think your attitude to education is a bit cynical. Frank. Surely the purpose of university is to prepare\nyoung people to participate fully in civic life. rather than just to find well-paid jobs.\nM: Susan. many young graduates struggle to find any job. let alone a good one. The job market is grim\nparticularly for students who study the arts. W: I agree that it isn't easy for young people to find work. but you propose closing down all departments that\naren't directly related to science and technology. Is that really the solution?\nM: You're overstating my point. (7)My argument is that we need to use more of our budget on areas like\nscience and engineering. To do that. we need to take money from subjects like literature and music.\nW: But the arts have value. They're an important part of our culture. Studying literature or music or sculpture\nmight not result in a job in that area. (8)but it helps young people to think about the world in a deeper\nway. which makes them better citizens and makes for a better society\nM: I agree that the arts are valuable to society. but it's naive to think that not only the most talented. but all\nstudents should study them at university level. The arts are very competitive. and most graduates will end\nup with a great deal of debt. obtaining a degree that has little value on the job market.",
           "source": {
             "fileId": "1sIbKWprxBc_aYwHe9rWf87SdodG1nl7Q",
             "pages": [
@@ -115,13 +116,13 @@
               3
             ]
           },
-          "transcript": "W:. Welcome to our program Book Talk. Our guest today is Frank Jones. (5)a critic of our education system. and the author of a new book. How Reform 0 况 ／ U 淝历. M: Hello. Susan. W: Frank. you support radically changing universities in America ？\nM: Yes. (6)1 believe that the puyp_e_}e of higher education is to prepare young people to enter the workforce.\n\nand that our current system fails to do this. We're allocating too many resources to disciplines that don't\nmatch the needs of employers. W: I think your attitude to education is a bit cynical. Frank. Surely the purpose of university is to prepare\nyoung people to participate fully in civic life. rather than just to find well-pald jobs.\nM: Susan. many young graduates struggle to find any job. let alone a good one. The job market is gnm\nparticularly for students who study the arts. W: I agree that it isn't easy for young people to find work. but you propose closing down all departments that\naren't directly related to science and technology. Is that really the solution?\nM: You're overstating my point. (7)My arbument is that we need to use more of our budget on areas like\nscience and engineering. To do that. we need to take money from subjects like literature and music.\nW: But the arts have value. They're an important part of our culture. Studying literature or music or sculpture\nmight not result in a job in that area. (8)but it helps young people to think about the world in a deeper\nwa. which makes them better citizens and makes for a better societ\nM: I agree that the arts are valuable to society. but it's naive to think that not only the most talented. but all\nstudents should study them at university level. The arts are very competitive. and most graduates will end\nup with a great deal of debt. obtaining a degree that has little value on the job market.",
+          "transcript": "W:. Welcome to our program Book Talk. Our guest today is Frank Jones. (5)a critic of our education system. and the author of a new book. How to Reform Our Universities. M: Hello. Susan. W: Frank. you support radically changing universities in America ？\nM: Yes. (6)I believe that the purpose of higher education is to prepare young people to enter the workforce.\n\nand that our current system fails to do this. We're allocating too many resources to disciplines that don't\nmatch the needs of employers. W: I think your attitude to education is a bit cynical. Frank. Surely the purpose of university is to prepare\nyoung people to participate fully in civic life. rather than just to find well-paid jobs.\nM: Susan. many young graduates struggle to find any job. let alone a good one. The job market is grim\nparticularly for students who study the arts. W: I agree that it isn't easy for young people to find work. but you propose closing down all departments that\naren't directly related to science and technology. Is that really the solution?\nM: You're overstating my point. (7)My argument is that we need to use more of our budget on areas like\nscience and engineering. To do that. we need to take money from subjects like literature and music.\nW: But the arts have value. They're an important part of our culture. Studying literature or music or sculpture\nmight not result in a job in that area. (8)but it helps young people to think about the world in a deeper\nway. which makes them better citizens and makes for a better society\nM: I agree that the arts are valuable to society. but it's naive to think that not only the most talented. but all\nstudents should study them at university level. The arts are very competitive. and most graduates will end\nup with a great deal of debt. obtaining a degree that has little value on the job market.",
           "translation": ""
         },
         {
           "id": "listening-pass-1",
           "title": "Section B Passage One",
-          "text": "Questions 9 to 11 are b on the passage you have just heard.\n( 9 ) Do you ever have the annoying feeling that you don't have time to really think anymore? You re not\nalone. A variety of factors have conspired to rob us of time for reflection about ourselves and our lives. Today. our preoccupied minds are rarely silent. The average person receives hundreds Of texts and VOice messages a\nday. and holidays for many Of us are action-packed weeks. more likely full Of family activities than\nopportunities for tranquility and contemplatron.\n(10)Regular reflection. however. underlies all great professionals. It's a prerequisite for you to recharge\nyour mental batteries. see things in a new light and tap into your creativity. Almost all Of the great advisors that\nI have studied have found ways to get away from it all and contemplate their life and work. ( (1) Some\nresearchers in the field Of creativity. in fact. believe that insight occurs during the reflection and relaxation\nthat follows a period of intense activity. Schedule time for reflection about your work. or a particular project\nyou're engaged in. I usually block out half an hour. Don. t answer the phone ； push your papers to the side ；\nsketch ； make lists ； draw mind maps of ideas that come to you. At the end. write down any emerging ideas\nWhen you're alone. Stop worrying and think. A lot Of our down time is spent worrying about troublesome things\nin our lives or fantasizing about hOW we'd like our lives to be. Revisit things during moments Of relaxation. after a periOd Of intense work. This is when we are the most creative.",
+          "text": "Questions 9 to 11 are based on the passage you have just heard.\n( 9 ) Do you ever have the annoying feeling that you don't have time to really think anymore? You're not\nalone. A variety of factors have conspired to rob us of time for reflection about ourselves and our lives. Today. our preoccupied minds are rarely silent. The average person receives hundreds of texts and voice messages a\nday. and holidays for many of us are action-packed weeks. more likely full of family activities than\nopportunities for tranquility and contemplation.\n(10)Regular reflection. however. underlies all great professionals. It's a prerequisite for you to recharge\nyour mental batteries. see things in a new light and tap into your creativity. Almost all of the great advisors that\nI have studied have found ways to get away from it all and contemplate their life and work. (11) Some\nresearchers in the field of creativity. in fact. believe that insight occurs during the reflection and relaxation\nthat follows a period of intense activity. Schedule time for reflection about your work. or a particular project\nyou're engaged in. I usually block out half an hour. Don't answer the phone ； push your papers to the side ；\nsketch ； make lists ； draw mind maps of ideas that come to you. At the end. write down any emerging ideas\nWhen you're alone. Stop worrying and think. A lot of our down time is spent worrying about troublesome things\nin our lives or fantasizing about how we'd like our lives to be. Revisit things during moments of relaxation. after a period of intense work. This is when we are the most creative.",
           "source": {
             "fileId": "1sIbKWprxBc_aYwHe9rWf87SdodG1nl7Q",
             "pages": [
@@ -129,13 +130,13 @@
               4
             ]
           },
-          "transcript": "Questions 9 to 11 are b on the passage you have just heard.\n( 9 ) Do you ever have the annoying feeling that you don't have time to really think anymore? You re not\nalone. A variety of factors have conspired to rob us of time for reflection about ourselves and our lives. Today. our preoccupied minds are rarely silent. The average person receives hundreds of texts and VOice messages a\nday. and holidays for many of us are action-packed weeks. more likely full of family activities than\nopportunities for tranquility and contemplatron.\n(10)Regular reflection. however. underlies all great professionals. It's a prerequisite for you to recharge\nyour mental batteries. see things in a new light and tap into your creativity. Almost all of the great advisors that\nI have studied have found ways to get away from it all and contemplate their life and work. ( (1) Some\nresearchers in the field of creativity. in fact. believe that insight occurs during the reflection and relaxation\nthat follows a period of intense activity. Schedule time for reflection about your work. or a particular project\nyou're engaged in. I usually block out half an hour. Don. t answer the phone ； push your papers to the side ；\nsketch ； make lists ； draw mind maps of ideas that come to you. At the end. write down any emerging ideas\nWhen you're alone. Stop worrying and think. A lot of our down time is spent worrying about troublesome things\nin our lives or fantasizing about how we'd like our lives to be. Revisit things during moments of relaxation. after a period of intense work. This is when we are the most creative.",
+          "transcript": "Questions 9 to 11 are based on the passage you have just heard.\n( 9 ) Do you ever have the annoying feeling that you don't have time to really think anymore? You're not\nalone. A variety of factors have conspired to rob us of time for reflection about ourselves and our lives. Today. our preoccupied minds are rarely silent. The average person receives hundreds of texts and voice messages a\nday. and holidays for many of us are action-packed weeks. more likely full of family activities than\nopportunities for tranquility and contemplation.\n(10)Regular reflection. however. underlies all great professionals. It's a prerequisite for you to recharge\nyour mental batteries. see things in a new light and tap into your creativity. Almost all of the great advisors that\nI have studied have found ways to get away from it all and contemplate their life and work. (11) Some\nresearchers in the field of creativity. in fact. believe that insight occurs during the reflection and relaxation\nthat follows a period of intense activity. Schedule time for reflection about your work. or a particular project\nyou're engaged in. I usually block out half an hour. Don't answer the phone ； push your papers to the side ；\nsketch ； make lists ； draw mind maps of ideas that come to you. At the end. write down any emerging ideas\nWhen you're alone. Stop worrying and think. A lot of our down time is spent worrying about troublesome things\nin our lives or fantasizing about how we'd like our lives to be. Revisit things during moments of relaxation. after a period of intense work. This is when we are the most creative.",
           "translation": ""
         },
         {
           "id": "listening-pass-2",
           "title": "Section B Passage Two",
-          "text": "(12)Even before Colorado was a state. it had post offices. The first opened in 1859 in a settlement founded\nby migrants searching for gold. Life could unpredictable at West—gold failed to appear. drought ruined\nfarmers and settlers clashed with Native Americans. On the settlement's location. now stands a sprawling\nuniversity campus. Amid all the changes. one feature remained constant—the postal service. The maps tracing\nAmerica's westward expansion are telling. ln 1864. there were few postal branches on land controlled by Native\nAmericans. which still accounted for most Of the West. Over the next 25 years. post offices grew qurckly.\nColonization of the West could regarded as a result of big government rather than pioneers. (13)As federal\nsubsidies and land grants tempted people into the deserts and plains. the post kept them connected. (14)In the\nmid-19th century. the post office department was far from a centralized bureaucracy. To keep up with\nmigration patterns. postal services were added to existing businesses. The federal government commissioned\nprivate wagons to carry the mail. Short-term contracts were granted to local businessmen to act as postmasters. These partnerships enabled the mail to quickly follow migrants. helping knit together remote parts of the\ncountry.\n(15)Mr. Blevins, a digital historian. wrote a book on the history of the US postal service. he used data\nscrence to analyze historical trends. Most strikingly. he built an accompanying website. complete with\ninteractive maps. They shOW readers hOW. within a generation. the postal service helped colonize a continent.\nThese online interactive maps illustrate the formative power Of snail mail.",
+          "text": "(12)Even before Colorado was a state. it had post offices. The first opened in 1859 in a settlement founded\nby migrants searching for gold. Life could be unpredictable at West—gold failed to appear. drought ruined\nfarmers and settlers clashed with Native Americans. On the settlement's location. now stands a sprawling\nuniversity campus. Amid all the changes. one feature remained constant—the postal service. The maps tracing\nAmerica's westward expansion are telling. In 1864. there were few postal branches on land controlled by Native\nAmericans. which still accounted for most of the West. Over the next 25 years. post offices grew quickly.\nColonization of the West could be regarded as a result of big government rather than pioneers. (13)As federal\nsubsidies and land grants tempted people into the deserts and plains. the post kept them connected. (14)In the\nmid-19th century. the post office department was far from a centralized bureaucracy. To keep up with\nmigration patterns. postal services were added to existing businesses. The federal government commissioned\nprivate wagons to carry the mail. Short-term contracts were granted to local businessmen to act as postmasters. These partnerships enabled the mail to quickly follow migrants. helping knit together remote parts of the\ncountry.\n(15)Mr. Blevins, a digital historian. wrote a book on the history of the US postal service. he used data\nscience to analyze historical trends. Most strikingly. he built an accompanying website. complete with\ninteractive maps. They show readers how. within a generation. the postal service helped colonize a continent.\nThese online interactive maps illustrate the formative power of snail mail.",
           "source": {
             "fileId": "1sIbKWprxBc_aYwHe9rWf87SdodG1nl7Q",
             "pages": [
@@ -143,13 +144,13 @@
               5
             ]
           },
-          "transcript": "(12)Even before Colorado was a state. it had post offices. The first opened in 1859 in a settlement founded\nby migrants searching for gold. Life could unpredictable at West—gold failed to appear. drought ruined\nfarmers and settlers clashed with Native Americans. On the settlement's location. now stands a sprawling\nuniversity campus. Amid all the changes. one feature remained constant—the postal service. The maps tracing\nAmerica's westward expansion are telling. ln 1864. there were few postal branches on land controlled by Native\nAmericans. which still accounted for most of the West. Over the next 25 years. post offices grew qurckly.\nColonization of the West could regarded as a result of big government rather than pioneers. (13)As federal\nsubsidies and land grants tempted people into the deserts and plains. the post kept them connected. (14)In the\nmid-19th century. the post office department was far from a centralized bureaucracy. To keep up with\nmigration patterns. postal services were added to existing businesses. The federal government commissioned\nprivate wagons to carry the mail. Short-term contracts were granted to local businessmen to act as postmasters. These partnerships enabled the mail to quickly follow migrants. helping knit together remote parts of the\ncountry.\n(15)Mr. Blevins, a digital historian. wrote a book on the history of the US postal service. he used data\nscrence to analyze historical trends. Most strikingly. he built an accompanying website. complete with\ninteractive maps. They show readers how. within a generation. the postal service helped colonize a continent.\nThese online interactive maps illustrate the formative power of snail mail.",
+          "transcript": "(12)Even before Colorado was a state. it had post offices. The first opened in 1859 in a settlement founded\nby migrants searching for gold. Life could be unpredictable at West—gold failed to appear. drought ruined\nfarmers and settlers clashed with Native Americans. On the settlement's location. now stands a sprawling\nuniversity campus. Amid all the changes. one feature remained constant—the postal service. The maps tracing\nAmerica's westward expansion are telling. In 1864. there were few postal branches on land controlled by Native\nAmericans. which still accounted for most of the West. Over the next 25 years. post offices grew quickly.\nColonization of the West could be regarded as a result of big government rather than pioneers. (13)As federal\nsubsidies and land grants tempted people into the deserts and plains. the post kept them connected. (14)In the\nmid-19th century. the post office department was far from a centralized bureaucracy. To keep up with\nmigration patterns. postal services were added to existing businesses. The federal government commissioned\nprivate wagons to carry the mail. Short-term contracts were granted to local businessmen to act as postmasters. These partnerships enabled the mail to quickly follow migrants. helping knit together remote parts of the\ncountry.\n(15)Mr. Blevins, a digital historian. wrote a book on the history of the US postal service. he used data\nscience to analyze historical trends. Most strikingly. he built an accompanying website. complete with\ninteractive maps. They show readers how. within a generation. the postal service helped colonize a continent.\nThese online interactive maps illustrate the formative power of snail mail.",
           "translation": ""
         },
         {
           "id": "listening-rec-1",
           "title": "Section C Recording One",
-          "text": "In last week's lecture. we discussed reasons why people forget things. This week. we will discuss a\nsurpnsing reason why we might remember some things—anxiety.\nThink about something as srmple as buying a coffee. That may not seem like an expenence that would\nmake a deep impression on your memory. but anxiety could change that. In fact. ( 16 ) a new study suggests that\n0 le with hi her anxiet levels mi ht remember certain information better than le with lower anxiet\nlevels. That's because higher levels of anxiety may make people more susceptible to negative feelings. putting\nthem in a more negative state Of mind. That in turn may make them able to better remember some events.\nLet's take a closer look at that new study now. (17)In this study. the researchers started by giving 80\nundergraduate students an anxiety test. The test measured the oarticipants' anxiety levels over the preceding two weeks. Then. to test memory. the participants were shown a series Of neutral words. one at a time. Some\nOf the words were printed on to phOtOS of negative scenes. meaning rmages that could affect their emouons\nnegatively. such as a photo of a car accident or a cemetery. The rest of the words were printed on to photos of\nneutral scenes. such as a photo Of a lake or trees. Neutral words included words like “ table ” or \"desk ” that\ndon't elicit emotion. Later. the participants were asked to think back to the words they were shown earlier. which caused them to reenter either a negative or a neutral mindset. The participants were then presented with\nanother set Of neutral words. and their memory Of these new words was tested. The researchers found that the\nnew words presented to people in a negative mindset were better remembered by people with higher levels of\nanxiety than those with lower levels of anxiety. In other words. when highly anxious individuals took in\notherwise emotionally neutral information that was presented to them. it became colored by their negative\nmindset. making them remember the information better. But these same effects were not seen in people with\nlow levels of anxiety. (18)Previous studies have found that extreme levels of anxiety. such as those expenenced\nby people diagnosed with an anxiety disorder. can quite detrimental to memory and cognitive performance.\nBut the highly anxious people in this study represent individuals who are managing their anxiety and for whom\nannety is not a senous problem.",
+          "text": "In last week's lecture. we discussed reasons why people forget things. This week. we will discuss a\nsurprising reason why we might remember some things—anxiety.\nThink about something as simple as buying a coffee. That may not seem like an experience that would\nmake a deep impression on your memory. but anxiety could change that. In fact. ( 16 ) a new study suggests that\npeople with higher anxiety levels might remember certain information better than people with lower anxiety\nlevels. That's because higher levels of anxiety may make people more susceptible to negative feelings. putting\nthem in a more negative state of mind. That in turn may make them able to better remember some events.\nLet's take a closer look at that new study now. (17)In this study. the researchers started by giving 80\nundergraduate students an anxiety test. The test measured the participants' anxiety levels over the preceding two weeks. Then. to test memory. the participants were shown a series of neutral words. one at a time. Some\nof the words were printed on to photos of negative scenes. meaning images that could affect their emotions\nnegatively. such as a photo of a car accident or a cemetery. The rest of the words were printed on to photos of\nneutral scenes. such as a photo of a lake or trees. Neutral words included words like “ table ” or \"desk ” that\ndon't elicit emotion. Later. the participants were asked to think back to the words they were shown earlier. which caused them to reenter either a negative or a neutral mindset. The participants were then presented with\nanother set of neutral words. and their memory of these new words was tested. The researchers found that the\nnew words presented to people in a negative mindset were better remembered by people with higher levels of\nanxiety than those with lower levels of anxiety. In other words. when highly anxious individuals took in\notherwise emotionally neutral information that was presented to them. it became colored by their negative\nmindset. making them remember the information better. But these same effects were not seen in people with\nlow levels of anxiety. (18)Previous studies have found that extreme levels of anxiety. such as those experienced\nby people diagnosed with an anxiety disorder. can be quite detrimental to memory and cognitive performance.\nBut the highly anxious people in this study represent individuals who are managing their anxiety and for whom\nanxiety is not a serious problem.",
           "source": {
             "fileId": "1sIbKWprxBc_aYwHe9rWf87SdodG1nl7Q",
             "pages": [
@@ -157,13 +158,13 @@
               6
             ]
           },
-          "transcript": "In last week's lecture. we discussed reasons why people forget things. This week. we will discuss a\nsurpnsing reason why we might remember some things—anxiety.\nThink about something as srmple as buying a coffee. That may not seem like an expenence that would\nmake a deep impression on your memory. but anxiety could change that. In fact. ( 16 ) a new study suggests that\n0 le with hi her anxiet levels mi ht remember certain information better than le with lower anxiet\nlevels. That's because higher levels of anxiety may make people more susceptible to negative feelings. putting\nthem in a more negative state of mind. That in turn may make them able to better remember some events.\nLet's take a closer look at that new study now. (17)In this study. the researchers started by giving 80\nundergraduate students an anxiety test. The test measured the oarticipants' anxiety levels over the preceding two weeks. Then. to test memory. the participants were shown a series of neutral words. one at a time. Some\nOf the words were printed on to photos of negative scenes. meaning rmages that could affect their emotions\nnegatively. such as a photo of a car accident or a cemetery. The rest of the words were printed on to photos of\nneutral scenes. such as a photo of a lake or trees. Neutral words included words like “ table ” or \"desk ” that\ndon't elicit emotion. Later. the participants were asked to think back to the words they were shown earlier. which caused them to reenter either a negative or a neutral mindset. The participants were then presented with\nanother set of neutral words. and their memory of these new words was tested. The researchers found that the\nnew words presented to people in a negative mindset were better remembered by people with higher levels of\nanxiety than those with lower levels of anxiety. In other words. when highly anxious individuals took in\notherwise emotionally neutral information that was presented to them. it became colored by their negative\nmindset. making them remember the information better. But these same effects were not seen in people with\nlow levels of anxiety. (18)Previous studies have found that extreme levels of anxiety. such as those expenenced\nby people diagnosed with an anxiety disorder. can quite detrimental to memory and cognitive performance.\nBut the highly anxious people in this study represent individuals who are managing their anxiety and for whom\nannety is not a senous problem.",
+          "transcript": "In last week's lecture. we discussed reasons why people forget things. This week. we will discuss a\nsurprising reason why we might remember some things—anxiety.\nThink about something as simple as buying a coffee. That may not seem like an experience that would\nmake a deep impression on your memory. but anxiety could change that. In fact. ( 16 ) a new study suggests that\npeople with higher anxiety levels might remember certain information better than people with lower anxiety\nlevels. That's because higher levels of anxiety may make people more susceptible to negative feelings. putting\nthem in a more negative state of mind. That in turn may make them able to better remember some events.\nLet's take a closer look at that new study now. (17)In this study. the researchers started by giving 80\nundergraduate students an anxiety test. The test measured the participants' anxiety levels over the preceding two weeks. Then. to test memory. the participants were shown a series of neutral words. one at a time. Some\nof the words were printed on to photos of negative scenes. meaning images that could affect their emotions\nnegatively. such as a photo of a car accident or a cemetery. The rest of the words were printed on to photos of\nneutral scenes. such as a photo of a lake or trees. Neutral words included words like “ table ” or \"desk ” that\ndon't elicit emotion. Later. the participants were asked to think back to the words they were shown earlier. which caused them to reenter either a negative or a neutral mindset. The participants were then presented with\nanother set of neutral words. and their memory of these new words was tested. The researchers found that the\nnew words presented to people in a negative mindset were better remembered by people with higher levels of\nanxiety than those with lower levels of anxiety. In other words. when highly anxious individuals took in\notherwise emotionally neutral information that was presented to them. it became colored by their negative\nmindset. making them remember the information better. But these same effects were not seen in people with\nlow levels of anxiety. (18)Previous studies have found that extreme levels of anxiety. such as those experienced\nby people diagnosed with an anxiety disorder. can be quite detrimental to memory and cognitive performance.\nBut the highly anxious people in this study represent individuals who are managing their anxiety and for whom\nanxiety is not a serious problem.",
           "translation": ""
         },
         {
           "id": "listening-rec-2",
           "title": "Section C Recording Two",
-          "text": "Over the past 20 years. the internet has gradually become a dominant feature of our lives. It has changed\nhow we commumcate with each Other. and it has definitely transformed the way we do business with each\nother. Marketing has also changed in a number Of ways. For instance. in the past consumers had to a phone\nnumber and patiently walt on hold. in order to get the information they wanted. (19)Today. they want the\ninformation immediately. They. 11 go to the company s social media page and POSt comments and questions. expecting to receive an immediate response. If they don't get their questions answered soon. they'll move on to\nanother company that will answer them quickly. Marketing departments today need to follow technoloycal development. For example. this year s\nsmartphone iS smarter than last year S ； self-driving cars are now on the road. Marketers have to dO research on\nwhich technologies are coming into being. Otherwise they risk being left behind in the virtual dust. Marketing\nhas al changed due to the importance of video. PeopIe don't just want to read text ； they want to watch things\nhappening. Companies now have to explore hOW they can use video on a consistent basis to share information\nabout their businesses. Fortunately. it's extremely easy to shoot something these days. AII you need is a\nsmartphone. But what's the result of all this? Shorter attention spans.. Me are the same people that we were 20\nyears ago. NOt only have we grown accustomed to getting the information we want instantaneously. our\nattention spans are much shorter. If something doesn't capture our attention within a few seconds. we're on to\nthe next piece Of content. ( 20 ) Marketers need to figure out ways to speak directly to the customer S emotions\nand they need to figure out how to do that as quickly as possible. Once people are emotionally engaged. they'll\nstick with you.\nIf marketing has changed this much in the past 20 years. lmagine what the next 20 years will bring. In a\nrecent survey. only 9 ％ of marketers could say with confidence that their marketing efforts were actually\nworking. Their confidence is being shaken. because the rules of the game change every year. (21) 巨些. §. y\nit. S important for marketers to pay attention to the latest technological developments and consider collaborating\nwith technological mnovators. That way. they'll moving at the same pace as the tech industry.",
+          "text": "Over the past 20 years. the internet has gradually become a dominant feature of our lives. It has changed\nhow we communicate with each Other. and it has definitely transformed the way we do business with each\nother. Marketing has also changed in a number of ways. For instance. in the past consumers had to call a phone\nnumber and patiently wait on hold. in order to get the information they wanted. (19)Today. they want the\ninformation immediately. They'll go to the company's social media page and post comments and questions. expecting to receive an immediate response. If they don't get their questions answered soon. they'll move on to\nanother company that will answer them quickly. Marketing departments today need to follow technological development. For example. this year's\nsmartphone is smarter than last year's ； self-driving cars are now on the road. Marketers have to do research on\nwhich technologies are coming into being. Otherwise they risk being left behind in the virtual dust. Marketing\nhas also changed due to the importance of video. People don't just want to read text ； they want to watch things\nhappening. Companies now have to explore how they can use video on a consistent basis to share information\nabout their businesses. Fortunately. it's extremely easy to shoot something these days. All you need is a\nsmartphone. But what's the result of all this? Shorter attention spans.. We are the same people that we were 20\nyears ago. Not only have we grown accustomed to getting the information we want instantaneously. our\nattention spans are much shorter. If something doesn't capture our attention within a few seconds. we're on to\nthe next piece of content. ( 20 ) Marketers need to figure out ways to speak directly to the customer's emotions\nand they need to figure out how to do that as quickly as possible. Once people are emotionally engaged. they'll\nstick with you.\nIf marketing has changed this much in the past 20 years. Imagine what the next 20 years will bring. In a\nrecent survey. only 9 ％ of marketers could say with confidence that their marketing efforts were actually\nworking. Their confidence is being shaken. because the rules of the game change every year. (21)This is why\nit's important for marketers to pay attention to the latest technological developments and consider collaborating\nwith technological innovators. That way. they'll be moving at the same pace as the tech industry.",
           "source": {
             "fileId": "1sIbKWprxBc_aYwHe9rWf87SdodG1nl7Q",
             "pages": [
@@ -171,13 +172,13 @@
               7
             ]
           },
-          "transcript": "Over the past 20 years. the internet has gradually become a dominant feature of our lives. It has changed\nhow we communicate with each Other. and it has definitely transformed the way we do business with each\nother. Marketing has also changed in a number of ways. For instance. in the past consumers had to a phone\nnumber and patiently walt on hold. in order to get the information they wanted. (19)Today. they want the\ninformation immediately. They. 11 go to the company s social media page and POSt comments and questions. expecting to receive an immediate response. If they don't get their questions answered soon. they'll move on to\nanother company that will answer them quickly. Marketing departments today need to follow technoloycal development. For example. this years\nsmartphone is smarter than last years ； self-driving cars are now on the road. Marketers have to do research on\nwhich technologies are coming into being. Otherwise they risk being left behind in the virtual dust. Marketing\nhas al changed due to the importance of video. PeopIe don't just want to read text ； they want to watch things\nhappening. Companies now have to explore how they can use video on a consistent basis to share information\nabout their businesses. Fortunately. it's extremely easy to shoot something these days. AII you need is a\nsmartphone. But what's the result of all this? Shorter attention spans.. Me are the same people that we were 20\nyears ago. NOt only have we grown accustomed to getting the information we want instantaneously. our\nattention spans are much shorter. If something doesn't capture our attention within a few seconds. we're on to\nthe next piece of content. ( 20 ) Marketers need to figure out ways to speak directly to the customers emotions\nand they need to figure out how to do that as quickly as possible. Once people are emotionally engaged. they'll\nstick with you.\nIf marketing has changed this much in the past 20 years. lmagine what the next 20 years will bring. In a\nrecent survey. only 9 ％ of marketers could say with confidence that their marketing efforts were actually\nworking. Their confidence is being shaken. because the rules of the game change every year. (21) 巨些. §. y\nit. S important for marketers to pay attention to the latest technological developments and consider collaborating\nwith technological mnovators. That way. they'll moving at the same pace as the tech industry.",
+          "transcript": "Over the past 20 years. the internet has gradually become a dominant feature of our lives. It has changed\nhow we communicate with each Other. and it has definitely transformed the way we do business with each\nother. Marketing has also changed in a number of ways. For instance. in the past consumers had to call a phone\nnumber and patiently wait on hold. in order to get the information they wanted. (19)Today. they want the\ninformation immediately. They'll go to the company's social media page and post comments and questions. expecting to receive an immediate response. If they don't get their questions answered soon. they'll move on to\nanother company that will answer them quickly. Marketing departments today need to follow technological development. For example. this year's\nsmartphone is smarter than last year's ； self-driving cars are now on the road. Marketers have to do research on\nwhich technologies are coming into being. Otherwise they risk being left behind in the virtual dust. Marketing\nhas also changed due to the importance of video. People don't just want to read text ； they want to watch things\nhappening. Companies now have to explore how they can use video on a consistent basis to share information\nabout their businesses. Fortunately. it's extremely easy to shoot something these days. All you need is a\nsmartphone. But what's the result of all this? Shorter attention spans.. We are the same people that we were 20\nyears ago. Not only have we grown accustomed to getting the information we want instantaneously. our\nattention spans are much shorter. If something doesn't capture our attention within a few seconds. we're on to\nthe next piece of content. ( 20 ) Marketers need to figure out ways to speak directly to the customer's emotions\nand they need to figure out how to do that as quickly as possible. Once people are emotionally engaged. they'll\nstick with you.\nIf marketing has changed this much in the past 20 years. Imagine what the next 20 years will bring. In a\nrecent survey. only 9 ％ of marketers could say with confidence that their marketing efforts were actually\nworking. Their confidence is being shaken. because the rules of the game change every year. (21)This is why\nit's important for marketers to pay attention to the latest technological developments and consider collaborating\nwith technological innovators. That way. they'll be moving at the same pace as the tech industry.",
           "translation": ""
         },
         {
           "id": "listening-rec-3",
           "title": "Section C Recording Three",
-          "text": "( 22 ) You might be surprised to learn that the benefits of friendships extend beyond people's social life and\ninto their work. which is interesting when considering the extent to which pgpple sacrifice friendships. or at\nleast the time they spend with friends. because of the extended hours they're devoting to work. Just last week. I was remarking to a colleague that I'm content with only one social engagement per week. But according to\nrecent research. that's evidently not enough\n(23)In an imtial study of more than 700 respondents. scholars from an American umversity analyzed the\nlmpact that friends. as opposed to family. have on self-esteem and well-being. Friends came out substantially\non top. That's because to someone s mate is a voluntary act. unlike family who people rarely get to choose. The researchers found that when people choose to cultivate and maintain supportive friendships with an\nindividual. it means that the person is valued and worthy of their hmited time. Such sentments of value and\nworthiness bOOSt our self-esteem. The second study comprised more than 300 parucipants. It proved that the better we feel about ourselves. the more likely we'll perform our job confidently and competently. (24)This follow-up study found that non-\nwork friends even lmprove pgeple's job satisfaction. They have as much of an impact on how much they love\ntheir jobs as do the friends they have at work. despite not actually being at our place of work. These types of\nfriends tend to be our preferred outlet for venting about work-related matters · This is an avenue that may not\nbe available at the office.\nSO even though friendships can be easy to neglect when confronted by pressures at work. or even pressures\nat home. neglecting our friends can turn out to harmful and counterproductive. That. s why. when determimng\nhow to create a better work-life balance. we need to consider not only how to balance work and family\ndemands. but also how to cultivate and sustain supportive friendships. (25)It's for this reason that managers\nshould never discriminate when it comes to requests from employees for flexible work arrangements. It's\nirrelevant whether their need for a desired schedule is due to. say. parenting responsibilities. or a cravmg to\nhang out with the best mate. What matters is the opportunity to engage in a nourishing activity outside Of work.\nThat will definitely have a follow-on effect at work.",
+          "text": "( 22 ) You might be surprised to learn that the benefits of friendships extend beyond people's social life and\ninto their work. which is interesting when considering the extent to which people sacrifice friendships. or at\nleast the time they spend with friends. because of the extended hours they're devoting to work. Just last week. I was remarking to a colleague that I'm content with only one social engagement per week. But according to\nrecent research. that's evidently not enough\n(23)In an initial study of more than 700 respondents. scholars from an American university analyzed the\nimpact that friends. as opposed to family. have on self-esteem and well-being. Friends came out substantially\non top. That's because to be someone's mate is a voluntary act. unlike family who people rarely get to choose. The researchers found that when people choose to cultivate and maintain supportive friendships with an\nindividual. it means that the person is valued and worthy of their limited time. Such sentiments of value and\nworthiness boost our self-esteem. The second study comprised more than 300 participants. It proved that the better we feel about ourselves. the more likely we'll perform our job confidently and competently. (24)This follow-up study found that non-\nwork friends even improve people's job satisfaction. They have as much of an impact on how much they love\ntheir jobs as do the friends they have at work. despite not actually being at our place of work. These types of\nfriends tend to be our preferred outlet for venting about work-related matters · This is an avenue that may not\nbe available at the office.\nSo even though friendships can be easy to neglect when confronted by pressures at work. or even pressures\nat home. neglecting our friends can turn out to be harmful and counterproductive. That's why. when determining\nhow to create a better work-life balance. we need to consider not only how to balance work and family\ndemands. but also how to cultivate and sustain supportive friendships. (25)It's for this reason that managers\nshould never discriminate when it comes to requests from employees for flexible work arrangements. It's\nirrelevant whether their need for a desired schedule is due to. say. parenting responsibilities. or a craving to\nhang out with the best mate. What matters is the opportunity to engage in a nourishing activity outside of work.\nThat will definitely have a follow-on effect at work.",
           "source": {
             "fileId": "1sIbKWprxBc_aYwHe9rWf87SdodG1nl7Q",
             "pages": [
@@ -185,7 +186,7 @@
               8
             ]
           },
-          "transcript": "( 22 ) You might be surprised to learn that the benefits of friendships extend beyond people's social life and\ninto their work. which is interesting when considering the extent to which pgpple sacrifice friendships. or at\nleast the time they spend with friends. because of the extended hours they're devoting to work. Just last week. I was remarking to a colleague that I'm content with only one social engagement per week. But according to\nrecent research. that's evidently not enough\n(23)In an initial study of more than 700 respondents. scholars from an American umversity analyzed the\nlmpact that friends. as opposed to family. have on self-esteem and well-being. Friends came out substantially\non top. That's because to someone s mate is a voluntary act. unlike family who people rarely get to choose. The researchers found that when people choose to cultivate and maintain supportive friendships with an\nindividual. it means that the person is valued and worthy of their hmited time. Such sentments of value and\nworthiness boost our self-esteem. The second study comprised more than 300 participants. It proved that the better we feel about ourselves. the more likely we'll perform our job confidently and competently. (24)This follow-up study found that non-\nwork friends even lmprove pgeple's job satisfaction. They have as much of an impact on how much they love\ntheir jobs as do the friends they have at work. despite not actually being at our place of work. These types of\nfriends tend to be our preferred outlet for venting about work-related matters · This is an avenue that may not\nbe available at the office.\nSO even though friendships can be easy to neglect when confronted by pressures at work. or even pressures\nat home. neglecting our friends can turn out to harmful and counterproductive. That. s why. when determimng\nhow to create a better work-life balance. we need to consider not only how to balance work and family\ndemands. but also how to cultivate and sustain supportive friendships. (25)It's for this reason that managers\nshould never discriminate when it comes to requests from employees for flexible work arrangements. It's\nirrelevant whether their need for a desired schedule is due to. say. parenting responsibilities. or a cravmg to\nhang out with the best mate. What matters is the opportunity to engage in a nourishing activity outside of work.\nThat will definitely have a follow-on effect at work.",
+          "transcript": "( 22 ) You might be surprised to learn that the benefits of friendships extend beyond people's social life and\ninto their work. which is interesting when considering the extent to which people sacrifice friendships. or at\nleast the time they spend with friends. because of the extended hours they're devoting to work. Just last week. I was remarking to a colleague that I'm content with only one social engagement per week. But according to\nrecent research. that's evidently not enough\n(23)In an initial study of more than 700 respondents. scholars from an American university analyzed the\nimpact that friends. as opposed to family. have on self-esteem and well-being. Friends came out substantially\non top. That's because to be someone's mate is a voluntary act. unlike family who people rarely get to choose. The researchers found that when people choose to cultivate and maintain supportive friendships with an\nindividual. it means that the person is valued and worthy of their limited time. Such sentiments of value and\nworthiness boost our self-esteem. The second study comprised more than 300 participants. It proved that the better we feel about ourselves. the more likely we'll perform our job confidently and competently. (24)This follow-up study found that non-\nwork friends even improve people's job satisfaction. They have as much of an impact on how much they love\ntheir jobs as do the friends they have at work. despite not actually being at our place of work. These types of\nfriends tend to be our preferred outlet for venting about work-related matters · This is an avenue that may not\nbe available at the office.\nSo even though friendships can be easy to neglect when confronted by pressures at work. or even pressures\nat home. neglecting our friends can turn out to be harmful and counterproductive. That's why. when determining\nhow to create a better work-life balance. we need to consider not only how to balance work and family\ndemands. but also how to cultivate and sustain supportive friendships. (25)It's for this reason that managers\nshould never discriminate when it comes to requests from employees for flexible work arrangements. It's\nirrelevant whether their need for a desired schedule is due to. say. parenting responsibilities. or a craving to\nhang out with the best mate. What matters is the opportunity to engage in a nourishing activity outside of work.\nThat will definitely have a follow-on effect at work.",
           "translation": ""
         }
       ],
@@ -215,7 +216,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "女士说，她刚搬进公寓时觉得公寓很温暖舒适，大小正适合一个人。\n【原文定位·答案标记】Well, last week when I moved in, the apartment seemed cozy. Just the right size for one person.\n【正确选项】B) It was warm and comfortable.\n【标注】按答案标记定位；原文为扫描文本，已人工修正明显识别错误（部分句子依上下文还原），未经录音核听，非官方解析，可能不准，请听录音核对。",
+          "explanation": "【精析】细节辨认题。根据句（1）可知，女士上个星期搬进公寓的时候认为公寓看起来温暖又舒适，面积也正适合一个人居住。选项中的 warm and comfortable 是录音中 cozy 的同义转述。因此答案为B）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -229,7 +230,7 @@
             ]
           },
           "verified": true,
-          "explanationOriginalOCR": "答案：B\n／: I thought it was just me who felt like that. M: Look. you hved at home with us. and then you had three roommates. and this is your first time living\nalone. SO it. s hard. But your first apartment is a milestone in your life. and you should celebrate it. Tell me\nabout the apartment.\n／: ActuaIIy. it. s not bad. ln fact. it s pretty adorable. now that I have decorated it and it has e",
+          "explanationOriginalOCR": "答案：B\nW: I thought it was just me who felt like that. M: Look. you lived at home with us. and then you had three roommates. and this is your first time living\nalone. SO it. s hard. But your first apartment is a milestone in your life. and you should celebrate it. Tell me\nabout the apartment.\n／: ActuaIIy. it. s not bad. ln fact. it's pretty adorable. now that I have decorated it and it has e",
           "verificationNote": "已对照 G 盘听力、原题选项和解析册的首段内容。",
           "explanationOriginal": "女士说，她刚搬进公寓时觉得公寓很温暖舒适，大小正适合一个人。",
           "explanationSource": {
@@ -265,7 +266,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "答案：B\nWhy does the woman say she is going to sound\nlike an idiot?\nB) 【精析】细节推断题。女士在句 ( 2 ) 中提到，她自己听起来像个白痴，因为她过去总是向男士抱怨宿舍有多拥挤，抱怨室友所做的所有让她恼火的事情，比如深夜看电影不戴耳机，或者一大早就大声说话。但现在她非常想念室友。由此可知，女士认为自己像一个白痴是因为她现在非常想念她曾经大为抱怨的室友。因此答案为",
+          "explanation": "【精析】细节推断题。女士在句（2）中提到，她自己听起来像个白痴，因为她过去总是向男士抱怨宿舍有多拥挤，抱怨室友所做的所有让她恼火的事情，比如深夜看电影不戴耳机，或者一大早就大声说话。但现在她非常想念室友。由此可知，女士认为自己像一个白痴是因为她现在非常想念她曾经大为抱怨的室友。因此答案为B）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -305,7 +306,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "答案：C\n. Mhat do we learn about the man when he left the\ndormitory to live on his own?\n0 【精析】细节推断题。根据句 ( 3 ) 可知，当男士第一次有了自己的地方时，他迫不及待地想自己生活，摆脱幼稚的室友和室友那些烦人的习惯。但后来，男士开始想念他们，他感到孤独，认为尽管六个人挤在一个小房间里，但宿舍就像天堂一样。由此可知，男士离开宿舍独居之后经历了和女士相似的心路历程。因此答案为 0。",
+          "explanation": "【精析】细节推断题。根据句（3）可知，当男士第一次有了自己的地方时，他迫不及待地想自己生活，摆脱幼稚的室友和室友那些烦人的习惯。但后来，男士开始想念他们，他感到孤独，认为尽管六个人挤在一个小房间里，但宿舍就像天堂一样。由此可知，男士离开宿舍独居之后经历了和女士相似的心路历程。因此答案为C）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -323,9 +324,9 @@
             {
               "blockId": "listening-conv-1",
               "field": "transcript",
-              "start": 757,
-              "end": 907,
-              "quote": "When I got my first place I remember thinking I couldn't\nwalt to live by myself and get away from my juvenile roommates and all their annoying habits."
+              "start": 758,
+              "end": 908,
+              "quote": "When I got my first place I remember thinking I couldn't\nwait to live by myself and get away from my juvenile roommates and all their annoying habits."
             }
           ]
         },
@@ -372,8 +373,8 @@
             {
               "blockId": "listening-conv-1",
               "field": "transcript",
-              "start": 1632,
-              "end": 1684,
+              "start": 1634,
+              "end": 1686,
               "quote": "That does sound adorable and I can't wait to see it."
             }
           ]
@@ -443,7 +444,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "答案：C\nWhat does the man believe is the problem with\nthe current American system of higher education?\n0 【精析】细节辨认题。根据句 ( 6 ) 可知，男士认为高等教育的目的是让年轻人做好参加工作的准备，而当前的高等教育体系并没有做到这一点。因此答",
+          "explanation": "【精析】细节辨认题。根据句（6）可知，男士认为高等教育的目的是让年轻人做好参加工作的准备，而当前的高等教育体系并没有做到这一点。因此答案为C）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -461,9 +462,9 @@
             {
               "blockId": "listening-conv-2",
               "field": "transcript",
-              "start": 255,
-              "end": 354,
-              "quote": "1 believe that the puyp_e_}e of higher education is to prepare young people to enter the workforce."
+              "start": 264,
+              "end": 361,
+              "quote": "I believe that the purpose of higher education is to prepare young people to enter the workforce."
             }
           ]
         },
@@ -480,7 +481,7 @@
             },
             {
               "key": "B",
-              "text": "The underfunded music discipline should prioritized."
+              "text": "The underfunded music discipline should be prioritized."
             },
             {
               "key": "C",
@@ -492,7 +493,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "男士认为，应当将更多的教育预算投入科学和工程等领域。\n【原文定位·自动匹配】(7)My arbument is that we need to use more of our budget on areas like science and engineering.\n【正确选项】A) More of the budget should go to science and technology.\n【标注】依据听力原文自动定位（原文答案标记），非官方解析，可能不准，请听录音核对。",
+          "explanation": "【精析】细节辨认题。根据句（7）可知，男士认为应该将更多的预算用到像科学和工程这样的领域。因此答案为A）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -506,7 +507,7 @@
             ]
           },
           "verified": true,
-          "explanationOriginalOCR": "答案：A\nHOW should the education budget be allocated\naccording to the man ？\nA) 【 精析 】 细节辨认题 。 根据句 ( 7 ) 可知. 男士认为应该将更多的预算用到像科学和工程这样的领域 。\n因此答案为\n& What does the woman say the arts can do ？\nD) 【 精析 】 细节辨认题 。 女士认为艺术有其价值所在 。 句 ( 8 ) 中. 女士提到. 它有助于年轻人用更深刻的方式来思考世界. 这会让他们成为更好的公民. 构建一个更好的社会 。 因此答案为 D) 。\nQuestions 9 to 11 are b on the passage you have just heard.\n( 9 ) Do you ever have the annoymg feeling that y",
+          "explanationOriginalOCR": "答案：A\nHOW should the education budget be allocated\naccording to the man ？\nA) 【 精析 】 细节辨认题 。 根据句 ( 7 ) 可知. 男士认为应该将更多的预算用到像科学和工程这样的领域 。\n因此答案为\n& What does the woman say the arts can do ？\nD) 【 精析 】 细节辨认题 。 女士认为艺术有其价值所在 。 句 ( 8 ) 中. 女士提到. 它有助于年轻人用更深刻的方式来思考世界. 这会让他们成为更好的公民. 构建一个更好的社会 。 因此答案为 D) 。\nQuestions 9 to 11 are based on the passage you have just heard.\n( 9 ) Do you ever have the annoymg feeling that y",
           "stemOriginalOCR": "creative ideas?",
           "explanationOriginal": "男士认为，应当将更多的教育预算投入科学和工程等领域。",
           "explanationSource": {
@@ -518,9 +519,9 @@
             {
               "blockId": "listening-conv-2",
               "field": "transcript",
-              "start": 1067,
-              "end": 1159,
-              "quote": "My arbument is that we need to use more of our budget on areas like\nscience and engineering."
+              "start": 1075,
+              "end": 1167,
+              "quote": "My argument is that we need to use more of our budget on areas like\nscience and engineering."
             }
           ]
         },
@@ -549,7 +550,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "答案：D\nD) 【精析】细节辨认题。女士认为艺术有其价值所在。句 ( 8 ) 中，女士提到，它有助于年轻人用更深刻的方式来思考世界，这会让他们成为更好的公民，构建一个更好的社会。因此答案为 D)。\nQuestions 9 to 11 are b on the passage you have just heard.\n( 9 ) Do you ever have the annoying feeling that you don't have time to really think anymore? You re not\nalone. A variety of factors have conspired to rob us of time for reflection about ourselves and our lives. Today. our pr",
+          "explanation": "【精析】细节辨认题。女士认为艺术有其价值所在。句（8）中，女士提到，它有助于年轻人用更深刻的方式来思考世界，这会让他们成为更好的公民，构建一个更好的社会。因此答案为D）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -567,9 +568,9 @@
             {
               "blockId": "listening-conv-2",
               "field": "transcript",
-              "start": 1390,
-              "end": 1456,
-              "quote": "but it helps young people to think about the world in a deeper\nwa."
+              "start": 1398,
+              "end": 1465,
+              "quote": "but it helps young people to think about the world in a deeper\nway."
             }
           ]
         },
@@ -616,8 +617,8 @@
             {
               "blockId": "listening-pass-1",
               "field": "transcript",
-              "start": 66,
-              "end": 153,
+              "start": 70,
+              "end": 157,
               "quote": "Do you ever have the annoying feeling that you don't have time to really think anymore?"
             }
           ]
@@ -647,7 +648,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "答案：B\nWhat trait do all great professionals share?\nB) 【精析】细节辨认题。根据句 ( 10 ) 可知，所有伟大的专业人士都会定期反思。因此答案为 B)。选项中的 contemplation 是录音中 reflection 的同义转述。\nII. What do some researchers believe is conducive to\ncreative ideas?\nD) 【精析】细节辨认题。句 ( (1) 中提到，创造力领域的一些研究人员认为，洞察力实际上产生于一段时间紧锣密鼓的活动后的反思和放松中。因此答案为 D)。",
+          "explanation": "【精析】细节辨认题。根据句（10）可知，所有伟大的专业人士都会定期反思。选项中的 contemplation 是录音中 reflection 的同义转述。因此答案为B）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -666,8 +667,8 @@
             {
               "blockId": "listening-pass-1",
               "field": "transcript",
-              "start": 724,
-              "end": 853,
+              "start": 728,
+              "end": 857,
               "quote": "Almost all of the great advisors that\nI have studied have found ways to get away from it all and contemplate their life and work."
             }
           ]
@@ -685,7 +686,7 @@
             },
             {
               "key": "B",
-              "text": "Fantasizing In one. S down time."
+              "text": "Fantasizing in one's down time."
             },
             {
               "key": "C",
@@ -697,7 +698,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "11. What do some researchers believe is conducive to\ncreative ideas?\nD) 〖精析〗细节辨认题。句 ( (1) 中提到，创造力领域的一些研究人员认为，洞察力实际上产生于一段时间紧锣密鼓的活动后的反思和放松中。因此答案为 D)。",
+          "explanation": "【精析】细节辨认题。句（11）中提到，创造力领域的一些研究人员认为，洞察力实际上产生于一段时间紧锣密鼓的活动后的反思和放松中。因此答案为D）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -715,8 +716,8 @@
             {
               "blockId": "listening-pass-1",
               "field": "transcript",
-              "start": 914,
-              "end": 1021,
+              "start": 917,
+              "end": 1024,
               "quote": "believe that insight occurs during the reflection and relaxation\nthat follows a period of intense activity."
             }
           ]
@@ -746,7 +747,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "答案：C\nWhat does the passage say about Colorado before\nit became a state?\n0 【精析】细节辨认题。句 ( 12 ) 中，讲话者提到，科罗拉多在成为一个州之前就有邮局。因此答案为 0。",
+          "explanation": "【精析】细节辨认题。句（12）中，讲话者提到，科罗拉多在成为一个州之前就有邮局。因此答案为C）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -774,7 +775,7 @@
             },
             {
               "key": "B",
-              "text": "It provided JOb opportunities for many gold seekers."
+              "text": "It provided job opportunities for many gold seekers."
             },
             {
               "key": "C",
@@ -804,8 +805,8 @@
             {
               "blockId": "listening-pass-2",
               "field": "transcript",
-              "start": 737,
-              "end": 817,
+              "start": 743,
+              "end": 823,
               "quote": "As federal\nsubsidies and land grants tempted people into the deserts and plains."
             }
           ]
@@ -827,7 +828,7 @@
             },
             {
               "key": "C",
-              "text": "It subsidized the 1 als who acted as postmasters."
+              "text": "It subsidized the locals who acted as postmasters."
             },
             {
               "key": "D",
@@ -835,7 +836,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "答案：B\nB) 【精析】细节推断题。句 ( 14 ) 中，讲话者提到. 19\n世纪中期，邮政部门远不是中央集权的官僚机构。\n为了跟上移民模式，在现有业务中增加了邮政服务。联邦政府委托私人运货车来运送邮件。也就是说，西部地区对邮政服务的需求增大，联邦政府委托私人运货车来满足这一需求。因此答案\n15. What did Mr. BIevins do to study the history of\nthe US postal service?\n0 【精析】细节辨认题。根据句 ( 15 ) 可知. Blevins 先生是一位数字历史学家，他写了一本关于美国邮政服务历史的书，使用数据科学来分析历史趋势。\n因此答案为 0。\nQuestions 16 to 18 are b on the recording you have just h",
+          "explanation": "【精析】细节推断题。句（14）中，讲话者提到，19世纪中期，邮政部门远不是中央集权的官僚机构。为了跟上移民模式，在现有业务中增加了邮政服务。联邦政府委托私人运货车来运送邮件。也就是说，西部地区对邮政服务的需求增大，联邦政府委托私人运货车来满足这一需求。因此答案为B）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -853,8 +854,8 @@
             {
               "blockId": "listening-pass-2",
               "field": "transcript",
-              "start": 1031,
-              "end": 1100,
+              "start": 1037,
+              "end": 1106,
               "quote": "The federal government commissioned\nprivate wagons to carry the mail."
             }
           ]
@@ -884,7 +885,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "答案：C\nWhat did Mr. BIevins do to study the history of\nthe US postal service?\n0 【精析】细节辨认题。根据句 ( 15 ) 可知. Blevins 先生是一位数字历史学家，他写了一本关于美国邮政服务历史的书，使用数据科学来分析历史趋势。\n因此答案为 0。\nQuestions 16 to 18 are b on the recording you have just heard.\nIn last week's lecture. we discussed reasons why people forget things. This week. we will discuss a\nsurpnsing reason why we might remember some things—anxiety.",
+          "explanation": "【精析】细节辨认题。根据句（15）可知，Blevins 先生是一位数字历史学家，他写了一本关于美国邮政服务历史的书，使用数据科学来分析历史趋势。因此答案为C）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -902,16 +903,16 @@
             {
               "blockId": "listening-pass-2",
               "field": "transcript",
-              "start": 1332,
-              "end": 1385,
+              "start": 1338,
+              "end": 1391,
               "quote": "wrote a book on the history of the US postal service."
             },
             {
               "blockId": "listening-pass-2",
               "field": "transcript",
-              "start": 1386,
-              "end": 1436,
-              "quote": "he used data\nscrence to analyze historical trends."
+              "start": 1392,
+              "end": 1442,
+              "quote": "he used data\nscience to analyze historical trends."
             }
           ]
         },
@@ -928,15 +929,15 @@
             },
             {
               "key": "B",
-              "text": "Some expenences are easier to remember than others."
+              "text": "Some experiences are easier to remember than others."
             },
             {
               "key": "C",
-              "text": "MOSt people tend to remember things selectively."
+              "text": "Most people tend to remember things selectively."
             },
             {
               "key": "D",
-              "text": "Simple things may leave a deep rmpression on ones memory."
+              "text": "Simple things may leave a deep impression on one's memory."
             }
           ],
           "answer": "A",
@@ -958,9 +959,9 @@
             {
               "blockId": "listening-rec-1",
               "field": "transcript",
-              "start": 345,
-              "end": 477,
-              "quote": "a new study suggests that\n0 le with hi her anxiet levels mi ht remember certain information better than le with lower anxiet\nlevels."
+              "start": 347,
+              "end": 487,
+              "quote": "a new study suggests that\npeople with higher anxiety levels might remember certain information better than people with lower anxiety\nlevels."
             }
           ]
         },
@@ -981,7 +982,7 @@
             },
             {
               "key": "C",
-              "text": "They measured the participants. anxiety levels."
+              "text": "They measured the participants' anxiety levels."
             },
             {
               "key": "D",
@@ -989,7 +990,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "答案：C\nWhat did researchers do first in the new study?\n0 【精析】细节辨认题。讲话者讲述了新研究的细节。根据句 ( 17 ) 可知，研究人员以对 80 名本科生进行焦虑测试开始了这项研究。因此答案为 0。",
+          "explanation": "【精析】细节辨认题。讲话者讲述了新研究的细节。根据句（17）可知，研究人员以对80名本科生进行焦虑测试开始了这项研究。因此答案为C）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -1002,7 +1003,16 @@
               1
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "listening-rec-1",
+              "field": "transcript",
+              "start": 838,
+              "end": 918,
+              "quote": "The test measured the participants' anxiety levels over the preceding two weeks."
+            }
+          ]
         },
         {
           "id": "2023-06-1-q18",
@@ -1047,8 +1057,8 @@
             {
               "blockId": "listening-rec-1",
               "field": "transcript",
-              "start": 2117,
-              "end": 2176,
+              "start": 2127,
+              "end": 2186,
               "quote": "Previous studies have found that extreme levels of anxiety."
             }
           ]
@@ -1066,19 +1076,19 @@
             },
             {
               "key": "B",
-              "text": "They get information from other consumers. postings and comments."
+              "text": "They get information from other consumers' postings and comments."
             },
             {
               "key": "C",
-              "text": "They lose patience when their phone call is no promptly answered."
+              "text": "They lose patience when their phone call is not promptly answered."
             },
             {
               "key": "D",
-              "text": "They expect to get instantaneous responses to their inqmry."
+              "text": "They expect to get instantaneous responses to their inquiry."
             }
           ],
           "answer": "D",
-          "explanation": "答案：D\nWhat does the say about today's consumers?\nD) 【精析】细节辨认题。讲话者先提到了过去的消费者: 必须要拨打电话号码并且耐心等待才能获得他们想要的信息。接着在句 ( 19 ) 中描述了如今的消费者: 他们想要立即得到信息。因此答案为 D)O",
+          "explanation": "【精析】细节辨认题。讲话者先提到了过去的消费者：必须要拨打电话号码并且耐心等待才能获得他们想要的信息。接着在句（19）中描述了如今的消费者：他们想要立即得到信息。因此答案为D）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -1096,8 +1106,8 @@
             {
               "blockId": "listening-rec-2",
               "field": "transcript",
-              "start": 525,
-              "end": 568,
+              "start": 529,
+              "end": 572,
               "quote": "expecting to receive an immediate response."
             }
           ]
@@ -1127,7 +1137,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "答案：C\nHOW do marketers capture consumers attention\nas qmckly as ble?\n0 【精析】细节辨认题。讲话者提到，我们的注意力持续时间变短，如果不能在几秒钟内吸引我们的注意力，我们就会转向下一条内容。根据句 ( 20 )\n可知，营销人员需要找到直接与消费者的情感进行对话的方法，而且需要尽快弄清楚要怎么做到这一点。也就是说，要快速吸引消费者的注意力就要直接与他们的情感对话。因此答案为 O。",
+          "explanation": "【精析】细节辨认题。讲话者提到，我们的注意力持续时间变短，如果不能在几秒钟内吸引我们的注意力，我们就会转向下一条内容。根据句（20）可知，营销人员需要找到直接与消费者的情感进行对话的方法，而且需要尽快弄清楚要怎么做到这一点。也就是说，要快速吸引消费者的注意力就要直接与他们的情感对话。因此答案为C）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -1145,9 +1155,9 @@
             {
               "blockId": "listening-rec-2",
               "field": "transcript",
-              "start": 1682,
-              "end": 1826,
-              "quote": "Marketers need to figure out ways to speak directly to the customers emotions\nand they need to figure out how to do that as quickly as possible."
+              "start": 1691,
+              "end": 1836,
+              "quote": "Marketers need to figure out ways to speak directly to the customer's emotions\nand they need to figure out how to do that as quickly as possible."
             }
           ]
         },
@@ -1194,9 +1204,9 @@
             {
               "blockId": "listening-rec-2",
               "field": "transcript",
-              "start": 2209,
-              "end": 2349,
-              "quote": "S important for marketers to pay attention to the latest technological developments and consider collaborating\nwith technological mnovators."
+              "start": 2205,
+              "end": 2361,
+              "quote": "This is why\nit's important for marketers to pay attention to the latest technological developments and consider collaborating\nwith technological innovators."
             }
           ]
         },
@@ -1266,7 +1276,7 @@
             },
             {
               "key": "C",
-              "text": "How to boost ones sense of value and worthiness."
+              "text": "How to boost one's sense of value and worthiness."
             },
             {
               "key": "D",
@@ -1323,7 +1333,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "答案：D\nWhat did the second study find about non-work\nfriends?\nD) 【精析】细节辨认题。句 ( 24 ) 中提到，追踪研究发现，工作之外的朋友甚至会提升人们的工作满意\n\n度。因此答案为 D)O",
+          "explanation": "【精析】细节辨认题。句（24）中提到，追踪研究发现，工作之外的朋友甚至会提升人们的工作满意度。因此答案为D）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -1341,9 +1351,9 @@
             {
               "blockId": "listening-rec-3",
               "field": "transcript",
-              "start": 1229,
-              "end": 1318,
-              "quote": "This follow-up study found that non-\nwork friends even lmprove pgeple's job satisfaction."
+              "start": 1235,
+              "end": 1324,
+              "quote": "This follow-up study found that non-\nwork friends even improve people's job satisfaction."
             }
           ]
         },
@@ -1372,7 +1382,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "答案：A\nWhat does the speaker suggest managers do?\nA) 【精析】细节辨认题。句 ( 25 ) 中提到，当员工要求灵活安排工作时，管理者不应该歧视他们。无论他们需要一个理想的安排是出于养育责任，还是渴望和最好的伙伴一起出去玩，这都是无关紧要的。重要的是从事工作之外的有益活动的机会。\n这肯定会在工作中产生后续影响。也就是说，讲话者建议管理者同意员工拥有灵活的工作安排。\n因此答案为 A)O",
+          "explanation": "【精析】细节辨认题。句（25）中提到，当员工要求灵活安排工作时，管理者不应该歧视他们。无论他们需要一个理想的安排是出于养育责任，还是渴望和最好的伙伴一起出去玩，这都是无关紧要的。重要的是从事工作之外的有益活动的机会。这肯定会在工作中产生后续影响。也就是说，讲话者建议管理者同意员工拥有灵活的工作安排。因此答案为A）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -1390,8 +1400,8 @@
             {
               "blockId": "listening-rec-3",
               "field": "transcript",
-              "start": 2015,
-              "end": 2148,
+              "start": 2024,
+              "end": 2157,
               "quote": "It's for this reason that managers\nshould never discriminate when it comes to requests from employees for flexible work arrangements."
             }
           ]
@@ -1408,7 +1418,7 @@
         {
           "id": "reading-sec-a-passage",
           "title": "Section A 选词填空短文",
-          "text": "Scientists recently examined studies on dog intelligence and compared them with research into the minds of other intelligent animals. The researchers found that dogs are among the more intelligent carnivores (食肉动物), social hunters and domestic animals, but that their intelligence does not __(26)__ other intelligent animals in any of those categories. Though a significant b 0 dy of research has examined dog cognition __(27)__ the authors of this new study found little to warrant the __(28)__ of work that has been devoted to the topic.\nStephen Lea, lead author of the new study, argues that many researchers seem to have designed their studies to __(29)__ how clever dogs are, rather than smply to study dogs brains. Lea and a colleague examined more than 300 studies of dog cognition, comparing the studies, results with those from research into Other animals. The researchers made specific comparisons between the different species in different categories of intelligence. These comparisons __(30)__ that dogs are intelligent, but their intelligence is not as __(31)__ as some researchers might have believed.\nIn many areas, though, comparisons were not possible. For example, the researchers noted that both dogs and cats are known to able to recognize and __(32)__ human voices. But the investigators could not find any data to indicate which species can remember a greater number Of __(33)__ human voices, SO it was impossible to compare the two on that front. However, not a 11 researchers agree __(34)__ with the findings\nOf this study. Zachary Silver, an American researcher, believes the authors of the new study __(35)__ the idea that an excesswe amount of research has been devoted to dogs, as the field of dog cognition is young,\nand there is much to learned about how dogs think,",
+          "text": "Scientists recently examined studies on dog intelligence and compared them with research into the minds of other intelligent animals. The researchers found that dogs are among the more intelligent carnivores (食肉动物), social hunters and domestic animals, but that their intelligence does not __(26)__ other intelligent animals in any of those categories. Though a significant body of research has examined dog cognition __(27)__ the authors of this new study found little to warrant the __(28)__ of work that has been devoted to the topic.\nStephen Lea, lead author of the new study, argues that many researchers seem to have designed their studies to __(29)__ how clever dogs are, rather than simply to study dogs brains. Lea and a colleague examined more than 300 studies of dog cognition, comparing the studies, results with those from research into Other animals. The researchers made specific comparisons between the different species in different categories of intelligence. These comparisons __(30)__ that dogs are intelligent, but their intelligence is not as __(31)__ as some researchers might have believed.\nIn many areas, though, comparisons were not possible. For example, the researchers noted that both dogs and cats are known to be able to recognize and __(32)__ human voices. But the investigators could not find any data to indicate which species can remember a greater number of __(33)__ human voices, so it was impossible to compare the two on that front. However, not all researchers agree __(34)__ with the findings\nof this study. Zachary Silver, an American researcher, believes the authors of the new study __(35)__ the idea that an excessive amount of research has been devoted to dogs, as the field of dog cognition is young,\nand there is much to be learned about how dogs think,",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -1419,7 +1429,7 @@
         {
           "id": "reading-sec-b-passage",
           "title": "Section B 长篇阅读短文",
-          "text": "The lifesaving power of gratitude\n\n[A] Gratitude may be more beneficial than we commonly suppose. One recent study asked participants to write a note of thanks to someone and then estimate how surprised and happy the recipient would feel—an rmpact that they consistently underestimated, Another study assessed the health benefits of writing thank-you notes. The researchers found that writing as few as three weekly thank-you notes over the course of three weeks improved life satisfaction, increased happy feelings and reduced symptoms of depression.\n\n[B] While this research into gratitude is relatively new, the principles involved are anythmg but. Students of mine in a political philosophy course at lndiana University are reading Daniel Defoe, s 300-year-old RO 历 0 Crusoe, often regarded as the first novel published in English Left alone on an unknown island with no apparent prospect of rescue or escape, Crusoe has much to lament (悲叹). But instead of in to despair, he makes a list of things for which he is grateful, including the fact that he is the sole survivor from the shipwreck (海难) and has been able to salvage many useful items from the wreckage.\n\n[C] Defoe's masterpiece, which is often ranked as one of the world's greatest novels, provides a portrait of gratitude in action that is as timely and relevant today as it has ever been. It is al one with which contemporary psychology and medicine are just beginning to catch up 、 Simply put, for most of us, it is far more helpful to focus on the things in life for which we can express gratitude than those that incline us toward resentment and lamentation.\n\n[D] When we focus on the things we regret, such as failed relationships, family disputes, and setbacks in career and finance, we tend to become more regretful. Conversely, when we focus on the things we are grateful for, a greater sense of happiness tends to spread through our lives. And while no one would argue for cultivating a false sense of blessedness, there is mounting evidence that counting our blessings is one of the best habits we can develop to promote mental and physical health.\n\n[E] Gratitude has long enjoyed a privileged position in many of the world's cultural traditions. For example, some ancient Western philosophers counsel gratitude that is both enduring and complete, and some Eastern thinkers portray it as not merely an attitude but a virtue to be put rnto practice.\n\n[F] Recent scientific studies support these ancient teachings. Individuals who regularly engage in gratitude exercrses, such as counting their blessings or expressing gratitude to others, exhibit increased satisfaction with relationships and fewer symptoms of physical illness. And the benefits are not only psychological and physical. They may also be moral—those who practice gratitude also view their lives less materialistically and suffer from less envy.\n\n[G] There are multiple explanations for such benefits of gratefulness. One is the fact that expressmg gratitude encourages others to continue being generous, thus promoting a urtuous cycle of goodness in relationships. Similarly, grateful people may more likely to c r e (回报) with acts of kindness of their own. Broadly speaking, a community in which people feel grateful to one another is likely to a more pleasant place to live than one characterized by mutual suspicion and resentment. The beneficial effects of gratitude may extend even further. For example, when many people feel good about what someone else has done for them, they experience a sense of being lifted up, with a corresponding enhancement of their regard for humanity. Some are inspired to attempt to become better people themselves, doing more to help bring out the best in others and bringmg more goodness into the world around them.\n\n[H] Gratitude also tends to strengthen a sense of connection with others. When people want to do good things that inspire gratitude, the level of dedication in relationships tends to grow and relationships seem to last longer. And when people feel more connected, they are more likely to choose to spend their time with one another and demonstrate their feelings of affection in daily acts.\n\n[I] Of course, acts of kindness can also foster discomfort. For example, if people feel they are not worthy of kindness or suspect that some “ (别有用心的) motive lies behind it, the benefits of gratitude will not realized. Likewise, receivmg a kindness can rise to a sense of indebtedness, leaving beneficiaries feeling that they must now pay back whatever good they have received. Gratitude can flourish only if people are secure enough in themselves and sufficiently trusting to allow it to do so. Another obstacle to gratitude is often called a sense of entitlement. Instead of expenencrng a 和 c “ (善行) as a good turn, people sometimes regard it as a mere payment of what they are owed, for which no one deserves any moral credit.\n\n[J] There are a number of practical Steps anyone can take to promote a sense of gratitude. One is simply spending time on a regular basis thinking about someone who has made a difference, or perhaps writing a thank-you note or expressing such gratitude in person. Others are found in ancient religious disciplines, such as reflecting on benefactions received from another person or actually praying for the health and happiness of a benefactor. In addition to benefactions received, it is also possible to focus on opportunities to do good oneself, whether those acted on in the past or hoped for in the future. Some people are most grateful not for what others have done for them but for chances they enjoyed to help others. In regularly reflecting on the things in his life he is grateful for, Defoe, s Crusoe believes that he becomes a far better person than he would have been had he remained in the society from which he originally set out on his voyage.\n\n[K] Reflecting on generosity and gratitude, the great basketball coach John Wooden once offered two counsels to his players and students. First, he said, “ It is impossible to have a perfect day unless you have done something for someone who will never able to repay you. ” In saying this, 、 Mooden sought to promote purely generous acts, as opposed to those performed with an expectation of reward. Second, he said, \"Give thanks for your blessings every day.\n\n[L] Some faith traditions incorporate such practices into the rhythm of daily life. For example, adherents of some reliyons offer prayers of thanksyvrng every morning before rising and every night before lying down to sleep. Others offer thanks throughout the day, such as before meals, Other less frequent special events, such as births, deaths and marriages, may also be heralded by such prayers.\n\n[M] When Defoe depicted Robinson Crusoe making thanksyving a daily part of his island life, he was anticipatmg findings in social science and medicine that would not appear for hundreds of years. Yet he was also reflecting the wisdom of religious and philosophical traditions that extend back thousands of years. Gratitude is one of the healthiest and most nourishing of all states of mmd, and those who adopt it as a habit are enriching not only their own lives but also the lives of those around them.",
+          "text": "The lifesaving power of gratitude\n\n[A] Gratitude may be more beneficial than we commonly suppose. One recent study asked participants to write a note of thanks to someone and then estimate how surprised and happy the recipient would feel—an impact that they consistently underestimated, Another study assessed the health benefits of writing thank-you notes. The researchers found that writing as few as three weekly thank-you notes over the course of three weeks improved life satisfaction, increased happy feelings and reduced symptoms of depression.\n\n[B] While this research into gratitude is relatively new, the principles involved are anything but. Students of mine in a political philosophy course at Indiana University are reading Daniel Defoe's 300-year-old Robinson Crusoe, often regarded as the first novel published in English Left alone on an unknown island with no apparent prospect of rescue or escape, Crusoe has much to lament (悲叹). But instead of giving in to despair, he makes a list of things for which he is grateful, including the fact that he is the sole survivor from the shipwreck (海难) and has been able to salvage many useful items from the wreckage.\n\n[C] Defoe's masterpiece, which is often ranked as one of the world's greatest novels, provides a portrait of gratitude in action that is as timely and relevant today as it has ever been. It is also one with which contemporary psychology and medicine are just beginning to catch up 、 Simply put, for most of us, it is far more helpful to focus on the things in life for which we can express gratitude than those that incline us toward resentment and lamentation.\n\n[D] When we focus on the things we regret, such as failed relationships, family disputes, and setbacks in career and finance, we tend to become more regretful. Conversely, when we focus on the things we are grateful for, a greater sense of happiness tends to spread through our lives. And while no one would argue for cultivating a false sense of blessedness, there is mounting evidence that counting our blessings is one of the best habits we can develop to promote mental and physical health.\n\n[E] Gratitude has long enjoyed a privileged position in many of the world's cultural traditions. For example, some ancient Western philosophers counsel gratitude that is both enduring and complete, and some Eastern thinkers portray it as not merely an attitude but a virtue to be put into practice.\n\n[F] Recent scientific studies support these ancient teachings. Individuals who regularly engage in gratitude exercises, such as counting their blessings or expressing gratitude to others, exhibit increased satisfaction with relationships and fewer symptoms of physical illness. And the benefits are not only psychological and physical. They may also be moral—those who practice gratitude also view their lives less materialistically and suffer from less envy.\n\n[G] There are multiple explanations for such benefits of gratefulness. One is the fact that expressing gratitude encourages others to continue being generous, thus promoting a virtuous cycle of goodness in relationships. Similarly, grateful people may be more likely to reciprocate (回报) with acts of kindness of their own. Broadly speaking, a community in which people feel grateful to one another is likely to be a more pleasant place to live than one characterized by mutual suspicion and resentment. The beneficial effects of gratitude may extend even further. For example, when many people feel good about what someone else has done for them, they experience a sense of being lifted up, with a corresponding enhancement of their regard for humanity. Some are inspired to attempt to become better people themselves, doing more to help bring out the best in others and bringing more goodness into the world around them.\n\n[H] Gratitude also tends to strengthen a sense of connection with others. When people want to do good things that inspire gratitude, the level of dedication in relationships tends to grow and relationships seem to last longer. And when people feel more connected, they are more likely to choose to spend their time with one another and demonstrate their feelings of affection in daily acts.\n\n[I] Of course, acts of kindness can also foster discomfort. For example, if people feel they are not worthy of kindness or suspect that some ulterior (别有用心的) motive lies behind it, the benefits of gratitude will not be realized. Likewise, receiving a kindness can give rise to a sense of indebtedness, leaving beneficiaries feeling that they must now pay back whatever good they have received. Gratitude can flourish only if people are secure enough in themselves and sufficiently trusting to allow it to do so. Another obstacle to gratitude is often called a sense of entitlement. Instead of experiencing a benefaction (善行) as a good turn, people sometimes regard it as a mere payment of what they are owed, for which no one deserves any moral credit.\n\n[J] There are a number of practical Steps anyone can take to promote a sense of gratitude. One is simply spending time on a regular basis thinking about someone who has made a difference, or perhaps writing a thank-you note or expressing such gratitude in person. Others are found in ancient religious disciplines, such as reflecting on benefactions received from another person or actually praying for the health and happiness of a benefactor. In addition to benefactions received, it is also possible to focus on opportunities to do good oneself, whether those acted on in the past or hoped for in the future. Some people are most grateful not for what others have done for them but for chances they enjoyed to help others. In regularly reflecting on the things in his life he is grateful for, Defoe's Crusoe believes that he becomes a far better person than he would have been had he remained in the society from which he originally set out on his voyage.\n\n[K] Reflecting on generosity and gratitude, the great basketball coach John Wooden once offered two counsels to his players and students. First, he said, “ It is impossible to have a perfect day unless you have done something for someone who will never be able to repay you. ” In saying this, Wooden sought to promote purely generous acts, as opposed to those performed with an expectation of reward. Second, he said, \"Give thanks for your blessings every day.\n\n[L] Some faith traditions incorporate such practices into the rhythm of daily life. For example, adherents of some religions offer prayers of thanksgiving every morning before rising and every night before lying down to sleep. Others offer thanks throughout the day, such as before meals, Other less frequent special events, such as births, deaths and marriages, may also be heralded by such prayers.\n\n[M] When Defoe depicted Robinson Crusoe making thanksgiving a daily part of his island life, he was anticipating findings in social science and medicine that would not appear for hundreds of years. Yet he was also reflecting the wisdom of religious and philosophical traditions that extend back thousands of years. Gratitude is one of the healthiest and most nourishing of all states of mind, and those who adopt it as a habit are enriching not only their own lives but also the lives of those around them.",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -1430,7 +1440,7 @@
         {
           "id": "reading-passage-1",
           "title": "Section C Passage One",
-          "text": "Technology is never a neutral tool for achieving human ends. Technological innovations reshape people as they use these innovations to control their environment. Artificial intelligence. for example. is altering humanity. While the term AI conjures up anxieties about killer robots or catastrophic levels of unemployment. there are other. deeper implications. As AI increasingly shapes the human experience. how does this change what it means to human? Central to the problem is a persons capacity to make choices. particularly judgments that have moral mplications.\nAristotle argued that the capacity for making practical judgments depends on regularly making them—on habit and practice. We see the emergence of machines as substitute judges in a variety of everyday contexts as a potential threat to people learning how to effectively exercise judgment themselves. In the workplace. managers routinely make decisions about who to hire or fire and which loan to approve'\nto name a few. These are areas where go 疱 m 记 (算法的) prescription is replacing human judgment. and so people who might have had the chance to develop practical judgment in these areas no longer will.\nRecommendation engines. which are increasingly prevalent inter me diaries in people's consumption of culture. may serve to constrain choice and minimize luck. By presenting consumers with algonthmically selected choices of what to watch. read. stream and VISit next. confranies are replacing human taste with machine taste. In one sense. this is helpful. After all. machines can survey a wider range of choices than any individual is likely to have the time or energy to do on their own.\nAt the same time. though. this selection is optimizing for what people are likely to prefer based on what they've preferred in the past.. Me think there is some risk that people's options will be constrained by their past in a new and unantrcipated way.\n\nAS machine learning algorithms improve and as they train on more extensive data sets. larger parts of everyday life are likely to become utterly predictable. The predictions are going to get better and better. and they will ultimately make common expenences more efficient and pleasant. Algorithms could soon—if they don't already—have a better idea about which show you d like to watch next and which job candidate you should hire than you do. One day. humans may even find a way for machines to make these decisions without some of the biases that humans typically display. But to the extent that unpredictability is part of how people understand themselves and part of what people like about themselves. humanity is In the process of losing something significant. As they become more and more predictable. the creatures inhabiting the increasingly AI-mediated world will become less and less like us.",
+          "text": "Technology is never a neutral tool for achieving human ends. Technological innovations reshape people as they use these innovations to control their environment. Artificial intelligence. for example. is altering humanity. While the term AI conjures up anxieties about killer robots or catastrophic levels of unemployment. there are other. deeper implications. As AI increasingly shapes the human experience. how does this change what it means to be human? Central to the problem is a person's capacity to make choices. particularly judgments that have moral implications.\nAristotle argued that the capacity for making practical judgments depends on regularly making them—on habit and practice. We see the emergence of machines as substitute judges in a variety of everyday contexts as a potential threat to people learning how to effectively exercise judgment themselves. In the workplace. managers routinely make decisions about who to hire or fire and which loan to approve'\nto name a few. These are areas where algorithmic (算法的) prescription is replacing human judgment. and so people who might have had the chance to develop practical judgment in these areas no longer will.\nRecommendation engines. which are increasingly prevalent intermediaries in people's consumption of culture. may serve to constrain choice and minimize luck. By presenting consumers with algorithmically selected choices of what to watch. read. stream and visit next. companies are replacing human taste with machine taste. In one sense. this is helpful. After all. machines can survey a wider range of choices than any individual is likely to have the time or energy to do on their own.\nAt the same time. though. this selection is optimizing for what people are likely to prefer based on what they've preferred in the past.. We think there is some risk that people's options will be constrained by their past in a new and unanticipated way.\n\nAs machine learning algorithms improve and as they train on more extensive data sets. larger parts of everyday life are likely to become utterly predictable. The predictions are going to get better and better. and they will ultimately make common experiences more efficient and pleasant. Algorithms could soon—if they don't already—have a better idea about which show you'd like to watch next and which job candidate you should hire than you do. One day. humans may even find a way for machines to make these decisions without some of the biases that humans typically display. But to the extent that unpredictability is part of how people understand themselves and part of what people like about themselves. humanity is in the process of losing something significant. As they become more and more predictable. the creatures inhabiting the increasingly AI-mediated world will become less and less like us.",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -1441,7 +1451,7 @@
         {
           "id": "reading-passage-2",
           "title": "Section C Passage Two",
-          "text": "Phomcs. which involves sounding out words ／ b (音节) by syllable. is the best way to teach children to read. But in many classrooms. this can be a dirty word. SO much SO that some teachers have had to sneak phonics teaching materials into the classroom. MOSt American children are taught to read in a way that study after study has found to be wrong.\nThe consequences of this are striking. Less than half of all American adults were proficient readers in\n2017. American fourth graders rank 15th on the Progress in International Literacy Study. an international exam.\nAmerica is stuck in a debate about teaching children to read that has been going on for decades. Some advocate teaching symbol-sound relationships (the sound k can spelled as c. k, ck. or (h). known as phonics. Others support an immersive approach (using pictures of a cat to learn the word cat). known as\n'whole language ”. Most teachers today. almost three out of four according to a survey by the EdWeek Research\nCentre in 2019. use a mix called \"balanced literacy ”. This combination of methods is ineffective. \"You can't sprinkle in a little phomcs.. says Tenette Smith. executive director of elementary education and reading at\nMississippi's education department. \"It has to be systematic and explicitly taught. Mississippi. often behind in social policy. has set an example here. In a state once notorious for its IOW reading scores. the Mississippi state legislature passed new literacy standards in 2013. Since then Mississippi has\n\nseen remarkable gains. lts fourth graders have moved from 49th (out of 50 states) to 29th on the National\nAssessment Of Educational Progress. a nationwide exam. In 2019 it was the only state to rmprove its scores. For the first time since measurement began. Mississippi S pupils are now average readers. a remarkable achievement in such a poor state. Mississippi s success is attributed to implementing reading methods supported by a body of research known as the science of reading. In 1997 Congress requested the National lnstitute of Child Health and Human\nDevelopment and the Department of Education to convene a National Reading Panel to end the \"reading wars and synthesize the evidence. The panel found that phomcs. along With explicit instruction in p 伊 m 记 (音位的) awareness. fluency and comprehension. worked best. Yet over two decades on. \"balanced literacy ” is still being taught in classrooms. But advances in statistics and brain lmaging have disproved the whole-language method. To the teacher who is a proficient reader. literacy seems like a natural process that reqmres educated guessing. rather than the deliberate process emphasized by phonics. Teachers can imagine that they learned to read through osmosis (氵替移尺亻匕) when they were children.. Mithout proper training. they bring this to classrooms.",
+          "text": "Phonics. which involves sounding out words syllable (音节) by syllable. is the best way to teach children to read. But in many classrooms. this can be a dirty word. So much so that some teachers have had to sneak phonics teaching materials into the classroom. Most American children are taught to read in a way that study after study has found to be wrong.\nThe consequences of this are striking. Less than half of all American adults were proficient readers in\n2017. American fourth graders rank 15th on the Progress in International Literacy Study. an international exam.\nAmerica is stuck in a debate about teaching children to read that has been going on for decades. Some advocate teaching symbol-sound relationships (the sound k can be spelled as c. k, ck. or ch. known as phonics. Others support an immersive approach (using pictures of a cat to learn the word cat). known as\n'whole language ”. Most teachers today. almost three out of four according to a survey by the EdWeek Research\nCentre in 2019. use a mix called \"balanced literacy ”. This combination of methods is ineffective. \"You can't sprinkle in a little phonics.. says Tenette Smith. executive director of elementary education and reading at\nMississippi's education department. \"It has to be systematic and explicitly taught. Mississippi. often behind in social policy. has set an example here. In a state once notorious for its low reading scores. the Mississippi state legislature passed new literacy standards in 2013. Since then Mississippi has\n\nseen remarkable gains. Its fourth graders have moved from 49th (out of 50 states) to 29th on the National\nAssessment of Educational Progress. a nationwide exam. In 2019 it was the only state to improve its scores. For the first time since measurement began. Mississippi's pupils are now average readers. a remarkable achievement in such a poor state. Mississippi's success is attributed to implementing reading methods supported by a body of research known as the science of reading. In 1997 Congress requested the National Institute of Child Health and Human\nDevelopment and the Department of Education to convene a National Reading Panel to end the \"reading wars and synthesize the evidence. The panel found that phonics. along with explicit instruction in phonemic (音位的) awareness. fluency and comprehension. worked best. Yet over two decades on. \"balanced literacy ” is still being taught in classrooms. But advances in statistics and brain imaging have disproved the whole-language method. To the teacher who is a proficient reader. literacy seems like a natural process that requires educated guessing. rather than the deliberate process emphasized by phonics. Teachers can imagine that they learned to read through osmosis (潜移默化) when they were children.. Without proper training. they bring this to classrooms.",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -1688,7 +1698,7 @@
             }
           ],
           "answer": "O",
-          "explanation": "【考点】名词辨析题。\n0 ) 【语法判断】空格前是及物动词 warrant 及定冠词\nthe. 其后缺少名词性的宾语成分，空格后是表所属的介词 of. 因此推断空格处是一个名词，与 the\n和 of 一起修饰后面的名词 work. 作 warrant 的宾语。\n【语义判断】空格所在句的 topic 指的是前一句提到的狗的认知，空格后的 work 是对前一句提到的\nresearch 的回指，前一句用 a significant body 表明这种研究很多，因此空格处也应是表示大量的一个词，浏览各名词选项，只有 O) volume\" 量，额”\n符合句意. the volume of 是固定短语，表示“. ( 巨大的或正在增加的 ) 量”. 故为答案。",
+          "explanation": "【考点】名词辨析题。\nO）【语法判断】空格前是及物动词 warrant 及定冠词 the，其后缺少名词性的宾语成分，空格后是表所属的介词 of，因此推断空格处是一个名词，与 the 和 of 一起修饰后面的名词 work，作 warrant 的宾语。\n【语义判断】空格所在句的 topic 指的是前一句提到的狗的认知，空格后的 work 是对前一句提到的 research 的回指，前一句用 a significant body 表明这种研究很多，因此空格处也应是表示大量的一个词，浏览各名词选项，只有 O）volume“量，额”符合句意，the volume of 是固定短语，表示“（巨大的或正在增加的）量”。因此确定O）为答案。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -2277,7 +2287,7 @@
             }
           ],
           "answer": "I",
-          "explanation": "【考点】动词辨析题。\n【语法判断】空格位于 believes 引出的宾语从句中，该从句的主语为 the authors of the new\nstudy. 宾语为 idea. 因此空格处应为从句的谓语动词。\n【语义判断】空格所在句中 as 引导的原因状语从句中提到，扎卡里 · 西尔福认为狗的认知这一领域是一个新兴领域，还有很多可以研究的地方，由此可知，扎卡里。西尔福并不认同“对狗的研究有些太多了”这个观点，认为新研究的作者们过分夸大了这一观点. I) overstated\" 夸大”符合句意，故为答案。\n参考译文科学家们最近调查了关于狗的智力的一些研究，并将这些研究与针对其他智力动物的头脑的研究进行了对比。研究者们发现，在智商较高的食肉动物，群居捕猎兽以及家畜当中，狗都位列其中，但是，在以上",
+          "explanation": "【考点】动词辨析题。\nI）【语法判断】空格位于 believes 引出的宾语从句中，该从句的主语为 the authors of the new study，宾语为 idea，因此空格处应为从句的谓语动词。\n【语义判断】空格所在句中 as 引导的原因状语从句中提到，扎卡里·西尔福认为狗的认知这一领域是一个新兴领域，还有很多可以研究的地方，由此可知，扎卡里·西尔福并不认同“对狗的研究有些太多了”这个观点，认为新研究的作者们过分夸大了这一观点，I）overstated“夸大”符合句意。因此确定I）为答案。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -2361,7 +2371,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "【定位】由题干中的 focus on 定位到文章 C ) 段最\n0 【精析】同义转述题。 C ) 段最后一句指出，专注于生活中我们可以表达感激之情的事情比专注于让我们产生怨恨和悲伤的事情更为有益，由此可知，题干是对定位句的同义转述。题干中的 good 对应原文中的 helpful. 题干中的 be grateful 对应原文中的 express gratitude. 题干中的 what makes us\nsad and resentful 是对原文中 those that incline us\ntoward resentment and lamentation 的同义转述，故答案为 0。",
+          "explanation": "【定位】由题干中的 focus on 定位到文章C）段最后一句。\n【精析】同义转述题。C）段最后一句指出，专注于生活中我们可以表达感激之情的事情比专注于让我们产生怨恨和悲伤的事情更为有益，由此可知，题干是对定位句的同义转述。题干中的 good 对应原文中的 helpful，题干中的 be grateful 对应原文中的 express gratitude，题干中的 what makes us sad and resentful 是对原文中 those that incline us toward resentment and lamentation 的同义转述，故答案为C）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -2379,9 +2389,9 @@
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 1354,
-              "end": 1626,
-              "quote": "It is al one with which contemporary psychology and medicine are just beginning to catch up 、 Simply put, for most of us, it is far more helpful to focus on the things in life for which we can express gratitude than those that incline us toward resentment and lamentation."
+              "start": 1363,
+              "end": 1637,
+              "quote": "It is also one with which contemporary psychology and medicine are just beginning to catch up 、 Simply put, for most of us, it is far more helpful to focus on the things in life for which we can express gratitude than those that incline us toward resentment and lamentation."
             }
           ]
         },
@@ -2472,15 +2482,15 @@
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 3197,
-              "end": 3373,
-              "quote": "Broadly speaking, a community in which people feel grateful to one another is likely to a more pleasant place to live than one characterized by mutual suspicion and resentment."
+              "start": 3219,
+              "end": 3398,
+              "quote": "Broadly speaking, a community in which people feel grateful to one another is likely to be a more pleasant place to live than one characterized by mutual suspicion and resentment."
             },
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 3374,
-              "end": 3434,
+              "start": 3399,
+              "end": 3459,
               "quote": "The beneficial effects of gratitude may extend even further."
             }
           ]
@@ -2554,7 +2564,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "【定位】由题干中的 the participants 和 recent\nstudy 定位到文章 A ) 段第二句。\nA) 【精析】同义转述题。 A ) 段定位句提到，最近的一项研究要求参与者给人写一封感谢信，然后预估收信人会有多么惊讶和高兴一一一而参与者们一直都低估了这种影响。题干中的 repeatedly\nunderestimated 对应原文中的 consistently\nunderestimated. 题干中的 positive 是对原文中\nsurprised and happy 的转述，题干中的 effect 对应原文中的 impact, 故答案为 A)O",
+          "explanation": "【定位】由题干中的 the participants 和 recent study 定位到文章A）段第二句。\n【精析】同义转述题。A）段定位句提到，最近的一项研究要求参与者给人写一封感谢信，然后预估收信人会有多么惊讶和高兴——而参与者们一直都低估了这种影响。题干中的 repeatedly underestimated 对应原文中的 consistently underestimated，题干中的 positive 是对原文中 surprised and happy 的转述，题干中的 effect 对应原文中的 impact，故答案为A）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -2574,7 +2584,7 @@
               "field": "text",
               "start": 98,
               "end": 357,
-              "quote": "One recent study asked participants to write a note of thanks to someone and then estimate how surprised and happy the recipient would feel—an rmpact that they consistently underestimated, Another study assessed the health benefits of writing thank-you notes."
+              "quote": "One recent study asked participants to write a note of thanks to someone and then estimate how surprised and happy the recipient would feel—an impact that they consistently underestimated, Another study assessed the health benefits of writing thank-you notes."
             }
           ]
         },
@@ -2647,7 +2657,7 @@
             }
           ],
           "answer": "I",
-          "explanation": "【定位】由题干中的 uncomfortable 定位到 I) 段第\n【精析】同义转述题。 I) 段定位句指出，善意的行为也可能导致不适。题干中的 good deeds 是对原文中 acts of kindness 的同义转述，题干中的 make\npeople feel uncomfortable 是对原文中 foster\ndiscomfort 的同义转述，故答案为 I)O",
+          "explanation": "【定位】由题干中的 uncomfortable 定位到I）段第一句。\n【精析】同义转述题。I）段定位句指出，善意的行为也可能导致不适。题干中的 good deeds 是对原文中 acts of kindness 的同义转述，题干中的 make people feel uncomfortable 是对原文中 foster discomfort 的同义转述，故答案为I）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -2749,15 +2759,15 @@
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 2702,
-              "end": 2759,
+              "start": 2713,
+              "end": 2770,
               "quote": "And the benefits are not only psychological and physical."
             },
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 2760,
-              "end": 2883,
+              "start": 2771,
+              "end": 2894,
               "quote": "They may also be moral—those who practice gratitude also view their lives less materialistically and suffer from less envy."
             }
           ]
@@ -2849,16 +2859,16 @@
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 5881,
-              "end": 6014,
+              "start": 5929,
+              "end": 6062,
               "quote": "Reflecting on generosity and gratitude, the great basketball coach John Wooden once offered two counsels to his players and students."
             },
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 6149,
-              "end": 6276,
-              "quote": "” In saying this, 、 Mooden sought to promote purely generous acts, as opposed to those performed with an expectation of reward."
+              "start": 6200,
+              "end": 6325,
+              "quote": "” In saying this, Wooden sought to promote purely generous acts, as opposed to those performed with an expectation of reward."
             }
           ]
         },
@@ -2931,7 +2941,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "【定位】由题干中的 evidence 和 count our blessings\n定位到文章 D ) 段最后一句。\nD) 【精析】同义转述题。 D ) 段定位句指出，越来越多的证据表明，历数幸事是我们可以养成的促进身心健康的最佳习惯之一。题干中的 more and\nmore 是原文中 mounting 的同义表达，题干中的\nmakes us mentally and physically healthier 是原文中 promote mental and physical health 的同义表达，故答案为",
+          "explanation": "【定位】由题干中的 evidence 和 count our blessings 定位到文章D）段最后一句。\n【精析】同义转述题。D）段定位句指出，越来越多的证据表明，历数幸事是我们可以养成的促进身心健康的最佳习惯之一。题干中的 more and more 是原文中 mounting 的同义表达，题干中的 makes us mentally and physically healthier 是原文中 promote mental and physical health 的同义表达，故答案为D）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -2949,8 +2959,8 @@
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 1913,
-              "end": 2122,
+              "start": 1924,
+              "end": 2133,
               "quote": "And while no one would argue for cultivating a false sense of blessedness, there is mounting evidence that counting our blessings is one of the best habits we can develop to promote mental and physical health."
             }
           ]
@@ -3042,9 +3052,9 @@
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 7051,
-              "end": 7241,
-              "quote": "Gratitude is one of the healthiest and most nourishing of all states of mmd, and those who adopt it as a habit are enriching not only their own lives but also the lives of those around them."
+              "start": 7104,
+              "end": 7295,
+              "quote": "Gratitude is one of the healthiest and most nourishing of all states of mind, and those who adopt it as a habit are enriching not only their own lives but also the lives of those around them."
             }
           ]
         },
@@ -3136,8 +3146,8 @@
               "blockId": "reading-sec-b-passage",
               "field": "text",
               "start": 557,
-              "end": 651,
-              "quote": "While this research into gratitude is relatively new, the principles involved are anythmg but."
+              "end": 652,
+              "quote": "While this research into gratitude is relatively new, the principles involved are anything but."
             }
           ]
         },
@@ -3210,7 +3220,7 @@
             }
           ],
           "answer": "H",
-          "explanation": "【定位】由题干中的 gratitude 和 connected 定位到文章 H) 段第一句。\nH) 【精析】同义转述题。 H ) 段定位句指出，感恩也有助于加强与他人的联系。题干中的 is likely to\nenhance 对应原文中的 tends to strengthen. 题干中的 one's sense of being connected with other\npeople 是原文中 a sense of connection with\nothers 的同义表达，故答案为 H)。\n参考译文感恩之心的救生力量\nA) 感恩可能比我们通常认为的更加有益。 ( 38 ) 最近的一项研究要求参与者给他人写一封感谢信，然后预估收信人会有多么惊讶和高兴一一而参与者们一直都低估了这种影响。另一项研究评估了写感谢信对健康的益处。研究人员发现，在三",
+          "explanation": "【定位】由题干中的 gratitude 和 connected 定位到文章H）段第一句。\n【精析】同义转述题。H）段定位句指出，感恩也有助于加强与他人的联系。题干中的 is likely to enhance 对应原文中的 tends to strengthen，题干中的 one's sense of being connected with other people 是原文中 a sense of connection with others 的同义表达，故答案为H）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -3228,8 +3238,8 @@
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 3797,
-              "end": 3866,
+              "start": 3823,
+              "end": 3892,
               "quote": "Gratitude also tends to strengthen a sense of connection with others."
             }
           ]
@@ -3259,7 +3269,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "【定位】由题干中的 deeper implications 定位到第二段第一句。\nD) 【精析】推理判断题。文章第二段第一句指出虽然人工智能这个词唤起人们对机器人杀手或大规模失业的焦虑，但它还有其他更深层次的含义，由此可知深层含义的内容在后面有所提及。接下来一句提到人工智能越来越多地影响人类体验，并提出问题: 这会如何改变人类的意义呢？这与 D)\n“它正在重塑人类”语义相同，故答案为 D) 项。\n【避错】第二段第一句提到人工智能这个词唤起人们对大规模失业的焦虑，这虽然是 implication ( 影响 ). 但并非 deeper implication. 因此排除 A) 项；\n文中提到 killer ro ts ( 机器人杀手 ). 但是提到它只是为了说明的可能影响，而并没有提到对\nhuman operator(",
+          "explanation": "【定位】由题干中的 deeper implications 定位到第二段第一句。\n【精析】推理判断题。文章第二段第一句指出虽然人工智能这个词唤起人们对机器人杀手或大规模失业的焦虑，但它还有其他更深层次的含义，由此可知深层含义的内容在后面有所提及。接下来一句提到人工智能越来越多地影响人类体验，并提出问题：这会如何改变人类的意义呢？这与D）“它正在重塑人类”语义相同，故答案为D）项。\n【避错】第二段第一句提到人工智能这个词唤起人们对大规模失业的焦虑，这虽然是 implication（影响），但并非 deeper implication，因此排除A）项；文中提到 killer robots（机器人杀手），但是提到它只是为了说明AI可能的影响，而并没有提到对 human operator（人类操作员）的身体伤害，考生容易由 killer robots 想到机器人对操作员的伤害，这属于主观臆断，因此排除B）项；文中第二段最后一句提到AI问题与人做出选择的能力有关系，尤其是具有道德含义的判断。moral judgements（道德判断）在文中的确有所提及，但并未提到 altering（改变）道德判断，这属于对原文意思的曲解，因此排除C）项。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -3299,7 +3309,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "【定位】由题干中的 algorithmic prescription\nreplacing human judgment 定位到第四段第二句。\nA) 【精析】事实细节题。第四段第二句中提到在有些领域，算法正在取代人类的判断，因此，原本有机会在这些领域培养实际判断力的人将不再有机会，选项 A) 正是文中内容的同义转换，文中的\ndevelop practical judgment 与选项 A ) 中的\ncultivate the ability to make practical judgments\n意思一致，故答案为 A) 项。该题的难点是读懂定位句，首先，定位句中 people 后面的 who 引导的是定语从句，修饰 people. no longer will 后省略了\nhave the chance to develop pra",
+          "explanation": "【定位】由题干中的 algorithmic prescription replacing human judgment 定位到第四段第二句。\n【精析】事实细节题。第四段第二句中提到在有些领域，算法正在取代人类的判断，因此，原本有机会在这些领域培养实际判断力的人将不再有机会，选项A）正是文中内容的同义转换，文中的 develop practical judgment 与选项A）中的 cultivate the ability to make practical judgments 意思一致，故答案为A）项。该题的难点是读懂定位句，首先，定位句中 people 后面的 who 引导的是定语从句，修饰 people，no longer will 后省略了 have the chance to develop practical judgment。读懂了这句话，答案自然就选出来了。\n【避错】定位句中出现的 these are areas 指的是前一句中提到的工作中经理关于雇用、解雇人和批准贷款这样的场景，而不是第四段第一句中的 workplace，而且算法取代人类判断后，经理只是没有机会做决定了，而不是被阻止做重大决定了，被阻止是有外力在作用的，B）项与原文意思不符，故排除；第四段第一句指出，在工作场所，经理日常会决定批准哪笔贷款，下文指出，AI的出现剥夺了人类学习做决定的能力，这里不是在强调经理能否决定批准哪项贷款，而是指人类学习做决定的权利因为AI的出现而被剥夺了，因此排除C）项；第四段第一句指出，在工作场所，经理日常会决定雇哪个人或解雇哪个员工，而现在AI则会取代经理，做出人事决定，而非经理们不需要费力地决定雇用或解雇谁，故排除D）项。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -3317,15 +3327,15 @@
             {
               "blockId": "reading-passage-1",
               "field": "text",
-              "start": 987,
-              "end": 1065,
-              "quote": "These are areas where go 疱 m 记 (算法的) prescription is replacing human judgment."
+              "start": 992,
+              "end": 1073,
+              "quote": "These are areas where algorithmic (算法的) prescription is replacing human judgment."
             },
             {
               "blockId": "reading-passage-1",
               "field": "text",
-              "start": 1066,
-              "end": 1170,
+              "start": 1074,
+              "end": 1178,
               "quote": "and so people who might have had the chance to develop practical judgment in these areas no longer will."
             }
           ]
@@ -3355,7 +3365,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "【定位】由题干中的 recommendation engines 以及 consumption of culture 定位到第五段第一句。\nA) 【精析】事实细节题。文章第五段第一句指出，在人们的文化消费中，推荐引擎成为越来越普遍的中介，可能会限制选择并最大限度地减少运气成分。推荐引擎成为越来越普遍的中介，与题干中的 increasing application of recommendation\nengines 语义相同，而推荐引擎具体做的事情就是\nmay serve to constrain choice and minimize luck\n( 可能会限制选择并最大限度地减少运气成分 ). 推荐引擎限制了选择，也就是消费者会有很有限的选择，定位句中的 constrain 对应选项 A) 中的\nlimited. 因此答案为 A) 项",
+          "explanation": "【定位】由题干中的 recommendation engines 以及 consumption of culture 定位到第五段第一句。\n【精析】事实细节题。文章第五段第一句指出，在人们的文化消费中，推荐引擎成为越来越普遍的中介，可能会限制选择并最大限度地减少运气成分。推荐引擎成为越来越普遍的中介，与题干中的 increasing application of recommendation engines 语义相同，而推荐引擎具体做的事情就是 may serve to constrain choice and minimize luck（可能会限制选择并最大限度地减少运气成分），推荐引擎限制了选择，也就是消费者会有很有限的选择，定位句中的 constrain 对应选项A）中的 limited，因此答案为A）项。\n【避错】文中提到推荐引擎可能会最大限度地减少运气成分，而不是B）项中的 better luck，B）项与文章意思相反，故排除；第五段强调的是在推荐引擎的推荐下，人们会有更少的选择（choice），而不是在强调C）项的 enjoy（享受），C）项属于偷换概念，故排除；第五段第二句提到通过算法选择这种方式，公司正在用机器口味取代人类口味，而非人类会发展出与机器相似的口味，D）项与原文意思不符，故排除。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -3373,15 +3383,15 @@
             {
               "blockId": "reading-passage-1",
               "field": "text",
-              "start": 1195,
-              "end": 1280,
-              "quote": "which are increasingly prevalent inter me diaries in people's consumption of culture."
+              "start": 1203,
+              "end": 1286,
+              "quote": "which are increasingly prevalent intermediaries in people's consumption of culture."
             },
             {
               "blockId": "reading-passage-1",
               "field": "text",
-              "start": 1281,
-              "end": 1329,
+              "start": 1287,
+              "end": 1335,
               "quote": "may serve to constrain choice and minimize luck."
             }
           ]
@@ -3411,7 +3421,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "【定位】由题干中的 larger parts of our daily life\n和 machine learning algorithms improve 定位到第七段第一句。\n0 【精析】事实细节题。第七段第一句提到机器学习算法在改进，它们的计算也在基于更广泛的数据集，在这种情况下，日常生活的大部分可能变得完全可预测，这与 C) 项语义相同，定位句中的\nutterly predictable 正好对应选项中的 completely\nanticipated. 因此答案为 0 项。\n【避错】第七段第二句提到日常经历变得更加高效和愉快，而不是题干中的 larger parts of our daily\nlife. A ) 项属于偷换概念，故排除；文中关于 past\nex rience 在第六段中有提及，指出这种选择正在基于人们",
+          "explanation": "【定位】由题干中的 larger parts of our daily life 和 machine learning algorithms improve 定位到第七段第一句。\n【精析】事实细节题。第七段第一句提到机器学习算法在改进，它们的计算也在基于更广泛的数据集，在这种情况下，日常生活的大部分可能变得完全可预测，这与C）项语义相同，定位句中的 utterly predictable 正好对应选项中的 completely anticipated，因此答案为C）项。\n【避错】第七段第二句提到日常经历变得更加高效和愉快，而不是题干中的 larger parts of our daily life，A）项属于偷换概念，故排除；文中关于 past experience 在第六段中有提及，指出这种选择正在基于人们过去的偏好进行优化，而不是重复（repeat）过去的经历，而且这也与人们大部分日常生活的变化无关，故排除B）项；第七段第二句说的是预测（predictions）会越来越准确，而不是题干中的 larger parts of our daily life 会越来越好，D）项同样属于偷换概念，故排除。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -3429,15 +3439,15 @@
             {
               "blockId": "reading-passage-1",
               "field": "text",
-              "start": 1914,
-              "end": 1999,
-              "quote": "AS machine learning algorithms improve and as they train on more extensive data sets."
+              "start": 1920,
+              "end": 2005,
+              "quote": "As machine learning algorithms improve and as they train on more extensive data sets."
             },
             {
               "blockId": "reading-passage-1",
               "field": "text",
-              "start": 2000,
-              "end": 2071,
+              "start": 2006,
+              "end": 2077,
               "quote": "larger parts of everyday life are likely to become utterly predictable."
             }
           ]
@@ -3467,7 +3477,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "【定位】由题干中的 AI-mediated world 定位到最后一段。\nB) 【精析】推理判断题。最后一段第二句提到随着事情变得越来越可预测，居住在日益以人工智能为媒介的世界中，我们会越来越不像自己了，也就是说人类需要不可预测性，所以人类不再拥有不可预测性就会让我们越来越不像自己，因此答案为\nB) 项。\n【避错】最后一段第一句提到人类正在失去一些重要的东西 ( something im 凶 rtant ). 但指的是不可预测性，而不是 being intelligent. 因此排除 A) 项；\n文中提到不可预测性是人们理解自己的方式的一部分 (part). 只是一部分，而不是说人类没有了不可预测性就不能理解自己了，因此排除 C) 项；文中提到人类正在失去不可预测性，并未提及先辈们认为不可预测性是他们引以为傲的.",
+          "explanation": "【定位】由题干中的 AI-mediated world 定位到最后一段。\n【精析】推理判断题。最后一段第二句提到随着事情变得越来越可预测，居住在日益以人工智能为媒介的世界中，我们会越来越不像自己了，也就是说人类需要不可预测性，所以人类不再拥有不可预测性就会让我们越来越不像自己，因此答案为B）项。\n【避错】最后一段第一句提到人类正在失去一些重要的东西（something important），但指的是不可预测性，而不是 being intelligent，因此排除A）项；文中提到不可预测性是人们理解自己的方式的一部分（part），只是一部分，而不是说人类没有了不可预测性就不能理解自己了，因此排除C）项；文中提到人类正在失去不可预测性，并未提及先辈们认为不可预测性是他们引以为傲的，D）项属于过度推断，故排除。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -3485,15 +3495,15 @@
             {
               "blockId": "reading-passage-1",
               "field": "text",
-              "start": 2000,
-              "end": 2071,
+              "start": 2006,
+              "end": 2077,
               "quote": "larger parts of everyday life are likely to become utterly predictable."
             },
             {
               "blockId": "reading-passage-1",
               "field": "text",
-              "start": 2723,
-              "end": 2817,
+              "start": 2730,
+              "end": 2824,
               "quote": "the creatures inhabiting the increasingly AI-mediated world will become less and less like us."
             }
           ]
@@ -3523,7 +3533,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "【定位】由题干中的 phonics in many American\nclassrooms 定位到第一段第二句。\nA) 【精析】推理判断题。第一段第二句指出，在许多教室里，语音教学法 ( this 指代 phonics) 可能是一个肮脏的词。此处 dirty 对应的就是选项中的 ill\nreputedo 第三句指出一些老师不得不把语音教学法的教材偷偷带进教室。由此可推测出语音教学法在美国声誉不好，要不然老师就大大方方地采用语音教学法了，故答案为 A)O\n【避错】 B ) 将原文内容“语音教学法没有被采用”\n曲解为“该方法被误用了”. 故排除选项 B)；选项\nc ) 容易产生混淆，第二句中的 a dirty word 意在说明语音教学法在美国因为名声不好而不受待见，但个别老师会偷偷地将其教材带进教室，所以该教学法是个",
+          "explanation": "【定位】由题干中的 phonics in many American classrooms 定位到第一段第二句。\n【精析】推理判断题。第一段第二句指出，在许多教室里，语音教学法（this 指代 phonics）可能是一个肮脏的词。此处 dirty 对应的就是选项中的 ill reputed。第三句指出一些老师不得不把语音教学法的教材偷偷带进教室。由此可推测出语音教学法在美国声誉不好，要不然老师就大大方方地采用语音教学法了，故答案为A）。\n【避错】B）将原文内容“语音教学法没有被采用”曲解为“该方法被误用了”，故排除选项B）；选项C）容易产生混淆，第二句中的 a dirty word 意在说明语音教学法在美国因为名声不好而不受待见，但个别老师会偷偷地将其教材带进教室，所以该教学法是个有争议的方法，并未被排除在外，因此排除C）；原文中没有提及语音教学法被歪曲，故排除选项D）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -3563,7 +3573,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "【定位】由题干中的 for decades 定位到第三段第\nB) 【精析】事实细节题。文章第三段第一句提到，近几十年来，美国对如何教孩子阅读一直争论不休。\n故答案为 B)。\n【避错】第三段第四句提到，现在大多数教师用“均衡阅读教学法”. 原文没有提及对创新方法的痴迷，排除选项 A )；美国学生的阅读水平在国际上排名不佳，这可能会使美国越来越关注阅读能力. \n\n但文章没有明确指出，这也不是作者想要强调的事情，故排除 0；“均衡阅读教学法”是目前大多数教师采取的方式，这是目前的情况，并非几十年来美国所发生的，故排除 D)。",
+          "explanation": "【定位】由题干中的 for decades 定位到第三段第一句。\n【精析】事实细节题。文章第三段第一句提到，近几十年来，美国对如何教孩子阅读一直争论不休。故答案为B）。\n【避错】第三段第四句提到，现在大多数教师用“均衡阅读教学法”，原文没有提及对创新方法的痴迷，排除选项A）；美国学生的阅读水平在国际上排名不佳，这可能会使美国越来越关注阅读能力，但文章没有明确指出，这也不是作者想要强调的事情，故排除C）；“均衡阅读教学法”是目前大多数教师采取的方式，这是目前的情况，并非几十年来美国所发生的，故排除D）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -3581,8 +3591,8 @@
             {
               "blockId": "reading-passage-2",
               "field": "text",
-              "start": 565,
-              "end": 661,
+              "start": 571,
+              "end": 667,
               "quote": "America is stuck in a debate about teaching children to read that has been going on for decades."
             }
           ]
@@ -3612,7 +3622,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "【定位】由题干中的 a combination of teaching\nmethods is ineffective 定位到第三段第五句。\nB) 【精析】推理判断题。第三段第五句指出，这种组合的方法是无效的。第六句和第七句接着阐述了原因: 你不能在课堂上穿插一些语音教学法。它必须是系统的，明确的教学。综合可知，答案为 B)O\n【避错】几种方法相结合的教学方法是否会让小学生感到沮丧，这一点在文中并未提及，故排除选项\nA )；原文中并未提及在课堂中穿插使用语音教学法是否会阻碍有充分动力的孩子的进步，故排除\n0；原文没有提及“均衡阅读教学法”是否能维持孩子培养良好阅读习惯的兴趣，故排除选项 D)。",
+          "explanation": "【定位】由题干中的 a combination of teaching methods is ineffective 定位到第三段第五句。\n【精析】推理判断题。第三段第五句指出，这种组合的方法是无效的。第六句和第七句接着阐述了原因：你不能在课堂上穿插一些语音教学法。它必须是系统的、明确的教学。综合可知，答案为B）。\n【避错】几种方法相结合的教学方法是否会让小学生感到沮丧，这一点在文中并未提及，故排除选项A）；原文中并未提及在课堂中穿插使用语音教学法是否会阻碍有充分动力的孩子的进步，故排除C）；原文没有提及“均衡阅读教学法”是否能维持孩子培养良好阅读习惯的兴趣，故排除选项D）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -3630,15 +3640,15 @@
             {
               "blockId": "reading-passage-2",
               "field": "text",
-              "start": 1036,
-              "end": 1079,
+              "start": 1044,
+              "end": 1087,
               "quote": "This combination of methods is ineffective."
             },
             {
               "blockId": "reading-passage-2",
               "field": "text",
-              "start": 1235,
-              "end": 1282,
+              "start": 1244,
+              "end": 1291,
               "quote": "\"It has to be systematic and explicitly taught."
             }
           ]
@@ -3668,7 +3678,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "【定位】由题干中的 Mississippi's success is attributed\nto 定位到第五段第一句。\n0 【精析】事实细节题。第五段第一句指出，密西西比州的成功要归功于它实施的阅读方法，该方法得到了一系列被称为“阅读的科学”研究的支持，即该方法有科学依据。选项 C ) 与文章意思相符，故为本题答案。\n【避错】召集全国阅读专家组来综合研究证据不是密西西比州政府的行为，是国会要求国家儿童健康与人类发展研究所和教育部实施的，目的是结束关于阅读教学法的争论，这不是密西西比州阅读教学成功的原因，排除选项 A)；第五段最后一句提到 fluency and comprehension. 但这是国家阅读专家组提出的有效教学方法的一部分，而不是密西西比州成功的原因，故排除选项 B )；原文中没有提到密西",
+          "explanation": "【定位】由题干中的 Mississippi's success is attributed to 定位到第五段第一句。\n【精析】事实细节题。第五段第一句指出，密西西比州的成功要归功于它实施的阅读方法，该方法得到了一系列被称为“阅读的科学”研究的支持，即该方法有科学依据。选项C）与文章意思相符，故答案为C）。\n【避错】召集全国阅读专家组来综合研究证据不是密西西比州政府的行为，是国会要求国家儿童健康与人类发展研究所和教育部实施的，目的是结束关于阅读教学法的争论，这不是密西西比州阅读教学成功的原因，排除选项A）；第五段最后一句提到 fluency and comprehension，但这是国家阅读专家组提出的有效教学方法的一部分，而不是密西西比州成功的原因，故排除选项B）；原文中没有提到密西西比州政府争取国会支持这件事，故排除选项D）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -3686,9 +3696,9 @@
             {
               "blockId": "reading-passage-2",
               "field": "text",
-              "start": 1858,
-              "end": 1990,
-              "quote": "Mississippi s success is attributed to implementing reading methods supported by a body of research known as the science of reading."
+              "start": 1867,
+              "end": 1999,
+              "quote": "Mississippi's success is attributed to implementing reading methods supported by a body of research known as the science of reading."
             }
           ]
         },
@@ -3717,7 +3727,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "【定位】由题干中的 advances in statistics and brain\nimaging 定位到文章最后一段第二句。\nD) 【精析】事实细节题。最后一段第二句提到，统计学和脑成像的进步已经否定了全语言教学法。关于全语言教学法，在第三段第三句有提及: 全语言教学 ( whole language ) 是一种沉浸式教学方法 ( an\nimmersive approach)。综合可知答案为 D)。\n【避错】强调符号和发音关系的教学法是语音教学法，文章是提倡这种教学方法的，故排除 A )；“音位意识的明确指导”是国家阅读专家组提出的，与统计学和脑成像的进步无关，故排除 B)；结束“阅读方法战”是国会的目的，而不是统计学和脑成像进步所证明的事实，故排除 0。\n参考译文语音教学法，即一个音节一个",
+          "explanation": "【定位】由题干中的 advances in statistics and brain imaging 定位到文章最后一段第二句。\n【精析】事实细节题。最后一段第二句提到，统计学和脑成像的进步已经否定了全语言教学法。关于全语言教学法，在第三段第三句有提及：全语言教学（whole language）是一种沉浸式教学方法（an immersive approach）。综合可知答案为D）。\n【避错】强调符号和发音关系的教学法是语音教学法，文章是提倡这种教学方法的，故排除A）；“音位意识的明确指导”是国家阅读专家组提出的，与统计学和脑成像的进步无关，故排除B）；结束“阅读方法战”是国会的目的，而不是统计学和脑成像进步所证明的事实，故排除C）。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [
@@ -3762,7 +3772,7 @@
           "blockId": "translation-topic-block",
           "options": [],
           "answer": "In recent years, an increasing number of Chinese cultural products have entered the global market, gaining growing popularity among overseas consumers. Propelled by the rapid growth of China's foreign cultural trade, the export volume of Chinese cultural products has maintained a high rank globally for many years, and a group of cultural enterprises, products and brands with international influence have been established. Statistical data reveals that the sales volume of Chinese publications, films and television programs, online literature, and animation products overseas has increased year after year. The Chinese government has introduced a series of policies to encourage and support more outstanding cultural products with Chinese elements to go abroad and expand market share in overseas markets so as to further enhance the influence of Chinese culture in the world.",
-          "explanation": "【参考译文】\n与难点注释\nIn recent years. an lncreasrng number Of\nChinese cultural products have entered the global\nmarket. gaining growmg popularity among\noverseas consumers. Propelled by the rapid growth\nof China's foreign cultural trade. the export\nvolume of Chinese cultural products has\nmaintained a high rank globally for many years. and a group of cultural enterprises. products and\nbrands with international influence have been\nestablished. Statistical data reveals that the sales\nvolume of Chinese publications. films and\ntelevision programs. online literature. and\nanimation products overseas has increased year\nafter year. The Chinese government has\nintroduced a series of policies to encourage and\nsupport more outstanding cultural products with\nChinese elements to go abroad and expand market\nshare in overseas markets SO as to further enhance\nthe influence of Chinese culture in the world. 1. 第一句中时间状语为“近年来”. 可译为 in recent years\n或 the past few years. 是现在完成时的标志，故本句采用现在完成时。翻译时可以像参考译文那样，将第二个分句译为主句，将“日益受到海外消费者的青睐”译为伴随状语，也可以选择用 and 连接这两个分句。\n2. 第二句中的“随着中国对外文化贸易的快速发展”可以像参考译文那样译为 propelled by the rapid growth of\nChina. s foreign cultural trade. 强调因果关系，也可以简单处理为 with the rapid development of China. s\nforeign cultural tradeo 翻译后两个分句时，可以像参考译文那样，用 and 连接，也可以将“中国文化产品出口额已持续多年位居世界前列”译为主句，将“形成了一批具有国际影响力的文化企业，产品和品牌”译为分词结构作状语。\n3. 第三句中的“数据显示”可以表达为 statistical data\nreveals 或 data shows. 也可以译为 according to the\ndatao\n4. 翻译第四句时可以采用现在完成时态。“具有中国元素的”除了像参考译文那样，译为 with 引导的介词短语结构，还可译为定语从句修饰“优秀文化产品”. 即 that\nshowcase Chinese elementso 本句较长，翻译时还可以将句子进行拆分，将最后一个分句单独翻译，增加 these\npolicies 作为主语。\n文化创新 cultural mnovation\n文化保护 cultural preservation\n文化产业发展 development of cultural industries\n文化振兴 cultural rev it a liz a tion\n传媒产业 media industry\n文化激励 cultural incentives\n话题词汇文化认知 cultural awareness\n文化产业链 cultural industry chain\n文化创作 cultural creation\n文化软实力 cultural soft power\n文化产业园区 cultural industry park\n\n【难点解析】\nIn recent years. an lncreasrng number Of\nChinese cultural products have entered the global\nmarket. gaining growmg popularity among\noverseas consumers. Propelled by the rapid growth\nof China's foreign cultural trade. the export\nvolume of Chinese cultural products has\nmaintained a high rank globally for many years. and a group of cultural enterprises. products and\nbrands with international influence have been\nestablished. Statistical data reveals that the sales\nvolume of Chinese publications. films and\ntelevision programs. online literature. and\nanimation products overseas has increased year\nafter year. The Chinese government has\nintroduced a series of policies to encourage and\nsupport more outstanding cultural products with\nChinese elements to go abroad and expand market\nshare in overseas markets SO as to further enhance\nthe influence of Chinese culture in the world. 1. 第一句中时间状语为“近年来”. 可译为 in recent years\n或 the past few years. 是现在完成时的标志，故本句采用现在完成时。翻译时可以像参考译文那样，将第二个分句译为主句，将“日益受到海外消费者的青睐”译为伴随状语，也可以选择用 and 连接这两个分句。\n2. 第二句中的“随着中国对外文化贸易的快速发展”可以像参考译文那样译为 propelled by the rapid growth of\nChina. s foreign cultural trade. 强调因果关系，也可以简单处理为 with the rapid development of China. s\nforeign cultural tradeo 翻译后两个分句时，可以像参考译文那样，用 and 连接，也可以将“中国文化产品出口额已持续多年位居世界前列”译为主句，将“形成了一批具有国际影响力的文化企业，产品和品牌”译为分词结构作状语。\n3. 第三句中的“数据显示”可以表达为 statistical data\nreveals 或 data shows. 也可以译为 according to the\ndatao\n4. 翻译第四句时可以采用现在完成时态。“具有中国元素的”除了像参考译文那样，译为 with 引导的介词短语结构，还可译为定语从句修饰“优秀文化产品”. 即 that\nshowcase Chinese elementso 本句较长，翻译时还可以将句子进行拆分，将最后一个分句单独翻译，增加 these\npolicies 作为主语。\n文化创新 cultural mnovation\n文化保护 cultural preservation\n文化产业发展 development of cultural industries\n文化振兴 cultural rev it a liz a tion\n传媒产业 media industry\n文化激励 cultural incentives\n话题词汇文化认知 cultural awareness\n文化产业链 cultural industry chain\n文化创作 cultural creation\n文化软实力 cultural soft power\n文化产业园区 cultural industry park",
+          "explanation": "【参考译文】\nIn recent years, an increasing number of Chinese cultural products have entered the global market, gaining growing popularity among overseas consumers. Propelled by the rapid growth of China's foreign cultural trade, the export volume of Chinese cultural products has maintained a high rank globally for many years, and a group of cultural enterprises, products and brands with international influence have been established. Statistical data reveals that the sales volume of Chinese publications, films and television programs, online literature, and animation products overseas has increased year after year. The Chinese government has introduced a series of policies to encourage and support more outstanding cultural products with Chinese elements to go abroad and expand market share in overseas markets so as to further enhance the influence of Chinese culture in the world.\n【难点解析】\n1. 第一句中时间状语为“近年来”，可译为 in recent years 或 over the past few years，是现在完成时的标志，故本句采用现在完成时。翻译时可以像参考译文那样，将第二个分句译为主句，将“日益受到海外消费者的青睐”译为伴随状语，也可以选择用 and 连接这两个分句。\n2. 第二句中的“随着中国对外文化贸易的快速发展”可以像参考译文那样译为 propelled by the rapid growth of China's foreign cultural trade，强调因果关系，也可以简单处理为 with the rapid development of China's foreign cultural trade。翻译后两个分句时，可以像参考译文那样，用 and 连接，也可以将“中国文化产品出口额已持续多年位居世界前列”译为主句，将“形成了一批具有国际影响力的文化企业、产品和品牌”译为分词结构作状语。\n3. 第三句中的“数据显示”可以表达为 statistical data reveals 或 data shows，也可以译为 according to the data。\n4. 翻译第四句时可以采用现在完成时态。“具有中国元素的”除了像参考译文那样，译为 with 引导的介词短语结构，还可译为定语从句修饰“优秀文化产品”，即 that showcase Chinese elements。本句较长，翻译时还可以将句子进行拆分，将最后一个分句单独翻译，增加 these policies 作为主语。",
           "source": {
             "fileId": "1gv8bmUKejq2zEf3C2XZ4gzIA7sRjLaXr",
             "pages": [

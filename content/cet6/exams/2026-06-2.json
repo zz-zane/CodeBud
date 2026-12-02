@@ -6,6 +6,8 @@
   "set": 2,
   "status": "partial",
   "issues": [
+    "按解析册与原卷整理：补全截断、串题或混入页码的解析，补全听力题干、写作范文与翻译解析，更正 OCR 错字（2026-12-01）",
+    "仔细阅读（46–55）更正（2026-12-01）：答案按解析册更正（原 10 题中 8 题错误）；解析原为其他文章的内容，已按本卷原文重写；两篇篇名一并更正。",
     "听力文本含 7 段 G 盘音频机器转写草稿，尚未逐句核验，可能有识别错误；不计入完整原文统计。",
     "严格质检：听力原文 0/7；听力译文 0/7。",
     "写作题干已清理（2026-11-08）：去除版面残片、补齐指令。",
@@ -1594,7 +1596,7 @@
         },
         {
           "id": "reading-passage-1",
-          "title": "Section C Passage One: Synthetic Data for AI Training",
+          "title": "Section C Passage One: Self-Discipline",
           "text": "What does self-discipline look like at work? Sometimes, it's the ability to resist temptation, such as distractions to avoid a particular task. Other times it's the ability to persist with a task when your energy and motivation seem low.\nWhat do you believe about the nature of your own self-discipline? Is it something that runs on internal energy that is spent with use? Or is it something that is bolstered as you apply it and persist?\nYour answer matters, as it determines how much self-discipline you experience.\nFor years, research in psychology pointed to self-control as a resource that is depleted with use and needs to be restored through breaks, rest, or sleep. More recently, however, research points to the importance of mindset. If you view self-discipline as an expendable resource, your willpower tends to fade with use.\nIf you believe that exercising your self-control strengthens and fuels it, that is more likely to be your experience as you resist temptation or push yourself to get something done that is not appealing.\nIf you don't already view self-discipline as a force that feeds itself, what might you do? Reflect on times that you had initial difficulty resisting temptation, getting started on something, or sticking with it, but pushed ahead and accomplished the task or met the goal. That's the kind of experience we're talking about with this particular belief about self-discipline, and you've already had such an experience, so you've shown that it's possible. When you feel your willpower and motivation fading, remind yourself of those previous experiences and imagine the same happening now.\nWhat if your experiences have always seemed to indicate that your self-control diminishes with use, and you need breaks to recharge? There's nothing wrong with that as long as you can afford to take those breaks. If not, remind yourself that not everyone experiences self-discipline as a depletable resource and that your experience might be different if you focus on gathering more energy at this point rather than focusing on how difficult it is to continue or the need for a break.\nAlso, if you know someone who is a role model of self-discipline, picture that person in your situation, persisting in the task. Regardless of how you do it, as you push forward to continue to accomplish progress, be sure to mentally reinforce yourself by taking pride in your ability to exert more willpower as you persist.\nThe benefits of exerting willpower are cumulative. Your self-discipline is akin to a muscle, and each time you resist temptation or persist in a task despite a lack of motivation, you strengthen that muscle, leading to less effort and resistance in similar instances in the future.",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
@@ -1608,7 +1610,7 @@
         },
         {
           "id": "reading-passage-2",
-          "title": "Section C Passage Two: Extreme Heat and Global Productivity",
+          "title": "Section C Passage Two: Smartphones and Teens",
           "text": "Smartphones have always posed challenges for parents of teens. From social media apps to excessive screen time, the digital world is as threatening as the physical.\nA new study shows that about half of parents of teens are worried about their teens being exposed to explicit content online. This is a valid concern, of course.\nBut there are ways to alleviate the spread of explicit content, from changing the settings in their kids' phone to monitoring such content with apps like Bark.\nJust as alarming, if not more so, is that the amount of time teens spend on social media can lead to anxiety and depression.\nExcessive screen time has detrimental effects, for a lot of obvious reasons.\nConstant media consumption inhibits healthy activities associated with childhood, like spending time outside, exercising, talking to friends and family.\nIf it interferes with sleep, that's even worse.\nAmple research shows too much smartphone use produces significant anxiety, depression, and feelings of isolation in teens. Teens log on to social media or spend time online trying to make connections, but end up feeling more alone and sad than ever. Faceless communication not only produces feelings of isolation and loneliness but increases instances of online bullying and susceptibility to criminal conducts.\nThough I've banned most social media, I've still battled smartphone time with my own kids. A lot of the time I wish I could throw my kids' smartphones into the nearest lake. The convenience of communication —— when they need a ride home from school after practice, for instance —— often feels like it isn't worth the battle to keep their screen time low and productive, and continue to encourage \"real-life\" activities outside and with friends and family. I understand the addiction and often tell them I'm not sure how I would have handled having a smartphone as a teen. As an adult, I too, struggle with overuse.\nIn a recent TV interview to promote a new film about a mother and daughter navigating social media use, actress Kate Winslet expressed her view on teens and social media —— and her concern mirrors the trends. \"I do definitely feel that the world of social media is frightening to parents because we don't really know what's there,\" she said. \"We don't know how our children are using it. We don't know the effects that it's really having on them.\"\nI don't think the U. S. government should regulate social media and teen smartphone use, but it is a vital topic for parents to understand and take seriously. Unfortunately, now, parents don't just have to worry about real-world dangers, but all the ones sneaking online and the effects they have on teenagers and their mental health.",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
@@ -3272,7 +3274,7 @@
             }
           ],
           "answer": "K",
-          "explanation": "Breed 强调当地社区不仅要支持还要主导恢复项目（K 段）。",
+          "explanation": "一个全球性项目正在研究树木在咖啡园中的表现，希望找到能在树荫下生长的作物品种（K 段首句）。题干中的 under way across the world 对应 A global project，故答案为 K)。",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
             "pages": [
@@ -3288,7 +3290,16 @@
               3
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "reading-sec-b-passage",
+              "field": "text",
+              "start": 5771,
+              "end": 5927,
+              "quote": "A global project called Breedcaf s is studying how trees behave in coffee farms, hoping to find crop varieties that manage to grow under the shade of trees."
+            }
+          ]
         },
         {
           "id": "2026-06-2-q45",
@@ -3351,7 +3362,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "自上个冰河时代以来，地球失去了三分之一的森林覆盖（B 段首句）。",
+          "explanation": "Land Life Company 通常在大自然无法自行恢复的地方开展工作（B 段 We typically operate where nature does not come back by itself）。题干中的 reforestation is impossible without human intervention 是对该句的同义转述，故答案为 B)。",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
             "pages": [
@@ -3402,8 +3413,8 @@
               "text": "Their ability to resist temptation."
             }
           ],
-          "answer": "A",
-          "explanation": "第二段：“more effectively with humans…when trained on synthetic data”即在合成数据上训练能更有效与人协作。",
+          "answer": "C",
+          "explanation": "第三段：“Your answer matters, as it determines how much self-discipline you experience.” 这里的 answer 指上一段问的“你如何看待自律的本质”，即对自律的认识决定人能体验到多少自律，对应 C“他们对自律的认识”。A 说的是“动机”的本质，偷换概念。",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
             "pages": [
@@ -3420,7 +3431,16 @@
               4
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "reading-passage-1",
+              "field": "text",
+              "start": 439,
+              "end": 517,
+              "quote": "Your answer matters, as it determines how much self-discipline you experience."
+            }
+          ]
         },
         {
           "id": "2026-06-2-q47",
@@ -3446,8 +3466,8 @@
               "text": "Its exercise is an exhausting experience."
             }
           ],
-          "answer": "B",
-          "explanation": "第三段：“reinforces current beliefs and biases”即强化现有偏见与刻板印象。",
+          "answer": "A",
+          "explanation": "第四段：“For years, research in psychology pointed to self-control as a resource that is depleted with use” 即多年来心理学研究认为自律是一种越用越少、会被耗尽的资源，对应 A。B“越用越强”是近来的新观点，不是多年研究的结论。",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
             "pages": [
@@ -3464,7 +3484,16 @@
               4
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "reading-passage-1",
+              "field": "text",
+              "start": 518,
+              "end": 672,
+              "quote": "For years, research in psychology pointed to self-control as a resource that is depleted with use and needs to be restored through breaks, rest, or sleep."
+            }
+          ]
         },
         {
           "id": "2026-06-2-q48",
@@ -3490,8 +3519,8 @@
               "text": "To add evidence to consistent findings in previous psychological research."
             }
           ],
-          "answer": "D",
-          "explanation": "第四段：“cannot capture the richness…of real-world human interactions”即无法捕捉现实人际互动的丰富性。",
+          "answer": "B",
+          "explanation": "第六段：作者让读者回想起初难以坚持、最终仍完成任务的经历，并指出 “you've already had such an experience, so you've shown that it's possible”，即用亲身经历说明“把自律看作自我增强的力量”是可行的，对应 B。",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
             "pages": [
@@ -3508,7 +3537,16 @@
               4
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "reading-passage-1",
+              "field": "text",
+              "start": 1314,
+              "end": 1493,
+              "quote": "That's the kind of experience we're talking about with this particular belief about self-discipline, and you've already had such an experience, so you've shown that it's possible."
+            }
+          ]
         },
         {
           "id": "2026-06-2-q49",
@@ -3535,7 +3573,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "第五段：“carefully curated to ensure diversity”即精心挑选以保证多样性。",
+          "explanation": "第七段：若无法停下来休息充电，应提醒自己 “your experience might be different if you focus on gathering more energy at this point rather than focusing on how difficult it is to continue or the need for a break”，即集中精力坚持把工作做下去，对应 C。D“从身边的人那里获取能量”原文未提及。",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
             "pages": [
@@ -3552,7 +3590,16 @@
               4
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "reading-passage-1",
+              "field": "text",
+              "start": 1841,
+              "end": 2112,
+              "quote": "If not, remind yourself that not everyone experiences self-discipline as a depletable resource and that your experience might be different if you focus on gathering more energy at this point rather than focusing on how difficult it is to continue or the need for a break."
+            }
+          ]
         },
         {
           "id": "2026-06-2-q50",
@@ -3578,8 +3625,8 @@
               "text": "The more it is exercised, the more strengthened it gets."
             }
           ],
-          "answer": "B",
-          "explanation": "末段：“hybrid approach…combining both real and synthetic data”即兼顾真实数据与合成数据的混合方案。",
+          "answer": "D",
+          "explanation": "末段：“Your self-discipline is akin to a muscle, and each time you resist temptation or persist in a task despite a lack of motivation, you strengthen that muscle” 即自律像肌肉一样越锻炼越强，对应 D。",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
             "pages": [
@@ -3596,7 +3643,16 @@
               4
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "reading-passage-1",
+              "field": "text",
+              "start": 2489,
+              "end": 2719,
+              "quote": "Your self-discipline is akin to a muscle, and each time you resist temptation or persist in a task despite a lack of motivation, you strengthen that muscle, leading to less effort and resistance in similar instances in the future."
+            }
+          ]
         },
         {
           "id": "2026-06-2-q51",
@@ -3622,8 +3678,8 @@
               "text": "They strive to prevent their kids from spending excessive screen time."
             }
           ],
-          "answer": "D",
-          "explanation": "第二段：“extreme heat causes…cognitive decline and lower productivity”即极端高温导致认知下降与生产力降低。",
+          "answer": "C",
+          "explanation": "第二段：“about half of parents of teens are worried about their teens being exposed to explicit content online” 即约一半家长担心孩子在网上接触不雅内容，对应 C。A、B 是第三段提到的应对办法，并非这项研究的发现。",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
             "pages": [
@@ -3640,7 +3696,16 @@
               4
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "reading-passage-2",
+              "field": "text",
+              "start": 165,
+              "end": 290,
+              "quote": "A new study shows that about half of parents of teens are worried about their teens being exposed to explicit content online."
+            }
+          ]
         },
         {
           "id": "2026-06-2-q52",
@@ -3666,8 +3731,8 @@
               "text": "It makes them more alert to online bullying."
             }
           ],
-          "answer": "C",
-          "explanation": "第三段：“poorer nations lack the resources for air conditioning”即贫困国家缺乏防暑降温资源。",
+          "answer": "B",
+          "explanation": "第八段：“Ample research shows too much smartphone use produces significant anxiety, depression, and feelings of isolation in teens… end up feeling more alone and sad than ever.” 即过度使用手机让青少年更孤独、更消沉，对应 B。",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
             "pages": [
@@ -3684,7 +3749,23 @@
               4
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "reading-passage-2",
+              "field": "text",
+              "start": 890,
+              "end": 1012,
+              "quote": "Ample research shows too much smartphone use produces significant anxiety, depression, and feelings of isolation in teens."
+            },
+            {
+              "blockId": "reading-passage-2",
+              "field": "text",
+              "start": 1013,
+              "end": 1139,
+              "quote": "Teens log on to social media or spend time online trying to make connections, but end up feeling more alone and sad than ever."
+            }
+          ]
         },
         {
           "id": "2026-06-2-q53",
@@ -3710,8 +3791,8 @@
               "text": "They are mixed."
             }
           ],
-          "answer": "A",
-          "explanation": "第五段：“urban heat islands exacerbate the effect”即城市热岛效应加剧了危害。",
+          "answer": "D",
+          "explanation": "第九段：作者有时恨不得把孩子的手机扔进湖里，却又承认手机联络方便、理解孩子对手机的依赖，自己也难免过度使用，可见作者对手机和屏幕时间的感受是矛盾复杂的，对应 D“mixed”。",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
             "pages": [
@@ -3755,7 +3836,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "第六段：“workplace regulations must adapt to protect outdoor workers”即调整用工规范以保护户外劳动者。",
+          "explanation": "第十段：Kate Winslet 说 “the world of social media is frightening to parents because we don't really know what's there”，即社交媒体让家长害怕，因为他们并不清楚上面有什么，对应 B。",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
             "pages": [
@@ -3772,7 +3853,16 @@
               4
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "reading-passage-2",
+              "field": "text",
+              "start": 2126,
+              "end": 2258,
+              "quote": "\"I do definitely feel that the world of social media is frightening to parents because we don't really know what's there,\" she said."
+            }
+          ]
         },
         {
           "id": "2026-06-2-q55",
@@ -3798,8 +3888,8 @@
               "text": "Online dangers are as serious as problems with teenagers' mental health."
             }
           ],
-          "answer": "C",
-          "explanation": "末段：“long-term systemic solutions rather than quick fixes”即需要系统性的长期解决方案。",
+          "answer": "A",
+          "explanation": "末段：“parents don't just have to worry about real-world dangers, but all the ones sneaking online” 即家长不仅要担心现实世界的危险，还要担心网络上潜伏的危险，对应 A。B 与作者“不认为政府应当监管”的态度相反。",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
             "pages": [
@@ -3821,9 +3911,9 @@
             {
               "blockId": "reading-passage-2",
               "field": "text",
-              "start": 2389,
-              "end": 2523,
-              "quote": "government should regulate social media and teen smartphone use, but it is a vital topic for parents to understand and take seriously."
+              "start": 2524,
+              "end": 2699,
+              "quote": "Unfortunately, now, parents don't just have to worry about real-world dangers, but all the ones sneaking online and the effects they have on teenagers and their mental health."
             }
           ]
         }
@@ -3859,7 +3949,7 @@
           "blockId": "translation-topic-block",
           "options": [],
           "answer": "The booming development of e-commerce is profoundly changing the face of rural China. With the rapid extension of the internet and logistics networks to rural areas, more and more rural residents are selling agricultural products directly to urban consumers through e-commerce platforms. In recent years, live-streaming commerce has enabled urban consumers to interact with sellers in real time and has become a new way to promote rural development. E-commerce has broken down the information barriers between urban and rural areas, expanded the sales channels of agricultural products, and helped rural residents increase their income and become better off. The deep integration of the digital economy and rural revitalization is injecting unprecedented vitality into China's rural development.",
-          "explanation": "【参考译文】\nThe booming development of e-commerce is profoundly changing the face of rural China. With the rapid extension of the internet and logistics networks to rural areas, more and more rural residents are selling agricultural products directly to urban consumers through e-commerce platforms. In recent years, live-streaming commerce has enabled urban",
+          "explanation": "【参考译文】\nThe booming development of e-commerce is profoundly changing the face of rural China. With the rapid extension of the internet and logistics networks to rural areas, more and more rural residents are selling agricultural products directly to urban consumers through e-commerce platforms. In recent years, live-streaming commerce has enabled urban consumers to interact with sellers in real time and has become a new way to promote rural development. E-commerce has broken down the information barriers between urban and rural areas, expanded the sales channels of agricultural products, and helped rural residents increase their income and become better off. The deep integration of the digital economy and rural revitalization is injecting unprecedented vitality into China's rural development.\n【难点解析】\n1. “蓬勃发展”译为 booming development，也可用 rapid growth。\n2. “深刻改变”译为 profoundly changing。\n3. “物流网络”译为 logistics networks；“向农村延伸”用 extension … to rural areas。\n4. “直播带货”使用题目给出的 live-streaming commerce；“实时互动”译为 interact in real time。\n5. “信息壁垒”译为 information barriers；“增收致富”译为 increase their income and become better off。\n6. “乡村振兴”固定译为 rural revitalization；“注入前所未有的活力”译为 inject unprecedented vitality into。",
           "source": {
             "fileId": "1PLout7RsSHxl26N1VjWX1Ue8Lutr_cqh",
             "pages": [

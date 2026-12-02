@@ -209,3 +209,27 @@ describe('主观题 AI 估分', () => {
     expect(s.record.aiGrades).toBeUndefined()
   })
 })
+
+describe('另一端改了作答（手机与电脑即时同步）', () => {
+  it('打开中的卷跟上另一端；本端有未存改动时以本端为准；另一端重做时这里也清空', async () => {
+    const records: Record<string, Cet6Record> = {}
+    stub(records)
+    const store = useCet6Store()
+    await store.openExam(EXAM.id, 'practice')
+    records[EXAM.id] = { answers: { q1: 'B' }, marks: ['q2'], submitted: false, seconds: 5, mode: 'practice' }
+    await store.reloadExternal()
+    expect(store.record.answers).toEqual({ q1: 'B' })
+    expect([...store.marks]).toEqual(['q2'])
+
+    store.toggleAnswer('q3', 'C')
+    records[EXAM.id] = { ...records[EXAM.id], answers: { q1: 'D' } }
+    await store.reloadExternal()
+    expect(store.record.answers).toEqual({ q1: 'B', q3: 'C' })
+
+    await store.flush()
+    delete records[EXAM.id]
+    await store.reloadExternal()
+    expect(store.record.answers).toEqual({})
+    expect(store.marks.size).toBe(0)
+  })
+})

@@ -6,6 +6,7 @@
   "set": 1,
   "status": "partial",
   "issues": [
+    "按解析册与听力原文重写解析（原解析的自动匹配原文定位引错句子）或补全翻译难点解析（2026-12-01）",
     "G 盘解析册缺少 Q16–25 标准答案；现根据 G 盘录音抽样及公开非官方材料核对录入，非官方正式答案。Q1–15 仍需逐题核实。",
     "听力文本含 7 段 G 盘音频机器转写草稿，尚未逐句核验，可能有识别错误；不计入完整原文统计。",
     "2025-12-1 听力第 16–25 题：原解析缺页，保留音频转写和非官方资料得到的参考答案，未核实且不计分。",
@@ -264,7 +265,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "主持人在开场介绍嘉宾时，说明他是经验丰富且成就突出的职业外交官。\n【原文定位·自动匹配】Our audience will be most interested in learning about a career in the foreign service.\n【正确选项】A) He has distinguished himself in foreign service.\n【标注】依据听力原文自动定位（与正确选项词汇匹配约 50%，匹配度较低，定位仅供参考）（原文为机器转写草稿），非官方解析，可能不准，请听录音核对。",
+          "explanation": "【定位】听力音频机器转写稿：Today's special guest is Lord Blackwell, one of our country's most experienced and distinguished career diplomats.\n【精析】主持人在开场把布莱克韦尔勋爵介绍为本国最有经验、最杰出的职业外交官之一。A 项 distinguished himself in foreign service 对应 distinguished career diplomats，故选 A。\n【避错】后一句说听众对外交生涯感兴趣，交代采访主题；判断嘉宾成就应定位到主持人的介绍。",
           "source": {
             "fileId": "1-9l8diKcXj_KuHGZYybgdSpEWX4rAc58",
             "pages": [
@@ -1022,7 +1023,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "讲座指出，行李遗失的首要原因是没有身份标签，航空公司因此无法知道行李属于谁，所以选 B。\n【原文定位·自动匹配】Some airports have sophisticated automated systems, including scanners that read baggage labels, destination coded vehicles that load and unload the bags without stopping, and sorting machines that route baggage to the appropriate gate.\n【正确选项】B) Airlines cannot find its owner without an ID tag on it.\n【标注】依据听力原文自动定位（与正确选项词汇匹配约 45%，匹配度较低，定位仅供参考）（原文为机器转写草稿），非官方解析，可能不准，请听录音核对。",
+          "explanation": "【定位】听力音频机器转写稿：But the number one reason a bag ends up lost is that it has no ID tag and airlines don't know to whom it belongs.\n【精析】说话者明确指出，行李遗失的首要原因是缺少身份标签，使航空公司无法确定失主。B 项重述了这一因果关系，故选 B。\n【避错】恶劣天气、航班延误和目的地标签编码错误都是提到的其他原因；题目问的是首要原因。",
           "source": {
             "fileId": "1-9l8diKcXj_KuHGZYybgdSpEWX4rAc58",
             "pages": [

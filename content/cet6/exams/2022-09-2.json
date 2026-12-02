@@ -6,6 +6,10 @@
   "set": 2,
   "status": "partial",
   "issues": [
+    "第 45、53、54 题解析按解析册补全（原在句中截断）（2026-12-01）",
+    "OCR 错字更正（students'、applicants'、residents'、confrontations、modern、there's 等）（2026-12-01）",
+    "写作：解析原为空标题或误贴翻译题内容，改为提示；范文截掉混入的下一部分题头；第 35、50、55 题解析截掉混入的参考译文，第 55 题结论 O 更正为 C（2026-12-01）",
+    "写作题干 150 words、范文 I'm 等 OCR 错字更正（2026-12-01）",
     "合卷拆分套题，听力与第一套共用音频（全1套），长篇阅读与仔细阅读题目及答案与第一套保持一致并完整保留。",
     "严格质检：所指向的共用听力仍有缺失或待核实内容。",
     "卷面文字清理（2026-11-09）：修复 OCR 标点与错字、空格标记、串入题干或选项的文字；中文注释已按原卷页面校对补回。",
@@ -34,13 +38,13 @@
       "id": "writing",
       "type": "writing",
       "title": "Part I Writing (写作)",
-      "directions": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Today more and more people begin to realize the pleasures and joys of real-world social interaction.\" You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 morels but no more than 200 words.",
+      "directions": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Today more and more people begin to realize the pleasures and joys of real-world social interaction.\" You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words.",
       "audio": null,
       "blocks": [
         {
           "id": "writing-prompt-block",
           "title": "写作题目要求",
-          "text": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Today more and more people begin to realize the pleasures and joys of real-world social interaction.\" You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 morels but no more than 200 words.",
+          "text": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Today more and more people begin to realize the pleasures and joys of real-world social interaction.\" You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words.",
           "source": {
             "fileId": "1uBY5VtUeLombaq7YPboUGttT1tBswaZB",
             "pages": [
@@ -54,11 +58,11 @@
           "id": "2022-09-2-writing",
           "number": 0,
           "kind": "essay",
-          "stem": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Today more and more people begin to realize the pleasures and joys of real-world social interaction.\" You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 morels but no more than 200 words.",
+          "stem": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Today more and more people begin to realize the pleasures and joys of real-world social interaction.\" You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words.",
           "blockId": "writing-prompt-block",
           "options": [],
-          "answer": "The Importance of Real-World Social Interaction\nToday more and more people begin to realize the pleasures and joys of real-world social interaction. Only\nby taking part in real-life activities, can we experience true happiness.\nIt cannot be denied that technology has certainly revolutionized interpersonal communication, but not all\nof the outcomes of this revolution have been positive. We must acknowledge that excessive dependence on the\nvirtual world of networking alienates our connection with our families and friends as well as weakens our\ncommunicative ability. Over time, people tend to feel empty. Instead, when we begin to cherish everything\naround us in the real world and have a face-to-face talk with our families and friends, we will not feel alone\nanymore but achieve inner peace. For example, we can put down the phone, meet friends to exercise together,\nand go home to have dinner with our families.\nAs far as Fm concerned, our contact with real human beings can never be replaced by any interaction in\nthe virtual world. Therefore, it is high time that we put away our phones and participated in real social life.\nPart N Translation (30 minutes)\nDirections: For this part, you are allowed 30 minutes to translate a passage from Chinese into English. You\nshould write your answer on Answer Sheet 2.",
-          "explanation": "【审题思路】\n\n\n【全文翻译】\nSince ancient times, the seal has been proof of identity and a symbol of power in China. The seal is not\nonly practical, but also an art form and an ancient art that combines calligraphy and sculpture. It is often seen\nas an independent work of art alongside calligraphy and painting. The seal is extremely rich in aesthetic\nexpression, from the selection of materials? the craftsmanship to the design of the typeface. Artists in other\ncountries usually sign their paintings, while Chinese artists often use seals instead of signatures on their\npaintings and calligraphy. In this way, the seal also becomes an integral part of the work and is a way to reflect\nits uniqueness.\n注: 2022年 9月六级考试共考了 1套听力. 1套阅读. 3篇写作与3篇翻译。第 2套和第3套真题中的听力和阅读部分不再重复出现。\n\n【点评与要点】\n自古以来，印章在中国就是身份的凭证和权力的象征。印章不仅具有实用性，而且也是一种艺术形式，是一门集书法与雕刻于一体的古老艺术，经常被看作与书画并列的独立艺术品。印章从材料的选择，制作的工艺到字体的设计，都具有极其丰富的美学表现。其他国家的艺术家通常在其绘画作品上签名，而中国艺术家则往往在其书画作品上盖上印章代替签名。这样，印章也就成为作品的组成部分，是体现作品独特性的一种方式。",
+          "answer": "The Importance of Real-World Social Interaction\nToday more and more people begin to realize the pleasures and joys of real-world social interaction. Only\nby taking part in real-life activities, can we experience true happiness.\nIt cannot be denied that technology has certainly revolutionized interpersonal communication, but not all\nof the outcomes of this revolution have been positive. We must acknowledge that excessive dependence on the\nvirtual world of networking alienates our connection with our families and friends as well as weakens our\ncommunicative ability. Over time, people tend to feel empty. Instead, when we begin to cherish everything\naround us in the real world and have a face-to-face talk with our families and friends, we will not feel alone\nanymore but achieve inner peace. For example, we can put down the phone, meet friends to exercise together,\nand go home to have dinner with our families.\nAs far as I'm concerned, our contact with real human beings can never be replaced by any interaction in\nthe virtual world. Therefore, it is high time that we put away our phones and participated in real social life.",
+          "explanation": "审题与范文解析见答案详情。",
           "source": {
             "fileId": "1uBY5VtUeLombaq7YPboUGttT1tBswaZB",
             "pages": [
@@ -108,7 +112,7 @@
         {
           "id": "reading-sec-b-passage",
           "title": "Section B 长篇阅读短文",
-          "text": "A) As computer coding has become an increasingly sought-after skill, more K-12 schools are working it into their curriculums. Some states have considered allowing students to forgo (放弃)foreign language for coding classes, despite opposition from educators.\n\nB) There9s a debate over whether it's appropriate to teach coding in elementary schools, with fierce opinions on each side. When it comes to allowing coding to fill foreign language requirements, though, most educators agree: Coding should be added to curriculums, but not at the expense of foreign language classes.\n\nC) The idea is that computer programming is a language, allowing people to communicate with machines and programs. It's the language of the 21st century and more valuable than a natural language, some advocates argue. The computer science field is growing faster than schools can keep up because of budget constraints and a lack of skills training for teachers.\n\nD) According to the 2016 U.S. News/Raytheon STEM Index, computer science jobs have helped boost wages in the U.S., and computer-related jobs hold the top seven positions in STEM fields for highest number of workers. Foreign language interest, on the other hand, is declining for the first time since 1995. The number of higher education language enrollments declined between 2009 and 2013 by more than 111,000 spots, according to the Modem Language Association of America.\n\nE) “I think the opportunity to give people a choice is important, says Florida state Senator\nJeremy Ring, who introduced a bill last year that would allow Florida students to choose between foreign language and coding classes for the purpose of university admissions requirements, CCI think if you're going to give two years of language in high school, you might as well do computer coding.\n\nF) The Florida bill died this year after passing 35-5 in the state Senate when the full\nLegislature failed to take action. It would have been the first state to try this initiative.\nRing says that although he will be out of office, an identical bill will be reintroduced within the next year by others on his behalf. \"In the speech I gave on the Senate floor, I said, 'We can be the first state to do this, or we can be the 50th state to do it. It's our choice. It's going to happen,'\" Ring says.\n\nG) A Kentucky bill similar to the one in Florida was met with complaints from educators, and was then amended to promote computer science education initiatives with no mention of foreign language requirements. Instead, the state will provide support for higher quality certified teachers for programming classes. Under the Washington bill, public universities would accept two years of computer science classes in place of two years of foreign language for admission purposes. A report detailing the opinions of state university officials is due to the Legislature by November 2017.\n\nH) Texas passed a bill in 2013 that allows students to substitute computer coding only after they have attempted and performed poorly in a foreign language class. Srini Mandyam,\nCTO and co-founder of kid-friendly instructional coding company Tynker, believes allowing students to forgo foreign language because they struggle with it is unproductive because every subject, whether art, math or language, is a significant contribution to a well-rounded existence. \"Many students don't fare well with algebra but we never discuss eliminating it or... say chemistry is now counted as an algebra class,\" he said via email.\" We teach algebra because it's important and we should teach foreign language and coding for the same reason. Exposure to a wide breadth of subjects and material results in well-rounded students who are able to make informed decisions... about what they want to pursue.^^\n\nI) Computer science courses already fulfill a math or science high school graduation requirement in 28 states and the District of Columbia, up from only 12 states in 2013.\nAnd while advocates of the bills say they should count as foreign language instead, opponents stress the importance of balancing computer and foreign language skills.\n\nJ) Studies show that bilingualism (双语)correlates with cognitive development, intelligence, memory and problem solving abilities, according to the American Council on the\nTeaching of Foreign Languages. A 2007 study showed that foreign language students outperformed their non-foreign language peers on standardized tests after only two to three years of study. And while a 2014 report from German and American universities suggests that programmers are using language (but not mathematical) regions of the brain when understanding code, critics remain wary. They say that regardless of cognitive functions, being monolingual is a disadvantage in the increasingly international economy, even if English has become the de facto (事实上的)language of business.\n\nK) “Our world is shrinking but its problems are really growing, says ACTFL National\nLanguage Teacher of the Year Ted Zarrow, who teaches high school Latin in Westwood,\nMassachusetts, and has also studied Spanish, French, German, Italian and Greek. nwe need to find a way to put ourselves at the global table and to treat each other with mutual respect. And learning languages allows us to do that because language is not part of culture, language is culture.\n\nL) Even with the benefits and skill sets languages provide, recruiters and employers value computer skills more. According to the National Association of Colleges and\nEmployers9 2016 report, study abroad and foreign language fluency were not very influential in the employee hiring processes, but 55 percent of employers looked for computer skills on applicants9 resumes. However, although 2016 computer science graduates can expect to make the second highest starting salary compared with other jobs this year, the Bureau of Labor predicts the demand for computer programmers will decrease 8 percent or by 26,500 jobs by 2024.\n\nM) Ring says foreign language skills are important, but expresses doubt that school districts could work both coding and language into their curriculum in a significant way because they lack the time in the school day. \"Nothing against language/9 he says. \"I just think it's something you have to start early and not just have something that you do for a couple of years in high school,“ he says.\n\nN) Zarrow agrees that foreign language education should begin earlier, but says it is possible to work both computer programming and foreign language learning into schools evenly. He suggests an immersive, dual language program where students spend half the day in English and half the day in another language, as several schools around the country have successfully implemented. \"The study of language fosters a respect for diversity, a respect for ethnicity and really a respect for language, Zarrow says.\n\nO) Though the benefits of computer programming skills are vast, foreign language and coding experts agree that computer science should be negotiated into curriculums rather than replacing foreign language outright. Mandyam says the two skill sets are essential but unrelated. \"'Coding is an incredibly important 21st century skill for our kids to learn, and that's why we spend so much time trying to teach it,“ Mandyam says via email.\n“But I believe it is the same as or even really comparable to learning a foreign language.\nIt would be a shame to lose something so important for the sake of adding something else, even something as important as coding. Clearly, education leaders must figure out a way to teach both.^^",
+          "text": "A) As computer coding has become an increasingly sought-after skill, more K-12 schools are working it into their curriculums. Some states have considered allowing students to forgo (放弃)foreign language for coding classes, despite opposition from educators.\n\nB) There9s a debate over whether it's appropriate to teach coding in elementary schools, with fierce opinions on each side. When it comes to allowing coding to fill foreign language requirements, though, most educators agree: Coding should be added to curriculums, but not at the expense of foreign language classes.\n\nC) The idea is that computer programming is a language, allowing people to communicate with machines and programs. It's the language of the 21st century and more valuable than a natural language, some advocates argue. The computer science field is growing faster than schools can keep up because of budget constraints and a lack of skills training for teachers.\n\nD) According to the 2016 U.S. News/Raytheon STEM Index, computer science jobs have helped boost wages in the U.S., and computer-related jobs hold the top seven positions in STEM fields for highest number of workers. Foreign language interest, on the other hand, is declining for the first time since 1995. The number of higher education language enrollments declined between 2009 and 2013 by more than 111,000 spots, according to the Modem Language Association of America.\n\nE) “I think the opportunity to give people a choice is important, says Florida state Senator\nJeremy Ring, who introduced a bill last year that would allow Florida students to choose between foreign language and coding classes for the purpose of university admissions requirements, CCI think if you're going to give two years of language in high school, you might as well do computer coding.\n\nF) The Florida bill died this year after passing 35-5 in the state Senate when the full\nLegislature failed to take action. It would have been the first state to try this initiative.\nRing says that although he will be out of office, an identical bill will be reintroduced within the next year by others on his behalf. \"In the speech I gave on the Senate floor, I said, 'We can be the first state to do this, or we can be the 50th state to do it. It's our choice. It's going to happen,'\" Ring says.\n\nG) A Kentucky bill similar to the one in Florida was met with complaints from educators, and was then amended to promote computer science education initiatives with no mention of foreign language requirements. Instead, the state will provide support for higher quality certified teachers for programming classes. Under the Washington bill, public universities would accept two years of computer science classes in place of two years of foreign language for admission purposes. A report detailing the opinions of state university officials is due to the Legislature by November 2017.\n\nH) Texas passed a bill in 2013 that allows students to substitute computer coding only after they have attempted and performed poorly in a foreign language class. Srini Mandyam,\nCTO and co-founder of kid-friendly instructional coding company Tynker, believes allowing students to forgo foreign language because they struggle with it is unproductive because every subject, whether art, math or language, is a significant contribution to a well-rounded existence. \"Many students don't fare well with algebra but we never discuss eliminating it or... say chemistry is now counted as an algebra class,\" he said via email.\" We teach algebra because it's important and we should teach foreign language and coding for the same reason. Exposure to a wide breadth of subjects and material results in well-rounded students who are able to make informed decisions... about what they want to pursue.^^\n\nI) Computer science courses already fulfill a math or science high school graduation requirement in 28 states and the District of Columbia, up from only 12 states in 2013.\nAnd while advocates of the bills say they should count as foreign language instead, opponents stress the importance of balancing computer and foreign language skills.\n\nJ) Studies show that bilingualism (双语)correlates with cognitive development, intelligence, memory and problem solving abilities, according to the American Council on the\nTeaching of Foreign Languages. A 2007 study showed that foreign language students outperformed their non-foreign language peers on standardized tests after only two to three years of study. And while a 2014 report from German and American universities suggests that programmers are using language (but not mathematical) regions of the brain when understanding code, critics remain wary. They say that regardless of cognitive functions, being monolingual is a disadvantage in the increasingly international economy, even if English has become the de facto (事实上的)language of business.\n\nK) “Our world is shrinking but its problems are really growing, says ACTFL National\nLanguage Teacher of the Year Ted Zarrow, who teaches high school Latin in Westwood,\nMassachusetts, and has also studied Spanish, French, German, Italian and Greek. nwe need to find a way to put ourselves at the global table and to treat each other with mutual respect. And learning languages allows us to do that because language is not part of culture, language is culture.\n\nL) Even with the benefits and skill sets languages provide, recruiters and employers value computer skills more. According to the National Association of Colleges and\nEmployers9 2016 report, study abroad and foreign language fluency were not very influential in the employee hiring processes, but 55 percent of employers looked for computer skills on applicants' resumes. However, although 2016 computer science graduates can expect to make the second highest starting salary compared with other jobs this year, the Bureau of Labor predicts the demand for computer programmers will decrease 8 percent or by 26,500 jobs by 2024.\n\nM) Ring says foreign language skills are important, but expresses doubt that school districts could work both coding and language into their curriculum in a significant way because they lack the time in the school day. \"Nothing against language/9 he says. \"I just think it's something you have to start early and not just have something that you do for a couple of years in high school,“ he says.\n\nN) Zarrow agrees that foreign language education should begin earlier, but says it is possible to work both computer programming and foreign language learning into schools evenly. He suggests an immersive, dual language program where students spend half the day in English and half the day in another language, as several schools around the country have successfully implemented. \"The study of language fosters a respect for diversity, a respect for ethnicity and really a respect for language, Zarrow says.\n\nO) Though the benefits of computer programming skills are vast, foreign language and coding experts agree that computer science should be negotiated into curriculums rather than replacing foreign language outright. Mandyam says the two skill sets are essential but unrelated. \"'Coding is an incredibly important 21st century skill for our kids to learn, and that's why we spend so much time trying to teach it,“ Mandyam says via email.\n“But I believe it is the same as or even really comparable to learning a foreign language.\nIt would be a shame to lose something so important for the sake of adding something else, even something as important as coding. Clearly, education leaders must figure out a way to teach both.^^",
           "source": {
             "fileId": "1uBY5VtUeLombaq7YPboUGttT1tBswaZB",
             "pages": [
@@ -119,7 +123,7 @@
         {
           "id": "reading-passage-1",
           "title": "Section C Passage One",
-          "text": "The U. S. and China don't agree on much these days. Germany and France share a border and a currency but are frequently at odds. The U. K. and India like to march to their own drum. But there9s one issue on which all these countries see eye to eye: Technology companies are too big, too powerful, and too profitable. And that power is only likely to intensify, leaving governments with no choice but to confront it head-on by taking the companies to court, passing new competition laws, and perhaps even breaking up the tech giants.\nChina is the latest to implement an anti-trust crackdown, unveiling anti-monopoly rules last month. The draft rules followed the surprise suspension of a $ 37 billion stock offering by billionaire Jack Ma's Ant Group Co., making clear that no company can evade the government's regulation. The moves in China coincide with accelerating efforts in the\nU. S. and Europe to rein in Amazon, com, Apple, Facebook, and Google.\n“The big get bigger and bigger but without being better, says Andreas Schwab, a\nGerman member of the European Parliament who championed a 2014 resolution to break up Google, “Growing economic power, growing influence on local markets all over the world, and a growing concern of competitors and consumers altogether have made it happen now.^^\nIn this new anti-trust era, the old focus on pricing power no longer applies, because several of the biggest tech companies have established trillion-dollar monopolies by charging consumers next to nothing. Tech giants are increasingly assuming powerful positions in banking, finance, advertising, retail, and other markets that force smaller businesses to rely on their platforms to reach customers.\nFor years, Europe alone confronted the power of digital giants. Governments were alarmed that European companies were failing to match Silicon Valley's innovations or to stop Google and Facebook from vacuuming up personal data and, with that, advertising revenue. Led by Margrethe Vestager, the European Union's competition chief, countries have sought to police the market and encourage fair play.\nIn China the crackdown has been driven at least partly by fear that the homegrown tech industry is becoming too powerful. The country has long championed Alibaba and\nTencent, but their massive accumulation of data on the Chinese citizenry is a growing concern for Beijing.\nIn the U.S., a new breed of anti-trust experts argues that consideration should be given to privacy, control over data, workers'rights and the overall impact on smaller companies And the public in general have grown increasingly skeptical of social media companies More than 60% say the sector has a negative effect on the country, and almost half want more regulation for social media, according to a 2020 Pew Research Center study",
+          "text": "The U. S. and China don't agree on much these days. Germany and France share a border and a currency but are frequently at odds. The U. K. and India like to march to their own drum. But there's one issue on which all these countries see eye to eye: Technology companies are too big, too powerful, and too profitable. And that power is only likely to intensify, leaving governments with no choice but to confront it head-on by taking the companies to court, passing new competition laws, and perhaps even breaking up the tech giants.\nChina is the latest to implement an anti-trust crackdown, unveiling anti-monopoly rules last month. The draft rules followed the surprise suspension of a $ 37 billion stock offering by billionaire Jack Ma's Ant Group Co., making clear that no company can evade the government's regulation. The moves in China coincide with accelerating efforts in the\nU. S. and Europe to rein in Amazon, com, Apple, Facebook, and Google.\n“The big get bigger and bigger but without being better, says Andreas Schwab, a\nGerman member of the European Parliament who championed a 2014 resolution to break up Google, “Growing economic power, growing influence on local markets all over the world, and a growing concern of competitors and consumers altogether have made it happen now.^^\nIn this new anti-trust era, the old focus on pricing power no longer applies, because several of the biggest tech companies have established trillion-dollar monopolies by charging consumers next to nothing. Tech giants are increasingly assuming powerful positions in banking, finance, advertising, retail, and other markets that force smaller businesses to rely on their platforms to reach customers.\nFor years, Europe alone confronted the power of digital giants. Governments were alarmed that European companies were failing to match Silicon Valley's innovations or to stop Google and Facebook from vacuuming up personal data and, with that, advertising revenue. Led by Margrethe Vestager, the European Union's competition chief, countries have sought to police the market and encourage fair play.\nIn China the crackdown has been driven at least partly by fear that the homegrown tech industry is becoming too powerful. The country has long championed Alibaba and\nTencent, but their massive accumulation of data on the Chinese citizenry is a growing concern for Beijing.\nIn the U.S., a new breed of anti-trust experts argues that consideration should be given to privacy, control over data, workers'rights and the overall impact on smaller companies And the public in general have grown increasingly skeptical of social media companies More than 60% say the sector has a negative effect on the country, and almost half want more regulation for social media, according to a 2020 Pew Research Center study",
           "source": {
             "fileId": "1uBY5VtUeLombaq7YPboUGttT1tBswaZB",
             "pages": [
@@ -130,7 +134,7 @@
         {
           "id": "reading-passage-2",
           "title": "Section C Passage Two",
-          "text": "Born from the accessibility of mass air travel, modem international tourism has been popularized as \"holiday-making\" in regions that offer comparative advantages of sand, sun and sea. Travel is often portrayed as a tool for personal growth and tourism as an economic motor for destination countries and cities. There is a tendency to assume that tourism is good fbr everyone involved.\nToday the big bang of tourism drives over 1.2 billion tourists across international borders annually. Many popular places are literally being loved to death. Recent protests in ports of call like Venice and Barcelona against disturbances created by cruise ships show the unfortunate consequences of emphasizing quantity over quality in tourism.\nUncontrolled tourism development has become a primary driver of social and environmental disruption. Tourism studies provide much documentation of the many negative social impacts of tourism and resulting resentment that local populations direct toward visitors.\nAntagonism toward tourists typically develops in mature, heavily visited destinations.\nProtests in heavily visited destinations suggest that traditional tourism has overstayed its welcome.\nResidents often become frustrated when the benefits of tourism are not felt locally.\nAlthough it can generate foreign exchange, income and employment, there's no guarantee that multinational hotel chains will allocate these benefits equitably among local communities.\nOn the contrary, when people stay at large resorts or on cruise ships, they make most of their purchases there, leaving local communities little opportunity to benefit from tourist spending. These forms of tourism widen economic and political gaps between haves and have-nots at local destinations.\nIn recent decades, local residents in destination communities also have found themselves negotiating new cultural boundaries, class dynamics, service industry roles and lifestyle transformations. For example, data show that tourism activity corresponds to increased social problems as local residents adopt the behaviors of tourists.\nWhat does all this mean for the everyday traveler?\nFirst, all tourists should make every effort to honor their hosts and respect local conditions. This means being prepared to adapt to local customs and norms, rather than expecting local conditions to adapt to travelers.\nSecond, tourism is a market-based activity and works best when consumers reward better performers. In the information age, there9s little excuse fbr travelers being uninformed about where their vacation money goes and who it enriches.\nInformed travelers also are better able to distinguish between multinational companies and local entrepreneurs whose businesses provide direct social, environmental, and economic benefits for local residents. Such businesses are in love with the destination and are therefore deserving of market reward. In the long run, being a responsible traveler means ensuring net positive impacts for local people and environments. With the information available at our fingertips, there has never been more opportunity to do so.",
+          "text": "Born from the accessibility of mass air travel, modern international tourism has been popularized as \"holiday-making\" in regions that offer comparative advantages of sand, sun and sea. Travel is often portrayed as a tool for personal growth and tourism as an economic motor for destination countries and cities. There is a tendency to assume that tourism is good fbr everyone involved.\nToday the big bang of tourism drives over 1.2 billion tourists across international borders annually. Many popular places are literally being loved to death. Recent protests in ports of call like Venice and Barcelona against disturbances created by cruise ships show the unfortunate consequences of emphasizing quantity over quality in tourism.\nUncontrolled tourism development has become a primary driver of social and environmental disruption. Tourism studies provide much documentation of the many negative social impacts of tourism and resulting resentment that local populations direct toward visitors.\nAntagonism toward tourists typically develops in mature, heavily visited destinations.\nProtests in heavily visited destinations suggest that traditional tourism has overstayed its welcome.\nResidents often become frustrated when the benefits of tourism are not felt locally.\nAlthough it can generate foreign exchange, income and employment, there's no guarantee that multinational hotel chains will allocate these benefits equitably among local communities.\nOn the contrary, when people stay at large resorts or on cruise ships, they make most of their purchases there, leaving local communities little opportunity to benefit from tourist spending. These forms of tourism widen economic and political gaps between haves and have-nots at local destinations.\nIn recent decades, local residents in destination communities also have found themselves negotiating new cultural boundaries, class dynamics, service industry roles and lifestyle transformations. For example, data show that tourism activity corresponds to increased social problems as local residents adopt the behaviors of tourists.\nWhat does all this mean for the everyday traveler?\nFirst, all tourists should make every effort to honor their hosts and respect local conditions. This means being prepared to adapt to local customs and norms, rather than expecting local conditions to adapt to travelers.\nSecond, tourism is a market-based activity and works best when consumers reward better performers. In the information age, there's little excuse fbr travelers being uninformed about where their vacation money goes and who it enriches.\nInformed travelers also are better able to distinguish between multinational companies and local entrepreneurs whose businesses provide direct social, environmental, and economic benefits for local residents. Such businesses are in love with the destination and are therefore deserving of market reward. In the long run, being a responsible traveler means ensuring net positive impacts for local people and environments. With the information available at our fingertips, there has never been more opportunity to do so.",
           "source": {
             "fileId": "1uBY5VtUeLombaq7YPboUGttT1tBswaZB",
             "pages": [
@@ -966,7 +970,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "【考点】名词辨析题。\nD)【语法判断】空格前面是形容词remaining,因此空格处应填入一个名词。\n【语义判断】根据上下文意思可知，空格所在部分意思是“这数十亿只旅鸽缩减为唯一的标本”。\nD) specimen\"标本，样品”符合语境，故为答案。\n参考译文现在已经灭绝的旅鸽成为人们预期会灭绝的最后一个物种，这也算是一种荣幸吧。有一段时间，旅鸽的数量比其他鸟类都多。据粗略估计，在 19世纪早期,北美旅鸽的数量高达50亿只，约占北美本土鸟类总数的40%。\n尽管旅鸽的数量庞大，但它们很容易受到人类入侵其筑巢领地的影响。它们的巢很破旧，蛋孵化两周后，鸽子的父母就会抛弃它们的孩子,让它们自生自灭。人们发现这些乳鸽非常美味,成年鸽子也很好吃。\n最初是美洲原住民,然后是移居的欧洲人，开始把这种鸟视为美味佳肴。\n到了 19世纪50年代，商业捕获旅鸽的速度达到了前所未有的水平。每天都",
+          "explanation": "【考点】名词辨析题。\nD)【语法判断】空格前面是形容词remaining,因此空格处应填入一个名词。\n【语义判断】根据上下文意思可知，空格所在部分意思是“这数十亿只旅鸽缩减为唯一的标本”。\nD) specimen\"标本，样品”符合语境，故为答案。",
           "source": {
             "fileId": "1uBY5VtUeLombaq7YPboUGttT1tBswaZB",
             "pages": [
@@ -985,7 +989,7 @@
           "id": "2022-09-2-q36",
           "number": 36,
           "kind": "matching",
-          "stem": "Employers attach more importance to applicants9 computer skills than their language competence.",
+          "stem": "Employers attach more importance to applicants' computer skills than their language competence.",
           "blockId": "reading-sec-b-passage",
           "options": [
             {
@@ -1171,7 +1175,7 @@
           "id": "2022-09-2-q38",
           "number": 38,
           "kind": "matching",
-          "stem": "Learning languages broadens students9 international perspective and nurtures mutual respect among peoples, according to a high school language teacher.",
+          "stem": "Learning languages broadens students' international perspective and nurtures mutual respect among peoples, according to a high school language teacher.",
           "blockId": "reading-sec-b-passage",
           "options": [
             {
@@ -1457,7 +1461,7 @@
           "id": "2022-09-2-q41",
           "number": 41,
           "kind": "matching",
-          "stem": "All school subjects are said to be essential to students9 well-rounded development.",
+          "stem": "All school subjects are said to be essential to students' well-rounded development.",
           "blockId": "reading-sec-b-passage",
           "options": [
             {
@@ -1894,7 +1898,7 @@
             }
           ],
           "answer": "N",
-          "explanation": "【定位】由题干中的learning a foreign language\nat an earlier age定位到文章N)段第一句。\nN)【精析】细节归纳题。N)段定位句指出，扎罗赞成外语教育应该更早开始，而根据之前K )段中的\nACTFL National Language Teacher of the Year\n和 who teaches high school Latin 可知，扎罗正是一位杰出的高中语言教师。另外,题干中出现了\nalso 一词，说明前文中也有类似的信息出现,M)段提到林认为教授语言是必须尽早开始的事情,但由E)段第一句中的信息可知，林是佛罗里达州的参议员，而非高中教师。综合可知,题干信息对应的出处在N)段。题干是对文中信息的归纳，其中的 a distinguished high school language teacher\n是指Zarrow,题干中的",
+          "explanation": "【定位】由题干中的learning a foreign language at an earlier age定位到文章N）段第一句。\n【精析】细节归纳题。N）段定位句指出，扎罗赞成外语教育应该更早开始，而根据之前K）段中的ACTFL National Language Teacher of the Year和who teaches high school Latin可知，扎罗正是一位杰出的高中语言教师。另外，题干中出现了also一词，说明前文中也有类似的信息出现，M）段提到林认为教授语言是必须尽早开始的事情，但由E）段第一句中的信息可知，林是佛罗里达州的参议员，而非高中教师。综合可知，题干信息对应的出处在N）段。题干是对文中信息的归纳，其中的a distinguished high school language teacher是指Zarrow，题干中的believes对应原文中的agrees，题干中的it is advisable to start learning a foreign language at an earlier age转述原文中的foreign language education should begin earlier，故答案为N）。",
           "source": {
             "fileId": "1uBY5VtUeLombaq7YPboUGttT1tBswaZB",
             "pages": [
@@ -1963,7 +1967,7 @@
               "field": "text",
               "start": 182,
               "end": 316,
-              "quote": "But there9s one issue on which all these countries see eye to eye: Technology companies are too big, too powerful, and too profitable."
+              "quote": "But there's one issue on which all these countries see eye to eye: Technology companies are too big, too powerful, and too profitable."
             },
             {
               "blockId": "reading-passage-1",
@@ -2146,7 +2150,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "【定位】由题干中的Americans和 social media\ncompanies定位到最后一段。\nC)【精析】事实细节题。最后一段最后两句指出，公众普遍对社交媒体公司越来越怀疑。根据皮尤研究中心2020年的一项研究，超过60%的人认为这个行业对国家有负面影响,几乎一半的人希望对社交媒体进行更多的监管。由此可知，社交媒体公司正逐渐失去人们的信任，故答案为C)。\n【避错】文章最后一段提到,美国的反垄断专家认为应该考虑隐私问题,并未提及美国公众对社交\n19\n\n\n媒体侵犯隐私的看法，故排除A)项；最后一段只提到,超过60%的人认为这个行业对国家有负面影响，但未提及影响力大小,故排除B)项；文章提到各国政府对科技巨头发展态势的担心,并未提及美国人对社交媒体公司发展失控的判断,D)项与题干不符，故排除。\n参考译文近来，美国和中国在很多问题上意见不一。德国和法国有共同的边界和货币.",
+          "explanation": "【定位】由题干中的Americans和 social media\ncompanies定位到最后一段。\nC)【精析】事实细节题。最后一段最后两句指出，公众普遍对社交媒体公司越来越怀疑。根据皮尤研究中心2020年的一项研究，超过60%的人认为这个行业对国家有负面影响,几乎一半的人希望对社交媒体进行更多的监管。由此可知，社交媒体公司正逐渐失去人们的信任，故答案为C)。\n【避错】文章最后一段提到,美国的反垄断专家认为应该考虑隐私问题,并未提及美国公众对社交\n19\n\n\n媒体侵犯隐私的看法，故排除A)项；最后一段只提到,超过60%的人认为这个行业对国家有负面影响，但未提及影响力大小,故排除B)项；文章提到各国政府对科技巨头发展态势的担心,并未提及美国人对社交媒体公司发展失控的判断,D)项与题干不符，故排除。",
           "source": {
             "fileId": "1uBY5VtUeLombaq7YPboUGttT1tBswaZB",
             "pages": [
@@ -2214,14 +2218,14 @@
               "blockId": "reading-passage-2",
               "field": "text",
               "start": 0,
-              "end": 183,
-              "quote": "Born from the accessibility of mass air travel, modem international tourism has been popularized as \"holiday-making\" in regions that offer comparative advantages of sand, sun and sea."
+              "end": 184,
+              "quote": "Born from the accessibility of mass air travel, modern international tourism has been popularized as \"holiday-making\" in regions that offer comparative advantages of sand, sun and sea."
             },
             {
               "blockId": "reading-passage-2",
               "field": "text",
-              "start": 184,
-              "end": 310,
+              "start": 185,
+              "end": 311,
               "quote": "Travel is often portrayed as a tool for personal growth and tourism as an economic motor for destination countries and cities."
             }
           ]
@@ -2235,11 +2239,11 @@
           "options": [
             {
               "key": "A",
-              "text": "It gives rise to an increase in mass confront a tions."
+              "text": "It gives rise to an increase in mass confrontations."
             },
             {
               "key": "B",
-              "text": "It incurs local residents9 antagonism to tourists."
+              "text": "It incurs local residents' antagonism to tourists."
             },
             {
               "key": "C",
@@ -2269,15 +2273,15 @@
             {
               "blockId": "reading-passage-2",
               "field": "text",
-              "start": 730,
-              "end": 830,
+              "start": 731,
+              "end": 831,
               "quote": "Uncontrolled tourism development has become a primary driver of social and environmental disruption."
             },
             {
               "blockId": "reading-passage-2",
               "field": "text",
-              "start": 831,
-              "end": 992,
+              "start": 832,
+              "end": 993,
               "quote": "Tourism studies provide much documentation of the many negative social impacts of tourism and resulting resentment that local populations direct toward visitors."
             }
           ]
@@ -2307,7 +2311,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "【定位】由题干中的 local residents和 feel\nfrustrated定位到第五段。\nD)【精析】推理判断题。第五段第一句提到当地方感受不到旅游业带来的好处时，当地居民往往就会变得沮丧。紧接着第二句进一步解释原因是旅游业无法保证跨国连锁酒店会在当地社区公平分配这些好处。由此可知，当地居民经常感到沮丧是因为他们无法公平获得旅游业带来的好处，即未获得应得的好处。故答案为D)。\n【避错】第三段第一句提到 social and\nenvironmental disruption,但这是指未加控制的旅游业开发造成的负面影响,原文并未表明旅游目的地居民感到沮丧的原因与此相关，故排除A)\n项；第六段第一句提到 cruise ships和 little\nopportunity. 但指的是当地社区很少有机会获益于游客在游轮上的消费，而非当地居民很少有机会在游轮上享受玩乐，故排除B)项",
+          "explanation": "【定位】由题干中的local residents和feel frustrated定位到第五段。\n【精析】推理判断题。第五段第一句提到当地方感受不到旅游业带来的好处时，当地居民往往就会变得沮丧。紧接着第二句进一步解释原因是旅游业无法保证跨国连锁酒店会在当地社区公平分配这些好处。由此可知，当地居民经常感到沮丧是因为他们无法公平获得旅游业带来的好处，即未获得应得的好处。故答案为D）。\n【避错】第三段第一句提到social and environmental disruption，但这是指未加控制的旅游业开发造成的负面影响，原文并未表明旅游目的地居民感到沮丧的原因与此相关，故排除A）项；第六段第一句提到cruise ships和little opportunity，但指的是当地社区很少有机会获益于游客在游轮上的消费，而非当地居民很少有机会在游轮上享受玩乐，故排除B）项；第五段第二句指出无法保证跨国连锁酒店会在当地社区公平分配旅游业所创造的就业机会，而非当地居民完全无法在跨国连锁酒店找到工作，故排除C）项。",
           "source": {
             "fileId": "1uBY5VtUeLombaq7YPboUGttT1tBswaZB",
             "pages": [
@@ -2325,8 +2329,8 @@
             {
               "blockId": "reading-passage-2",
               "field": "text",
-              "start": 1182,
-              "end": 1266,
+              "start": 1183,
+              "end": 1267,
               "quote": "Residents often become frustrated when the benefits of tourism are not felt locally."
             }
           ]
@@ -2356,7 +2360,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "【定位】由题干中的 local residents in destination\ncommunities 和 tourism activity 定位到第七段。\nA)【精析】事实细节题。第七段第一句提到目的地社区的当地居民发现自己一直在适应新的文化边界，阶级动态，服务行业角色和生活方式转变。紧接着第二句具体举例进行说明,因为当地居民出现了同游客一样的种种不良行为，即当地居民在适应旅游活动的负面影响，所以旅游活动相应地带来了社会问题的增加。综合可知，目的地社区的当地居民对旅游活动的回应是尽力去适应它。故答案为A)。\n【避错】第七段第一句只提到当地居民在适应生活方式转变，并未提及其接受的态度,故排除B)项；\n第七段第一句提到cultural boundaries,但指的是当地居民在适应新的文化边界，而非让游客沉浸于当地文化之中，故排除C)项;第七段第一句只表明当地居民在适应服务行",
+          "explanation": "【定位】由题干中的local residents in destination communities和tourism activity定位到第七段。\n【精析】事实细节题。第七段第一句提到目的地社区的当地居民发现自己一直在适应新的文化边界、阶级动态、服务行业角色和生活方式转变。紧接着第二句具体举例进行说明，因为当地居民出现了同游客一样的种种不良行为，即当地居民在适应旅游活动的负面影响，所以旅游活动相应地带来了社会问题的增加。综合可知，目的地社区的当地居民对旅游活动的回应是尽力去适应它。故答案为A）。\n【避错】第七段第一句只提到当地居民在适应生活方式转变，并未提及其接受的态度，故排除B）项；第七段第一句提到cultural boundaries，但指的是当地居民在适应新的文化边界，而非让游客沉浸于当地文化之中，故排除C）项；第七段第一句只表明当地居民在适应服务行业角色，并未提及他们是否试图升级其商业模式，故排除D）项。",
           "source": {
             "fileId": "1uBY5VtUeLombaq7YPboUGttT1tBswaZB",
             "pages": [
@@ -2396,7 +2400,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "【定位】由题干中的tourists和positive impacts on\nthe tourist destinations定位到最后一段第三句。\nC)【精析】推理判断题。最后一段第三句提到从长远来看,做一个负责任的旅行者意味着确保对当地人和当地环境只有积极影响。而前两句指出，本土企业为当地居民提供直接的社会，环境和经济效益,应该得到市场回报。由此可知，负责任的旅行者应使用本土企业提供的服务,让本土企业从中获利，从而对当地产生积极影响。故答案为O。\n【避错】第九段第二句提到游客要做好准备适应当地习俗与规范，而非对其表现出兴趣,故排除A)\n项;最后一段提到了当地公司应获得市场回报，但未提及游客是否应对其投资，故排除B)项;第九段第一句提到游客对旅游目的地的态度应该是尊重,但未提及游客对服务的评价，故排除D)项。\n参考译文源自大规模航空旅行通达性的现代国际旅游业，已在拥有沙滩",
+          "explanation": "【定位】由题干中的tourists和positive impacts on\nthe tourist destinations定位到最后一段第三句。\nC)【精析】推理判断题。最后一段第三句提到从长远来看,做一个负责任的旅行者意味着确保对当地人和当地环境只有积极影响。而前两句指出，本土企业为当地居民提供直接的社会，环境和经济效益,应该得到市场回报。由此可知，负责任的旅行者应使用本土企业提供的服务,让本土企业从中获利，从而对当地产生积极影响。故答案为C。\n【避错】第九段第二句提到游客要做好准备适应当地习俗与规范，而非对其表现出兴趣,故排除A)\n项;最后一段提到了当地公司应获得市场回报，但未提及游客是否应对其投资，故排除B)项;第九段第一句提到游客对旅游目的地的态度应该是尊重,但未提及游客对服务的评价，故排除D)项。",
           "source": {
             "fileId": "1uBY5VtUeLombaq7YPboUGttT1tBswaZB",
             "pages": [
@@ -2414,15 +2418,15 @@
             {
               "blockId": "reading-passage-2",
               "field": "text",
-              "start": 2590,
-              "end": 2798,
+              "start": 2591,
+              "end": 2799,
               "quote": "Informed travelers also are better able to distinguish between multinational companies and local entrepreneurs whose businesses provide direct social, environmental, and economic benefits for local residents."
             },
             {
               "blockId": "reading-passage-2",
               "field": "text",
-              "start": 2799,
-              "end": 2893,
+              "start": 2800,
+              "end": 2894,
               "quote": "Such businesses are in love with the destination and are therefore deserving of market reward."
             }
           ]

@@ -307,7 +307,7 @@
           "id": "2021-06-2-q3",
           "number": 3,
           "kind": "single-choice",
-          "stem": "new company can do?",
+          "stem": "What does the woman say the employees in her new company can do?",
           "blockId": "listening-conv-1",
           "options": [
             {
@@ -612,7 +612,7 @@
           "id": "2021-06-2-q8",
           "number": 8,
           "kind": "single-choice",
-          "stem": "when making important decisions?",
+          "stem": "According to the woman, what should people do when making important decisions?",
           "blockId": "listening-conv-2",
           "options": [
             {
@@ -852,7 +852,7 @@
           "id": "2021-06-2-q12",
           "number": 12,
           "kind": "single-choice",
-          "stem": "rockets for space exploration?",
+          "stem": "What do we learn about Goddard's idea of using rockets for space exploration?",
           "blockId": "listening-pass-2",
           "options": [
             {
@@ -1162,7 +1162,7 @@
           "id": "2021-06-2-q17",
           "number": 17,
           "kind": "single-choice",
-          "stem": "positive culture of a new venture?",
+          "stem": "What has science demonstrated regarding the positive culture of a new venture?",
           "blockId": "listening-rec-1",
           "options": [
             {
@@ -1223,7 +1223,7 @@
           "id": "2021-06-2-q18",
           "number": 18,
           "kind": "single-choice",
-          "stem": "the initial stage of a new venture?",
+          "stem": "What does the speaker say about entrepreneurs at the initial stage of a new venture?",
           "blockId": "listening-rec-1",
           "options": [
             {
@@ -1284,7 +1284,7 @@
           "id": "2021-06-2-q19",
           "number": 19,
           "kind": "single-choice",
-          "stem": "women tend to live longer?",
+          "stem": "What do we learn about the possible reason why women tend to live longer?",
           "blockId": "listening-rec-2",
           "options": [
             {
@@ -1574,7 +1574,7 @@
           "id": "2021-06-2-q24",
           "number": 24,
           "kind": "single-choice",
-          "stem": "instructions according to the researchers?",
+          "stem": "When are employees more likely to follow instructions according to the researchers?",
           "blockId": "listening-rec-3",
           "options": [
             {
@@ -1798,7 +1798,7 @@
             },
             {
               "key": "K",
-              "text": "perm"
+              "text": "permanently"
             },
             {
               "key": "L",
@@ -1888,7 +1888,7 @@
             },
             {
               "key": "K",
-              "text": "perm"
+              "text": "permanently"
             },
             {
               "key": "L",
@@ -1972,7 +1972,7 @@
             },
             {
               "key": "K",
-              "text": "perm"
+              "text": "permanently"
             },
             {
               "key": "L",
@@ -2056,7 +2056,7 @@
             },
             {
               "key": "K",
-              "text": "perm"
+              "text": "permanently"
             },
             {
               "key": "L",
@@ -2146,7 +2146,7 @@
             },
             {
               "key": "K",
-              "text": "perm"
+              "text": "permanently"
             },
             {
               "key": "L",
@@ -2236,7 +2236,7 @@
             },
             {
               "key": "K",
-              "text": "perm"
+              "text": "permanently"
             },
             {
               "key": "L",
@@ -2326,7 +2326,7 @@
             },
             {
               "key": "K",
-              "text": "perm"
+              "text": "permanently"
             },
             {
               "key": "L",
@@ -2416,7 +2416,7 @@
             },
             {
               "key": "K",
-              "text": "perm"
+              "text": "permanently"
             },
             {
               "key": "L",
@@ -2506,7 +2506,7 @@
             },
             {
               "key": "K",
-              "text": "perm"
+              "text": "permanently"
             },
             {
               "key": "L",
@@ -2596,7 +2596,7 @@
             },
             {
               "key": "K",
-              "text": "perm"
+              "text": "permanently"
             },
             {
               "key": "L",
@@ -2641,7 +2641,7 @@
           "id": "2021-06-2-q36",
           "number": 36,
           "kind": "matching",
-          "stem": "The total amount of amage to Notre Dame Cathedral can be assessed only when its structure is considered safe.",
+          "stem": "The total amount of damage to Notre Dame Cathedral can be assessed only when its structure is considered safe.",
           "blockId": "reading-sec-b-passage",
           "options": [
             {
@@ -4175,7 +4175,7 @@
             },
             {
               "key": "C",
-              "text": ".Only some can be put to use under current traffic conditions."
+              "text": "Only some can be put to use under current traffic conditions."
             },
             {
               "key": "D",
@@ -4222,11 +4222,11 @@
           "options": [
             {
               "key": "A",
-              "text": "It is likely to create traffic jamsin other places."
+              "text": "It is likely to create traffic jams in other places."
             },
             {
               "key": "B",
-              "text": "It helps a great deal in eas, ing traffic coµgestion."
+              "text": "It helps a great deal in easing traffic congestion."
             },
             {
               "key": "C",
@@ -4234,7 +4234,7 @@
             },
             {
               "key": "D",
-              "text": ", It benefits those who are learning to drive."
+              "text": "It benefits those who are learning to drive."
             }
           ],
           "answer": "A",
@@ -4336,7 +4336,7 @@
             },
             {
               "key": "B",
-              "text": "There is always a price to pay to develop techn'ology for a better world."
+              "text": "There is always a price to pay to develop technology for a better world."
             },
             {
               "key": "C",
@@ -4418,6 +4418,7 @@
     }
   ],
   "issues": [
+    "听力第 3、8、12、17、18、19、24 题题干按解析册补全（原只剩后半句）；选词词库 K 补全为 permanently；OCR 错字更正（2026-12-01）",
     "试卷题目结构已完整提取（57题），答案已录入53题，其余答案待进一步核对校正。",
     "严格质检：听力译文 0/7；4 题答案未核实；疑似 OCR 乱码或英文粘连待核查。",
     "翻译中文原文：原卷 PDF 文字层字体编码损坏，已渲染页面图像后人工转录（2026-11-08），建议再对照原卷校一遍。",

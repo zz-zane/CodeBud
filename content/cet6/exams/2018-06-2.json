@@ -6,6 +6,7 @@
   "set": 2,
   "status": "partial",
   "issues": [
+    "文字更正：第 2 题 hercity、第 43 题 call survive、第 50 题 face sampler 等 OCR 错字（2026-12-01）",
     "2018 年 6 月听力原文已从原解析册恢复；文字提取可能仍有排版错误，尚未逐句核听。",
     "严格质检：听力译文 0/7。",
     "听力解析：原为一句话摘要的题目，已追加依据听力原文自动定位的支持句（标注「自动匹配」，非官方解析，可能不准）；原摘要保留在 explanationOriginal。",
@@ -220,7 +221,7 @@
           "id": "2018-06-2-q2",
           "number": 2,
           "kind": "single-choice",
-          "stem": "What does the woman say about the cafés in hercity?",
+          "stem": "What does the woman say about the cafés in her city?",
           "blockId": "listening-conv-1",
           "options": [
             {
@@ -2925,7 +2926,7 @@
           "id": "2018-06-2-q43",
           "number": 43,
           "kind": "matching",
-          "stem": "Farrant is working hard to cultivate food crops that call survive extreme dryness by studying the traits of rare wild plants.",
+          "stem": "Farrant is working hard to cultivate food crops that can survive extreme dryness by studying the traits of rare wild plants.",
           "blockId": "reading-sec-b-passage",
           "options": [
             {
@@ -2978,7 +2979,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "Farrant is working hard to cultivate food crops\nthat call survive extreme dryness by studying the\ntraits of rare wild plants.\n译文：法兰特正通过研究稀有野生植物的特性，\n努力培育能够在极度干旱中存活下来的粮食作\n物。\n定位：由题干关键词 food crops、survive extreme\ndryness 和 the traits of rare wild plants 定位到原文\n画线处。\n[B]. Biologist Jill Farrant of the University of Cape Town in South\nAfrica says that nature has plenty of answers for people who want to\ngrow crops in places with unpredictable rainfall. She is hard at\nwork finding a way to take traits from rare wild plants that adapt to\nextreme dry weather and use them in food crops. As the earth's\nclimate changes and rainfall becomes even less predictable in some\nplaces, those answers will grow even more valuable.\"The type of\nfarming I'm aiming for is literally so that people can survive as it's\ngoing to get more and more dry,\"Farrant says.\n详解：B 段提到，她正在努力寻找一种方法，从那些适应极端干旱天气的稀有野生植物中获得特性，并将它们用作\n粮食作物，由上下文可知，定位句中的主语She 指代段首的 Jill Farrant。题干中的is working hard 对应原文中的 is hard\nat work; survive extreme dryness 对应原文中的 adapt to extreme dry weather，故答案为 B。",
+          "explanation": "Farrant is working hard to cultivate food crops\nthat can survive extreme dryness by studying the\ntraits of rare wild plants.\n译文：法兰特正通过研究稀有野生植物的特性，\n努力培育能够在极度干旱中存活下来的粮食作\n物。\n定位：由题干关键词 food crops、survive extreme\ndryness 和 the traits of rare wild plants 定位到原文\n画线处。\n[B]. Biologist Jill Farrant of the University of Cape Town in South\nAfrica says that nature has plenty of answers for people who want to\ngrow crops in places with unpredictable rainfall. She is hard at\nwork finding a way to take traits from rare wild plants that adapt to\nextreme dry weather and use them in food crops. As the earth's\nclimate changes and rainfall becomes even less predictable in some\nplaces, those answers will grow even more valuable.\"The type of\nfarming I'm aiming for is literally so that people can survive as it's\ngoing to get more and more dry,\"Farrant says.\n详解：B 段提到，她正在努力寻找一种方法，从那些适应极端干旱天气的稀有野生植物中获得特性，并将它们用作\n粮食作物，由上下文可知，定位句中的主语She 指代段首的 Jill Farrant。题干中的is working hard 对应原文中的 is hard\nat work; survive extreme dryness 对应原文中的 adapt to extreme dry weather，故答案为 B。",
           "source": {
             "fileId": "1LDIdSo1HdRQfM3yivQ06s3CzquYry7Ac",
             "pages": [
@@ -3380,7 +3381,7 @@
             },
             {
               "key": "B",
-              "text": "There do not exist public databases with sufficient face sampler"
+              "text": "There do not exist public databases with sufficient face samples"
             },
             {
               "key": "C",

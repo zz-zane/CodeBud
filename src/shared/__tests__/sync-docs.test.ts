@@ -9,6 +9,8 @@ describe('双端即时同步：写口 → 数据份', () => {
     expect(syncDocOf(IPC.checkinSubmit)).toBe('profile')
     expect(syncDocOf(IPC.cet4SaveRecord)).toBe('cet4')
     expect(syncDocOf(IPC.studyEditTasks)).toBe('study')
+    expect(syncDocOf(IPC.aiChatSend)).toBe('study')
+    expect(syncDocOf(IPC.cet4GradeSubjective)).toBe('cet4')
     expect(syncDocOf(IPC.todosGet)).toBeNull()
     expect(syncDocOf(IPC.runnerRun)).toBeNull()
   })

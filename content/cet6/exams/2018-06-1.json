@@ -3797,7 +3797,7 @@
           "id": "2018-06-1-q53",
           "number": 53,
           "kind": "single-choice",
-          "stem": "What do the results of Dienl's experiments show about people taking pictures?",
+          "stem": "What do the results of Diehl's experiments show about people taking pictures?",
           "blockId": "reading-sec-c-passage-2",
           "options": [
             {
@@ -4003,6 +4003,7 @@
     }
   ],
   "issues": [
+    "文字更正：第 53 题人名 Dienl → Diehl（与原文一致）（2026-12-01）",
     "2018 年 6 月听力原文已从原解析册恢复；文字提取可能仍有排版错误，尚未逐句核听。",
     "严格质检：阅读材料混入题目或缺段；听力译文 0/7；匹配段落标签或答案待核查。",
     "听力解析：原为一句话摘要的题目，已追加依据听力原文自动定位的支持句（标注「自动匹配」，非官方解析，可能不准）；原摘要保留在 explanationOriginal。",

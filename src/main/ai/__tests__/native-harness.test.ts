@@ -370,3 +370,26 @@ describe('DeepTutor NativeHarness & ThinkFilter', () => {
   })
 
 })
+
+describe('NativeHarness truncated stream', () => {
+  it('连接正常关闭但没有完成信号时不把半截回答当成功', async () => {
+    const server = http.createServer((req, res) => {
+      req.resume()
+      req.on('end', () => {
+        res.writeHead(200, { 'Content-Type': 'text/event-stream' })
+        res.end('data: ' + JSON.stringify({ choices: [{ delta: { content: 'Half an ans' } }] }) + '\n\n')
+      })
+    })
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
+    const port = (server.address() as { port: number }).port
+    try {
+      const harness = new NativeHarness({
+        getConfig: () => ({ protocol: 'openai', baseUrl: `http://127.0.0.1:${port}`, apiKey: 'sk-x', model: 'deepseek-chat', systemPrompt: '' })
+      })
+      const res = await harness.runTurn({ sessionId: 'cut', isResume: false, prompt: 'hi' })
+      expect(res.ok).toBe(false)
+    } finally {
+      server.close()
+    }
+  })
+})

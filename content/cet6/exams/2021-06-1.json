@@ -250,7 +250,7 @@
           "id": "2021-06-1-q2",
           "number": 2,
           "kind": "single-choice",
-          "stem": "information gained from an exit interview?",
+          "stem": "What does the woman think about the information gained from an exit interview?",
           "blockId": "listening-conv-1",
           "options": [
             {
@@ -313,7 +313,7 @@
           "id": "2021-06-1-q3",
           "number": 3,
           "kind": "single-choice",
-          "stem": "say in the coming exit interview?",
+          "stem": "Why does the man want to rethink what he will say in the coming exit interview?",
           "blockId": "listening-conv-1",
           "options": [
             {
@@ -566,7 +566,7 @@
           "id": "2021-06-1-q7",
           "number": 7,
           "kind": "single-choice",
-          "stem": "end th.eir trip halfway?",
+          "stem": "Why did the woman and those who went with her end their trip halfway?",
           "blockId": "listening-conv-2",
           "options": [
             {
@@ -759,7 +759,7 @@
           "id": "2021-06-1-q10",
           "number": 10,
           "kind": "single-choice",
-          "stem": "scientific articles containing jargon terms?",
+          "stem": "What do researchers find about people reading scientific articles containing jargon terms?",
           "blockId": "listening-pass-1",
           "options": [
             {
@@ -935,7 +935,7 @@
           "id": "2021-06-1-q13",
           "number": 13,
           "kind": "single-choice",
-          "stem": "proper hole to get the oil?",
+          "stem": "What prevented Higgins' workers from digging a proper hole to get the oil?",
           "blockId": "listening-pass-2",
           "options": [
             {
@@ -1109,7 +1109,7 @@
           "id": "2021-06-1-q16",
           "number": 16,
           "kind": "single-choice",
-          "stem": "dis satisfaction according to recent research?",
+          "stem": "What is a primary cause of employee dissatisfaction according to recent research?",
           "blockId": "listening-rec-1",
           "options": [
             {
@@ -1292,7 +1292,7 @@
           "id": "2021-06-1-q19",
           "number": 19,
           "kind": "single-choice",
-          "stem": "industry in Western Australia?",
+          "stem": "What does the passage say about the mining industry in Western Australia?",
           "blockId": "listening-rec-2",
           "options": [
             {
@@ -1429,7 +1429,7 @@
           "id": "2021-06-1-q21",
           "number": 21,
           "kind": "single-choice",
-          "stem": "the introduction of new technology?",
+          "stem": "What is the attitude of workers' unions towards the introduction of new technology?",
           "blockId": "listening-rec-2",
           "options": [
             {
@@ -1554,7 +1554,7 @@
           "id": "2021-06-1-q23",
           "number": 23,
           "kind": "single-choice",
-          "stem": "statistics regarding road deaths?",
+          "stem": "What do we learn from an American institute's statistics regarding road deaths?",
           "blockId": "listening-rec-3",
           "options": [
             {
@@ -4148,7 +4148,7 @@
             },
             {
               "key": "C",
-              "text": "mis understanding the findings of human cognition research."
+              "text": "misunderstanding the findings of human cognition research."
             },
             {
               "key": "D",
@@ -4364,7 +4364,7 @@
           "id": "2021-06-1-q54",
           "number": 54,
           "kind": "single-choice",
-          "stem": "What does the author sa-y about Western tourists?",
+          "stem": "What does the author say about Western tourists?",
           "blockId": "reading-sec-c-passage-2",
           "options": [
             {
@@ -4480,7 +4480,7 @@
           "stem": "海南是仅次于台湾的中国第二大岛，是位于中国最南端的省份。海南岛风景秀丽，气候宜人，阳光充足，生物多样，温泉密布，海水清澈，大部分海滩几乎全年都是游泳和日光浴的理想场所，因而被誉为中国的四季花园和度假胜地，每年都吸引了大批中外游客。\n海南1988年建省以来，旅游业、服务业、高新技术产业飞速发展，是中国唯一的省级经济特区。在中央政府和全国人民的大力支持下，海南将建成中国最大的自由贸易试验区。",
           "blockId": "translation-task-block",
           "options": [],
-          "answer": "As the southernmost province in China, Hainan is the second largest island next only to Taiwan. With its splendid scenery, pleasant climate, abundant sunshine, diverse species, dense hot springs and clear seawater, most of the beaches on Hainan Island are ideal places for swimming and sunbathing almost all the year round. As a result, it's honored as China's four-season garden and holiday paradise, attracting a large number of tourists at home and abroad every year. Since the founding of Hainan Province in 1988, Hainan has been booming in tourism, service arid high-tech industries, making it the only provincial special economic zone in China. Under the strong support of the central government and people throughout the country, Hainan will become China's largest pilot free trade zone.",
+          "answer": "As the southernmost province in China, Hainan is the second largest island next only to Taiwan. With its splendid scenery, pleasant climate, abundant sunshine, diverse species, dense hot springs and clear seawater, most of the beaches on Hainan Island are ideal places for swimming and sunbathing almost all the year round. As a result, it's honored as China's four-season garden and holiday paradise, attracting a large number of tourists at home and abroad every year. Since the founding of Hainan Province in 1988, Hainan has been booming in tourism, service and high-tech industries, making it the only provincial special economic zone in China. Under the strong support of the central government and people throughout the country, Hainan will become China's largest pilot free trade zone.",
           "explanation": "详见翻译解析与词汇注释。",
           "source": {
             "fileId": "1yNMDvSoHuy_Zjvse_zFLgdPB0o9Qt9SI",
@@ -4500,6 +4500,7 @@
     }
   ],
   "issues": [
+    "听力第 2、3、7、10、13、16、19、21、23 题题干按解析册补全（原只剩后半句）；OCR 错字更正（2026-12-01）",
     "试卷题目结构已完整提取（57题），答案已录入50题，其余答案待进一步核对校正。",
     "严格质检：听力译文 0/7；6 题答案未核实；疑似 OCR 乱码或英文粘连待核查。",
     "翻译中文原文：原卷 PDF 文字层字体编码损坏，已渲染页面图像后人工转录（2026-11-08），建议再对照原卷校一遍。",

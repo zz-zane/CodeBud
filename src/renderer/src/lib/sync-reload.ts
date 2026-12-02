@@ -32,7 +32,7 @@ export function reloadSyncDoc(doc: SyncDoc): void {
     case 'practice': void usePracticeStore().load(); break
     case 'todos': void useTodayTodosStore().load(); break
     case 'cet6':
-    case 'cet4': void useCetStore(doc).loadState(); break
+    case 'cet4': void useCetStore(doc).reloadExternal(); break
     case 'vocab': void useCet6VocabStore().load(); break
     case 'study': void useStudyStore().refreshState(); break
   }

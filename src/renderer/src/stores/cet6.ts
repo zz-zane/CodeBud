@@ -74,6 +74,29 @@ function defineCetStore(level: CetLevel) {
       }
     }
 
+    /**
+     * 另一端改了作答（手机与电脑即时同步）：重读记录，并让打开中的这套卷跟上，
+     * 否则这里离开试卷时 flush 会把整份旧作答写回去、盖掉另一端刚答的题。
+     * 本端有还没存的改动（saveTimer 在等）时以本端为准，它马上就会写回。
+     */
+    async function reloadExternal(): Promise<void> {
+      await loadState()
+      const cur = exam.value
+      const disk = cur ? records.value[cur.id] : undefined
+      if (!cur || saveTimer) return
+      if (!disk) {
+        // 本端有作答、盘上却没有这套 = 另一端清除了记录（重做）：这里也回到空白；刚打开还没答的新卷不动
+        const touched = Object.keys(record.value.answers).length > 0 || record.value.submitted || marks.value.size > 0
+        if (touched) {
+          record.value = emptyRecord(record.value.mode)
+          marks.value = new Set()
+        }
+        return
+      }
+      record.value = { ...disk, answers: { ...disk.answers }, aiGrades: disk.aiGrades ? { ...disk.aiGrades } : undefined, seconds: Math.max(disk.seconds, record.value.seconds) }
+      marks.value = new Set(disk.marks)
+    }
+
     async function pickMediaRoot(): Promise<void> {
       media.value = await window.miai[level].pickMediaRoot()
     }
@@ -272,7 +295,7 @@ function defineCetStore(level: CetLevel) {
     return {
       metas, catalogError, catalogLoaded, records, media, exam, examError, loading, record, marks, submittedCount,
       lastMode, examPageActive, examLock, remaining, grading, gradeError,
-      loadCatalog, loadState, pickMediaRoot, setLastMode, flush, openExam, closeExam, toggleAnswer, setText, toggleMark, tick, submit, reset, gradeSubjective
+      loadCatalog, loadState, reloadExternal, pickMediaRoot, setLastMode, flush, openExam, closeExam, toggleAnswer, setText, toggleMark, tick, submit, reset, gradeSubjective
     }
   })
 }

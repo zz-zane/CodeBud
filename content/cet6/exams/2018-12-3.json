@@ -34,12 +34,12 @@
       "id": "writing",
       "type": "writing",
       "title": "Part I Writing (短文写作)",
-      "directions": "For this part, you are allowed 30 minutes to write an essay on how to balance work and leisure. You should write at least 150 words but no more than 200 words.",
+      "directions": "For this part, you are allowed 30 minutes to write an essay on how to balance academic study and extracurricular activities. You should write at least 150 words but no more than 200 words.",
       "blocks": [
         {
           "id": "writing-prompt-block",
           "title": "Writing Task",
-          "text": "For this part, you are allowed 30 minutes to write an essay on how to balance work and leisure. You should write at least 150 words but no more than 200 words.",
+          "text": "For this part, you are allowed 30 minutes to write an essay on how to balance academic study and extracurricular activities. You should write at least 150 words but no more than 200 words.",
           "source": {
             "fileId": "16diZSxAWRYqTmnvzuRdrw7ql3T5LCZwc",
             "pages": [
@@ -53,7 +53,7 @@
           "id": "2018-12-3-q0",
           "number": 0,
           "kind": "essay",
-          "stem": "For this part, you are allowed 30 minutes to write an essay on how to balance work and leisure. You should write at least 150 words but no more than 200 words.",
+          "stem": "For this part, you are allowed 30 minutes to write an essay on how to balance academic study and extracurricular activities. You should write at least 150 words but no more than 200 words.",
           "blockId": "writing-prompt-block",
           "options": [],
           "answer": "How to Balance Academic Study and Extracurricular Activities Many students and their parents worry that spending time on extracurricular activities will hinder academic study, which is understandable. But for me, as long as we can strike a balance between them, proper involvement in extracurricular activities will not only promote academic study, but also enhance our overall abilities. First of all, it's advisable to schedule our schoolwork reasonably and finish it efficiently. Only when we have completed our academic tasks with high quality can we participate in after-class activities with peace of mind. Secondly, we should only spend time on activities we genuinely want to participate in, rather than blindly following the crowd. Finally, joining clubs or societies where we can meet like-minded peers is a fantastic way to broaden our horizon and improve interpersonal skills. To sum up, by studying more efficiently and arranging extracurricular activities more rationally, students can truly achieve a harmonious balance between academic excellence and personal growth.",
@@ -1874,7 +1874,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "答案：B\n详解：[B]段原文定位句指出科研人员对不同文化背景下的学生群体进行了对照测试，以评估其环境适应力。故答案为B。",
+          "explanation": "答案：B\n详解：[B]段指出，作者通过研究认识到 “the problem is not our hectic schedule or the plane travel itself; the problem comes from a misconception of what it means to be resilient”，即问题不在于繁忙的日程或乘机出行本身，而在于对“复原力”含义的误解。题干是对该句的同义转述，故答案为B。",
           "source": {
             "fileId": "16diZSxAWRYqTmnvzuRdrw7ql3T5LCZwc",
             "pages": [
@@ -1987,7 +1987,7 @@
             }
           ],
           "answer": "G",
-          "explanation": "答案：G\n详解：[G]段原文定位句指出实验数据显示长期生活在不同地理环境中的人群在应对认知挑战时表现出显著差异。故答案为G。",
+          "explanation": "答案：G\n详解：[G]段首句指出 “The misconception of resilience is often bred from an early age.”，并举例说父母会称赞熬夜到凌晨三点完成科学展项目的高中生，作者认为这是对复原力的曲解。题干“人们对复原力的错误看法可能源于成长过程”与之对应，故答案为G。",
           "source": {
             "fileId": "16diZSxAWRYqTmnvzuRdrw7ql3T5LCZwc",
             "pages": [
@@ -2000,7 +2000,16 @@
               1
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "reading-sec-b-passage",
+              "field": "text",
+              "start": 3287,
+              "end": 3351,
+              "quote": "The misconception of resilience is often bred from an early age."
+            }
+          ]
         },
         {
           "id": "2018-12-3-q45",
@@ -2643,6 +2652,7 @@
     }
   ],
   "issues": [
+    "第 43、44 题解析原为无关内容（不同文化背景学生、地理环境与认知），按本卷原文重写；写作题目更正为 how to balance academic study and extracurricular activities（G 盘原卷第 1 页误放了第 1 套的写作题，范文与解析册均为学业与课外活动）（2026-12-01）",
     "G 盘听力说明指向第二套；本卷入口依据用户核对结果，原卷不能独立确定对应关系。",
     "严格质检：阅读材料混入题目或缺段；共用听力对应关系存在来源冲突，待核验；所指向的共用听力仍有缺失或待核实内容；听力对应或文本待核查：shared_source_conflict。",
     "写作题干已按原卷第 1 页修复（2026-11-09）：去除字符间距乱码和答题横线残片。",

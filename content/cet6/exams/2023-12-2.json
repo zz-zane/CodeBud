@@ -6,6 +6,7 @@
   "set": 2,
   "status": "partial",
   "issues": [
+    "按解析册与原卷整理：补全截断、串题或混入页码的解析，补全听力题干、写作范文与翻译解析，更正 OCR 错字（2026-12-01）",
     "严格质检：听力译文 0/7。",
     "听力解析：原为一句话摘要的题目，已追加依据听力原文自动定位的支持句（标注「自动匹配」，非官方解析，可能不准）；原摘要保留在 explanationOriginal。",
     "听力解析：未经人工听核的定位已降级标注；「自动匹配」题经录音转写复核，不通过者改为「未能可靠定位」。",
@@ -59,8 +60,8 @@
           "stem": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Nowadays parents are increasingly aware that allowing kids more freedom to explore and learn on their own helps foster their independence and boost their confidence.” You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words not including the sentence given).",
           "blockId": "writing-prompt-block",
           "options": [],
-          "answer": "Nowadays parents are increasingly aware that allowing kids more freedom to\nexplore and learn on their own helps foster their independence and boost their confidence.\nThey finally figure out the fact that since kids are bom to be curious about the world,\ngranting them such freedom can help them develop an independent and confident\npersonality, which is beneficial to their growth.1\nFor one thing, allowing kids to learn and explore independently enables them to do\nthings on their own. Kids have an instinct fbr exploring the world by themselves. In the\nprocess of exploration, children need to constantly imagine and try, which help develop\nan independent character. Once parents give them more freedom, they can do many\nthings independently. For another thing, kids can gain self-confidence in the process of\nfree exploration and learning. They may encounter failures and setbacks, but as long as\nthey persevere and keep trying, they will achieve success and a sense of accomplishment,\nwhich will surely help boost their confidence to better face future challenges.2\nTo conclude, parents allowing kids more freedom to explore and learn on their own\ncan make them more independent and confident. It has beneficial effect on the growth of\nkids in the long run.3",
-          "explanation": "【审题思路】\n\n题目要求考生以“如今父母越来越意识到，给孩子更多的自由去探索和独立学习有助于培养他们的独立性，增强他们的自信心”为开头写一篇作文。考生可以通过发表评论，举例子或描述个人经历等方式展开论述。根据题目提示，作文可以采取以下\n\n【全文翻译】\n\n\n【点评与要点】\n&点评•\n1简要概括父母给孩子探索和独立学习的自由带来的好处，即有利于孩子们的成长。\n2分别从可以增加独立性和增强自信心两个方面论证父母给孩子探索和独立学习的自由有什么好处，由连接词For one thing和For\nanother thing 弓 I 出。\n3总结全文，重申父母给予孩子更多的自由去探索和独立学习，可以让孩子更独立，更自信。\n❷ •范文译文•\n如今，父母们越来越意识到，给孩子更多的自由去探索和独立学习有助于培养他们的独立性，增强他们的自信心。他们总算弄明白了这样一个事实，因为孩子们生来就对世界充满好奇，给他们这样的自由有助于他们养成独立和自信的性格，这对他们的成长是有益的。\n首先，让孩子们独立学习和探索使他们能够自己做事情。孩子们有自己探索世界的本能。在探索的过程中，孩子们需要不断地想象和尝试，这有助于培养他们独立的个性。一旦父母给他们更多自由，他们就能独立地做很多事情。另一方面，孩子们在自由探索和学习的过程中可以获得自信心。他们可能会遇到失败和挫折，但只要坚持下去，不断尝试，他们就会获得成功和成就感，这必定会增强他们的自信，使他们更好地面对未来的挑战。\n总之，父母给予孩子们更多的自由去探索和独立学习，可以让他们更独立，更自信。从长远来看，这对孩子的成长是有益的。",
+          "answer": "Nowadays parents are increasingly aware that allowing kids more freedom to\nexplore and learn on their own helps foster their independence and boost their confidence.\nThey finally figure out the fact that since kids are born to be curious about the world,\ngranting them such freedom can help them develop an independent and confident\npersonality, which is beneficial to their growth.\nFor one thing, allowing kids to learn and explore independently enables them to do\nthings on their own. Kids have an instinct for exploring the world by themselves. In the\nprocess of exploration, children need to constantly imagine and try, which help develop\nan independent character. Once parents give them more freedom, they can do many\nthings independently. For another thing, kids can gain self-confidence in the process of\nfree exploration and learning. They may encounter failures and setbacks, but as long as\nthey persevere and keep trying, they will achieve success and a sense of accomplishment,\nwhich will surely help boost their confidence to better face future challenges.\nTo conclude, parents allowing kids more freedom to explore and learn on their own\ncan make them more independent and confident. It has beneficial effect on the growth of\nkids in the long run.",
+          "explanation": "【审题思路】\n题目要求以“如今父母越来越意识到，给孩子更多的自由去探索和独立学习有助于培养他们的独立性，增强他们的自信心”为开头写一篇作文，可以发表评论、举例子或描述个人经历。\n\n【点评与要点】\n1. 首段简要概括父母给孩子探索和独立学习的自由带来的好处，即有利于孩子的成长。\n2. 主体段分别从增加独立性和增强自信心两个方面展开论证，用 For one thing 和 For another thing 引出。\n3. 末段总结全文，重申给孩子更多自由可以让他们更独立、更自信。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -93,7 +94,7 @@
         {
           "id": "listening-conv-1",
           "title": "Section A Conversation One",
-          "text": "。 ・听力原文•\nW: So, [1] I've been thinking, this summer, instead of our usual holiday rental, I'd like to try renting a camper van and\nexploring a bit more.\nM: A camper van? You mean to spend the summer living out of a car?\nW: Yes, a camper van. And no, ifs nothing like living out of a car. These are proper vans with full-size beds to sleep in.\nSome even have kitchens. This way, we wouldn't have to be locked into one place during our holiday. We'd be able\nto visit so many more places and travel at our own pace. The rates of most hotels and holiday homes really soar in\nthe summer anyway. We'd probably save a lot of money as well.\nM: [2] I think my grandfather had a van like that. It doesn't sound that appealing to me.\nW: Today's camper vans are completely different. These days, they? re equipped with all the modem comforts. [3] Fve\nseen quite a fbw with solar panels that provide electricity for when you're stopped. This way, you can still use your\ncomputer or charge your phone. And most even have Wi-Fi, so if the weather's not great, you could stream videos.\nM: I'm warming up to the idea. Keep talking.\nW: Loads of people are committing to this trend full time. Check it out online. Lots of people stream videos of their\nalternative lifestyles and actually earn a salary. [4] Imagine having that kind of freedom to go anywhere you want\nand work fh)m anywhere in the world.\nM: Okay, we can consider it. As long as the basic needs like toilet and showers are covered, Tm definitely in. Do you\nthink there will be enough room for my mountain bike? What about food delivery? Will we be able to order to the\nvan? Will there be enough space for the dog? We wouldn't want to leave him behind.\nW: Slow down. Glad you're excited about it. Lefs start by looking at whafs available first.\n。 •答案详解 ♦",
+          "text": "。 ・听力原文•\nW: So, [1] I've been thinking, this summer, instead of our usual holiday rental, I'd like to try renting a camper van and\nexploring a bit more.\nM: A camper van? You mean to spend the summer living out of a car?\nW: Yes, a camper van. And no, it's nothing like living out of a car. These are proper vans with full-size beds to sleep in.\nSome even have kitchens. This way, we wouldn't have to be locked into one place during our holiday. We'd be able\nto visit so many more places and travel at our own pace. The rates of most hotels and holiday homes really soar in\nthe summer anyway. We'd probably save a lot of money as well.\nM: [2] I think my grandfather had a van like that. It doesn't sound that appealing to me.\nW: Today's camper vans are completely different. These days, they? re equipped with all the modern comforts. [3] I've\nseen quite a few with solar panels that provide electricity for when you're stopped. This way, you can still use your\ncomputer or charge your phone. And most even have Wi-Fi, so if the weather's not great, you could stream videos.\nM: I'm warming up to the idea. Keep talking.\nW: Loads of people are committing to this trend full time. Check it out online. Lots of people stream videos of their\nalternative lifestyles and actually earn a salary. [4] Imagine having that kind of freedom to go anywhere you want\nand work from anywhere in the world.\nM: Okay, we can consider it. As long as the basic needs like toilet and showers are covered, Tm definitely in. Do you\nthink there will be enough room for my mountain bike? What about food delivery? Will we be able to order to the\nvan? Will there be enough space for the dog? We wouldn't want to leave him behind.\nW: Slow down. Glad you're excited about it. Lefs start by looking at whafs available first.\n。 •答案详解 ♦",
           "source": {
             "fileId": "1Gk6R5Ic_QqSv4FLT8MJGJkJsrlKKHwVv",
             "pages": [
@@ -101,13 +102,13 @@
               2
             ]
           },
-          "transcript": "。 ・听力原文•\nW: So, [1] I've been thinking, this summer, instead of our usual holiday rental, I'd like to try renting a camper van and\nexploring a bit more.\nM: A camper van? You mean to spend the summer living out of a car?\nW: Yes, a camper van. And no, ifs nothing like living out of a car. These are proper vans with full-size beds to sleep in.\nSome even have kitchens. This way, we wouldn't have to be locked into one place during our holiday. We'd be able\nto visit so many more places and travel at our own pace. The rates of most hotels and holiday homes really soar in\nthe summer anyway. We'd probably save a lot of money as well.\nM: [2] I think my grandfather had a van like that. It doesn't sound that appealing to me.\nW: Today's camper vans are completely different. These days, they? re equipped with all the modem comforts. [3] Fve\nseen quite a fbw with solar panels that provide electricity for when you're stopped. This way, you can still use your\ncomputer or charge your phone. And most even have Wi-Fi, so if the weather's not great, you could stream videos.\nM: I'm warming up to the idea. Keep talking.\nW: Loads of people are committing to this trend full time. Check it out online. Lots of people stream videos of their\nalternative lifestyles and actually earn a salary. [4] Imagine having that kind of freedom to go anywhere you want\nand work fh)m anywhere in the world.\nM: Okay, we can consider it. As long as the basic needs like toilet and showers are covered, Tm definitely in. Do you\nthink there will be enough room for my mountain bike? What about food delivery? Will we be able to order to the\nvan? Will there be enough space for the dog? We wouldn't want to leave him behind.\nW: Slow down. Glad you're excited about it. Lefs start by looking at whafs available first.\n。 •答案详解 ♦",
+          "transcript": "。 ・听力原文•\nW: So, [1] I've been thinking, this summer, instead of our usual holiday rental, I'd like to try renting a camper van and\nexploring a bit more.\nM: A camper van? You mean to spend the summer living out of a car?\nW: Yes, a camper van. And no, it's nothing like living out of a car. These are proper vans with full-size beds to sleep in.\nSome even have kitchens. This way, we wouldn't have to be locked into one place during our holiday. We'd be able\nto visit so many more places and travel at our own pace. The rates of most hotels and holiday homes really soar in\nthe summer anyway. We'd probably save a lot of money as well.\nM: [2] I think my grandfather had a van like that. It doesn't sound that appealing to me.\nW: Today's camper vans are completely different. These days, they? re equipped with all the modern comforts. [3] I've\nseen quite a few with solar panels that provide electricity for when you're stopped. This way, you can still use your\ncomputer or charge your phone. And most even have Wi-Fi, so if the weather's not great, you could stream videos.\nM: I'm warming up to the idea. Keep talking.\nW: Loads of people are committing to this trend full time. Check it out online. Lots of people stream videos of their\nalternative lifestyles and actually earn a salary. [4] Imagine having that kind of freedom to go anywhere you want\nand work from anywhere in the world.\nM: Okay, we can consider it. As long as the basic needs like toilet and showers are covered, Tm definitely in. Do you\nthink there will be enough room for my mountain bike? What about food delivery? Will we be able to order to the\nvan? Will there be enough space for the dog? We wouldn't want to leave him behind.\nW: Slow down. Glad you're excited about it. Lefs start by looking at whafs available first.\n。 •答案详解 ♦",
           "translation": ""
         },
         {
           "id": "listening-conv-2",
           "title": "Section A Conversation Two",
-          "text": "今  •听力原文•\nW: You wanted to see me?\nM: Yes, ril get straight to the point. [5] Over the past month or so, it has become apparent that your performance has\ndipped. You've been late to work several times these past few weeks, which is very uncharacteristic of you. But\nwhat really concerns me is your curtailed output. Lately, you seem to be constantly one step behind. Whafs going\non?\nW: I'm sorry. [6] I'm going through some unfortunate family issues at the moment. It's a personal matter, so if you\ndon't mind, I much prefer we don't get into it. Nevertheless, I expect it to have all blown over in another month or\nso.\nM: Do you need some time off?\nW: Actually, yes. Would it be possible to take the next two Mondays off? I was deliberating whether I should ask fbr\nthis, but now that we're here...\nM: Sure thing. But if you needed some leave, why didn't you ask fbr it earlier?\nW: I'm not sure why. I guess I kind of felt bad asking fbr it.\nM: You shouldn't feel bad asking for leave, especially if you need it.\nW: I know. You're right. Tm sorry.\nM: Look, you've been with us almost five years [7] and I personally really value your proficiency at your job. It makes\nmy job far easier. In addition, I can assure you that management as a whole also holds you in high regard.\nW: Thank you.\nM: [8] What I need is fbr you to be back at your 100%. Are you sure taking two Mondays off will suffice?\nW: [8] It'll be enough. I'm sure of it.\nM: [8] Okay, good. So this is what we're going to do. You will take those days off, and I expect that you will gradually\ncome back to your usual self. Then in two months? time, we will catch up again to see how you are faring.\nW: Sounds good. Thank you for your understanding.\n⑨ ・答案详解•",
+          "text": "今  •听力原文•\nW: You wanted to see me?\nM: Yes, I'll get straight to the point. [5] Over the past month or so, it has become apparent that your performance has\ndipped. You've been late to work several times these past few weeks, which is very uncharacteristic of you. But\nwhat really concerns me is your curtailed output. Lately, you seem to be constantly one step behind. Whafs going\non?\nW: I'm sorry. [6] I'm going through some unfortunate family issues at the moment. It's a personal matter, so if you\ndon't mind, I much prefer we don't get into it. Nevertheless, I expect it to have all blown over in another month or\nso.\nM: Do you need some time off?\nW: Actually, yes. Would it be possible to take the next two Mondays off? I was deliberating whether I should ask for\nthis, but now that we're here...\nM: Sure thing. But if you needed some leave, why didn't you ask for it earlier?\nW: I'm not sure why. I guess I kind of felt bad asking for it.\nM: You shouldn't feel bad asking for leave, especially if you need it.\nW: I know. You're right. Tm sorry.\nM: Look, you've been with us almost five years [7] and I personally really value your proficiency at your job. It makes\nmy job far easier. In addition, I can assure you that management as a whole also holds you in high regard.\nW: Thank you.\nM: [8] What I need is for you to be back at your 100%. Are you sure taking two Mondays off will suffice?\nW: [8] It'll be enough. I'm sure of it.\nM: [8] Okay, good. So this is what we're going to do. You will take those days off, and I expect that you will gradually\ncome back to your usual self. Then in two months? time, we will catch up again to see how you are faring.\nW: Sounds good. Thank you for your understanding.\n⑨ ・答案详解•",
           "source": {
             "fileId": "1Gk6R5Ic_QqSv4FLT8MJGJkJsrlKKHwVv",
             "pages": [
@@ -115,13 +116,13 @@
               3
             ]
           },
-          "transcript": "今  •听力原文•\nW: You wanted to see me?\nM: Yes, ril get straight to the point. [5] Over the past month or so, it has become apparent that your performance has\ndipped. You've been late to work several times these past few weeks, which is very uncharacteristic of you. But\nwhat really concerns me is your curtailed output. Lately, you seem to be constantly one step behind. Whafs going\non?\nW: I'm sorry. [6] I'm going through some unfortunate family issues at the moment. It's a personal matter, so if you\ndon't mind, I much prefer we don't get into it. Nevertheless, I expect it to have all blown over in another month or\nso.\nM: Do you need some time off?\nW: Actually, yes. Would it be possible to take the next two Mondays off? I was deliberating whether I should ask fbr\nthis, but now that we're here...\nM: Sure thing. But if you needed some leave, why didn't you ask fbr it earlier?\nW: I'm not sure why. I guess I kind of felt bad asking fbr it.\nM: You shouldn't feel bad asking for leave, especially if you need it.\nW: I know. You're right. Tm sorry.\nM: Look, you've been with us almost five years [7] and I personally really value your proficiency at your job. It makes\nmy job far easier. In addition, I can assure you that management as a whole also holds you in high regard.\nW: Thank you.\nM: [8] What I need is fbr you to be back at your 100%. Are you sure taking two Mondays off will suffice?\nW: [8] It'll be enough. I'm sure of it.\nM: [8] Okay, good. So this is what we're going to do. You will take those days off, and I expect that you will gradually\ncome back to your usual self. Then in two months? time, we will catch up again to see how you are faring.\nW: Sounds good. Thank you for your understanding.\n⑨ ・答案详解•",
+          "transcript": "今  •听力原文•\nW: You wanted to see me?\nM: Yes, I'll get straight to the point. [5] Over the past month or so, it has become apparent that your performance has\ndipped. You've been late to work several times these past few weeks, which is very uncharacteristic of you. But\nwhat really concerns me is your curtailed output. Lately, you seem to be constantly one step behind. Whafs going\non?\nW: I'm sorry. [6] I'm going through some unfortunate family issues at the moment. It's a personal matter, so if you\ndon't mind, I much prefer we don't get into it. Nevertheless, I expect it to have all blown over in another month or\nso.\nM: Do you need some time off?\nW: Actually, yes. Would it be possible to take the next two Mondays off? I was deliberating whether I should ask for\nthis, but now that we're here...\nM: Sure thing. But if you needed some leave, why didn't you ask for it earlier?\nW: I'm not sure why. I guess I kind of felt bad asking for it.\nM: You shouldn't feel bad asking for leave, especially if you need it.\nW: I know. You're right. Tm sorry.\nM: Look, you've been with us almost five years [7] and I personally really value your proficiency at your job. It makes\nmy job far easier. In addition, I can assure you that management as a whole also holds you in high regard.\nW: Thank you.\nM: [8] What I need is for you to be back at your 100%. Are you sure taking two Mondays off will suffice?\nW: [8] It'll be enough. I'm sure of it.\nM: [8] Okay, good. So this is what we're going to do. You will take those days off, and I expect that you will gradually\ncome back to your usual self. Then in two months? time, we will catch up again to see how you are faring.\nW: Sounds good. Thank you for your understanding.\n⑨ ・答案详解•",
           "translation": ""
         },
         {
           "id": "listening-pass-1",
           "title": "Section B Passage One",
-          "text": "。 ・听力原文•\nThere are many factors that impact our health. These include our finances, our emotions and the way we work.\nEducation is one such factor. [9] Research suggests that higher levels of education can lead to better health and\neven greater longevity. But what about the education of your partner? New research seeks to answer this question.\nResearchers use data from a longitudinal study. The data came from surveys first administered to high school seniors\nin 1957. The surveys ended in 2011. [10] The team found that a person whose spouse had a higher level of education\ntended to report better health. This remained the case when adjusting for other factors, such as participants, own\neducation, social background and health status before and after marriage. The authors suggest that high levels of\neducation provide shared social, intellectual, emotional and financial resources. These include things like higher levels\n2 4 六级 2023.12(第二套§\n\n\nof emotional intelligence, particular skills or knowledge, or more money. The researchers concede that an individual's\nown level of education is clearly important for their health, but they assert that individuals also can reap the benefits\nof their partner's education. It is noteworthy that the effects vary by gender. For women, health was more closely\ncorrelated to their spouse's education than for men. The team suggests this may be related to the time period of the\nstudy. [11] Women in this sample had lower levels of education and lower occupational achievements than the men.\nThe researchers5 hypothesis is that this made the husband's resources more likely to have a shared impact.\n⑨ ・答案详解•",
+          "text": "。 ・听力原文•\nThere are many factors that impact our health. These include our finances, our emotions and the way we work.\nEducation is one such factor. [9] Research suggests that higher levels of education can lead to better health and\neven greater longevity. But what about the education of your partner? New research seeks to answer this question.\nResearchers use data from a longitudinal study. The data came from surveys first administered to high school seniors\nin 1957. The surveys ended in 2011. [10] The team found that a person whose spouse had a higher level of education\ntended to report better health. This remained the case when adjusting for other factors, such as participants, own\neducation, social background and health status before and after marriage. The authors suggest that high levels of\neducation provide shared social, intellectual, emotional and financial resources. These include things like higher levels\n2 4 六级 2023.12(第二套§\n\n\nof emotional intelligence, particular skills or knowledge, or more money. The researchers concede that an individual's\nown level of education is clearly important for their health, but they assert that individuals also can reap the benefits\nof their partner's education. It is noteworthy that the effects vary by gender. For women, health was more closely\ncorrelated to their spouse's education than for men. The team suggests this may be related to the time period of the\nstudy. [11] Women in this sample had lower levels of education and lower occupational achievements than the men.\nThe researchers' hypothesis is that this made the husband's resources more likely to have a shared impact.\n⑨ ・答案详解•",
           "source": {
             "fileId": "1Gk6R5Ic_QqSv4FLT8MJGJkJsrlKKHwVv",
             "pages": [
@@ -129,13 +130,13 @@
               4
             ]
           },
-          "transcript": "。 ・听力原文•\nThere are many factors that impact our health. These include our finances, our emotions and the way we work.\nEducation is one such factor. [9] Research suggests that higher levels of education can lead to better health and\neven greater longevity. But what about the education of your partner? New research seeks to answer this question.\nResearchers use data from a longitudinal study. The data came from surveys first administered to high school seniors\nin 1957. The surveys ended in 2011. [10] The team found that a person whose spouse had a higher level of education\ntended to report better health. This remained the case when adjusting for other factors, such as participants, own\neducation, social background and health status before and after marriage. The authors suggest that high levels of\neducation provide shared social, intellectual, emotional and financial resources. These include things like higher levels\n2 4 六级 2023.12(第二套§\n\n\nof emotional intelligence, particular skills or knowledge, or more money. The researchers concede that an individual's\nown level of education is clearly important for their health, but they assert that individuals also can reap the benefits\nof their partner's education. It is noteworthy that the effects vary by gender. For women, health was more closely\ncorrelated to their spouse's education than for men. The team suggests this may be related to the time period of the\nstudy. [11] Women in this sample had lower levels of education and lower occupational achievements than the men.\nThe researchers5 hypothesis is that this made the husband's resources more likely to have a shared impact.\n⑨ ・答案详解•",
+          "transcript": "。 ・听力原文•\nThere are many factors that impact our health. These include our finances, our emotions and the way we work.\nEducation is one such factor. [9] Research suggests that higher levels of education can lead to better health and\neven greater longevity. But what about the education of your partner? New research seeks to answer this question.\nResearchers use data from a longitudinal study. The data came from surveys first administered to high school seniors\nin 1957. The surveys ended in 2011. [10] The team found that a person whose spouse had a higher level of education\ntended to report better health. This remained the case when adjusting for other factors, such as participants, own\neducation, social background and health status before and after marriage. The authors suggest that high levels of\neducation provide shared social, intellectual, emotional and financial resources. These include things like higher levels\n2 4 六级 2023.12(第二套§\n\n\nof emotional intelligence, particular skills or knowledge, or more money. The researchers concede that an individual's\nown level of education is clearly important for their health, but they assert that individuals also can reap the benefits\nof their partner's education. It is noteworthy that the effects vary by gender. For women, health was more closely\ncorrelated to their spouse's education than for men. The team suggests this may be related to the time period of the\nstudy. [11] Women in this sample had lower levels of education and lower occupational achievements than the men.\nThe researchers' hypothesis is that this made the husband's resources more likely to have a shared impact.\n⑨ ・答案详解•",
           "translation": ""
         },
         {
           "id": "listening-pass-2",
           "title": "Section B Passage Two",
-          "text": "端  •听力原文•\nClimate scientists predict that many parts of the world will be increasingly prone to floods. This is a serious risk to\nhuman lives and property. [12] So understanding and accurately fbuecasting flood risks is a key challenge fbr vulnerable\ncities around the globe. In 2017, Derek Loftis of the Virginia Institute of Marine Science started a project called Catch\nthe King. It uses a smartphone app to collect the data of ordinary citizens during high tides. [13] He'll use those data\nto validate and improve his mathematical flooding model, called TideWatch. [14] Loftis's mission is to know where\nthe water goes before it goes there. But collecting necessary data and then processing that information quickly enough\nto make usable forecasts is anything but easy. Accurate flood forecasts require an understanding of the situation on the\nground. By the early 2000s, supercomputing had advanced enough that scientists could integrate weather forecasting\nmodels with such measurements. But they still didn't have the critically important ability to forecast fast-moving\nfloods in real time. [15] So, in 2017, Loftis and colleagues set up a group of 28 Intemet-connected water-level sensors\nthroughout the flood risk community of Norfolk, Virginia. The new sensors relayed rough measurements about water\nheight and movement to a computer at the Virginia Institute. Along with those sensors, hundreds of local citizens take\n六级 2023.12 |第二套,2 5\n\n\nphotos of rising tides and transmit them in real time to the institute. Scientists hope that the data collected by these\ncitizens can help sharpen the ability to forecast exactly when and where damaging floods will occur.\n。 ・答案详解•",
+          "text": "端  •听力原文•\nClimate scientists predict that many parts of the world will be increasingly prone to floods. This is a serious risk to\nhuman lives and property. [12] So understanding and accurately forecasting flood risks is a key challenge for vulnerable\ncities around the globe. In 2017, Derek Loftis of the Virginia Institute of Marine Science started a project called Catch\nthe King. It uses a smartphone app to collect the data of ordinary citizens during high tides. [13] He'll use those data\nto validate and improve his mathematical flooding model, called TideWatch. [14] Loftis's mission is to know where\nthe water goes before it goes there. But collecting necessary data and then processing that information quickly enough\nto make usable forecasts is anything but easy. Accurate flood forecasts require an understanding of the situation on the\nground. By the early 2000s, supercomputing had advanced enough that scientists could integrate weather forecasting\nmodels with such measurements. But they still didn't have the critically important ability to forecast fast-moving\nfloods in real time. [15] So, in 2017, Loftis and colleagues set up a group of 28 Internet-connected water-level sensors\nthroughout the flood risk community of Norfolk, Virginia. The new sensors relayed rough measurements about water\nheight and movement to a computer at the Virginia Institute. Along with those sensors, hundreds of local citizens take\n六级 2023.12 |第二套,2 5\n\n\nphotos of rising tides and transmit them in real time to the institute. Scientists hope that the data collected by these\ncitizens can help sharpen the ability to forecast exactly when and where damaging floods will occur.\n。 ・答案详解•",
           "source": {
             "fileId": "1Gk6R5Ic_QqSv4FLT8MJGJkJsrlKKHwVv",
             "pages": [
@@ -143,13 +144,13 @@
               5
             ]
           },
-          "transcript": "端  •听力原文•\nClimate scientists predict that many parts of the world will be increasingly prone to floods. This is a serious risk to\nhuman lives and property. [12] So understanding and accurately fbuecasting flood risks is a key challenge fbr vulnerable\ncities around the globe. In 2017, Derek Loftis of the Virginia Institute of Marine Science started a project called Catch\nthe King. It uses a smartphone app to collect the data of ordinary citizens during high tides. [13] He'll use those data\nto validate and improve his mathematical flooding model, called TideWatch. [14] Loftis's mission is to know where\nthe water goes before it goes there. But collecting necessary data and then processing that information quickly enough\nto make usable forecasts is anything but easy. Accurate flood forecasts require an understanding of the situation on the\nground. By the early 2000s, super computing had advanced enough that scientists could integrate weather forecasting\nmodels with such measurements. But they still didn't have the critically important ability to forecast fast-moving\nfloods in real time. [15] So, in 2017, Loftis and colleagues set up a group of 28 Intemet-connected water-level sensors\nthroughout the flood risk community of Norfolk, Virginia. The new sensors relayed rough measurements about water\nheight and movement to a computer at the Virginia Institute. Along with those sensors, hundreds of local citizens take\n六级 2023.12 |第二套,2 5\n\n\nphotos of rising tides and transmit them in real time to the institute. Scientists hope that the data collected by these\ncitizens can help sharpen the ability to forecast exactly when and where damaging floods will occur.\n。 ・答案详解•",
+          "transcript": "端  •听力原文•\nClimate scientists predict that many parts of the world will be increasingly prone to floods. This is a serious risk to\nhuman lives and property. [12] So understanding and accurately forecasting flood risks is a key challenge for vulnerable\ncities around the globe. In 2017, Derek Loftis of the Virginia Institute of Marine Science started a project called Catch\nthe King. It uses a smartphone app to collect the data of ordinary citizens during high tides. [13] He'll use those data\nto validate and improve his mathematical flooding model, called TideWatch. [14] Loftis's mission is to know where\nthe water goes before it goes there. But collecting necessary data and then processing that information quickly enough\nto make usable forecasts is anything but easy. Accurate flood forecasts require an understanding of the situation on the\nground. By the early 2000s, super computing had advanced enough that scientists could integrate weather forecasting\nmodels with such measurements. But they still didn't have the critically important ability to forecast fast-moving\nfloods in real time. [15] So, in 2017, Loftis and colleagues set up a group of 28 Internet-connected water-level sensors\nthroughout the flood risk community of Norfolk, Virginia. The new sensors relayed rough measurements about water\nheight and movement to a computer at the Virginia Institute. Along with those sensors, hundreds of local citizens take\n六级 2023.12 |第二套,2 5\n\n\nphotos of rising tides and transmit them in real time to the institute. Scientists hope that the data collected by these\ncitizens can help sharpen the ability to forecast exactly when and where damaging floods will occur.\n。 ・答案详解•",
           "translation": ""
         },
         {
           "id": "listening-rec-1",
           "title": "Section C Recording One",
-          "text": "6  •听力原文•\n[16] Now, it's become something of a ritual to debate the value of a college degree, but as Current Population\nSurvey data show, there has been a sharp decline in employment among men without college degrees compared with\nthose who have them. This decline began in the 1960s and has become more serious over time.\nWhat has actually caused this decline? Well, economists have been working to ascertain the roots of the decline for\ndecades and have come up with several theories. One popular theory is that it's a case of too low wages for jobs that don't\nrequire a degree. An alternate theory is that there were more jobs not requiring a college degree in the past than now.\n2 6 六级 2023.12］第二套3\n\n\nA recent working paper from the National Bureau of Economic Research reviewed those theories and put\nforward additional hypotheses about the causes of the problem. Lefs look at that paper now. [17] First, the researchers\nconsidered the issue of wages. As the wage gap has grown between those with college degrees and those without,\neconomists have suggested that men aren't as interested in taking some of the less lucrative jobs. While the authors of\nthe paper found truth in this explanation, they assert that low wages can't be the only factor, as wages for men without\ncollege degrees, adjusting fbr inflation, haven5t changed much since the 1960s, making it hard to see why fewer men\nseem willing to accept those wages.\nThis leads to the second theory, that more jobs require a college degree today than in the past. Indeed, that theory\nseems valid, because in America today, 2/3 of jobs are filled by workers with at least some college education. However,\nthe authors of the paper argue that there are other factors amplifying the problem.\n[18] They identified two new potential explanations: the first being the tremendous decline in marriage among\nmen without college degrees since the 1960s; and the second, being the increase in women participating in the\nworkforce that was concurrent with the decline in marriage. These two changes mean that men might not have families\nto support, or if they do, their wives might be doing more of the providing, both of which might remove the financial\nincentive to work. The authors of the paper concede that research on the subject isn't complete, but they argue that their\nwork supports the value of a college education.\n包•答案详解•",
+          "text": "6  •听力原文•\n[16] Now, it's become something of a ritual to debate the value of a college degree, but as Current Population\nSurvey data show, there has been a sharp decline in employment among men without college degrees compared with\nthose who have them. This decline began in the 1960s and has become more serious over time.\nWhat has actually caused this decline? Well, economists have been working to ascertain the roots of the decline for\ndecades and have come up with several theories. One popular theory is that it's a case of too low wages for jobs that don't\nrequire a degree. An alternate theory is that there were more jobs not requiring a college degree in the past than now.\n2 6 六级 2023.12］第二套3\n\n\nA recent working paper from the National Bureau of Economic Research reviewed those theories and put\nforward additional hypotheses about the causes of the problem. Lefs look at that paper now. [17] First, the researchers\nconsidered the issue of wages. As the wage gap has grown between those with college degrees and those without,\neconomists have suggested that men aren't as interested in taking some of the less lucrative jobs. While the authors of\nthe paper found truth in this explanation, they assert that low wages can't be the only factor, as wages for men without\ncollege degrees, adjusting for inflation, haven't changed much since the 1960s, making it hard to see why fewer men\nseem willing to accept those wages.\nThis leads to the second theory, that more jobs require a college degree today than in the past. Indeed, that theory\nseems valid, because in America today, 2/3 of jobs are filled by workers with at least some college education. However,\nthe authors of the paper argue that there are other factors amplifying the problem.\n[18] They identified two new potential explanations: the first being the tremendous decline in marriage among\nmen without college degrees since the 1960s; and the second, being the increase in women participating in the\nworkforce that was concurrent with the decline in marriage. These two changes mean that men might not have families\nto support, or if they do, their wives might be doing more of the providing, both of which might remove the financial\nincentive to work. The authors of the paper concede that research on the subject isn't complete, but they argue that their\nwork supports the value of a college education.\n包•答案详解•",
           "source": {
             "fileId": "1Gk6R5Ic_QqSv4FLT8MJGJkJsrlKKHwVv",
             "pages": [
@@ -157,13 +158,13 @@
               6
             ]
           },
-          "transcript": "6  •听力原文•\n[16] Now, it's become something of a ritual to debate the value of a college degree, but as Current Population\nSurvey data show, there has been a sharp decline in employment among men without college degrees compared with\nthose who have them. This decline began in the 1960s and has become more serious over time.\nWhat has actually caused this decline? Well, economists have been working to ascertain the roots of the decline for\ndecades and have come up with several theories. One popular theory is that it's a case of too low wages for jobs that don't\nrequire a degree. An alternate theory is that there were more jobs not requiring a college degree in the past than now.\n2 6 六级 2023.12］第二套3\n\n\nA recent working paper from the National Bureau of Economic Research reviewed those theories and put\nforward additional hypotheses about the causes of the problem. Lefs look at that paper now. [17] First, the researchers\nconsidered the issue of wages. As the wage gap has grown between those with college degrees and those without,\neconomists have suggested that men aren't as interested in taking some of the less lucrative jobs. While the authors of\nthe paper found truth in this explanation, they assert that low wages can't be the only factor, as wages for men without\ncollege degrees, adjusting fbr inflation, haven5t changed much since the 1960s, making it hard to see why fewer men\nseem willing to accept those wages.\nThis leads to the second theory, that more jobs require a college degree today than in the past. Indeed, that theory\nseems valid, because in America today, 2/3 of jobs are filled by workers with at least some college education. However,\nthe authors of the paper argue that there are other factors amplifying the problem.\n[18] They identified two new potential explanations: the first being the tremendous decline in marriage among\nmen without college degrees since the 1960s; and the second, being the increase in women participating in the\nworkforce that was concurrent with the decline in marriage. These two changes mean that men might not have families\nto support, or if they do, their wives might be doing more of the providing, both of which might remove the financial\nincentive to work. The authors of the paper concede that research on the subject isn't complete, but they argue that their\nwork supports the value of a college education.\n包•答案详解•",
+          "transcript": "6  •听力原文•\n[16] Now, it's become something of a ritual to debate the value of a college degree, but as Current Population\nSurvey data show, there has been a sharp decline in employment among men without college degrees compared with\nthose who have them. This decline began in the 1960s and has become more serious over time.\nWhat has actually caused this decline? Well, economists have been working to ascertain the roots of the decline for\ndecades and have come up with several theories. One popular theory is that it's a case of too low wages for jobs that don't\nrequire a degree. An alternate theory is that there were more jobs not requiring a college degree in the past than now.\n2 6 六级 2023.12］第二套3\n\n\nA recent working paper from the National Bureau of Economic Research reviewed those theories and put\nforward additional hypotheses about the causes of the problem. Lefs look at that paper now. [17] First, the researchers\nconsidered the issue of wages. As the wage gap has grown between those with college degrees and those without,\neconomists have suggested that men aren't as interested in taking some of the less lucrative jobs. While the authors of\nthe paper found truth in this explanation, they assert that low wages can't be the only factor, as wages for men without\ncollege degrees, adjusting for inflation, haven't changed much since the 1960s, making it hard to see why fewer men\nseem willing to accept those wages.\nThis leads to the second theory, that more jobs require a college degree today than in the past. Indeed, that theory\nseems valid, because in America today, 2/3 of jobs are filled by workers with at least some college education. However,\nthe authors of the paper argue that there are other factors amplifying the problem.\n[18] They identified two new potential explanations: the first being the tremendous decline in marriage among\nmen without college degrees since the 1960s; and the second, being the increase in women participating in the\nworkforce that was concurrent with the decline in marriage. These two changes mean that men might not have families\nto support, or if they do, their wives might be doing more of the providing, both of which might remove the financial\nincentive to work. The authors of the paper concede that research on the subject isn't complete, but they argue that their\nwork supports the value of a college education.\n包•答案详解•",
           "translation": ""
         },
         {
           "id": "listening-rec-2",
           "title": "Section C Recording Two",
-          "text": "。 ・听力原文•\nWhile an increasing number of people are trying to eat less meat, a market research team has found in its latest\nfashion and sustainability report that the trend is now spreading from kitchen to closet. [19] It found animal welfare\ncame top of a list of issues that people considered before buying clothes, with 42% saying it was important to them.\nThe researchers of the team predicted that the next year would see a boom in animal-free shoe collections, since they\nheard shoppers of all ages say they would buy footwear designated as “vegan”, meaning the goods were produced\nwithout using any animal or animal part.\n六级 2023.12[第ZW] 27\n\n\nAs well as being on trend, and with a much better ring to it than synthetic leather, the vegan label does convey\nan important extra distinction. If you label something as vegan, then the whole product needs to be animal free. That\nmeans checking things like the glue that holds the shoe together, fbr example, and the chemicals used for finishing\nthem. [20] At the top end, some of the world-renowced fashion designers have avoided leather and fUr fbr some time.\nIn fact, some of the companies are now exploring a leather substitute and a silk replacement made from mushrooms.\nThe Animal Free Product Society says they've seen a boom in products registered with the vegan trademark. In\n2018, there were 119. So far this year, it says an unprecedented 1,956 have been registered. New products are being\nadded daily. There are fur coats that are vegan, plastic vegan belts and shoes made from tree bark or natural rubber\nlabelled vegan. These new products aren't coming at an extra cost to consumers though. Vegan boots cost the same as\nthe leather originals. New Look, one of the first reputable store chains to use the vegan trademark, prices ballet shoes at\n£7.99 and a vegan laptop handbag at £29.99, comparable with its other products.\nThis signifies a change. In the past, ethical products, whether they were fair trade or organic, came at a premium.\n[21] However, it is unclear whether these new products can be considered ethical. The debate over durability, crop­\ngrowing impacts, pollution and recyclability is a complicated one, not to mention the ethics around the working\nconditions fbr people making the products, whatever the component materials. Environmental campaigners advise that\nthe best approach is to buy less, never mind what the item is made of.\n包 •答案详解•",
+          "text": "。 ・听力原文•\nWhile an increasing number of people are trying to eat less meat, a market research team has found in its latest\nfashion and sustainability report that the trend is now spreading from kitchen to closet. [19] It found animal welfare\ncame top of a list of issues that people considered before buying clothes, with 42% saying it was important to them.\nThe researchers of the team predicted that the next year would see a boom in animal-free shoe collections, since they\nheard shoppers of all ages say they would buy footwear designated as “vegan”, meaning the goods were produced\nwithout using any animal or animal part.\n六级 2023.12[第ZW] 27\n\n\nAs well as being on trend, and with a much better ring to it than synthetic leather, the vegan label does convey\nan important extra distinction. If you label something as vegan, then the whole product needs to be animal free. That\nmeans checking things like the glue that holds the shoe together, for example, and the chemicals used for finishing\nthem. [20] At the top end, some of the world-renowned fashion designers have avoided leather and fur for some time.\nIn fact, some of the companies are now exploring a leather substitute and a silk replacement made from mushrooms.\nThe Animal Free Product Society says they've seen a boom in products registered with the vegan trademark. In\n2018, there were 119. So far this year, it says an unprecedented 1,956 have been registered. New products are being\nadded daily. There are fur coats that are vegan, plastic vegan belts and shoes made from tree bark or natural rubber\nlabelled vegan. These new products aren't coming at an extra cost to consumers though. Vegan boots cost the same as\nthe leather originals. New Look, one of the first reputable store chains to use the vegan trademark, prices ballet shoes at\n£7.99 and a vegan laptop handbag at £29.99, comparable with its other products.\nThis signifies a change. In the past, ethical products, whether they were fair trade or organic, came at a premium.\n[21] However, it is unclear whether these new products can be considered ethical. The debate over durability, crop­\ngrowing impacts, pollution and recyclability is a complicated one, not to mention the ethics around the working\nconditions for people making the products, whatever the component materials. Environmental campaigners advise that\nthe best approach is to buy less, never mind what the item is made of.\n包 •答案详解•",
           "source": {
             "fileId": "1Gk6R5Ic_QqSv4FLT8MJGJkJsrlKKHwVv",
             "pages": [
@@ -171,13 +172,13 @@
               7
             ]
           },
-          "transcript": "。 ・听力原文•\nWhile an increasing number of people are trying to eat less meat, a market research team has found in its latest\nfashion and sustainability report that the trend is now spreading from kitchen to closet. [19] It found animal welfare\ncame top of a list of issues that people considered before buying clothes, with 42% saying it was important to them.\nThe researchers of the team predicted that the next year would see a boom in animal-free shoe collections, since they\nheard shoppers of all ages say they would buy footwear designated as “vegan”, meaning the goods were produced\nwithout using any animal or animal part.\n六级 2023.12[第ZW] 27\n\n\nAs well as being on trend, and with a much better ring to it than synthetic leather, the vegan label does convey\nan important extra distinction. If you label something as vegan, then the whole product needs to be animal free. That\nmeans checking things like the glue that holds the shoe together, fbr example, and the chemicals used for finishing\nthem. [20] At the top end, some of the world-renowced fashion designers have avoided leather and fur fbr some time.\nIn fact, some of the companies are now exploring a leather substitute and a silk replacement made from mushrooms.\nThe Animal Free Product Society says they've seen a boom in products registered with the vegan trademark. In\n2018, there were 119. So far this year, it says an unprecedented 1,956 have been registered. New products are being\nadded daily. There are fur coats that are vegan, plastic vegan belts and shoes made from tree bark or natural rubber\nlabelled vegan. These new products aren't coming at an extra cost to consumers though. Vegan boots cost the same as\nthe leather originals. New Look, one of the first reputable store chains to use the vegan trademark, prices ballet shoes at\n£7.99 and a vegan laptop handbag at £29.99, comparable with its other products.\nThis signifies a change. In the past, ethical products, whether they were fair trade or organic, came at a premium.\n[21] However, it is unclear whether these new products can be considered ethical. The debate over durability, crop­\ngrowing impacts, pollution and recyclability is a complicated one, not to mention the ethics around the working\nconditions fbr people making the products, whatever the component materials. Environmental campaigners advise that\nthe best approach is to buy less, never mind what the item is made of.\n包 •答案详解•",
+          "transcript": "。 ・听力原文•\nWhile an increasing number of people are trying to eat less meat, a market research team has found in its latest\nfashion and sustainability report that the trend is now spreading from kitchen to closet. [19] It found animal welfare\ncame top of a list of issues that people considered before buying clothes, with 42% saying it was important to them.\nThe researchers of the team predicted that the next year would see a boom in animal-free shoe collections, since they\nheard shoppers of all ages say they would buy footwear designated as “vegan”, meaning the goods were produced\nwithout using any animal or animal part.\n六级 2023.12[第ZW] 27\n\n\nAs well as being on trend, and with a much better ring to it than synthetic leather, the vegan label does convey\nan important extra distinction. If you label something as vegan, then the whole product needs to be animal free. That\nmeans checking things like the glue that holds the shoe together, for example, and the chemicals used for finishing\nthem. [20] At the top end, some of the world-renowned fashion designers have avoided leather and fur for some time.\nIn fact, some of the companies are now exploring a leather substitute and a silk replacement made from mushrooms.\nThe Animal Free Product Society says they've seen a boom in products registered with the vegan trademark. In\n2018, there were 119. So far this year, it says an unprecedented 1,956 have been registered. New products are being\nadded daily. There are fur coats that are vegan, plastic vegan belts and shoes made from tree bark or natural rubber\nlabelled vegan. These new products aren't coming at an extra cost to consumers though. Vegan boots cost the same as\nthe leather originals. New Look, one of the first reputable store chains to use the vegan trademark, prices ballet shoes at\n£7.99 and a vegan laptop handbag at £29.99, comparable with its other products.\nThis signifies a change. In the past, ethical products, whether they were fair trade or organic, came at a premium.\n[21] However, it is unclear whether these new products can be considered ethical. The debate over durability, crop­\ngrowing impacts, pollution and recyclability is a complicated one, not to mention the ethics around the working\nconditions for people making the products, whatever the component materials. Environmental campaigners advise that\nthe best approach is to buy less, never mind what the item is made of.\n包 •答案详解•",
           "translation": ""
         },
         {
           "id": "listening-rec-3",
           "title": "Section C Recording Three",
-          "text": "。 ・听力原文•\nBy the end of 2016, anyone who had been paying even passing attention to the news headlines was highly likely\nto conclude that everything was terrible, and that the world was going to hell. It was easy to feel depressed by the wars\nin different parts of the world, the spread of deadly viruses or terror attacks.\n2 8 六级 2023.12］第二套〕\n\n\nYet, 2016 was the best year in the history of humanity. Child mortality was roughly half what it was as\nrecently as 1990. And 300,000 more people gained access to electricity each day. Every single measure of material\nand environmental welfare in America, Europe, Asia, Africa and the world as a whole has improved rather than\ndeteriorated. [22] We are living in history's most peaceful era, with violence of all kinds in steep decline. Those are the\nfacts. So why aren't we all optimists?\n[23] In a 2015 survey fbr YouGov, 65% of British people and 81% of the French said they thought the world was\ngetting worse. However, according to numerous sensible statistics, these people are simply wrong. Nobody in their\nright mind should wish to have lived in a previous century. Yet people do. Why?\n[24] Our prevailing mood of despair is irrational. It says more about us than it does about how things really are.\nIt is best explained as the result of various psychological biases that served a purpose for our evolutionary ancestors一\nbut now, in a media-saturated era, constantly mislead us. Once upon a time, it was of great survival value to be worried\nabout everything that could go wrong. This is what makes bad news especially compelling.\n[25] In our evolutionary past, it was a very good thing that our attention could be easily seized by negative\ninformation, since it might well indicate a dangerous risk to our own survival. The caveman who always assumed there\nwas a lion behind the next rock would usually be wrong, but he'd be much more likely to survive and reproduce than\none who always assumed the opposite. But that was all before newspapers, television and the internet. In today's hyper\nconnected times, our addiction to bad news just leads us to vacuum up depressing or enraging stories from across the\nglobe. Whether these news stories threaten us or not, we conclude that things are much worse than they actually are.\nReally good news, on the other hand, can be a lot harder to spot in a newspaper because predictable daily events by\ndefinition aren't news.\n号•答案详解•",
+          "text": "。 ・听力原文•\nBy the end of 2016, anyone who had been paying even passing attention to the news headlines was highly likely\nto conclude that everything was terrible, and that the world was going to hell. It was easy to feel depressed by the wars\nin different parts of the world, the spread of deadly viruses or terror attacks.\n2 8 六级 2023.12］第二套〕\n\n\nYet, 2016 was the best year in the history of humanity. Child mortality was roughly half what it was as\nrecently as 1990. And 300,000 more people gained access to electricity each day. Every single measure of material\nand environmental welfare in America, Europe, Asia, Africa and the world as a whole has improved rather than\ndeteriorated. [22] We are living in history's most peaceful era, with violence of all kinds in steep decline. Those are the\nfacts. So why aren't we all optimists?\n[23] In a 2015 survey for YouGov, 65% of British people and 81% of the French said they thought the world was\ngetting worse. However, according to numerous sensible statistics, these people are simply wrong. Nobody in their\nright mind should wish to have lived in a previous century. Yet people do. Why?\n[24] Our prevailing mood of despair is irrational. It says more about us than it does about how things really are.\nIt is best explained as the result of various psychological biases that served a purpose for our evolutionary ancestors一\nbut now, in a media-saturated era, constantly mislead us. Once upon a time, it was of great survival value to be worried\nabout everything that could go wrong. This is what makes bad news especially compelling.\n[25] In our evolutionary past, it was a very good thing that our attention could be easily seized by negative\ninformation, since it might well indicate a dangerous risk to our own survival. The caveman who always assumed there\nwas a lion behind the next rock would usually be wrong, but he'd be much more likely to survive and reproduce than\none who always assumed the opposite. But that was all before newspapers, television and the internet. In today's hyper\nconnected times, our addiction to bad news just leads us to vacuum up depressing or enraging stories from across the\nglobe. Whether these news stories threaten us or not, we conclude that things are much worse than they actually are.\nReally good news, on the other hand, can be a lot harder to spot in a newspaper because predictable daily events by\ndefinition aren't news.\n号•答案详解•",
           "source": {
             "fileId": "1Gk6R5Ic_QqSv4FLT8MJGJkJsrlKKHwVv",
             "pages": [
@@ -185,7 +186,7 @@
               8
             ]
           },
-          "transcript": "。 ・听力原文•\nBy the end of 2016, anyone who had been paying even passing attention to the news headlines was highly likely\nto conclude that everything was terrible, and that the world was going to hell. It was easy to feel depressed by the wars\nin different parts of the world, the spread of deadly viruses or terror attacks.\n2 8 六级 2023.12］第二套〕\n\n\nYet, 2016 was the best year in the history of humanity. Child mortality was roughly half what it was as\nrecently as 1990. And 300,000 more people gained access to electricity each day. Every single measure of material\nand environmental welfare in America, Europe, Asia, Africa and the world as a whole has improved rather than\ndeteriorated. [22] We are living in history's most peaceful era, with violence of all kinds in steep decline. Those are the\nfacts. So why aren't we all optimists?\n[23] In a 2015 survey fbr YouGov, 65% of British people and 81% of the French said they thought the world was\ngetting worse. However, according to numerous sensible statistics, these people are simply wrong. Nobody in their\nright mind should wish to have lived in a previous century. Yet people do. Why?\n[24] Our prevailing mood of despair is irrational. It says more about us than it does about how things really are.\nIt is best explained as the result of various psychological biases that served a purpose for our evolutionary ancestors一\nbut now, in a media-saturated era, constantly mislead us. Once upon a time, it was of great survival value to be worried\nabout everything that could go wrong. This is what makes bad news especially compelling.\n[25] In our evolutionary past, it was a very good thing that our attention could be easily seized by negative\ninformation, since it might well indicate a dangerous risk to our own survival. The caveman who always assumed there\nwas a lion behind the next rock would usually be wrong, but he'd be much more likely to survive and reproduce than\none who always assumed the opposite. But that was all before newspapers, television and the internet. In today's hyper\nconnected times, our addiction to bad news just leads us to vacuum up depressing or enraging stories from across the\nglobe. Whether these news stories threaten us or not, we conclude that things are much worse than they actually are.\nReally good news, on the other hand, can be a lot harder to spot in a newspaper because predictable daily events by\ndefinition aren't news.\n号•答案详解•",
+          "transcript": "。 ・听力原文•\nBy the end of 2016, anyone who had been paying even passing attention to the news headlines was highly likely\nto conclude that everything was terrible, and that the world was going to hell. It was easy to feel depressed by the wars\nin different parts of the world, the spread of deadly viruses or terror attacks.\n2 8 六级 2023.12］第二套〕\n\n\nYet, 2016 was the best year in the history of humanity. Child mortality was roughly half what it was as\nrecently as 1990. And 300,000 more people gained access to electricity each day. Every single measure of material\nand environmental welfare in America, Europe, Asia, Africa and the world as a whole has improved rather than\ndeteriorated. [22] We are living in history's most peaceful era, with violence of all kinds in steep decline. Those are the\nfacts. So why aren't we all optimists?\n[23] In a 2015 survey for YouGov, 65% of British people and 81% of the French said they thought the world was\ngetting worse. However, according to numerous sensible statistics, these people are simply wrong. Nobody in their\nright mind should wish to have lived in a previous century. Yet people do. Why?\n[24] Our prevailing mood of despair is irrational. It says more about us than it does about how things really are.\nIt is best explained as the result of various psychological biases that served a purpose for our evolutionary ancestors一\nbut now, in a media-saturated era, constantly mislead us. Once upon a time, it was of great survival value to be worried\nabout everything that could go wrong. This is what makes bad news especially compelling.\n[25] In our evolutionary past, it was a very good thing that our attention could be easily seized by negative\ninformation, since it might well indicate a dangerous risk to our own survival. The caveman who always assumed there\nwas a lion behind the next rock would usually be wrong, but he'd be much more likely to survive and reproduce than\none who always assumed the opposite. But that was all before newspapers, television and the internet. In today's hyper\nconnected times, our addiction to bad news just leads us to vacuum up depressing or enraging stories from across the\nglobe. Whether these news stories threaten us or not, we conclude that things are much worse than they actually are.\nReally good news, on the other hand, can be a lot harder to spot in a newspaper because predictable daily events by\ndefinition aren't news.\n号•答案详解•",
           "translation": ""
         }
       ],
@@ -296,8 +297,8 @@
             {
               "blockId": "listening-conv-1",
               "field": "transcript",
-              "start": 640,
-              "end": 683,
+              "start": 641,
+              "end": 684,
               "quote": "I think my grandfather had a van like that."
             }
           ]
@@ -354,16 +355,9 @@
             {
               "blockId": "listening-conv-1",
               "field": "transcript",
-              "start": 835,
-              "end": 923,
-              "quote": "Fve\nseen quite a fbw with solar panels that provide electricity for when you're stopped."
-            },
-            {
-              "blockId": "listening-conv-1",
-              "field": "transcript",
-              "start": 924,
-              "end": 987,
-              "quote": "This way, you can still use your\ncomputer or charge your phone."
+              "start": 837,
+              "end": 926,
+              "quote": "I've\nseen quite a few with solar panels that provide electricity for when you're stopped."
             }
           ]
         },
@@ -392,7 +386,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "女士向往可以自由选择去哪里以及从世界任何地方工作的生活。\n【原文定位·自动匹配】[4] Imagine having that kind of freedom to go anywhere you want and work fh)m anywhere in the world.\n【正确选项】B) Enjoying the freedom to choose where to go and work.\n【标注】依据听力原文自动定位（原文答案标记），非官方解析，可能不准，请听录音核对。",
+          "explanation": "女士向往可以自由选择去哪里以及从世界任何地方工作的生活。\n【原文定位·自动匹配】[4] Imagine having that kind of freedom to go anywhere you want and work from anywhere in the world.\n【正确选项】B) Enjoying the freedom to choose where to go and work.\n【标注】依据听力原文自动定位（原文答案标记），非官方解析，可能不准，请听录音核对。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -417,9 +411,9 @@
             {
               "blockId": "listening-conv-1",
               "field": "transcript",
-              "start": 1288,
-              "end": 1384,
-              "quote": "Imagine having that kind of freedom to go anywhere you want\nand work fh)m anywhere in the world."
+              "start": 1291,
+              "end": 1387,
+              "quote": "Imagine having that kind of freedom to go anywhere you want\nand work from anywhere in the world."
             }
           ]
         },
@@ -473,8 +467,8 @@
             {
               "blockId": "listening-conv-2",
               "field": "transcript",
-              "start": 78,
-              "end": 161,
+              "start": 79,
+              "end": 162,
               "quote": "Over the past month or so, it has become apparent that your performance has\ndipped."
             }
           ]
@@ -483,7 +477,7 @@
           "id": "2023-12-2-q6",
           "number": 6,
           "kind": "single-choice",
-          "stem": "What does the woman say she9s experiencing at the moment?",
+          "stem": "What does the woman say she's experiencing at the moment?",
           "blockId": "listening-conv-2",
           "options": [
             {
@@ -529,8 +523,8 @@
             {
               "blockId": "listening-conv-2",
               "field": "transcript",
-              "start": 401,
-              "end": 464,
+              "start": 402,
+              "end": 465,
               "quote": "I'm going through some unfortunate family issues at the moment."
             }
           ]
@@ -586,15 +580,15 @@
             {
               "blockId": "listening-conv-2",
               "field": "transcript",
-              "start": 1052,
-              "end": 1159,
+              "start": 1053,
+              "end": 1160,
               "quote": "Look, you've been with us almost five years [7] and I personally really value your proficiency at your job."
             },
             {
               "blockId": "listening-conv-2",
               "field": "transcript",
-              "start": 1160,
-              "end": 1187,
+              "start": 1161,
+              "end": 1188,
               "quote": "It makes\nmy job far easier."
             }
           ]
@@ -624,7 +618,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "双方约定女士接下来的两个周一休假，然后逐渐恢复工作状态。\n【原文定位·自动匹配】M: [8] What I need is fbr you to be back at your 100%. Are you sure taking two Mondays off will suffice?\n【正确选项】C) The woman will be off work on the next two Mondays.\n【标注】依据听力原文自动定位（原文答案标记），非官方解析，可能不准，请听录音核对。",
+          "explanation": "双方约定女士接下来的两个周一休假，然后逐渐恢复工作状态。\n【原文定位·自动匹配】M: [8] What I need is for you to be back at your 100%. Are you sure taking two Mondays off will suffice?\n【正确选项】C) The woman will be off work on the next two Mondays.\n【标注】依据听力原文自动定位（原文答案标记），非官方解析，可能不准，请听录音核对。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -650,8 +644,8 @@
             {
               "blockId": "listening-conv-2",
               "field": "transcript",
-              "start": 668,
-              "end": 722,
+              "start": 669,
+              "end": 723,
               "quote": "Would it be possible to take the next two Mondays off?"
             }
           ]
@@ -849,7 +843,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "讲话者指出，准确了解并预测洪水风险是易受洪水侵袭城市的一项关键挑战。\n【原文定位·自动匹配】[12] So understanding and accurately fbuecasting flood risks is a key challenge fbr vulnerable cities around the globe.\n【正确选项】B) Forecasting flood risks accurately.\n【标注】依据听力原文自动定位（原文答案标记），非官方解析，可能不准，请听录音核对。",
+          "explanation": "讲话者指出，准确了解并预测洪水风险是易受洪水侵袭城市的一项关键挑战。\n【原文定位·自动匹配】[12] So understanding and accurately forecasting flood risks is a key challenge for vulnerable cities around the globe.\n【正确选项】B) Forecasting flood risks accurately.\n【标注】依据听力原文自动定位（原文答案标记），非官方解析，可能不准，请听录音核对。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -876,7 +870,7 @@
               "field": "transcript",
               "start": 161,
               "end": 275,
-              "quote": "So understanding and accurately fbuecasting flood risks is a key challenge fbr vulnerable\ncities around the globe."
+              "quote": "So understanding and accurately forecasting flood risks is a key challenge for vulnerable\ncities around the globe."
             }
           ]
         },
@@ -884,7 +878,7 @@
           "id": "2023-12-2-q13",
           "number": 13,
           "kind": "single-choice",
-          "stem": "Question 13（请根据录音作答）",
+          "stem": "For what purpose does Derek Loftis collect the data of ordinary citizens during high tides?",
           "blockId": "listening-pass-2",
           "options": [
             {
@@ -940,7 +934,7 @@
           "id": "2023-12-2-q14",
           "number": 14,
           "kind": "single-choice",
-          "stem": "What does the passage say is Derek Loftis. mission?",
+          "stem": "What does the passage say is Derek Loftis' mission?",
           "blockId": "listening-pass-2",
           "options": [
             {
@@ -1017,7 +1011,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "洛夫蒂斯和同事安装了联网水位传感器，向计算机传送水位及水流测量数据。\n【原文定位·自动匹配】[15] So, in 2017, Loftis and colleagues set up a group of 28 Intemet-connected water-level sensors throughout the flood risk community of Norfolk, Virginia.\n【正确选项】A) They set up Internet-connected water-level sensors.\n【标注】依据听力原文自动定位（原文答案标记），非官方解析，可能不准，请听录音核对。",
+          "explanation": "洛夫蒂斯和同事安装了联网水位传感器，向计算机传送水位及水流测量数据。\n【原文定位·自动匹配】[15] So, in 2017, Loftis and colleagues set up a group of 28 Internet-connected water-level sensors throughout the flood risk community of Norfolk, Virginia.\n【正确选项】A) They set up Internet-connected water-level sensors.\n【标注】依据听力原文自动定位（原文答案标记），非官方解析，可能不准，请听录音核对。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -1043,8 +1037,8 @@
               "blockId": "listening-pass-2",
               "field": "transcript",
               "start": 1105,
-              "end": 1256,
-              "quote": "So, in 2017, Loftis and colleagues set up a group of 28 Intemet-connected water-level sensors\nthroughout the flood risk community of Norfolk, Virginia."
+              "end": 1257,
+              "quote": "So, in 2017, Loftis and colleagues set up a group of 28 Internet-connected water-level sensors\nthroughout the flood risk community of Norfolk, Virginia."
             }
           ]
         },
@@ -1108,7 +1102,7 @@
           "id": "2023-12-2-q17",
           "number": 17,
           "kind": "single-choice",
-          "stem": "Question 17（请根据录音作答）",
+          "stem": "What did the researchers of a recent working paper consider first?",
           "blockId": "listening-rec-1",
           "options": [
             {
@@ -1288,7 +1282,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "讲话者说，一些世界知名时装设计师在一段时间内避免使用皮革和毛皮。\n【原文定位·自动匹配】[20] At the top end, some of the world-renowced fashion designers have avoided leather and fur fbr some time.\n【正确选项】A) Avoided the use of leather and fur.\n【标注】依据听力原文自动定位（原文答案标记），非官方解析，可能不准，请听录音核对。",
+          "explanation": "讲话者说，一些世界知名时装设计师在一段时间内避免使用皮革和毛皮。\n【原文定位·自动匹配】[20] At the top end, some of the world-renowned fashion designers have avoided leather and fur for some time.\n【正确选项】A) Avoided the use of leather and fur.\n【标注】依据听力原文自动定位（原文答案标记），非官方解析，可能不准，请听录音核对。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -1315,7 +1309,7 @@
               "field": "transcript",
               "start": 1006,
               "end": 1110,
-              "quote": "At the top end, some of the world-renowced fashion designers have avoided leather and fur fbr some time."
+              "quote": "At the top end, some of the world-renowned fashion designers have avoided leather and fur for some time."
             }
           ]
         },
@@ -1456,7 +1450,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "2015 年的一项调查中，多数英国和法国受访者认为世界正在变得更糟。\n【原文定位·自动匹配】[23] In a 2015 survey fbr YouGov, 65% of British people and 81% of the French said they thought the world was getting worse.\n【正确选项】B) They believed the world was deteriorating.\n【标注】依据听力原文自动定位（原文答案标记），非官方解析，可能不准，请听录音核对。",
+          "explanation": "2015 年的一项调查中，多数英国和法国受访者认为世界正在变得更糟。\n【原文定位·自动匹配】[23] In a 2015 survey for YouGov, 65% of British people and 81% of the French said they thought the world was getting worse.\n【正确选项】B) They believed the world was deteriorating.\n【标注】依据听力原文自动定位（原文答案标记），非官方解析，可能不准，请听录音核对。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -1483,7 +1477,7 @@
               "field": "transcript",
               "start": 839,
               "end": 958,
-              "quote": "In a 2015 survey fbr YouGov, 65% of British people and 81% of the French said they thought the world was\ngetting worse."
+              "quote": "In a 2015 survey for YouGov, 65% of British people and 81% of the French said they thought the world was\ngetting worse."
             }
           ]
         },
@@ -1622,7 +1616,7 @@
         {
           "id": "reading-sec-b-passage",
           "title": "Section B 长篇阅读短文",
-          "text": "Treasure Fever\n\n[A] Most visitors come to Cape Canaveral, on the northeast coast of Florida, for the tourist attractions. It's home to the second-busiest cruise ship port in the world and is a gateway to the cosmos. Nearly 1.5 million visitors flock here every year to watch rockets, spacecraft, and satellites blast off into the solar system from Kennedy Space Center Visitor Complex. Nearly 64 kilometers of undeveloped beach and 648 square kilometers of protected refuge fan out from the cape's sandy shores.\n\n[B] Yet some of Cape Canaveral's most legendary attractions lie unseen, wedged under the sea's surface in mud and sand, for this part of the world has a reputation as a deadly ship trap. Over the centuries, dozens of majestic Old World sailing ships smashed and sank on this irregular stretch of windy Florida coast. They were vessels built for war and commerce, crossing the globe carrying everything from coins to cannons, boxes of silver and gold, chests of jewels and porcelain, and pearls from the Caribbean. 13\n\n[C] Cape Canaveral contains one of the greatest concentrations of colonial shipwrecks in the world. In recent years, advances in radar, diving, detection equipment, computers, and GPS have transformed the hunt. The naked eye might see a pile of rocks, but technology can reveal the precious arifacts (人工制品) that lie hidden on the ocean floor.\n\n[D] As technology renders the seabed more accessible, the hunt for treasure-filled ships has drawn a fresh tide of salvors (打捞人员)and their investors-as well as marine archaeologists (考古学家)wanting to bring to light the lost relics. But of late, when salvors have found vessels, their rights have been challenged in court. The big question: who should have control of these treasures?\n\n[E] High-stakes fights over shipwrecks pit archacologists against treasure hunters in a vicious cycle of accusations. Archaeologists regard themselves as protectors of history, and they see salvors as careless destroyers. Salvors feel they do the hard work of searching for ships, only to have them stolen from under them when discovered. This kind of clash inevitably takes place on a grand scale. Aside from the salvors, their investors, and the maritime archacologists who serve as expert witnesses, the battles sweep in local and international governments and organizations like UNESCO that work to protect under-water heritage. The court cases that ensue stretch on for years. Are finders keepers, or do the ships belong to the countries that made them and sent them sailing centuries ago? Where once salvors and archacologists worked side by side, now they belong to opposing, and equally contemptuous, tribes.\n\n[F] Nearly three million vessels lie wrecked on the Earth's ocean floor-from old canoes to the Titanic-and likely less than one percent have been explored. Some—like an ancient Roman ship found off Antikythera, Greece, dated between 70 and 60 BC and carrying astonishingly sophisticated gears and dials for navigating by the sun—are critical to a new understanding of our past. No wonder there is an eternal stirring among everybody from salvors to scholars to find them.\n\n[G] In May 2016, a salvor named Bobby Pritchett, president of Global Marine Exploration(GME) in Tampa, Florida, announced that he had discovered scattered remains of a ship buried a kilometer off Cape Canaveral. Over the prior three years, he and his crew had obtained 14 state permits to survey a nearly 260-square- kilometer area off the cape; they worked 250 days a year, backed by investor funds of, he claims, US S4 million. It was hard work. Crew members were up at dawn, dragging sensors from their expedition vessels back and forth, day in and day out, year after year, to detect metal of any kind. Using computer technology, Pritchett and his crew created intricate, color-coded maps marked with the GPS coordinates of thousands of finds, all invisible under a meter of sand.\n\n[H] One day in 2015, the magnetometer (磁力计)picked up metal that turned out to be an iron cannon; when the divers blew the sand away, they also discovered a more precious bronze cannon with markings indicating French royalty and, not far off, a famous marble column carved with the coat of arms of France, known from historical paintings. The discovery was cause for celebration. The artifacts indicated the divers had likely found the wreck of La Trinite, a 16th-century French vessel that had been at the center of a bloody battle between France and Spain that changed the fate of the United States of America.\n\n[I] And then the legal storm began, with GME and Pritchett pitted against Florida and France. The Sunken Military Craft Act of 2004, a US federal act, protects any vessel that was on a military mission, allowing the originating country to claim their ship even centuries later. In 2018, two long years after Pritchett's discovery, the federal district court ruled in favor of France. For Pritchett, the decision was devastating. Millions of dollars of investor funding and years of labor were lost.\n\n[J] But this is far from the first time a salvor has lost all rights to a discovery. In 2012, for instance, Spain won a five-year legal battle against Odyssey Marine Exploration, which had hauled 594,000 gold and silver coins from a Spanish wreck off the coast of Portugal across the Atlantic to the United States.“Treasure hunters can be naive,\" says attorney David Concannon, who has had several maritime archacologists as clients and represented two sides in the battles over the Titanic for 20 years.“Many treasure hunters don't understand they are going to have to fight for their rights against a government that has an endless supply of money for legal battles that treasure hunters are likely to lose.\"\n\n[K] Putting an inflated price on artifacts rather than viewing them as cultural and historical treasures that transcend any price is what irritates many archacologists. For the archaeologist, everything in a wreck matters—hair, fabric, a fragment of a newspaper, rat bones-all things speak volumes. Archacologists don't want artifacts ending up in a private collection instead of taking humanity on a journey of understanding.\n\n[L] George Bass is one of the pioneers of under-water archacology, and a researcher at Texas A&M University. He has testified in court against treasure hunters, but says archacology is not without its own serious problems. He believes archaeologists need to do a better job themselves instead of routinely criticizing treasure hunters.“Archacology has a terrible reputation for not publishing enough on its excavations (发掘) and finds,\" he says. Gathering data, unearthing and meticulously preserving and examining finds, verifying identity and origin, piecing together the larger story, and writing and publishing a comprehensive paper or book can take decades. A bit cynically, Bass describes colleagues who never published because they waited so long they became ill or died. Who is more at fault, Bass asks, the professional archacologist who carefully excavates a site and never publishes on it or the treasure hunter who locates a submerged wreck, salvages part, conserves part, and publishes a book on the operation?\n\n[M] Pritchett concedes that his find deserves careful excavation and preservation.\"I think what I found should go in a museum,\" he says.“But I also think I should get paid for what I found.” Indeed, it's a bit of a mystery why governments, archaeologists, and treasure hunters can't work together—and why salvors aren't at least given a substantial finder's fee before the original owner takes possession of the vessel and its artifacts.",
+          "text": "Treasure Fever\n\n[A] Most visitors come to Cape Canaveral, on the northeast coast of Florida, for the tourist attractions. It's home to the second-busiest cruise ship port in the world and is a gateway to the cosmos. Nearly 1.5 million visitors flock here every year to watch rockets, spacecraft, and satellites blast off into the solar system from Kennedy Space Center Visitor Complex. Nearly 64 kilometers of undeveloped beach and 648 square kilometers of protected refuge fan out from the cape's sandy shores.\n\n[B] Yet some of Cape Canaveral's most legendary attractions lie unseen, wedged under the sea's surface in mud and sand, for this part of the world has a reputation as a deadly ship trap. Over the centuries, dozens of majestic Old World sailing ships smashed and sank on this irregular stretch of windy Florida coast. They were vessels built for war and commerce, crossing the globe carrying everything from coins to cannons, boxes of silver and gold, chests of jewels and porcelain, and pearls from the Caribbean. 13\n\n[C] Cape Canaveral contains one of the greatest concentrations of colonial shipwrecks in the world. In recent years, advances in radar, diving, detection equipment, computers, and GPS have transformed the hunt. The naked eye might see a pile of rocks, but technology can reveal the precious artifacts (人工制品) that lie hidden on the ocean floor.\n\n[D] As technology renders the seabed more accessible, the hunt for treasure-filled ships has drawn a fresh tide of salvors (打捞人员)and their investors-as well as marine archaeologists (考古学家)wanting to bring to light the lost relics. But of late, when salvors have found vessels, their rights have been challenged in court. The big question: who should have control of these treasures?\n\n[E] High-stakes fights over shipwrecks pit archaeologists against treasure hunters in a vicious cycle of accusations. Archaeologists regard themselves as protectors of history, and they see salvors as careless destroyers. Salvors feel they do the hard work of searching for ships, only to have them stolen from under them when discovered. This kind of clash inevitably takes place on a grand scale. Aside from the salvors, their investors, and the maritime archaeologists who serve as expert witnesses, the battles sweep in local and international governments and organizations like UNESCO that work to protect under-water heritage. The court cases that ensue stretch on for years. Are finders keepers, or do the ships belong to the countries that made them and sent them sailing centuries ago? Where once salvors and archaeologists worked side by side, now they belong to opposing, and equally contemptuous, tribes.\n\n[F] Nearly three million vessels lie wrecked on the Earth's ocean floor-from old canoes to the Titanic-and likely less than one percent have been explored. Some—like an ancient Roman ship found off Antikythera, Greece, dated between 70 and 60 BC and carrying astonishingly sophisticated gears and dials for navigating by the sun—are critical to a new understanding of our past. No wonder there is an eternal stirring among everybody from salvors to scholars to find them.\n\n[G] In May 2016, a salvor named Bobby Pritchett, president of Global Marine Exploration(GME) in Tampa, Florida, announced that he had discovered scattered remains of a ship buried a kilometer off Cape Canaveral. Over the prior three years, he and his crew had obtained 14 state permits to survey a nearly 260-square- kilometer area off the cape; they worked 250 days a year, backed by investor funds of, he claims, US S4 million. It was hard work. Crew members were up at dawn, dragging sensors from their expedition vessels back and forth, day in and day out, year after year, to detect metal of any kind. Using computer technology, Pritchett and his crew created intricate, color-coded maps marked with the GPS coordinates of thousands of finds, all invisible under a meter of sand.\n\n[H] One day in 2015, the magnetometer (磁力计)picked up metal that turned out to be an iron cannon; when the divers blew the sand away, they also discovered a more precious bronze cannon with markings indicating French royalty and, not far off, a famous marble column carved with the coat of arms of France, known from historical paintings. The discovery was cause for celebration. The artifacts indicated the divers had likely found the wreck of La Trinite, a 16th-century French vessel that had been at the center of a bloody battle between France and Spain that changed the fate of the United States of America.\n\n[I] And then the legal storm began, with GME and Pritchett pitted against Florida and France. The Sunken Military Craft Act of 2004, a US federal act, protects any vessel that was on a military mission, allowing the originating country to claim their ship even centuries later. In 2018, two long years after Pritchett's discovery, the federal district court ruled in favor of France. For Pritchett, the decision was devastating. Millions of dollars of investor funding and years of labor were lost.\n\n[J] But this is far from the first time a salvor has lost all rights to a discovery. In 2012, for instance, Spain won a five-year legal battle against Odyssey Marine Exploration, which had hauled 594,000 gold and silver coins from a Spanish wreck off the coast of Portugal across the Atlantic to the United States.“Treasure hunters can be naive,\" says attorney David Concannon, who has had several maritime archaeologists as clients and represented two sides in the battles over the Titanic for 20 years.“Many treasure hunters don't understand they are going to have to fight for their rights against a government that has an endless supply of money for legal battles that treasure hunters are likely to lose.\"\n\n[K] Putting an inflated price on artifacts rather than viewing them as cultural and historical treasures that transcend any price is what irritates many archaeologists. For the archaeologist, everything in a wreck matters—hair, fabric, a fragment of a newspaper, rat bones-all things speak volumes. Archaeologists don't want artifacts ending up in a private collection instead of taking humanity on a journey of understanding.\n\n[L] George Bass is one of the pioneers of under-water archacology, and a researcher at Texas A&M University. He has testified in court against treasure hunters, but says archacology is not without its own serious problems. He believes archaeologists need to do a better job themselves instead of routinely criticizing treasure hunters.“Archacology has a terrible reputation for not publishing enough on its excavations (发掘) and finds,\" he says. Gathering data, unearthing and meticulously preserving and examining finds, verifying identity and origin, piecing together the larger story, and writing and publishing a comprehensive paper or book can take decades. A bit cynically, Bass describes colleagues who never published because they waited so long they became ill or died. Who is more at fault, Bass asks, the professional archaeologist who carefully excavates a site and never publishes on it or the treasure hunter who locates a submerged wreck, salvages part, conserves part, and publishes a book on the operation?\n\n[M] Pritchett concedes that his find deserves careful excavation and preservation.\"I think what I found should go in a museum,\" he says.“But I also think I should get paid for what I found.” Indeed, it's a bit of a mystery why governments, archaeologists, and treasure hunters can't work together—and why salvors aren't at least given a substantial finder's fee before the original owner takes possession of the vessel and its artifacts.",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -1723,7 +1717,7 @@
             }
           ],
           "answer": "E",
-          "explanation": "E) differentiate (v.区分)\n【语法判断|空格前是on how we, 空格后是介词短语between statements, 由此可知，空格处应填入一个动词，充当how引导的宾语从句的谓语。\n文章开头提及纽约大学的科学家发现大脑对表达事实的语言和表达可能性的语言有不同反应，此处承接上文，继续探讨科学家发现的意义。由between statements expressing what is real versus what is merely\npossible可知，文章将两种情况列出来，是为了加以“区分”. 故备选动词中differentiate符合语境。",
+          "explanation": "E) differentiate (v. 区分)\n【语法判断】空格前是 on how we，空格后是介词短语 between statements，可知空格处应填入动词，作 how 引导的宾语从句的谓语。\n【语义判断】开头提到纽约大学的科学家发现大脑对表达事实的语言和表达可能性的语言反应不同。由 between statements expressing what is real versus what is merely possible 可知，文章列出两种情况是为了加以“区分”，故 differentiate 符合语境。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -1807,7 +1801,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "D) deliberate (a d j.故意的 u 仔细考虑)\n醯前空格前是 be动词i s,空格后是逗号，由此可知，空格处应填入一个形容词或分词，构成系表结构。\n【语义判断I由下文所举例子as is the case with deceptive advertisements (像欺骗性广告一样)可知，欺骗性广告的目的就是骗人们购买相应产品，是广告商蓄意而为之，故deliberate符合语境。\n30  六。 2023.12 足司",
+          "explanation": "D) deliberate (adj. 故意的 v. 仔细考虑)\n【语法判断】空格前是 be 动词 is，空格后是逗号，可知空格处应填入形容词或分词，构成系表结构。\n【语义判断】由下文所举例子 as is the case with deceptive advertisements（像欺骗性广告一样）可知，欺骗性广告是广告商蓄意为之，故 deliberate 符合语境。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -1892,7 +1886,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "B) aggravated ( vt.使严重，使恶化)\n卓圃空格前是 be动词i s,空格后是介词短语by individuals,由此可知，该句是被动语态，空格处应填入一个过去分词。\n上文提及人们总是收到虚假信息，其中有些就像欺骗性广告一样是故意的，这属于不良状况，而由空格后的内容by individuals who believe they are sharing correct information (被那些认为自己分享的是正确信息的人)可知，有人认为自己散播的虚假信息是正确信息，这是雪上加霜的情况，因此aggravated符合语境。",
+          "explanation": "B) aggravated (vt. 使严重，使恶化)\n【语法判断】空格前是 be 动词 is，空格后是介词短语 by individuals，可知该句是被动语态，空格处应填入过去分词。\n【语义判断】上文提到人们总收到虚假信息，其中有些是故意的。由空格后的 by individuals who believe they are sharing correct information 可知，有人认为自己散播的虚假信息是正确的，这使情况雪上加霜，故 aggravated 符合语境。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -1977,7 +1971,7 @@
             }
           ],
           "answer": "M",
-          "explanation": "M) speculative ( adj.猜测的，推测的)\n|语法判断|空格前是表示选择关系的连词or和副词m erely,后面是介词短语in how we communicate (介词in的宾语由how引导的宾语从句充当),由此可知，空格处应填入一个形容词，与or前面的possible一起构成选择关系。\n【语义判断】本句中使用了separate A from B的结构，意为“将A与B分离；区分A与B”. 这里的A是the factual\n(“the+形容词”结构，表示一类人或事物). 意为“事实情况”. BMthe possible or m e r e l y,\nthe possible意为“可能的事”. or后面的内容应与“可能的事”语义相近，将备选形容词代入原文，可知\nspeculative符合语境. the speculative即“猜测的事”. 能与the",
+          "explanation": "M) speculative (adj. 猜测的，推测的)\n【语法判断】空格前是表示选择关系的连词 or 和副词 merely，后面是介词短语 in how we communicate，可知空格处应填入形容词，与 or 前面的 possible 构成选择关系。\n【语义判断】本句使用 separate A from B（区分 A 与 B）结构，A 是 the factual（事实情况），B 是 the possible or merely speculative。or 后面的内容应与“可能的事”语义相近，the speculative 即“猜测的事”，故 speculative 符合语境。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -2062,7 +2056,7 @@
             }
           ],
           "answer": "G",
-          "explanation": "G) evokes ( vt.弓| 起，唤起)\n分析句子结构可知，此处是make sth. clear的结构，意为“澄清某事”. 其中sth.是由that引导的宾语从句充当；在该宾语从句中，句子主语是information,其后的presented as fact是过去分词短语，充当\ninformation的后置定语，空格后的special responses是该宾语从句的宾语，可知该宾语从句缺少谓语动词，空格处应填入第三人称单数形式的谓语动词。\n文章开头部分就指出纽约大学研究人员发现了大脑对表达事实的语言的反应与对表达可能性的语言的反应不同，由空格后的special responses in our brains可推断，此处是说，作为事实呈现的信息会在我们的大脑中“引起”特殊的反应，故evokes符合语境。",
+          "explanation": "G) evokes (vt. 引起，唤起)\n【语法判断】此处是 make sth. clear 结构，sth. 是 that 引导的从句。从句主语是 information，presented as fact 是过去分词短语作后置定语，special responses 是宾语，可知空格处应填入第三人称单数形式的谓语动词。\n【语义判断】开头指出研究发现大脑对表达事实的语言与表达可能性的语言反应不同。由 special responses in our brains 可知，作为事实呈现的信息会在大脑中“引起”特殊反应，故 evokes 符合语境。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -2146,7 +2140,7 @@
             }
           ],
           "answer": "O",
-          "explanation": "O) uncertainty ( n.不确定性)\n【语法判断I空格前是介词o f,空格后是句点，由此可知，空格处应填入名词，充当。谢宾语。\n此处还是在解释纽约大学的研究结果，前面提到作为事实呈现的信息会在我们的大脑中引起特殊的反应，而这与大脑处理表达可能性的语言的反应不同(distinct) o fact意为“事实”. 是“确定的事”. 可能的事是“不确定的事”. 将备选名词代入原文，可知uncertainty符合语境，即“这与我们处理具有明确的不确定性标志的相同内容时有所不同”。",
+          "explanation": "O) uncertainty (n. 不确定性)\n【语法判断】空格前是介词 of，空格后是句点，可知空格处应填入名词，作介词宾语。\n【语义判断】作为事实呈现的信息会在大脑中引起特殊反应，这与处理带有明确不确定性标志的相同内容时不同（distinct）。事实是“确定的事”，可能的事是“不确定的事”，故 uncertainty 符合语境。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -2231,7 +2225,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "C) ascertain (例.弄清，查明)\n【语法判断I空格前是intended t o,空格后是how引导的宾语从句，由此可知，空格处应填入一个动词原形，构成intend to do sth.(打算做某事)的结构。\n众所周知，研究是科学家用来揭示真相和解决问题的，由此可知此处是说，在新研究中，科学家们打算“弄清楚”大脑是如何计算“可能”“或许”和“如果”等词表达的可能性的，将备选动词原形代入原文，可知ascertain符合语境。",
+          "explanation": "C) ascertain (vt. 弄清，查明)\n【语法判断】空格前是 intended to，空格后是 how 引导的宾语从句，可知空格处应填入动词原形。\n【语义判断】研究是科学家揭示真相、解决问题的手段，此处指在新研究中科学家打算“弄清楚”大脑如何计算“可能”“或许”“如果”等词表达的可能性，故 ascertain 符合语境。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -2316,7 +2310,7 @@
             }
           ],
           "answer": "L",
-          "explanation": "L) scenarios (几场景)\n【语法判断】空格前是现在分词expressing和形容词factual,空格后是连词a n d,由此可知，空格处应填入一个名词，充当现在分词expressing的宾语。\n由下文作者所举之例可知. “我床下有个怪物”是事实陈述，是一种“情景”或“场景”. “我床下可能有个怪物”是一种可能性，可知本句要表达的是，研究人员比较了大脑对表达事实场景的陈述和表达可能性的陈述的反应，故scenarios符合语境。",
+          "explanation": "L) scenarios (n. 场景)\n【语法判断】空格前是现在分词 expressing 和形容词 factual，空格后是连词 and，可知空格处应填入名词，作 expressing 的宾语。\n【语义判断】由下文例子可知，“我床下有个怪物”是事实陈述，是一种“场景”；“我床下可能有个怪物”是一种可能性。研究人员比较了大脑对表达事实场景和表达可能性的陈述的反应，故 scenarios 符合语境。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -2400,7 +2394,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "A) activated ( vt.激活)\n分析句子结构可知，此处是that引导的宾语从句，充当showed的宾语，在该宾语从句中，主语是\nfactual language, a rapid increase是宾语，由此可知，空格处应填入一个谓语动词。\n六级2023.12【第二套: 31\n\n\n【1 ^】此处在讲述该研究的结果，将备选动词代入原文可知. activated符合语境，即“研究结果表明，事实语言激活了大脑活动的快速增加，与表达可能性的语言相比，大脑对事实性短语的反应更强烈，表现出更多的参与。”",
+          "explanation": "A) activated (vt. 激活)\n【语法判断】此处是 showed 后的宾语从句，主语是 factual language，a rapid increase 是宾语，可知空格处应填入谓语动词。\n【语义判断】此处讲研究结果：事实语言激活了大脑活动的快速增加，与表达可能性的语言相比，大脑对事实性短语反应更强烈，故 activated 符合语境。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -2485,7 +2479,7 @@
             }
           ],
           "answer": "F",
-          "explanation": "F) discourse (九话语)\n【语法判断】空格前是Brain regions involved in processing, 空格后是rapidly distinguish facts from possibilities, 可知Brain regions是句子主语. distinguish是谓语，那么空格处应填入一个名词，和processing一起组成动名词短语，充当involved in的宾语，而involved in…作后置定语修饰Brain regions。\n根据常识可知，大脑的不同区域具有不同的功能，本文探讨大脑对事实性语言和可能性或猜测性语言的不同反应，由此可知，此处是说“参与处理话语的大脑区域可以快速区分事实和可能性”. 故\ndiscourse符合语境。\n【干扰项注释|\nH) inhibit ( vf.阻碍,抑制)I) manuscript (九手稿)",
+          "explanation": "F) discourse (n. 话语)\n【语法判断】空格前是 Brain regions involved in processing，空格后是 rapidly distinguish facts from possibilities。Brain regions 是主语，distinguish 是谓语，空格处应填入名词，作 processing 的宾语。\n【语义判断】本文探讨大脑对事实性语言和可能性语言的不同反应，此处指“参与处理话语的大脑区域可以快速区分事实和可能性”，故 discourse 符合语境。\n【干扰项注释】H) inhibit (vt. 阻碍，抑制)　I) manuscript (n. 手稿)",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -2570,7 +2564,7 @@
             }
           ],
           "answer": "F",
-          "explanation": "对海底沉船的探索对于更新我们对人类过去的了解至关重要。\n【答案解析】Fo 由题干关键信息is crucial in updating our understanding of humanity's past定位到 F段。该段第二句提到，其中有些船只对于重新理解我们的过去至关重要。以上题干关键信息是对are critical t。a new\n六级 2023.12【第二套 33\n\n\nunderstanding of our past的同义转述。",
+          "explanation": "对海底沉船的探索对于更新我们对人类过去的了解至关重要。\n【答案解析】F。由题干关键信息is crucial in updating our understanding of humanity's past定位到 F段。该段第二句提到，其中有些船只对于重新理解我们的过去至关重要。以上题干关键信息是对are critical to a new\n\nunderstanding of our past的同义转述。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -2588,8 +2582,8 @@
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 2833,
-              "end": 3054,
+              "start": 2834,
+              "end": 3055,
               "quote": "Some—like an ancient Roman ship found off Antikythera, Greece, dated between 70 and 60 BC and carrying astonishingly sophisticated gears and dials for navigating by the sun—are critical to a new understanding of our past."
             }
           ]
@@ -2663,7 +2657,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "几个世纪以来，有许多从欧洲驶往美国的雄伟船只在佛罗里达海岸附近失事。\n【答案解析】B o由题干关键信息sailing fh)m Europe to America以及over the centuries定位到B段。该段第二句指出，几个世纪以来，来自旧世界的数十艘雄伟的帆船在佛罗里达沿岸这片变幻莫测，狂风肆虐的海域被摧毁而沉没。题干中的 Quite a number of majestic ships sailing from Europe 对应原文中的 dozens of majestic Old\nWorld sailing ships; were wrecked off the Florida coast对应原文中的 smashed and sank on this irregular stretch\nof windy Florida coast; over the centur",
+          "explanation": "几个世纪以来，有许多从欧洲驶往美国的雄伟船只在佛罗里达海岸附近失事。\n【答案解析】B。由题干关键信息sailing fh)m Europe to America以及over the centuries定位到B段。该段第二句指出，几个世纪以来，来自旧世界的数十艘雄伟的帆船在佛罗里达沿岸这片变幻莫测，狂风肆虐的海域被摧毁而沉没。题干中的 Quite a number of majestic ships sailing from Europe 对应原文中的 dozens of majestic Old\nWorld sailing ships; were wrecked off the Florida coast对应原文中的 smashed and sank on this irregular stretch\nof windy Florida coast；over the centuries 对应原文中的 over the centuries。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -2756,7 +2750,7 @@
             }
           ],
           "answer": "I",
-          "explanation": "当美国地区法院做出不利于普里切特的裁决时，他蒙受了巨大的损失。\n【答案解析】I。由题干关键信息Pritchett和a US district court定位到I段。该段最后三句话指出. 2018年，也就是普里切特发现沉船两年后，联邦地区法院做出了有利于法国的裁决。对普里切特来说，这一决定是毁灭性的。投资者数百万美元的资助和多年的辛苦劳动都白费了。题干是对原文的总结概括。题干中的suffereda\nheavy loss对应原文中的 Millions of dollars of investor ftinding and years of labor were losto",
+          "explanation": "当美国地区法院做出不利于普里切特的裁决时，他蒙受了巨大的损失。\n【答案解析】I。由题干关键信息Pritchett和a US district court定位到I段。该段最后三句话指出. 2018年，也就是普里切特发现沉船两年后，联邦地区法院做出了有利于法国的裁决。对普里切特来说，这一决定是毁灭性的。投资者数百万美元的资助和多年的辛苦劳动都白费了。题干是对原文的总结概括。题干中的suffereda\nheavy loss对应原文中的 Millions of dollars of investor ftinding and years of labor were lost。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -2774,15 +2768,15 @@
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 4933,
-              "end": 4977,
+              "start": 4934,
+              "end": 4978,
               "quote": "For Pritchett, the decision was devastating."
             },
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 4978,
-              "end": 5047,
+              "start": 4979,
+              "end": 5048,
               "quote": "Millions of dollars of investor funding and years of labor were lost."
             }
           ]
@@ -2874,8 +2868,8 @@
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 1606,
-              "end": 1695,
+              "start": 1607,
+              "end": 1696,
               "quote": "But of late, when salvors have found vessels, their rights have been challenged in court."
             }
           ]
@@ -2949,7 +2943,7 @@
             }
           ],
           "answer": "G",
-          "explanation": "普里切特声称，他从投资者那里获得了数百万美元的支持，用于他的沉船勘探。\n【答案解析】G o  由题干关键信息 Pritchett claims he got support of millions of dollars from investors定位到 G段。\n该段第二句后半句指出，他声称，他们一年工作250天，得到了投资者400万美元的资助。题干中的got\nsupport of millions of dollars from investors对应原文中的 backed by investor funds of, he claims, US $4 million o",
+          "explanation": "普里切特声称，他从投资者那里获得了数百万美元的支持，用于他的沉船勘探。\n【答案解析】G。由题干关键信息 Pritchett claims he got support of millions of dollars from investors定位到 G段。\n该段第二句后半句指出，他声称，他们一年工作250天，得到了投资者400万美元的资助。题干中的got\nsupport of millions of dollars from investors对应原文中的 backed by investor funds of, he claims, US $4 million。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -2967,8 +2961,8 @@
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 3362,
-              "end": 3579,
+              "start": 3363,
+              "end": 3580,
               "quote": "Over the prior three years, he and his crew had obtained 14 state permits to survey a nearly 260-square- kilometer area off the cape; they worked 250 days a year, backed by investor funds of, he claims, US S4 million."
             }
           ]
@@ -2977,7 +2971,7 @@
           "id": "2023-12-2-q41",
           "number": 41,
           "kind": "matching",
-          "stem": "Ome pioneer marine scientist thinks archacologists should make greater efforts to publish their findings.",
+          "stem": "One pioneer marine scientist thinks archaeologists should make greater efforts to publish their findings.",
           "blockId": "reading-sec-b-passage",
           "options": [
             {
@@ -3042,7 +3036,7 @@
             }
           ],
           "answer": "L",
-          "explanation": "一位先驱海洋科学家认为考古学家应该做出更大的努力来公布他们的研究结论。\n【答案解析】Lo 由题干关键信息One pioneer marine scientist和publish their findings定位到L段。该段首句提到了乔治•巴斯是水下考古学的先驱之一；第三句指出，他认为考古学家需要自己做得更好，而不是一贯地批评寻宝者；第四句提到乔治・巴斯的话: “考古学有一个糟糕的名声，就是没有发表足够多的关于其发掘和发现物的资料。”此处的意思是说乔治・巴斯认为考古学家发表的关于发现物的资料不够，需要多发表相关资料。题干中的 make greater efforts 和 publish their findings 分别对应原文中的 do a better job 和publishing\nenough on its excavations and finds o",
+          "explanation": "一位先驱海洋科学家认为考古学家应该做出更大的努力来公布他们的研究结论。\n【答案解析】L。由题干关键信息One pioneer marine scientist和publish their findings定位到L段。该段首句提到了乔治•巴斯是水下考古学的先驱之一；第三句指出，他认为考古学家需要自己做得更好，而不是一贯地批评寻宝者；第四句提到乔治・巴斯的话: “考古学有一个糟糕的名声，就是没有发表足够多的关于其发掘和发现物的资料。”此处的意思是说乔治・巴斯认为考古学家发表的关于发现物的资料不够，需要多发表相关资料。题干中的 make greater efforts 和 publish their findings 分别对应原文中的 do a better job 和publishing\nenough on its excavations and finds。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -3060,15 +3054,15 @@
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 6193,
-              "end": 6297,
+              "start": 6194,
+              "end": 6298,
               "quote": "George Bass is one of the pioneers of under-water archacology, and a researcher at Texas A&M University."
             },
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 6412,
-              "end": 6633,
+              "start": 6413,
+              "end": 6634,
               "quote": "He believes archaeologists need to do a better job themselves instead of routinely criticizing treasure hunters.“Archacology has a terrible reputation for not publishing enough on its excavations (发掘) and finds,\" he says."
             }
           ]
@@ -3168,8 +3162,8 @@
               "blockId": "reading-sec-b-passage",
               "field": "text",
               "start": 1242,
-              "end": 1373,
-              "quote": "The naked eye might see a pile of rocks, but technology can reveal the precious arifacts (人工制品) that lie hidden on the ocean floor."
+              "end": 1374,
+              "quote": "The naked eye might see a pile of rocks, but technology can reveal the precious artifacts (人工制品) that lie hidden on the ocean floor."
             }
           ]
         },
@@ -3242,7 +3236,7 @@
             }
           ],
           "answer": "J",
-          "explanation": "便适的根据一位律师的说法，许多寻宝者很容易蒙受损失，因为他们没有意识到自己在法庭上面对的是经济上更强大的对手。\n【答案解析】J o由题干关键信息many treasure hunters are susceptible to loss定位到J段。该段首句提到打捞人员失去了与发现有关的所有权利，最后一句指出，许多寻宝者不明白他们将不得不为自己的权利与政府抗争，而政府有无穷无尽的资金用于法律诉讼，寻宝者很可能会输掉官司。题干中的many treasure hunters are\nsusceptible to loss对应原文中的 treasure hunters are likely to lose; face a financially stronger opponent in court\n对应原文中的 against a government that has an endle",
+          "explanation": "根据一位律师的说法，许多寻宝者很容易蒙受损失，因为他们没有意识到自己在法庭上面对的是经济上更强大的对手。\n【答案解析】J。由题干关键信息many treasure hunters are susceptible to loss定位到J段。该段首句提到打捞人员失去了与发现有关的所有权利，最后一句指出，许多寻宝者不明白他们将不得不为自己的权利与政府抗争，而政府有无穷无尽的资金用于法律诉讼，寻宝者很可能会输掉官司。题干中的many treasure hunters are\nsusceptible to loss对应原文中的 treasure hunters are likely to lose; face a financially stronger opponent in court\n对应原文中的 against a government that has an endless supply of money for legal battles。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -3344,9 +3338,9 @@
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 2554,
-              "end": 2675,
-              "quote": "Where once salvors and archacologists worked side by side, now they belong to opposing, and equally contemptuous, tribes."
+              "start": 2555,
+              "end": 2676,
+              "quote": "Where once salvors and archaeologists worked side by side, now they belong to opposing, and equally contemptuous, tribes."
             }
           ]
         },
@@ -3354,7 +3348,7 @@
           "id": "2023-12-2-q45",
           "number": 45,
           "kind": "matching",
-          "stem": "Archacologists want to see artifacts help humans understand their past instead of being sold to private collectors at an outrageous price.",
+          "stem": "Archaeologists want to see artifacts help humans understand their past instead of being sold to private collectors at an outrageous price.",
           "blockId": "reading-sec-b-passage",
           "options": [
             {
@@ -3419,7 +3413,7 @@
             }
           ],
           "answer": "K",
-          "explanation": "考古学家希望看到人工制品帮助人类了解它们的过去，而不是被以惊人的价格出售给私人收藏家。\n【答案解析】 K o  由题干关键信息artifacts和being sold to private collectors at an outrageous price定位到K段。该段\n34  六4 2023.12 * 3 *\n\n\n最后一句提到，考古学家不希望文物最终成为私人收藏品，而不是带着人类踏上理解之旅。题干中的being\nsold to private collectors是对原文ending up in a private collection的同义转述。\nSection 画\nPassage One\n。 •概览 ・\n本文节选自 https://inews. co. uk/opinion/selena-gomez-switched-off-intemet-l 5601621^1 i^2022",
+          "explanation": "考古学家希望看到人工制品帮助人类了解它们的过去，而不是被以惊人的价格出售给私人收藏家。\n【答案解析】K。由题干关键信息artifacts和being sold to private collectors at an outrageous price定位到K段。该段\n\n最后一句提到，考古学家不希望文物最终成为私人收藏品，而不是带着人类踏上理解之旅。题干中的being\nsold to private collectors是对原文ending up in a private collection的同义转述。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -3437,9 +3431,9 @@
             {
               "blockId": "reading-sec-b-passage",
               "field": "text",
-              "start": 6060,
-              "end": 6187,
-              "quote": "Archacologists don't want artifacts ending up in a private collection instead of taking humanity on a journey of understanding."
+              "start": 6061,
+              "end": 6188,
+              "quote": "Archaeologists don't want artifacts ending up in a private collection instead of taking humanity on a journey of understanding."
             }
           ]
         },
@@ -3468,7 +3462,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "关于歌手兼演员赛琳娜-戈麦斯的过去四年半，我们了解到了什么?\nA)她的精神问题加重了。 C)她不再使用社交媒体。\nB)她赢得了照片墙的最多关注人数。 D)她在互联网上竞标成功。\n定工根搪就干信息词past four and a half years可将答案线索定位至第一段第一句。\n位: 解；第一段提及，你能在四年半的时间里不使用互联网吗？随后说这正是歌手兼演员赛琳娜•戈麦斯为改善心析理健康状况所做的努力。由此可知. C项符合题意。",
+          "explanation": "关于歌手兼演员赛琳娜-戈麦斯的过去四年半，我们了解到了什么?\nA)她的精神问题加重了。 C)她不再使用社交媒体。\nB)她赢得了照片墙的最多关注人数。 D)她在互联网上竞标成功。\n【定位】根据题干信息词 past four and a half years 可定位至第一段第一句。\n【精析】第一段问：你能四年半不使用互联网吗？随后说这正是歌手兼演员赛琳娜·戈麦斯为改善心理健康所做的努力。由此可知，C) 项正确。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -3524,7 +3518,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "为什么主动选择不使用互联网会成为一种特权?\nA)大多数人认为放弃使用互联网是一件微妙而复杂的事情。\nB)大多数人很难在避免仇恨和比较的同时放弃网络。\nC)由于数字化程度越来越高，大多数人几乎离不开网络。\nD)大多数人已经严重沉迷于网络而不自知。\n定*根据施千彳言息同actively opting out of using the internet become a matter of privilege可溷答案线索定位至第三位.段最后一^句。\n解;\n析题干复现了第三段末句的结论，需回溯上文寻找答案。第三段第二句提及，我们的社会日益数字化，这意味着从支付燃气费到规划去朋友家的路线，甚至是打电话，都受制于网络连接。由此可知. C项符合题意. growing digitisation替换了原文中的increasing digitisationo subtle and complica",
+          "explanation": "为什么主动选择不使用互联网会成为一种特权?\nA)大多数人认为放弃使用互联网是一件微妙而复杂的事情。\nB)大多数人很难在避免仇恨和比较的同时放弃网络。\nC)由于数字化程度越来越高，大多数人几乎离不开网络。\nD)大多数人已经严重沉迷于网络而不自知。\n【定位】根据题干信息词 actively opting out of using the internet 可定位至第三段最后一句。\n【精析】题干复现了第三段末句的结论，需回溯上文找原因。第三段第二句提到，社会日益数字化，从支付燃气费到规划去朋友家的路线，甚至打电话，都受制于网络连接。growing digitisation 替换了原文中的 increasing digitisation，故 C) 项正确。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -3580,7 +3574,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "作者为什么说“目睹企业……感觉格外恼火” (第 6段第2・4行 )？\nA)由于元宇宙的存在，英国的数字鸿沟将进一步加深。\nB)人们认为元宇宙的概念还很虚幻。\nC)学龄儿童将更远离现实世界。\nD)英国大多数家庭没有稳定的宽带连接。\n定”版据藤不可蒋奢案线索蔻役室第大段;\n位: 解；题干定位部分意为: 脸书等公司却将元宇宙作为下一个伟大的前沿领域而大肆宣扬，这让人感到格外恼析火。作者感到恼火的原因在上文: 在过去两年中，英国的数字鸿沟加深了，导致诸多贫困家庭家中没有宽带连接。故答案为D项。“数字鸿沟”加深不是因为元宇宙的出现. A项曲解文意，故排除。B. C两项原文未提及，均排除。",
+          "explanation": "作者为什么说“目睹企业……感觉格外恼火” (第 6段第2・4行 )？\nA)由于元宇宙的存在，英国的数字鸿沟将进一步加深。\nB)人们认为元宇宙的概念还很虚幻。\nC)学龄儿童将更远离现实世界。\nD)英国大多数家庭没有稳定的宽带连接。\n【定位】题干引文定位至第六段。\n【精析】引文意为：脸书等公司却把元宇宙当作下一个伟大的前沿领域大肆宣扬，这让人格外恼火。原因在上文：过去两年英国的数字鸿沟加深，许多贫困家庭没有宽带连接。数字鸿沟加深并非元宇宙造成的，A) 项曲解文意；B)、C) 两项原文未提及，均排除。故 D) 项正确。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -3636,7 +3630,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "关于社交媒体平台，什么值得被记住?\nA)它们有利于促进社会平等。 C)它们为“数字戒瘾”提供了必要的工具。\nB)它们帮助许多人感受到与他人相连。 D)它们在互联网上创建了一个虚拟社区。\n定・根据期平信息词worth bearing in mind用蒋客集线索死位室倒数第二段。\n位: 解;倒数第二段提及，因此，值得记住的是，虽然删除所有社交媒体账户无疑会让某些人感觉好很多，但还有析: 很多人受益于共享平台所孕育的强烈的社区感。因此B项符合题意. feel connected with others对应的是原文中的sense of community o D项虽然出现了关键词community,但文章重点是虚拟社区带给人们与他人的连接感，不是社区本身，故排除。A. C两项均与定位段落内容无关，故排除。",
+          "explanation": "关于社交媒体平台，什么值得被记住?\nA)它们有利于促进社会平等。 C)它们为“数字戒瘾”提供了必要的工具。\nB)它们帮助许多人感受到与他人相连。 D)它们在互联网上创建了一个虚拟社区。\n【定位】根据题干信息词 worth bearing in mind 可定位至倒数第二段。\n【精析】该段提到，值得记住的是，虽然删除所有社交媒体账户无疑会让某些人感觉好很多，但还有很多人受益于共享平台培育的强烈社区感。feel connected with others 对应原文中的 sense of community。D) 项虽出现关键词 community，但文章重点是虚拟社区带给人们的联结感；A)、C) 两项与定位内容无关。故 B) 项正确。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -3685,7 +3679,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "作者认为对于那些生活在数字隔绝中的人来说，什么才是真正重要的?\nA)能上网。\nB)进一步向网络3.0靠拢。\nC)获得更多的教育资源。\nD)开设更多的社交媒体账户。\n定，植搪蓝丰篇意曲iving in digital exclusion司1蒋客案线豪蔻叔室盘后一葭最后一句。\n位: 解;最后一段最后一句总结道，要让那些认为社交媒体对其心理健康产生有害影响的人关闭社交媒体，让那些析.生活在数字隔绝中的人能够首先打开社交媒体，这才是至关重要的。因此A项符合题意。Having access to\nthe internet对应原文中的 switch ono\n3",
+          "explanation": "作者认为对于那些生活在数字隔绝中的人来说，什么才是真正重要的?\nA)能上网。\nB)进一步向网络3.0靠拢。\nC)获得更多的教育资源。\nD)开设更多的社交媒体账户。\n【定位】根据题干信息词 living in digital exclusion 可定位至最后一段最后一句。\n【精析】该句总结道，让认为社交媒体损害其心理健康的人关闭社交媒体，让生活在数字隔绝中的人首先能够打开社交媒体，这才是至关重要的。Having access to the internet 对应原文中的 switch on，故 A) 项正确。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -3734,7 +3728,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "作者认为在当代生活的许多领域容易看到什么？\nA)关于竞争的必然性的分歧。 C)人类驱动力的影响。\nB)心理调查的结果。 D)竞争的影响。\n定・康搪巅干彳言直向easy to see in many areas of contemporary life奇蒋客橐线策比位于第一段。\n位!\n解;文章第一段第二句提到，无论是什么，你都不能不承认竞争在学术界和当代生活的许多其他领域中所产析；生的影响。题干中的many areas of contemporary life属于原词复现. D项中的impact对应原文中的effect,故\n|选项D为正确答案。\n六级 2023.12【第二套【37",
+          "explanation": "作者认为在当代生活的许多领域容易看到什么？\nA)关于竞争的必然性的分歧。 C)人类驱动力的影响。\nB)心理调查的结果。 D)竞争的影响。\n【定位】根据题干信息词 easy to see in many areas of contemporary life 可定位至第一段。\n【精析】第一段第二句提到，无论怎样，你都不能不承认竞争在学术界和当代生活许多其他领域产生的影响。many areas of contemporary life 属原词复现，impact 对应原文中的 effect，故 D) 项正确。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -3783,7 +3777,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "根据心理学，人们在人生的最初阶段之后会努力做什么？\nA)满足个人需求，而不会受到人为因素的不利影响。C)在不显露纯粹放纵的情况下获得广泛认可。\nB)沉迷于文化追求，同时抑制自己的基本冲动。 D)在遵守社会习俗的同时满足自己的欲望。\n定・植搪巅午宿直，后people strive to do following the initial stage of their life时蒋客集残素楚检手第二座。\n位: 解;文章第二段倒数第二句提到，一开始，我们争抢父母的注意力。接着又说，此后，我们受制于自我实现的基本析冲动与禁止纯粹放纵的社会文化规范之间的斗争。也就是说，人们在最初阶段之后，一边会努力满足自我的欲望，一边要遵守社会文化规范，不能完全放纵自我。选项D是对这句话的同义转述，故为正确答案。",
+          "explanation": "根据心理学，人们在人生的最初阶段之后会努力做什么？\nA)满足个人需求，而不会受到人为因素的不利影响。C)在不显露纯粹放纵的情况下获得广泛认可。\nB)沉迷于文化追求，同时抑制自己的基本冲动。 D)在遵守社会习俗的同时满足自己的欲望。\n【定位】根据题干信息词 following the initial stage of their life 可定位至第二段。\n【精析】第二段提到，起初我们争夺父母的关注；此后我们受制于自我实现的基本冲动与禁止纯粹放纵的社会文化规范之间的斗争。也就是说，人们既努力满足自我欲望，又要遵守社会文化规范。故 D) 项正确。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -3832,7 +3826,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "对于托马斯-霍布斯描述的“自然世界”. 我们得知什么?\nA)它被哲学家和人类学家歪曲了。\nB)它在达尔文的《物种起源》中被扭曲了。\nC)它不受人类的理性干预。\nD)它是一个前理性世界，如今很少被人欣赏。\n定,根据题干褚息词the \"natural wo^ld^^ characterized by Thomas Hobbes可将答案线集定位于第三段。\n位；\n解+文章第三段第二句提到，托马斯•霍布斯笔下的“自然世界”是“肮脏，野蛮和短暂的”. 这个自然世界是析.\n在强加人类意志之前的世界，也就是不受人类理性干预的世界，故选项C正确。选项A在文中未提及，故排除。原文提到达尔文的《物种起源》加强了而不是扭曲了前理性世界的形象，故选项B排除。选项D是强干扰项，前半句正确，但后半句与原文”这种前理性世界的形象仍然被广泛认同”相反，故也排除。",
+          "explanation": "对于托马斯-霍布斯描述的“自然世界”. 我们得知什么?\nA)它被哲学家和人类学家歪曲了。\nB)它在达尔文的《物种起源》中被扭曲了。\nC)它不受人类的理性干预。\nD)它是一个前理性世界，如今很少被人欣赏。\n【定位】根据题干信息词 the natural world 和 Thomas Hobbes 可定位至第三段。\n【精析】第三段第二句提到，霍布斯笔下的“自然世界”是“肮脏、野蛮和短暂的”，即强加人类意志之前、不受人类理性干预的世界。A) 项文中未提及；《物种起源》加强而非扭曲了前理性世界的形象，排除 B) 项；D) 项后半句与“这种前理性世界的形象仍被广泛认同”相反。故 C) 项正确。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -3881,7 +3875,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "从达尔文在《物种起源》一书中的论断，我们能得出什么结论?\nA)所有物种天生都要依赖其他物种生存。\nB)为生存而斗争并不排除相互支持。\nC)竞争和合作一样重要，都是一种生存策略。\nD)事实证明，在自然选择中，最强壮的物种是最适者。\n定+植搪赖牛彳言息同Darwirfs assertion in The Origin4 即ecies奇蒋客集线条兔松手第三葭。\n位 j\n解: 文章第三段最后一句提到，达尔文在《物种起源》中断言，他所描述的斗争应该被视为隐喻，很可能包括析依赖和合作。根据前文可知，这句话中的“他所描述的斗争”就是指为生存而斗争。这种斗争不仅包含竞争，也包含依赖和合作，即相互支持。所以选项B正确。选项A在原文中没有提及，故排除。选项C是强干扰项，根据达尔文的断言，竞争和合作都是生存策略，但是原文没有说明两者是否一样重要，故排除。选项D是人们根据达尔文理论总",
+          "explanation": "从达尔文在《物种起源》一书中的论断，我们能得出什么结论?\nA)所有物种天生都要依赖其他物种生存。\nB)为生存而斗争并不排除相互支持。\nC)竞争和合作一样重要，都是一种生存策略。\nD)事实证明，在自然选择中，最强壮的物种是最适者。\n【定位】根据题干信息词 Darwin's assertion in The Origin of Species 定位。\n【精析】达尔文在《物种起源》中断言，他所描述的斗争应被视为隐喻，很可能包括依赖和合作。这里的斗争指为生存而斗争，它不仅包含竞争，也包含依赖与合作，即相互支持。A) 项原文未提及；原文没有说明竞争与合作是否同样重要，排除 C) 项；D) 项是人们对达尔文理论的概括（“适者生存”一语达尔文本人从未使用），不是这一论断的结论。故 B) 项正确。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -3930,7 +3924,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "玛格丽特 ・米德在研究了几十种不同的文化后得出了什么结论?\nA)竞争是人类的特点。\nB)独有美国人反对合作。\nC)竞争在西方社会相对更为普遍。\nD)人们对待竞争的态度实际上与文化有关。\n定3 根据藏平彳言息同Margaret MeadSstudying dozens of different cultures可话客集线索蔻检手盘后一段。\n位: 解)文章最后一段主要介绍了人类学家玛格丽特•米德的研究，最后一句提到，在研究了几十种这类文化后,\n析米德的最终结论是，竞争力是人类行为中文化创造的一个方面，它在特定社会中的流行程度与该社会对它的重视程度有关。由此可知，一个社会对竞争的重视程度与这个社会的文化有关，故选项D正确。选项\nA. C在文中没有提及，故排除。原文提到独有美国人称赞竞争是自然的，不可避免的和可取的，但没有说美国人反对合作，选项B属于主观推断，故也排除。",
+          "explanation": "玛格丽特 ・米德在研究了几十种不同的文化后得出了什么结论?\nA)竞争是人类的特点。\nB)独有美国人反对合作。\nC)竞争在西方社会相对更为普遍。\nD)人们对待竞争的态度实际上与文化有关。\n【定位】根据题干信息词 Margaret Mead 和 dozens of different cultures 定位至最后一段。\n【精析】该段末句提到，研究了几十种文化后，米德的结论是：竞争性是人类行为中由文化塑造的一面，它在特定社会中的流行程度与该社会对它的重视程度有关。A)、C) 两项文中未提及；原文说只有美国人称赞竞争是自然、必然和可取的，并未说美国人反对合作，排除 B) 项。故 D) 项正确。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [
@@ -3983,8 +3977,8 @@
           "stem": "随着经济与社会的发展. 中国人口结构发生了显著变化. 逐渐步入老龄化社会。中国老年人口将持续增加. 人口老龄化趋势将更加明显。为了应对人口老龄化带来的种种挑战. 国家正积极采取措施. 加大对养老的支持。通过改革社会保障(social security)制度. 政府不断增加社会保障经费. 逐步扩大社会保障覆盖范围. 使更多老年人受益。政府还鼓励各种社会团体为老年人提供服务。在政府和社会团体的共同努力下. 老年人将生活得更加幸福。",
           "blockId": "translation-topic-block",
           "options": [],
-          "answer": "With the development of the economy and society, China's population structure has undergone significant changes, and the country is gradually entering an aging society. The elderly population in China will continue to increase, and the trend of population aging will become more apparent. In order to address the various challenges brought by population aging, the country is actively taking measures to increase support for elderly care. By reforming the social security system, the government continuously increases social security funds and gradually expands the coverage of social security to benefit more elderly people. The government also encourages various social organizations to provide services fbr the elderly. With the joint efforts of the government and social organizations, the elderly will live a happier life.",
-          "explanation": "【参考译文】\nWith the development of the economy and society, China's population structure has undergone significant\nchanges, and the country is gradually entering an aging society. The elderly population in China will continue to\nincrease, and the trend of population aging will become more apparent. In order to address the various challenges\nbrought by population aging, the country is actively taking measures to increase support for elderly care. By reforming\nthe social security system, the government continuously increases social security funds and gradually expands\nthe coverage of social security to benefit more elderly people. The government also encourages various social\norganizations to provide services fbr the elderly. With the joint efforts of the government and social organizations, the\nelderly will live a happier life.\n❺ ♦译点精析•\n1.第一句: “随着……的发展”翻译为固定表达With the development of...; “发生了显著变化”翻译为has\nundergone significant changes; “逐渐步入老龄化社会”的主语根据语境可知是“中国”或“国家”. 翻译时应补充主语, 即and the country is gradually entering an aging societyo\n2.第二句: 前后两个分句为并列关系，用and连接即可；“将持续增加”翻译为will continue to increase; “人口老龄化趋势将更加明显”翻译为the trend of population aging will become more apparento\n3.第三句: “为了应对人口老龄化带来的种种挑战”表示目的，可翻译为in order to do结构，即In order to\naddress the various challenges brought by population agihg; “国家正积极采取措施”是句子主干,翻译为the\ncountry is actively taking measures; “加大对养老的支持”是“采取措施”的目的，翻译为不定式短语，即to\nincrease support fbr elderly careo\n4.第四句: “通过改革社会保障制度”表示方式，翻译为介词短语，即By reforming the social security system;\n“政府不断增加社会保障经费，逐步扩大社会保障覆盖范围”是句子主体，翻译为the government\ncontinuously increases social security funds and gradually expands the coverage of social security; “使更多老年人受益”表示目的，翻译为不定式短语，即to benefit more elderly people。\n5.第五句: 本句需使用encourage sb. to do sth.的结构，表示“鼓励某人做某事”. 故本句翻译为The\ngovernment also encourages various social organizations to provide services fbr the elderly o\n6.第六句: “在……的共同努力下”翻译为with the joint efforts of...; “老年人将生活得更加幸福”需使用live/\nlead a... life这一短语来表达，故翻译为the elderly will live a happier lifeo\n六级 2023.12】第二套！ 39\n\n【难点解析】\n1.第一句: “随着……的发展”翻译为固定表达With the development of...; “发生了显著变化”翻译为has\nundergone significant changes; “逐渐步入老龄化社会”的主语根据语境可知是“中国”或“国家”. 翻译时应补充主语, 即and the country is gradually entering an aging societyo\n2.第二句: 前后两个分句为并列关系，用and连接即可；“将持续增加”翻译为will continue to increase; “人口老龄化趋势将更加明显”翻译为the trend of population aging will become more apparento\n3.第三句: “为了应对人口老龄化带来的种种挑战”表示目的，可翻译为in order to do结构，即In order to\naddress the various challenges brought by population agihg; “国家正积极采取措施”是句子主干,翻译为the\ncountry is actively taking measures; “加大对养老的支持”是“采取措施”的目的，翻译为不定式短语，即to\nincrease support fbr elderly careo\n4.第四句: “通过改革社会保障制度”表示方式，翻译为介词短语，即By reforming the social security system;\n“政府不断增加社会保障经费，逐步扩大社会保障覆盖范围”是句子主体，翻译为the government\ncontinuously increases social security funds and gradually expands the coverage of social security; “使更多老年人受益”表示目的，翻译为不定式短语，即to benefit more elderly people。\n5.第五句: 本句需使用encourage sb. to do sth.的结构，表示“鼓励某人做某事”. 故本句翻译为The\ngovernment also encourages various social organizations to provide services fbr the elderly o\n6.第六句: “在……的共同努力下”翻译为with the joint efforts of...; “老年人将生活得更加幸福”需使用live/\nlead a... life这一短语来表达，故翻译为the elderly will live a happier lifeo\n六级 2023.12】第二套！ 39",
+          "answer": "With the development of the economy and society, China's population structure has undergone significant changes, and the country is gradually entering an aging society. The elderly population in China will continue to increase, and the trend of population aging will become more apparent. In order to address the various challenges brought by population aging, the country is actively taking measures to increase support for elderly care. By reforming the social security system, the government continuously increases social security funds and gradually expands the coverage of social security to benefit more elderly people. The government also encourages various social organizations to provide services for the elderly. With the joint efforts of the government and social organizations, the elderly will live a happier life.",
+          "explanation": "【参考译文】\nWith the development of the economy and society, China's population structure has undergone significant changes, and the country is gradually entering an aging society. The elderly population in China will continue to increase, and the trend of population aging will become more apparent. In order to address the various challenges brought by population aging, the country is actively taking measures to increase support for elderly care. By reforming the social security system, the government continuously increases social security funds and gradually expands the coverage of social security to benefit more elderly people. The government also encourages various social organizations to provide services for the elderly. With the joint efforts of the government and social organizations, the elderly will live a happier life.\n【难点解析】\n1.第一句: “随着……的发展”翻译为固定表达With the development of...; “发生了显著变化”翻译为has\nundergone significant changes; “逐渐步入老龄化社会”的主语根据语境可知是“中国”或“国家”. 翻译时应补充主语, 即and the country is gradually entering an aging society。\n2.第二句: 前后两个分句为并列关系，用and连接即可；“将持续增加”翻译为will continue to increase; “人口老龄化趋势将更加明显”翻译为the trend of population aging will become more apparent。\n3.第三句: “为了应对人口老龄化带来的种种挑战”表示目的，可翻译为in order to do结构，即In order to\naddress the various challenges brought by population aging; “国家正积极采取措施”是句子主干,翻译为the\ncountry is actively taking measures; “加大对养老的支持”是“采取措施”的目的，翻译为不定式短语，即to\nincrease support for elderly care。\n4.第四句: “通过改革社会保障制度”表示方式，翻译为介词短语，即By reforming the social security system;\n“政府不断增加社会保障经费，逐步扩大社会保障覆盖范围”是句子主体，翻译为the government\ncontinuously increases social security funds and gradually expands the coverage of social security; “使更多老年人受益”表示目的，翻译为不定式短语，即to benefit more elderly people。\n5.第五句: 本句需使用encourage sb. to do sth.的结构，表示“鼓励某人做某事”. 故本句翻译为The\ngovernment also encourages various social organizations to provide services for the elderly。\n6.第六句: “在……的共同努力下”翻译为with the joint efforts of...; “老年人将生活得更加幸福”需使用live/\nlead a... life这一短语来表达，故翻译为the elderly will live a happier life。",
           "source": {
             "fileId": "1xbSLjfwhpdcJzK6cvSOASmmETj9u6tLC",
             "pages": [

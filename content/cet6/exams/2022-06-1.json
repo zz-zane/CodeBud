@@ -6,6 +6,9 @@
   "set": 1,
   "status": "partial",
   "issues": [
+    "解析重新整理：按解析册逐题整理原先两栏串行或截断的解析（含选词填空、长篇阅读、仔细阅读与听力）（2026-12-01）",
+    "OCR 错字更正（conversation、in history、susceptible 等）（2026-12-01）",
+    "第 49、50 题答案按解析册对调更正（49 为 D、50 为 B），两题解析按解析册重新整理（原解析两栏串行）（2026-12-01）",
     "严格质检：听力原文 5/7；听力译文 0/7；写作或翻译参考答案缺失或疑似占位；疑似 OCR 乱码或英文粘连待核查。",
     "听力原文混有中文批注：已另附由录音机器转写的纯英文（asrDraft，未逐句核对，可能有误）。",
     "听力解析：原为一句话摘要的题目，已追加依据听力原文自动定位的支持句（标注「自动匹配」，非官方解析，可能不准）；原摘要保留在 explanationOriginal。",
@@ -39,13 +42,13 @@
       "id": "writing",
       "type": "writing",
       "title": "Part I Writing (写作)",
-      "directions": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Nowadays more and more people choose to live an environmentally friendly lifestyle.99 You can make comments, cite examples, or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words.",
+      "directions": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Nowadays more and more people choose to live an environmentally friendly lifestyle.” You can make comments, cite examples, or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words.",
       "audio": null,
       "blocks": [
         {
           "id": "writing-prompt-block",
           "title": "写作题目要求",
-          "text": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Nowadays more and more people choose to live an environmentally friendly lifestyle.99 You can make comments, cite examples, or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words.",
+          "text": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Nowadays more and more people choose to live an environmentally friendly lifestyle.” You can make comments, cite examples, or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words.",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -59,7 +62,7 @@
           "id": "2022-06-1-writing",
           "number": 0,
           "kind": "essay",
-          "stem": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Nowadays more and more people choose to live an environmentally friendly lifestyle.99 You can make comments, cite examples, or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words.",
+          "stem": "For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Nowadays more and more people choose to live an environmentally friendly lifestyle.” You can make comments, cite examples, or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words.",
           "blockId": "writing-prompt-block",
           "options": [],
           "answer": "Lve an Envronmentally riendly LifestyleNowadays more and more people choose to live anenvironmentally friendly lifestyle. According to a recentsurvey by CCTV,the number of people who pay attention toenvironmental protection is at a record high.Multiple factors need to be considered for thisconsiderable.progress.First and foremost,with the rapid.development of our society,increasingly growing enterprises andfactories around our city as well as the ways that people travel haveled to serious environment pollution,which,as a wake-up call,hasarisen people's awareness of protecting the environment.Purthermore, the low-carbon lifestyle has been in voguerecently,especially among young people.For all thesereasons,people have proactively taken a series of effective actionsto live an eco-friendly life.【T】 First aof all, the wide popularity ofnew energy vehicles is an outstanding example, which hascontributed a lot to the reduction of carbon emission.Besides,many people prefer to use some recyclable products in their dailylife. Tb sm up, it is our responsitility to live an environmentally-friendly life,driving a more harmonious relationship betweennature and ourselves. Such an excellent lifestyle will endow usas well as the earth with numnerous benefits.",
@@ -212,7 +215,7 @@
           "id": "2022-06-1-q1",
           "number": 1,
           "kind": "single-choice",
-          "stem": "What do we learn about David Jackson from the con vera tion?",
+          "stem": "What do we learn about David Jackson from the conversation?",
           "blockId": "listening-conv-1",
           "options": [
             {
@@ -233,7 +236,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "答案：A\nWhat do we learn about David Jackson from the con vera tion?A）【【精析】】细节辨认题。句（1）中，女士在介绍男士的时候明确指出，男士是一位职业撰稿人。因此答案为A）",
+          "explanation": "答案：A\nWhat do we learn about David Jackson from the conversation?A）【【精析】】细节辨认题。句（1）中，女士在介绍男士的时候明确指出，男士是一位职业撰稿人。因此答案为A）",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -273,7 +276,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "答案：B\nWhat does the mant think of young teenagers?B）【精析】细节辨认题。女士提到男士有两个孩子，一个11岁，一个14岁，并问男士现在正在应对的最有趣的问题是什么。男士回答说，他发现他们的这个年龄段非常棒。根据句（2）可知，男士认为这个年岭段的孩子们很独立，有他们自己感到好奇和迷恋的事物。因此答案为B）。Questions 5 to 8 are hased on the conversation you bave Just heardLM:(5)In this episode of Momey Talks,our guest is Molly Sanders,a university student and a successful young entrepreneur. Molly, tell us about your business,W:Well",
+          "explanation": "【精析】细节辨认题。女士提到男士有两个孩子，一个11岁，一个14岁，并问男士现在正在应对的最有趣的问题是什么。男士回答说，他发现他们的这个年龄段非常棒。根据句（2）可知，男士认为这个年龄段的孩子们很独立，有他们自己感到好奇和迷恋的事物。因此答案为B）。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -387,7 +390,7 @@
           "id": "2022-06-1-q5",
           "number": 5,
           "kind": "single-choice",
-          "stem": "What do we Eearn about the woman?",
+          "stem": "What do we learn about the woman?",
           "blockId": "listening-conv-2",
           "options": [
             {
@@ -408,7 +411,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "答案：D\nWhat do we Eearn about the woman?D）【精析】细节辨认题。句（5）中，男士介绍女士时就明确指出，女士是一名在校大学生，也是一位成功的年轻企业家。因此答案为D）",
+          "explanation": "答案：D\nWhat do we learn about the woman?D）【精析】细节辨认题。句（5）中，男士介绍女士时就明确指出，女士是一名在校大学生，也是一位成功的年轻企业家。因此答案为D）",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -448,7 +451,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "答案：D\nWhat does the worman say about the clothes shemade at first?D）【精析】细节辨认题。当男士同女士她是受过专业的服装设计或缝纫方面的培训，还是天生就有制作服装的才能时，女士给出了否定回答，并且在句（6）中说，没有人教她做衣服，她刚开始做的衣服大多数都是灾难。也就是说，女士刚开始做的衣服大多都是失败的。因此答案D）。7, Why did the woman persevere in making clothesfor hersel?",
+          "explanation": "【精析】细节辨认题。当男士问女士她是受过专业的服装设计或缝纫方面的培训，还是天生就有制作服装的才能时，女士给出了否定回答，并且在句（6）中说，没有人教她做衣服，她刚开始做的衣服大多数都是灾难。也就是说，女士刚开始做的衣服大多都是失败的。因此答案为D）。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -536,7 +539,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "答案：D\nWhat does the woman plan to do in the future?D）【精析】细节推断题。男士问女士将来有什么打算，是否会开一家实体店。女士对男士说，她会继续在网上经营以降低成本，根据句（8）可知，女士会增加更多童装，包括男童疲、女童装，甚至可能会做一些婴儿服装。她还希望增加男士服装设计的系列。由此可知，女士在将来会扩展自己的业务。因此答案为D）。搅生素分子。因此答案为A）。dugs?B）【精析】细节辨认题。当讨论到为什么寻找新型抗\n\n生素十分重要时，短文握到了耐药性这一概念。根据句（10）可知，抗生素耐药性是对健康的严重威胁，而且这个问题正在日益增多。这就使得寻找新型抗生素变得非常重要。因此答案为B）。11. What does the passage say artificia】 intelligence is able to do in antibiotic r",
+          "explanation": "【精析】细节推断题。男士问女士将来有什么打算，是否会开一家实体店。女士对男士说，她会继续在网上经营以降低成本，根据句（8）可知，女士会增加更多童装，包括男童装、女童装，甚至可能会做一些婴儿服装。她还希望增加男士服装设计的系列。由此可知，女士在将来会扩展自己的业务。因此答案为D）。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -555,7 +558,7 @@
           "id": "2022-06-1-q9",
           "number": 9,
           "kind": "single-choice",
-          "stem": "What have researchers done for the first time inhistory?",
+          "stem": "What have researchers done for the first time in history?",
           "blockId": "listening-pass-1",
           "options": [
             {
@@ -576,7 +579,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "答案：A\nWhat have researchers done for the first time inhistory?A）【精析】细节辨认题。句（9）中提到，研究人员说，这是人工智能首次被用来寻找一种强大的新型抗",
+          "explanation": "答案：A\nWhat have researchers done for the first time in history?A）【精析】细节辨认题。句（9）中提到，研究人员说，这是人工智能首次被用来寻找一种强大的新型抗",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -715,7 +718,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "答案：C\nAccording to the passage,how do most peopledetect lying?C）【精析】细节归纳题。句（12-1）中提到，我们大多数人都有关于如何判断某人是否在说谎的理论。我们可能会通过观察那些我们熟悉并经常看到的人来逐渐形成这一理论，但我们倾向于对那些由不怎么科学的日常研究中所收集到的东西进行概括，使之成为一个普遍的理论。句（12-2）中又提到，不管具体的理论是什么，它通常是以对我们认识的人的密切观察为基础的。也就是说，大多数人是通过观察来辨别谎言的。因此答案为C>。13,What does the passage say about most lies?D）【精析】细节辨认题。句（13）中提到，平均来说，我们每天要面对200次左右的谎言。这些谎言大多是无害的，但它们贫归是谎言。因此容案为D）。",
+          "explanation": "【精析】细节归纳题。句（12-1）中提到，我们大多数人都有关于如何判断某人是否在说谎的理论。我们可能会通过观察那些我们熟悉并经常看到的人来逐渐形成这一理论，但我们倾向于对那些由不怎么科学的日常研究中所收集到的东西进行概括，使之成为一个普遍的理论。句（12-2）中又提到，不管具体的理论是什么，它通常是以对我们认识的人的密切观察为基础的。也就是说，大多数人是通过观察来辨别谎言的。因此答案为C）。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -1544,7 +1547,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "【考点】动词辨析题。B）【语法判断】空格所在句为限制性定语从句，空格前为主语和be动词were，因此可以推测空格处应填动词的分词形式。【语义判断】此处意思是“在国王温泉之上修建了罗马浴场和神庙”。construct意为“建造，构造”，第3段讲述了巴斯浴场的一些神奇的传说。 --- -vvw.-=.wv-.当.w..-...* ......-.-. 25. Why does the speaker say millionaires are B）【精析】细节辨认题。根据句（25）可知，百万富翁 K）【语法判断】空格前为主语Bath和be动词is，空 Reading Comprehension waters，可见此处的三个单词应构成一个名词短语，【语义判断】空格所在句大意为∶\"尽管巴斯主要作们从不试图与别人保持一致。因此答案为B）。在中间的几个世纪里，有很多人为了泡温泉来到是说，",
+          "explanation": "【考点】动词辨析题。\n【语法判断】空格所在句为限制性定语从句，空格前为主语和be动词were，因此可以推测空格处应填动词的分词形式。\n【语义判断】此处意思是“在国王温泉之上修建了罗马浴场和神庙”。construct意为“建造，构造”，符合句意，故答案为B）。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -1628,7 +1631,7 @@
             }
           ],
           "answer": "K",
-          "explanation": "【考点】副词辨析题。格后为过去分词known，be known as有\"以……known的程度。为一座古罗马风和乔治王时代风城市而出名，但这里。\"principally意为\"主要地\"，符合语境。由此确定K）为答案",
+          "explanation": "【考点】副词辨析题。\n【语法判断】空格前为主语Bath和be动词is，空格后为过去分词known，be known as有“以……著称”之意，可以推断出空格处应填入副词来说明known的程度。\n【语义判断】空格所在句大意为：“尽管巴斯主要作为一座古罗马风和乔治王时代风城市而出名，但在中间的几个世纪里，有很多人为了泡温泉来到这里。”principally意为“主要地”，符合语境。由此确定K）为答案。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -1712,7 +1715,7 @@
             }
           ],
           "answer": "H",
-          "explanation": "【考点】形容词辨析题。H）【语法判断】空格前面为定冠词the，后面为名词\n\n因此空格处应填入形容词，用来修饰名词 waters。【语义判断】空格所在句大意为\"在中间的几个世纪里，有很多人为了泡温泉来到这里\"。natural\"天然的，非人为的\"符合句意，故答案为H）",
+          "explanation": "【考点】形容词辨析题。\n【语法判断】空格前面为定冠词the，后面为名词waters，可见此处的三个单词应构成一个名词短语，因此空格处应填入形容词，用来修饰名词waters。\n【语义判断】空格所在句大意为“在中间的几个世纪里，有很多人为了泡温泉来到这里”。natural“天然的，非人为的”符合句意，故答案为H）。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -2217,7 +2220,7 @@
             }
           ],
           "answer": "F",
-          "explanation": "【考点】动词辨析题。F）【语法判断】空格所在句结构完整，主语为 thenew Bath Spa，两个逗号之间是一个定语从句，空格后是名词 modern architecture，可知空格处应填一个及物动词作谓语，动词应用一般现在时。的新皇家浴场。\"incorporate 与with搭配，构成\n\n【结构框图】A）、B）段介绍背景，引用实例介绍孟加拉国一些河中岛民就医困难与气本文介绍了孟加救国非警管利汽子组织为解决该国偏远岛民就医困难问题而提供远程医疗咨询服务的TD项目。司;J）段说明TD项目面临的问题。K）段总结全文，指出 TD项目的医生尊重患者并且很有耐心，受剑C.岛民的欢迎。。话端紫链挥融绑啉挑泳霸睹端端端部我",
+          "explanation": "【考点】动词辨析题。\n【语法判断】空格所在句结构完整，主语为the new Bath Spa，两个逗号之间是一个定语从句，空格后是名词modern architecture，可知空格处应填一个及物动词作谓语，动词应用一般现在时。\n【语义判断】此处意思为：“于2006年开业的新巴斯浴场将现代建筑和古代温泉融为一体，即现在的新皇家浴场。”incorporate与with搭配，构成动词短语，意为“与……融合”，符合语境，故答案为F）incorporates。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -2530,7 +2533,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "【定位】由题干中的 virtual medical service、financially supportcd by 和 nonprofit organizations定位到D））殴第二句和第三句后半部分。",
+          "explanation": "【定位】由题干中的virtual medical service、financially supported by和nonprofit organizations定位到D）段第二句和第三句后半部分。\n【精析】细节归纳题。D）段第二句指出，TD项目由该国的非营利组织资助，而第三句后半部分则以某位医生看诊的事例说明，这种医疗服务是通过网络直播进行的远程医疗咨询。题干中的virtual medical service是对定位段第三句中live-streamed和remote medical consultations的概括，而financially supported则是对第二句中funded的同义转述，故答案为D）。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -2614,7 +2617,7 @@
             }
           ],
           "answer": "K",
-          "explanation": "【定位】由题干中的 with respect 定位到文章 K） C）、D 段引入并介绍 TD 远程医疗咨询项目的基本情况。 D一H）段重点介绍 TD 项目帮助岛民们解决的实际问题及其成效。 D段简要介绍其他类似的医疗服务项目。 D）【精析】细节归纳题。D）段第二句指出，TD项目 K）【精析】细节归纳题。K）段定位句以岛上居民的 funded的同义转述，故答案为D）。 give birth early 是对原文中 early marriage and health prcblems early 是对原句中 early onset of health problems 的同义转述，故答案为 F）。 streamed 和 rermote medical consultations 的概 virtual medical service是对定位段第三句中 live- 中的 patient，welco",
+          "explanation": "【定位】由题干中的with respect定位到文章K）段第二句。\n【精析】细节归纳题。K）段定位句以岛上居民的话语指出，TD项目的医生尊重岛民。下一句又补充指出，TD的医生很有耐心。定位段的开头还提到，TD项目的医疗咨询受到了欢迎。K）是对定位段多处信息的概括归纳。题干中的with respect为原词再现，patience对应定位段第三句中的patient，welcome对应首句的popular，故答案为K）。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -2699,7 +2702,7 @@
             }
           ],
           "answer": "F",
-          "explanation": "【定位】由题干中的 health problems和 get marriedand give birth early定位到 F段最后一句。F）【精析】同义转述题。F）段定位句提到，早婚和早致健康问题较早出现。题干中的 get married andyoung motherhood 的同义转述，题干中的 hav",
+          "explanation": "【定位】由题干中的health problems和get married and give birth early定位到F）段最后一句。\n【精析】同义转述题。F）段定位句提到，早婚和早育在孟加拉国的这些地区十分普遍，而这也会导致健康问题较早出现。题干中的get married and give birth early是对原文中early marriage and young motherhood的同义转述，题干中的have health problems early是对原句中early onset of health problems的同义转述，故答案为F）。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -2944,7 +2947,7 @@
             }
           ],
           "answer": "A",
-          "explanation": "【定位】由题干中的 floods and land erosions定位到文章 A）段最后一句的前半部分。A）【精析】同义转述题。A）段定位句提到，它们（（they 指代前文中提到的 the remote river毂端端儡键操谬瞥融蘸净室据察荐滤端医生要与你语音道话A）法齐拉是一位患有湿疹（一种常见的皮肤病）的年轻女性，但过去五年来她的病一直没有得到治疗。到最近的医院需要一个小时，既要乘船又要坐公交车，而她的皮肤状况似乎还没有严重到值得她为此长途跋涉，所以她没有理会这件事 ——直到一项新技术把医生带到她身边。法齐拉居住在孟加拉国北部一个偏远的河心滩上。这些岛屿是地势很低的临时沙岛，河沙的堆积和侵蚀不断形成，同时也在破坏着这些岛屿。（44）它们是 600 多万人的家园，由于洪水和侵蚀，这些人面临着反复的流离失所-—而由于气候变化的原因，情况可能会变得更糖——他们也面临着一系列的健康风险，包",
+          "explanation": "【定位】由题干中的floods and land erosions定位到文章A）段最后一句的前半部分。\n【精析】同义转述题。A）段定位句提到，它们（they指代前文中提到的the remote river islands）是600多万人的家园，由于洪水和侵蚀，这些人面临着反复的流离失所。题干中的keep moving their homes是对原文中repeated displacement的同义转述，故答案为A）。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -3021,7 +3024,7 @@
             }
           ],
           "answer": "H",
-          "explanation": "【定位】由题干中的 women islanders 和 their describe their illness to their husbands 和第三句 husbands to get some medicines 是对第二句 husbands定位到文章 H）段第二、三句。 random medicines 的隐含之意，故答案为 H）。 return home with some random medicines.\"的总在岛上的女性通常会向丈夫描述自己的病情，然\nislands）是600多万人的家园，由于洪水和侵蚀，这些人面临着反复的流离失所。题干中的 keepmoving their homes 是对原文中 repeated dis placement 的同义转述，故答案为A）。H）【精析】细节推断题。H）段第二、三句指出，生活后丈夫们去药房，试着描述病情;然后带着一些随便开出的",
+          "explanation": "【定位】由题干中的women islanders和their husbands定位到文章H）段第二、三句。\n【精析】细节推断题。H）段第二、三句指出，生活在岛上的女性通常会向丈夫描述自己的病情，然后丈夫们去药房，试着描述病情，然后带着一些随便开出的药物回家。题干中的rely on their husbands to get some medicines是对第二句describe their illness to their husbands和第三句The husbands then go to the pharmacy ... and return home with some random medicines.的总结概括，题干中的without diagnoses and prescriptions是return home with some random medicines的隐含之意，故答案为H）。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -3167,7 +3170,7 @@
             },
             {
               "key": "C",
-              "text": "They would have added to many students5 financial burden."
+              "text": "They would have added to many students' financial burden."
             },
             {
               "key": "D",
@@ -3175,7 +3178,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "【定位】由题干中的 initial proposals concerningthe recent tax reform bill定位到第三段第三句。C）【精析】事实细节题。文章第三段第三句指出，根据最初的提案，将对研究生学费减免征税，并取消扣减学生贷款利息，这样一来，许多学生将负担不起教育开支。故答案为C）。【避错】第三段指出，最初的提案内容会加重学生!产结居超盗制路性资理.制斜到智品似论验漏陷策参考译文等洲热随共志《品配器情健管景视域新啶餐实证美国择优录取学生的各大学被指责太过精英化和太过昂贵，而且培养的毕业生没有为进入职场做好准备。（46）这些指责忽视了这样一个事实∶这些大学一直在为学生事业成功、积极参与公民生活、终身学习、了解世界以及周边人做好准备。这些大学一定是做对了一些事。申请人数创下历史新高，经济资助计划使学生入学比以往更容易。（47）长期以来，这种教育模式在创造机会、推动",
+          "explanation": "【定位】由题干中的initial proposals concerning the recent tax reform bill定位到第三段第三句。\n【精析】事实细节题。文章第三段第三句指出，根据最初的提案，将对研究生学费减免征税，并取消扣减学生贷款利息，这样一来，许多学生将负担不起教育开支。故答案为C）。\n【避错】第三段指出，最初的提案内容会加重学生在教育方面的经济负担，但并未提到剥夺学生的机会，A）项不符合文章意思，故排除；由本段第三句可知，此次提案指出要对研究生学费减免征税，并取消扣减学生贷款利息，B）项和D）项均不符合文义，故排除。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -3216,15 +3219,15 @@
             },
             {
               "key": "C",
-              "text": "Their focus on research is conducive to developing students9 critical thinking."
+              "text": "Their focus on research is conducive to developing students' critical thinking."
             },
             {
               "key": "D",
               "text": "Their liberal arts education enables graduates to excel in whatever field they are in."
             }
           ],
-          "answer": "B",
-          "explanation": "【定位】由题干中的 data 和 elite colleges and universities定位到第五段。非常好。故答案为D）。【避错】文章第五段第四句提到，这种教育培养了学生的批判性思维能力，对数据和事实的严谨分析能力，书面和口头交流能力，对文化差异和问题容，A）项不符合文章意思，故排除；本段第三句提到，文科教育提供了很好的职业准备，学生既能终身获得丰厚收入，对工作满意度也很高，B）项不符合文章意思，故排除；本段第四句中提到，\"美国教育模式”而非“它们对研究的重视”有利于培养学位到最后一段。B）【精析】推理判断题。最后一段指出，除了让已经在这些学校获得一席之地的学生有机会接受到这种教育外，经济背景的多样化也提高了所有学生的受教育水平，丰富了他们的经验。由第六段可金使中低收人家庭的学生能够更容易进入择优录取学生的大学。由此可知，这种教育模式使学生多元化，所有学生都能从中受益。故答案为B）",
+          "answer": "D",
+          "explanation": "【定位】由题干中的 data 和 elite colleges and universities 定位到第五段。\n【精析】事实细节题。第五段最后一句指出，事实上，文科毕业生在任何可以想象到的领域都做得非常好，故答案为D）。\n【避错】第五段第四句提到，这种教育培养了学生的批判性思维能力、对数据和事实的严谨分析能力等，A）不符合文意；本段第三句提到文科教育提供了很好的职业准备，B）与之相反；本段第四句说的是“美国教育模式”而非“它们对研究的重视”有利于培养批判性思维，C）偷换主语，故均排除。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -3263,8 +3266,8 @@
               "text": "Less privileged students will be more competitive at elite schools."
             }
           ],
-          "answer": "D",
-          "explanation": "【定位】由题干中的 advantage和 financial aid定 D）【精析】事实细节题。第五段最后一句提到，事实上，文科毕业生在任何可以想象到的领域都做得句可知，此次提案指出要对研究生学费减免征税，生的批判性思维，C）项偷换主语，故排除。的理解能力，以及持续学习的能力。根据该句内知，在当前教育模式下，来自校友和家长的捐赠基\n在教育方面的经济负担，但并未提到剥夺学生的机会，A）项不符合文章意思，故排除；曰本段第三并取消扣减学生贷款利息，B）项和D）项均不符合文义，故排除。49.【定位】由题干中的 data 和 elite colleges and universities定位到第五段。非常好。故答案为D）。【避错】文章第五段第四句提到，这种教育培养了学生的批判性思维能力，对数据和事实的严谨分析能力，书面和口头交流能力，对文化差异和问题容，A）项不符合文章意思，故排除；本段第三",
+          "answer": "B",
+          "explanation": "【定位】由题干中的 advantage 和 financial aid 定位到最后一段。\n【精析】推理判断题。最后一段指出 “Beyond the virtue of access to those who have earned a place at these schools, the diversity of economic backgrounds enhances the education and experience of all of our students”，即除了让已获得入学资格的学生有机会接受这种教育外，经济背景的多样化也提高了所有学生的受教育水平、丰富了他们的经验。由此可知，提供助学金使学生群体多元化，所有学生都能从中受益，故答案为B）。\n【避错】A）“每个学生都能选择想上的学校”、C）“所有学生都能获得大学入学资格”、D）“家境较差的学生在名校更有竞争力”原文均未提及，故排除。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -3277,7 +3280,16 @@
               12
             ]
           },
-          "verified": true
+          "verified": true,
+          "evidence": [
+            {
+              "blockId": "reading-passage-1",
+              "field": "text",
+              "start": 2624,
+              "end": 2802,
+              "quote": "Beyond the virtue of access to those who have earned a place at these schools, the diversity of economic backgrounds enhances the education and experience of all of our students."
+            }
+          ]
         },
         {
           "id": "2022-06-1-q51",
@@ -3344,7 +3356,7 @@
           "options": [
             {
               "key": "A",
-              "text": "It is the basis for the internal isa tion of individuals9 ideologies."
+              "text": "It is the basis for the internalisation of individuals9 ideologies."
             },
             {
               "key": "B",
@@ -3465,7 +3477,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "【定位】由题干中的 snsceptible 和 cognitive biases定位到第四段并读至第五段。C）【精析】事实细节题。文章第五段提到，对知识进陀鞣接罐能调罐镶淤瞒谦净浇啶等总（51-1）根据联邦科学和工业研究组织去年发布的一份报告，当一组澳大利亚人被间及为什么相信气候变化没有发生时，大约36??人称这是\"常识\"。这是他们得出观点时最常使用的理由，只有11??人表示，他们相信气候变化没有发生是基于科学研究得出的结论。（51-2）但我们所说的诉诸常识是什么意思呢?这大概是对某种形式的理性的呼吁，这种理性形成了更复杂的推理的基础。（52）然而;通常来说，诉诸常识不过是诉诸那些感觉上正确的想法，但一个人感觉正确的想法在另一个人眼中可能并非如此。感觉是否正确通常反映了我们已经内化的世界观和意识形态，这也决定了我们如何与新的思想互动。当新思想与我们已经相信的东西—致时，它们更容易被接受。当",
+          "explanation": "【定位】由题干中的susceptible和cognitive biases定位到第四段并读至第五段。\n【精析】事实细节题。文章第五段提到，对知识进行社会验证是我们可以检查自己内在偏见和不一致的一个方法，科学是这种社会共享认知的范例，说明要通过科学方法来建立社会共享的认知，故答案为C）。\n【避错】文章第四段中提到giving weight to evidence，但这里指的是在做决定或权衡证据的分量时会优先考虑首先想到的事情，是针对我们的认知偏见而举的例子，文中并未提及冲突中对双方证据的态度，故排除A）项；文章第二段最后一句提到了“论点”一词，但文章内容是说新思想若与人们原有的信念不一致，则这种思想和支持它的论点也会被拒绝，文中并未提及“提出论点”之事，故排除B）项；同理，D）项中的inconsistencies“前后矛盾/不一致”一词虽在文中出现过，但文中意在指出“为避免不一致，可采用知识的社会验证”，并未提及“处理有争议的问题”之事，故排除D）项。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [
@@ -3505,7 +3517,7 @@
             }
           ],
           "answer": "D",
-          "explanation": "【定位】由题干中的at the end of the passage定位到最后一段。D）【精析】事实细节题。文章最后一段指出，至少在科学问题上，那些把常识看得比有方法的合作调查更重要的人以为自己在思考上更加自由，但实合作会比个人行动更聪明，可以看出协作能够克服个人在科学探索巾可能存在的不足。故答案为D）。【避错】文章最后一段并未提及人们探索未知的兴趣，故排除 A）项;原文只在第二段提到 interact一词，但指的是我们与新思想的互动，最后两段也只提到个人与社区的融合或个人鑫与到集体中，其已在思考上更加自由，并未建议个人自由思考，C）\n\n（54）知识的社会验证是我们可以检查自己内在偏见和不一致的一个方法，在这个过程中，我们以一种严密且系统化的方式测试我们的想法，看看它们是否不仅对我们有意义，而且对其他人有意义。科学就是这种社会共享认知的范例。这并不意味着个人没有能力进行出色的思考，也不意味",
+          "explanation": "【定位】由题干中的at the end of the passage定位到最后一段。\n【精析】事实细节题。文章最后一段指出，至少在科学问题上，那些把常识看得比有方法的合作调查更重要的人以为自己在思考上更加自由，但实际上却被自己的能力和观点所束缚，而众人协力合作会比个人行动更聪明，可以看出协作能够克服个人在科学探索中可能存在的不足。故答案为D）。\n【避错】文章最后一段并未提及人们探索未知的兴趣，故排除A）项；原文只在第二段提到interact一词，但指的是我们与新思想的互动，最后两段也只提到个人与社区的融合或个人参与到集体中，其目的是克服个人探索的局限性，而非提高综合能力，故排除B）项；最后一段只提到部分人认为自己在思考上更加自由，并未建议个人自由思考，C）项为正反混淆，故排除。",
           "source": {
             "fileId": "1PI7s_nTYvkeIHgk_HCqvUEvzfH0oCPOh",
             "pages": [

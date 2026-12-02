@@ -14,12 +14,14 @@ const WRITES: Record<SyncDoc, readonly (keyof typeof IPC)[]> = {
   memo: ['memoSave'],
   todos: ['todosSave'],
   practice: ['practiceRecord'],
-  cet6: ['cet6SaveRecord', 'cet6ResetRecord', 'cet6SetLastMode'],
-  cet4: ['cet4SaveRecord', 'cet4ResetRecord', 'cet4SetLastMode'],
+  cet6: ['cet6SaveRecord', 'cet6ResetRecord', 'cet6SetLastMode', 'cet6GradeSubjective'],
+  cet4: ['cet4SaveRecord', 'cet4ResetRecord', 'cet4SetLastMode', 'cet4GradeSubjective'],
   vocab: ['cet6VocabAdd', 'cet6VocabUpdate', 'cet6VocabRemove', 'cet6VocabLookup'],
   study: [
     'studySaveMemory', 'studyForgetMemory', 'studyUpdatePosition', 'studySaveNote', 'studyArchiveNote',
-    'studyImportMaterials', 'studyGeneratePlan', 'studySetTaskStatus', 'studyConfirmPlan', 'studyDiscardPlan', 'studyEditTasks'
+    'studyImportMaterials', 'studyGeneratePlan', 'studySetTaskStatus', 'studyConfirmPlan', 'studyDiscardPlan', 'studyEditTasks',
+    // 助教一轮聊天结束时可能已写入研学笔记 / 记忆 / 任务（applyStudyActions）
+    'aiChatSend'
   ]
 }
 
