@@ -4,7 +4,7 @@ import type { AiChatSendPayload, AiChatSession, AiChatStreamEvent, AiGenerateInp
 import type { AiParseResult } from './ai-question'
 import type { Cet6MediaStatus, Cet6Mode, Cet6Record, Cet6State } from './cet6'
 import type { TodoFile } from './today-todo'
-import type { Cet6LookupResult, Cet6VocabEntry, Cet6VocabGrade, Cet6VocabInput } from './cet6-vocab'
+import type { Cet6LookupResult, Cet6VocabEntry, Cet6VocabGrade, Cet6VocabInput, Cet6VocabPrefs, Cet6VocabReview } from './cet6-vocab'
 import type { BoxStamp, DocWriteResult, StampedDoc } from './doc-write'
 import type { RemoteStatus } from './remote-auth'
 import type { ExplainerVideo, VideoGenerationInput, VideoGenerationResult, VideoProgress, VideoVerifyPrompt } from './video'
@@ -129,9 +129,11 @@ export function createMiaiApi(t: MiaiTransport) {
     vocab: {
       list: (): Promise<Cet6VocabEntry[]> => t.invoke(IPC.cet6VocabList),
       add: (input: Cet6VocabInput): Promise<Cet6VocabEntry[]> => t.invoke(IPC.cet6VocabAdd, input),
-      update: (id: string, patch: { mastered: boolean } | { grade: Cet6VocabGrade }): Promise<Cet6VocabEntry[]> => t.invoke(IPC.cet6VocabUpdate, id, patch),
+      update: (id: string, patch: { mastered: boolean } | { grade: Cet6VocabGrade } | { restore: Cet6VocabReview | null }): Promise<Cet6VocabEntry[]> => t.invoke(IPC.cet6VocabUpdate, id, patch),
       remove: (ids: string[]): Promise<Cet6VocabEntry[]> => t.invoke(IPC.cet6VocabRemove, ids),
-      lookup: (input: Cet6VocabInput): Promise<Cet6LookupResult> => t.invoke(IPC.cet6VocabLookup, input)
+      lookup: (input: Cet6VocabInput): Promise<Cet6LookupResult> => t.invoke(IPC.cet6VocabLookup, input),
+      prefs: (): Promise<Cet6VocabPrefs> => t.invoke(IPC.cet6VocabPrefs),
+      setPrefs: (prefs: Cet6VocabPrefs): Promise<Cet6VocabPrefs> => t.invoke(IPC.cet6VocabSetPrefs, prefs)
     },
     gradeSubjective: (input: import('./cet6-grade').Cet6GradeRequest): Promise<import('./cet6-grade').Cet6GradeResponse> =>
       t.invoke(IPC.cet6GradeSubjective, input)

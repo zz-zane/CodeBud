@@ -6,6 +6,7 @@ import {
   buildLookupPrompt,
   classifyText,
   normalizeVocabFile,
+  normalizeVocabPrefs,
   parseGloss,
   removeEntries,
   sanitizeVocabInput,
@@ -19,10 +20,10 @@ import {
   type Cet6LookupFail,
   type Cet6LookupResult,
   type Cet6VocabEntry,
-  type Cet6VocabFile
+  type Cet6VocabFile,
+  type Cet6VocabPrefs
 } from '../shared/cet6-vocab'
 import { createJsonStore } from './store/json-store'
-import { todayKey } from '../shared/dates'
 
 export type VocabAsk = (prompt: string) => Promise<{ ok: true; text: string } | { ok: false; reason: Exclude<Cet6LookupFail, 'bad-response' | 'full'> }>
 
@@ -32,6 +33,8 @@ export interface Cet6VocabService {
   update(id: unknown, patch: unknown): Cet6VocabEntry[]
   remove(ids: unknown): Cet6VocabEntry[]
   lookup(input: unknown): Promise<Cet6LookupResult>
+  prefs(): Cet6VocabPrefs
+  setPrefs(raw: unknown): Cet6VocabPrefs
 }
 
 export function createCet6VocabService(dir: string, ask: VocabAsk): Cet6VocabService {
@@ -52,7 +55,7 @@ export function createCet6VocabService(dir: string, ask: VocabAsk): Cet6VocabSer
           console.error('[miai] cet6-vocab| backup of corrupt file failed', err)
         }
       }
-      return { version: 2, entries: [] }
+      return { version: 3, prefs: normalizeVocabPrefs(null), entries: [] }
     }
     return normalizeVocabFile(raw)
   }
@@ -73,6 +76,13 @@ export function createCet6VocabService(dir: string, ask: VocabAsk): Cet6VocabSer
 
   return {
     list: () => load().entries,
+    prefs: () => load().prefs,
+    setPrefs(raw) {
+      const prefs = normalizeVocabPrefs(raw)
+      if ((raw as { dailyNew?: unknown } | null)?.dailyNew !== prefs.dailyNew) throw new Error('cet6-vocab: invalid prefs')
+      store.write({ ...load(), prefs })
+      return prefs
+    },
     add(raw) {
       const input = assertInput(raw)
       const file = load()
@@ -84,12 +94,18 @@ export function createCet6VocabService(dir: string, ask: VocabAsk): Cet6VocabSer
     },
     update(id, patch) {
       if (typeof id !== 'string' || id.length === 0 || id.length > 100) throw new Error('cet6-vocab: invalid id')
-      const p = (typeof patch === 'object' && patch !== null ? patch : {}) as { mastered?: unknown; grade?: unknown }
-      // 翻卡自评：今天按主进程时钟算，不信渲染层给的日期
+      const p = (typeof patch === 'object' && patch !== null ? patch : {}) as { mastered?: unknown; grade?: unknown; restore?: unknown }
+      // 翻卡自评：按主进程时钟排程，不信渲染层给的时间
       if (VOCAB_GRADES.includes(p.grade as Cet6VocabGrade)) {
-        const graded = gradeEntry(load(), id, p.grade as Cet6VocabGrade, todayKey())
+        const graded = gradeEntry(load(), id, p.grade as Cet6VocabGrade, new Date())
         store.write(graded)
         return graded.entries
+      }
+      // 撤回上一张：把评分前的 review 写回（归一化校验在 updateEntry 里）
+      if ('restore' in p) {
+        const restored = updateEntry(load(), id, { restore: p.restore })
+        store.write(restored)
+        return restored.entries
       }
       if (typeof p.mastered !== 'boolean') throw new Error('cet6-vocab: invalid patch')
       const next = updateEntry(load(), id, { mastered: p.mastered })

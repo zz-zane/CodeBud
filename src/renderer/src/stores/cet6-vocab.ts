@@ -4,7 +4,9 @@
  */
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { VOCAB_LIMITS, vocabKey, type Cet6LookupResult, type Cet6VocabEntry, type Cet6VocabGrade, type Cet6VocabInput } from '../../../shared/cet6-vocab'
+import { VOCAB_LIMITS, vocabKey, type Cet6LookupResult, type Cet6VocabEntry, type Cet6VocabGrade, type Cet6VocabInput, type Cet6VocabReview } from '../../../shared/cet6-vocab'
+import { useProgressStore } from './progress'
+import { VOCAB_DAILY } from '../../../shared/vocab-fsrs'
 import { toIpc } from '../lib/ipc-safe'
 import { toast } from '../components/base/toast'
 import { CET6 } from '../lib/copy'
@@ -14,6 +16,8 @@ export const VOCAB_UNDO_MS = 5000
 export const useCet6VocabStore = defineStore('cet6-vocab', () => {
   const all = ref<Cet6VocabEntry[]>([])
   const loaded = ref(false)
+  /** 每日新词数：存在 cet6-vocab.json，电脑与手机同步（数据变更通知会重新 load） */
+  const dailyNew = ref<number>(VOCAB_DAILY.fresh)
   const hidden = ref<Set<string>>(new Set())
   const timers = new Map<string, ReturnType<typeof setTimeout>>()
 
@@ -21,7 +25,9 @@ export const useCet6VocabStore = defineStore('cet6-vocab', () => {
 
   async function load(): Promise<void> {
     try {
-      all.value = await window.miai.cet6.vocab.list()
+      const [list, prefs] = await Promise.all([window.miai.cet6.vocab.list(), window.miai.cet6.vocab.prefs()])
+      all.value = list
+      dailyNew.value = prefs.dailyNew
       loaded.value = true
     } catch (err) {
       console.error('[cet6-vocab] list failed', err)
@@ -75,13 +81,42 @@ export const useCet6VocabStore = defineStore('cet6-vocab', () => {
     }
   }
 
-  /** 翻卡自评，主进程按今天排下次到期 */
-  async function grade(id: string, g: Cet6VocabGrade): Promise<void> {
+  /** 翻卡自评，主进程按 FSRS 排下次到期；背过一张就算今天学习过（连续天数） */
+  async function grade(id: string, g: Cet6VocabGrade): Promise<boolean> {
     try {
       all.value = await window.miai.cet6.vocab.update(id, { grade: g })
+      void useProgressStore().markStudiedToday()
+      return true
     } catch (err) {
       console.error('[cet6-vocab] grade failed', err)
       toast(CET6.VOCAB_UPDATE_FAILED, 'error')
+      return false
+    }
+  }
+
+  /** 改每日新词数：先改界面，写失败退回 */
+  async function setDailyNew(n: number): Promise<void> {
+    const prev = dailyNew.value
+    dailyNew.value = n
+    try {
+      dailyNew.value = (await window.miai.cet6.vocab.setPrefs({ dailyNew: n })).dailyNew
+    } catch (err) {
+      console.error('[cet6-vocab] setPrefs failed', err)
+      dailyNew.value = prev
+      toast(CET6.VOCAB_UPDATE_FAILED, 'error')
+    }
+  }
+
+  /** 撤回上一张：把评分前的进度写回 */
+  async function restore(id: string, review: Cet6VocabReview | null): Promise<boolean> {
+    try {
+      // review 取自响应式的撤回栈，是嵌套代理：单独剥成纯对象再过 IPC（整包 toIpc 只剥外层，会 DataCloneError）
+      all.value = await window.miai.cet6.vocab.update(id, { restore: review ? toIpc(review) : null })
+      return true
+    } catch (err) {
+      console.error('[cet6-vocab] restore failed', err)
+      toast(CET6.VOCAB_UPDATE_FAILED, 'error')
+      return false
     }
   }
 
@@ -128,5 +163,5 @@ export const useCet6VocabStore = defineStore('cet6-vocab', () => {
     await Promise.all([...timers.keys()].map((id) => commit(id)))
   }
 
-  return { entries, loaded, load, find, add, lookup, setMastered, grade, removeNow, removeWithUndo, flushPending }
+  return { entries, loaded, dailyNew, setDailyNew, load, find, add, lookup, setMastered, grade, restore, removeNow, removeWithUndo, flushPending }
 })

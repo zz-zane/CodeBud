@@ -19,7 +19,7 @@ export const REMOTE_ALLOWED_KEYS = [
   'todosGet', 'todosSave',
   'cet6GetState', 'cet6SaveRecord', 'cet6ResetRecord', 'cet6SetLastMode',
   'cet4GetState', 'cet4SaveRecord', 'cet4ResetRecord', 'cet4SetLastMode',
-  'cet6VocabList', 'cet6VocabAdd', 'cet6VocabUpdate', 'cet6VocabRemove', 'cet6VocabLookup',
+  'cet6VocabList', 'cet6VocabAdd', 'cet6VocabUpdate', 'cet6VocabRemove', 'cet6VocabLookup', 'cet6VocabPrefs', 'cet6VocabSetPrefs',
   'practiceRecord', 'practiceGet',
   'configGet',
   'aiGenerateQuestions',

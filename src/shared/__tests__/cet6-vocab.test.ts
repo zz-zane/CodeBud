@@ -5,6 +5,7 @@ import {
   classifyText,
   extractContext,
   normalizeVocabFile,
+  normalizeVocabPrefs,
   parseGloss,
   removeEntries,
   sanitizeVocabInput,
@@ -14,7 +15,6 @@ import {
   vocabKey,
   gradeEntry,
   isVocabDue,
-  nextReview,
   vocabDueKey,
   type Cet6Gloss,
   type Cet6VocabEntry,
@@ -25,8 +25,8 @@ import { REVIEW_INTERVALS_DAYS } from '../review-schedule'
 
 const NOW = '2026-11-10T00:00:00.000Z'
 const input = (text: string, over: Partial<Cet6VocabInput> = {}): Cet6VocabInput => ({ text, context: '', source: null, ...over })
-const empty = (): Cet6VocabFile => ({ version: 2, entries: [] })
-const gloss = (meaning: string): Cet6Gloss => ({ phonetic: '', pos: '', meaning, collocations: [], translation: '', structure: [], at: NOW })
+const empty = (): Cet6VocabFile => ({ version: 3, prefs: { dailyNew: 20 }, entries: [] })
+const gloss = (meaning: string): Cet6Gloss => ({ phonetic: '', pos: '', meaning, collocations: [], translation: '', structure: [], examples: [], similar: [], at: NOW })
 
 describe('cet6-vocab 选区与分类', () => {
   it('vocabKey：去首尾空白、压缩空白、转小写，保留原文大小写不在这里处理', () => {
@@ -141,14 +141,14 @@ describe('cet6-vocab 归约', () => {
     const entries: Cet6VocabEntry[] = Array.from({ length: VOCAB_LIMITS.entries }, (_, i) => ({
       id: `i${i}`, text: `word${i}`, kind: 'word', context: '', source: null, addedAt: NOW, mastered: false, gloss: null, review: null
     }))
-    const full: Cet6VocabFile = { version: 2, entries }
+    const full: Cet6VocabFile = { version: 3, prefs: { dailyNew: 20 }, entries }
     expect(upsertEntry(full, input('brand new'), null, 'x', NOW)).toEqual({ ok: false, reason: 'full' })
     expect(upsertEntry(full, input('word7'), gloss('g'), 'x', NOW)).toMatchObject({ ok: true, added: false })
   })
 
   it('updateEntry 只改 mastered；removeEntries 按 id 批量删', () => {
     const base: Cet6VocabFile = {
-      version: 2,
+      version: 3, prefs: { dailyNew: 20 },
       entries: ['a', 'b', 'c'].map((id) => ({ id, text: id + 'x', kind: 'word', context: '', source: null, addedAt: NOW, mastered: false, gloss: null, review: null }))
     }
     const marked = updateEntry(base, 'b', { mastered: true, text: 'hacked' } as { mastered: boolean })
@@ -171,9 +171,21 @@ describe('cet6-vocab AI 提示词与解析', () => {
     expect(buildLookupPrompt({ text: 'word', context: '' })).toContain('word')
   })
 
+  it('例句与相似词：取对象数组，缺第一项的丢弃，旧释义没有这两项补空数组', () => {
+    const g = parseGloss(
+      '{"meaning":"可行性","examples":[{"en":"We doubt its feasibility.","zh":"我们怀疑其可行性。"},{"zh":"缺英文"},"x"],"similar":[{"word":"possibility","zh":"可能性"}]}',
+      'word',
+      NOW
+    )!
+    expect(g.examples).toEqual([{ en: 'We doubt its feasibility.', zh: '我们怀疑其可行性。' }])
+    expect(g.similar).toEqual([{ word: 'possibility', zh: '可能性' }])
+    const old = normalizeVocabFile({ version: 3, entries: [{ id: 'a', text: 'haze', kind: 'word', context: '', source: null, addedAt: NOW, mastered: false, gloss: { meaning: '雾', at: NOW }, review: null }] })
+    expect(old.entries[0].gloss).toMatchObject({ meaning: '雾', examples: [], similar: [] })
+  })
+
   it('干净 JSON', () => {
     const g = parseGloss('{"phonetic":"/a/","pos":"n.","meaning":"意思","collocations":["a b","c d"]}', 'word', NOW)
-    expect(g).toEqual({ phonetic: '/a/', pos: 'n.', meaning: '意思', collocations: ['a b', 'c d'], translation: '', structure: [], at: NOW })
+    expect(g).toEqual({ phonetic: '/a/', pos: 'n.', meaning: '意思', collocations: ['a b', 'c d'], translation: '', structure: [], examples: [], similar: [], at: NOW })
   })
 
   it('带 ```json 围栏与前后说明', () => {
@@ -201,9 +213,9 @@ describe('cet6-vocab AI 提示词与解析', () => {
 })
 
 describe('cet6-vocab 翻卡复习（v2）', () => {
-  it('v1 文件迁移：条目补 review: null，其余字段保留，版本升到 2', () => {
+  it('v1 文件迁移：条目补 review: null，其余字段保留，版本升到 3', () => {
     const f = normalizeVocabFile({ version: 1, entries: [{ id: 'a', text: 'Alpha', context: 'c', source: null, addedAt: NOW, mastered: false, gloss: null }] })
-    expect(f.version).toBe(2)
+    expect(f.version).toBe(3)
     expect(f.entries[0]).toMatchObject({ id: 'a', text: 'Alpha', context: 'c', review: null })
   })
 
@@ -213,7 +225,8 @@ describe('cet6-vocab 翻卡复习（v2）', () => {
       { id: 'b', text: 'b1', addedAt: NOW, review: { step: 99, due: '2026-11-20' } }
     ] })
     expect(f.entries[0].review).toBeNull()
-    expect(f.entries[1].review).toEqual({ step: REVIEW_INTERVALS_DAYS.length - 1, due: '2026-11-20' })
+    // v2 → v3：越界的 step 钳到最后一档，到期日不变，稳定度 = 那档间隔天数
+    expect(f.entries[1].review).toMatchObject({ state: 2, due: '2026-11-20', stability: REVIEW_INTERVALS_DAYS[REVIEW_INTERVALS_DAYS.length - 1] })
   })
 
   it('没复习过的词加入当天到期；已掌握的不算到期', () => {
@@ -224,22 +237,28 @@ describe('cet6-vocab 翻卡复习（v2）', () => {
     expect(isVocabDue({ ...e, mastered: true }, '2026-11-12')).toBe(false)
   })
 
-  it('自评：认识升一档、模糊不升、忘记回起点明天再来', () => {
-    const T = '2026-11-10'
-    expect(nextReview(null, 'good', T)).toEqual({ step: 0, due: '2026-11-11' })
-    expect(nextReview({ step: 0, due: T }, 'good', T)).toEqual({ step: 1, due: '2026-11-13' })
-    expect(nextReview({ step: 2, due: T }, 'hard', T)).toEqual({ step: 2, due: '2026-11-17' })
-    expect(nextReview(null, 'hard', T)).toEqual({ step: 0, due: '2026-11-11' })
-    expect(nextReview({ step: 4, due: T }, 'again', T)).toEqual({ step: -1, due: '2026-11-11' })
-    const top = REVIEW_INTERVALS_DAYS.length - 1
-    expect(nextReview({ step: top, due: T }, 'good', T).step).toBe(top)
+  it('gradeEntry 只改目标条目的 review（FSRS 状态）', () => {
+    const base = normalizeVocabFile({ entries: [{ id: 'a', text: 'a1', addedAt: NOW }, { id: 'b', text: 'b1', addedAt: NOW }] })
+    const next = gradeEntry(base, 'b', 'easy', new Date('2026-11-10T04:00:00.000Z'))
+    expect(next.entries[0].review).toBeNull()
+    expect(next.entries[1].review).toMatchObject({ state: 2, reps: 1, firstAt: '2026-11-10T04:00:00.000Z' })
+    expect(next.entries[1].review!.due > '2026-11-10').toBe(true)
   })
 
-  it('gradeEntry 只改目标条目的 review', () => {
-    const base = normalizeVocabFile({ entries: [{ id: 'a', text: 'a1', addedAt: NOW }, { id: 'b', text: 'b1', addedAt: NOW }] })
-    const next = gradeEntry(base, 'b', 'good', '2026-11-10')
-    expect(next.entries[0].review).toBeNull()
-    expect(next.entries[1].review).toEqual({ step: 0, due: '2026-11-11' })
+  it('偏好：每日新词数只认选项里的值，缺省 / 非法回 20；读盘保留', () => {
+    expect(normalizeVocabPrefs({ dailyNew: 30 })).toEqual({ dailyNew: 30 })
+    expect(normalizeVocabPrefs({ dailyNew: 7 })).toEqual({ dailyNew: 20 })
+    expect(normalizeVocabPrefs(null)).toEqual({ dailyNew: 20 })
+    expect(normalizeVocabFile({ version: 3, prefs: { dailyNew: 5 }, entries: [] }).prefs).toEqual({ dailyNew: 5 })
+  })
+
+  it('updateEntry restore：撤回写回评分前的 review，null = 新卡，非法值原样不动', () => {
+    const base = normalizeVocabFile({ entries: [{ id: 'a', text: 'a1', addedAt: NOW }] })
+    const graded = gradeEntry(base, 'a', 'good', new Date(NOW))
+    expect(updateEntry(graded, 'a', { restore: null }).entries[0].review).toBeNull()
+    expect(updateEntry(graded, 'a', { restore: { junk: 1 } })).toBe(graded)
+    const r = graded.entries[0].review
+    expect(updateEntry(base, 'a', { restore: r }).entries[0].review).toEqual(r)
   })
 })
 
@@ -248,7 +267,7 @@ describe('来源等级（四六级卷号格式相同，靠 level 跳对卷）', 
     const input = sanitizeVocabInput({ text: 'apple', context: '', source: { examId: '2024-12-1', sectionType: 'reading', level: 'cet4' } })
     expect(input?.source).toEqual({ examId: '2024-12-1', sectionType: 'reading', level: 'cet4' })
     expect(sanitizeVocabInput({ text: 'apple', context: '', source: { examId: '2024-12-1', sectionType: 'reading', level: 'cet8' } })).toBeNull()
-    const file = normalizeVocabFile({ version: 2, entries: [
+    const file = normalizeVocabFile({ version: 3, entries: [
       { id: 'a', text: 'apple', context: '', source: { examId: '2024-12-1', sectionType: 'reading', level: 'cet4' }, addedAt: 'x' },
       { id: 'b', text: 'pear', context: '', source: { examId: '2024-12-1', sectionType: 'reading' }, addedAt: 'x' }
     ] })

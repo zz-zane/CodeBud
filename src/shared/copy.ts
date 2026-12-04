@@ -530,7 +530,10 @@ export const CET6_VOCAB_PROMPT = {
   word: (text: string, context: string): string =>
     '你是大学英语六级的词汇老师。请解释下面这个单词或短语在所给句子中的意思。\n' +
     '只回复一个 JSON 对象，不要任何其他文字，不要代码围栏。字段：\n' +
-    'phonetic（音标，字符串）、pos（词性，字符串）、meaning（在本句中的中文意思，字符串）、collocations（常见搭配 1 到 2 条，字符串数组）。\n' +
+    'phonetic（英式音标，带斜杠，字符串）、pos（词性，字符串）、meaning（中文意思；给了句子就写在本句中的意思，没给句子就写最常用的一到三个意思，字符串）、' +
+    'collocations（常见搭配 1 到 2 条，字符串数组）、' +
+    'examples（2 条六级难度的例句，对象数组，每个对象含 en：英文例句，zh：中文翻译并用一句话说明这个词在句中的用法）、' +
+    'similar（2 到 3 个形近、义近或容易混淆的词，对象数组，每个对象含 word：英文词，zh：它的中文意思以及与本词的区别）。\n' +
     `单词或短语：${text}\n所在句子：${context || '（无）'}`,
   sentence: (text: string, context: string): string =>
     '你是大学英语六级的阅读与翻译老师。请翻译下面这个英文句子，并拆解它的句子结构。\n' +

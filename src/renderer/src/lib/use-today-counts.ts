@@ -5,7 +5,7 @@ import { usePracticeStore } from '../stores/practice'
 import { useQuizStore } from '../stores/quiz'
 import { useSettingsStore } from '../stores/settings'
 import { useCet6VocabStore } from '../stores/cet6-vocab'
-import { isVocabDue } from '../../../shared/cet6-vocab'
+import { planVocabQueue } from '../../../shared/vocab-fsrs'
 import { poolLessonsOf, type ReviewScope } from './review-practice'
 import { splitWrongbook } from './wrongbook-view'
 import { LANG_LABEL } from './labels'
@@ -77,8 +77,8 @@ export function useTodayCounts() {
     return best
   })
 
-  // 今天到期该翻卡的生词（没掌握、到期日 ≤ 今天）
-  const vocabCount = computed(() => vocab.entries.filter((e) => isVocabDue(e, today.value)).length)
+  // 今天要背的生词：按记忆曲线到期的复习 + 每日新词数（与生词本「开始背词」同一口径）
+  const vocabCount = computed(() => planVocabQueue(vocab.entries, today.value, { dailyNew: vocab.dailyNew }).ids.length)
 
   return { ensureLoaded, reviewDue, reviewDueToday, reviewDueTotal, dueIdsFor, reviewByModule, wrongCount, lastWrongAt, vocabCount }
 }

@@ -58,6 +58,8 @@ export const IPC = {
   cet6VocabUpdate: 'cet6:vocab-update',
   cet6VocabRemove: 'cet6:vocab-remove',
   cet6VocabLookup: 'cet6:vocab-lookup',
+  cet6VocabPrefs: 'cet6:vocab-prefs',
+  cet6VocabSetPrefs: 'cet6:vocab-set-prefs',
   cet6GradeSubjective: 'cet6:grade-subjective',
   cet4GetState: 'cet4:get-state',
   cet4SaveRecord: 'cet4:save-record',

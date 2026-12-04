@@ -4,8 +4,9 @@
  */
 import { CET6_EXAM_ID } from './cet6'
 import { CET6_VOCAB_PROMPT } from './copy'
-import { localDateKeyOf, parseDateKey, shiftDateKey } from './dates'
+import { localDateKeyOf } from './dates'
 import { REVIEW_INTERVALS_DAYS } from './review-schedule'
+import { nextVocabReview, normalizeVocabReview, VOCAB_DAILY, VOCAB_GRADES, type VocabGrade, type VocabReview } from './vocab-fsrs'
 
 export interface Cet6Gloss {
   phonetic: string
@@ -14,6 +15,10 @@ export interface Cet6Gloss {
   collocations: string[]
   translation: string
   structure: string[]
+  /** 例句（英文 + 中文翻译与用法说明）；2026-12 起加入，旧释义读入时补空数组 */
+  examples: Array<{ en: string; zh: string }>
+  /** 形近 / 义近、易混的词（词 + 中文区别） */
+  similar: Array<{ word: string; zh: string }>
   at: string
 }
 
@@ -31,17 +36,19 @@ export interface Cet6VocabEntry {
   review: Cet6VocabReview | null
 }
 
-/** step = REVIEW_INTERVALS_DAYS 的下标（-1 = 刚忘记 / 新卡）；due = 下次到期日键（北京时间 YYYY-MM-DD） */
-export interface Cet6VocabReview {
-  step: number
-  due: string
+/** 翻卡进度：v3 起是 FSRS 状态（vocab-fsrs.ts）；v2 的 { step, due } 读入时迁移 */
+export type Cet6VocabReview = VocabReview
+export type Cet6VocabGrade = VocabGrade
+export { VOCAB_GRADES }
+
+/** 背词偏好（随文件在电脑与手机间同步）：每日新词数；复习数按记忆曲线推荐，不可设 */
+export interface Cet6VocabPrefs {
+  dailyNew: number
 }
 
-export type Cet6VocabGrade = 'again' | 'hard' | 'good'
-export const VOCAB_GRADES: readonly Cet6VocabGrade[] = ['again', 'hard', 'good']
-
 export interface Cet6VocabFile {
-  version: 2
+  version: 3
+  prefs: Cet6VocabPrefs
   entries: Cet6VocabEntry[]
 }
 
@@ -127,8 +134,19 @@ function normalizeGloss(raw: unknown): Cet6Gloss | null {
     collocations: strList(g.collocations),
     translation: str(g.translation, VOCAB_LIMITS.field),
     structure: strList(g.structure),
+    examples: pairList(g.examples, 'en', 'zh').map(([en, zh]) => ({ en, zh })),
+    similar: pairList(g.similar, 'word', 'zh').map(([word, zh]) => ({ word, zh })),
     at: str(g.at, 40)
   }
+}
+
+/** [{a, b}] 形状的列表：两项都取字符串，第一项为空的丢掉 */
+function pairList(v: unknown, a: string, b: string): Array<[string, string]> {
+  if (!Array.isArray(v)) return []
+  return v
+    .map((x): [string, string] => (typeof x === 'object' && x !== null ? [str((x as Record<string, unknown>)[a], VOCAB_LIMITS.field), str((x as Record<string, unknown>)[b], VOCAB_LIMITS.field)] : ['', '']))
+    .filter(([first]) => !!first)
+    .slice(0, VOCAB_LIMITS.list)
 }
 
 function normalizeEntry(raw: unknown): Cet6VocabEntry | null {
@@ -156,16 +174,13 @@ function normalizeEntry(raw: unknown): Cet6VocabEntry | null {
 }
 
 function normalizeReview(raw: unknown): Cet6VocabReview | null {
-  if (typeof raw !== 'object' || raw === null) return null
-  const r = raw as Record<string, unknown>
-  if (typeof r.due !== 'string' || !parseDateKey(r.due)) return null
-  const step = typeof r.step === 'number' && Number.isInteger(r.step) ? Math.max(-1, Math.min(REVIEW_INTERVALS_DAYS.length - 1, r.step)) : -1
-  return { step, due: r.due }
+  return normalizeVocabReview(raw, REVIEW_INTERVALS_DAYS)
 }
 
 /**
  * 读口归一化 + 迁移：坏条目丢弃并 warn，好条目保留；重复键 / 重复 id 只留第一条；绝不整份丢。
  * v1 → v2：条目没有 review，补 null（= 未复习过、加入当天到期），其余字段原样保留。
+ * v2 → v3（2026-12）：review 从固定间隔表的 { step, due } 换成 FSRS 状态，见 normalizeVocabReview；释义补 examples / similar 空数组。
  */
 export function normalizeVocabFile(raw: unknown): Cet6VocabFile {
   const list = typeof raw === 'object' && raw !== null && Array.isArray((raw as { entries?: unknown }).entries) ? (raw as { entries: unknown[] }).entries : []
@@ -182,7 +197,13 @@ export function normalizeVocabFile(raw: unknown): Cet6VocabFile {
     entries.push(e)
     if (entries.length >= VOCAB_LIMITS.entries) break
   }
-  return { version: 2, entries }
+  return { version: 3, prefs: normalizeVocabPrefs((raw as { prefs?: unknown } | null)?.prefs), entries }
+}
+
+/** 偏好归一化：每日新词数只认 VOCAB_DAILY.options 里的值，其余回默认 */
+export function normalizeVocabPrefs(raw: unknown): Cet6VocabPrefs {
+  const n = typeof raw === 'object' && raw !== null ? (raw as { dailyNew?: unknown }).dailyNew : undefined
+  return { dailyNew: typeof n === 'number' && (VOCAB_DAILY.options as readonly number[]).includes(n) ? n : VOCAB_DAILY.fresh }
 }
 
 // ---------------------------------------------------------------- 归约
@@ -208,8 +229,13 @@ export function upsertEntry(file: Cet6VocabFile, input: Cet6VocabInput, gloss: C
   return { ok: true, file: { ...file, entries: [entry, ...file.entries] }, entry, added: true }
 }
 
-/** 只允许改 mastered；id 不存在或值不是布尔时原样返回 */
-export function updateEntry(file: Cet6VocabFile, id: string, patch: { mastered?: unknown }): Cet6VocabFile {
+/** 只允许改 mastered，或把 review 恢复成撤回前的值（null = 新卡）；id 不存在或值不合格时原样返回 */
+export function updateEntry(file: Cet6VocabFile, id: string, patch: { mastered?: unknown; restore?: unknown }): Cet6VocabFile {
+  if ('restore' in patch) {
+    const review = patch.restore === null ? null : normalizeReview(patch.restore)
+    if (patch.restore !== null && !review) return file
+    return { ...file, entries: file.entries.map((e) => (e.id === id ? { ...e, review } : e)) }
+  }
   const mastered = patch.mastered
   if (typeof mastered !== 'boolean') return file
   return { ...file, entries: file.entries.map((e) => (e.id === id ? { ...e, mastered } : e)) }
@@ -227,20 +253,9 @@ export function isVocabDue(e: Cet6VocabEntry, today: string): boolean {
   return !e.mastered && vocabDueKey(e) <= today
 }
 
-/**
- * 自评后的下一次：忘记 → 回到起点、明天再来；模糊 → 不升级，按当前档间隔；认识 → 升一档。
- * 间隔沿用课程复习的 1/3/7/14/30/60 天。
- */
-export function nextReview(cur: Cet6VocabReview | null, grade: Cet6VocabGrade, today: string): Cet6VocabReview {
-  const last = REVIEW_INTERVALS_DAYS.length - 1
-  const step = cur?.step ?? -1
-  const next = grade === 'again' ? -1 : grade === 'hard' ? Math.max(step, 0) : Math.min(step + 1, last)
-  const days = next < 0 ? 1 : REVIEW_INTERVALS_DAYS[next]
-  return { step: next, due: shiftDateKey(today, days) ?? today }
-}
-
-export function gradeEntry(file: Cet6VocabFile, id: string, grade: Cet6VocabGrade, today: string): Cet6VocabFile {
-  return { ...file, entries: file.entries.map((e) => (e.id === id ? { ...e, review: nextReview(e.review, grade, today) } : e)) }
+/** 自评：FSRS 排下次（now = 主进程时钟） */
+export function gradeEntry(file: Cet6VocabFile, id: string, grade: Cet6VocabGrade, now: Date): Cet6VocabFile {
+  return { ...file, entries: file.entries.map((e) => (e.id === id ? { ...e, review: nextVocabReview(e.review, grade, now) } : e)) }
 }
 
 export function removeEntries(file: Cet6VocabFile, ids: readonly string[]): Cet6VocabFile {
@@ -282,5 +297,5 @@ export function parseGloss(raw: string, kind: 'word' | 'sentence', now: string):
     return g.meaning || g.translation || g.structure.length || g.collocations.length ? g : null
   }
   const prose = text.slice(0, VOCAB_LIMITS.field)
-  return { phonetic: '', pos: '', meaning: kind === 'word' ? prose : '', collocations: [], translation: kind === 'sentence' ? prose : '', structure: [], at: now }
+  return { phonetic: '', pos: '', meaning: kind === 'word' ? prose : '', collocations: [], translation: kind === 'sentence' ? prose : '', structure: [], examples: [], similar: [], at: now }
 }

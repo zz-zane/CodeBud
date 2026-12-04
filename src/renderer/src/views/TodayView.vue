@@ -83,7 +83,8 @@ const streak = computed(() => {
 })
 
 // ── 继续学习卡 ──
-const isNewUser = computed(() => progress.loaded && progress.learnedSet.size === 0)
+// 新用户 = 没学过课、今天也没有任何待办（只刷四六级、背生词的人不是新用户，要看到生词等待办行，2026-12-04 Codex 实测）
+const isNewUser = computed(() => progress.loaded && progress.learnedSet.size === 0 && baseRows.value.length === 0)
 const lesson = computed(() => content.continueLesson)
 const moduleLessons = computed(() => {
   const l = lesson.value

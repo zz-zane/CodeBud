@@ -52,6 +52,8 @@ export const cet6Feature: MainFeature = {
     handle(IPC.cet6VocabUpdate, (_e, id: unknown, patch: unknown): Cet6VocabEntry[] => vocab.update(id, patch))
     handle(IPC.cet6VocabRemove, (_e, ids: unknown): Cet6VocabEntry[] => vocab.remove(ids))
     handle(IPC.cet6VocabLookup, (_e, input: unknown): Promise<Cet6LookupResult> => vocab.lookup(input))
+    handle(IPC.cet6VocabPrefs, () => vocab.prefs())
+    handle(IPC.cet6VocabSetPrefs, (_e, prefs: unknown) => vocab.setPrefs(prefs))
     handle(IPC.cet6GradeSubjective, gradeHandler(ctx, cet6Service, 'cet6'))
     handle(IPC.cet4GradeSubjective, gradeHandler(ctx, cet4Service, 'cet4'))
   }

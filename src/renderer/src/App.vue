@@ -144,13 +144,15 @@ const phoneTitle = computed(() => {
 
 const isQuizActive = computed(() => Boolean(quizStore.session))
 
-// 手机底部标签栏：考试页 / 考试锁 / 全屏浮层（答题、AI 面板、设置）里不显示；键盘打开时由 phone.css 隐藏
+// 手机底部标签栏：考试页 / 生词闪卡 / 考试锁 / 全屏浮层（答题、AI 面板、设置）里不显示；键盘打开时由 phone.css 隐藏
+// （闪卡的评分栏贴底，标签栏会盖住它，2026-12-04 Codex 实测）
 const showTabBar = computed(
   () =>
     isPhone.value &&
     !isBare.value &&
     !examLock.value &&
     route.name !== 'cet6-exam' && route.name !== 'cet4-exam' &&
+    route.query.review !== '1' &&
     !isQuizActive.value &&
     !settingsDialog.open &&
     !shouldShowRightPanel.value

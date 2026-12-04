@@ -1,6 +1,6 @@
 # 第三方开源组件声明
 
-**CodeBud（miai-biancheng）** · 版本 0.2.0 · 本文件 Generate 于 2026-11-16
+**CodeBud（miai-biancheng）** · 版本 0.2.1 · 本文件 Generate 于 2026-12-04
 
 > 🤖 **本文件由脚本自动生成，请勿手改。**
 > 生成命令：`npm run gen:notices`（源码见 `scripts/gen-third-party-notices.mjs`）
@@ -24,8 +24,8 @@ CodeBud用到了很多别人写好的开源库。这些库的许可证都要求�
 |---|---|
 | 直接运行时依赖（`dependencies`） | 22 个 |
 | 其中被打进分发产物的构建期依赖（`devDependencies`） | 2 个 |
-| 展开全部传递依赖后 | 89 个 |
-| 许可证原文总字节数 | 113,373 字节 |
+| 展开全部传递依赖后 | 90 个 |
+| 许可证原文总字节数 | 114,906 字节 |
 | 含 copyleft（GPL/AGPL/LGPL/MPL）的组件 | **0 个** |
 
 **协议分布**：
@@ -33,7 +33,7 @@ CodeBud用到了很多别人写好的开源库。这些库的许可证都要求�
 | 许可证 | 组件数 | 性质 |
 |---|---|---|
 | MIT | 77 | 宽松，只需保留版权声明 |
-| BSD-3-Clause | 4 | 宽松，另加「不得用作者名背书」 |
+| BSD-3-Clause | 5 | 宽松，另加「不得用作者名背书」 |
 | ISC | 3 | 宽松，等同 MIT 的简化版 |
 | Apache-2.0 | 1 | 宽松，另需转载 NOTICE 文件、声明改动 |
 | 0BSD | 1 | 最宽松，**连版权声明都不要求保留** |
@@ -41,7 +41,7 @@ CodeBud用到了很多别人写好的开源库。这些库的许可证都要求�
 | BlueOak-1.0.0 | 1 | — |
 | BSD-2-Clause | 1 | 宽松，只需保留版权声明 |
 
-**结论**：**没有任何 copyleft 组件。** GPL/AGPL 那种「用了就得开源」的传染性许可证，在这 89 个包里**一个都没有**。全部是 MIT / BSD / ISC / Apache-2.0 / 0BSD / PSF 这类宽松许可，与本项目自身的 MIT 兼容。
+**结论**：**没有任何 copyleft 组件。** GPL/AGPL 那种「用了就得开源」的传染性许可证，在这 90 个包里**一个都没有**。全部是 MIT / BSD / ISC / Apache-2.0 / 0BSD / PSF 这类宽松许可，与本项目自身的 MIT 兼容。
 
 ---
 
@@ -71,7 +71,7 @@ CodeBud用到了很多别人写好的开源库。这些库的许可证都要求�
 | `markdown-it` | 15.0.1 | MIT | Copyright (c) 2014 Vitaly Puzrin, Alex Kocharin. |
 | `markdown-it-container` | 4.0.0 | MIT | Copyright (c) 2015 Vitaly Puzrin, Alex Kocharin. |
 | `pinia` | 3.0.4 | MIT | Copyright (c) 2019-present Eduardo San Martin Morote |
-| `splitpanes` | 4.1.2 | MIT | Copyright (c) 2018 Antoni Andre |
+| `ts-fsrs` | 6.0.1 | MIT | Copyright (c) 2026 Open Spaced Repetition |
 | `unpdf` | 2.1.0 | MIT | Copyright (c) 2023-PRESENT Johann Schopplich |
 | `vue` | 3.5.42 | MIT | Copyright (c) 2018-present, Yuxi (Evan) You |
 | `vue-router` | 4.6.4 | MIT | Copyright (c) 2019-present Eduardo San Martin Morote |
@@ -101,6 +101,7 @@ CodeBud用到了很多别人写好的开源库。这些库的许可证都要求�
 | `@lezer/lr` | 1.4.10 | MIT | Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | `@lezer/python` | 1.1.19 | MIT | Copyright (C) 2020 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | `@marijn/find-cluster-break` | 1.0.4 | MIT | Copyright (C) 2024 by Marijn Haverbeke <marijn@haverbeke.berlin> |
+| `@open-spaced-repetition/srs-kit` | 1.0.1 | BSD-3-Clause | Copyright (c) 2026, Open Spaced Repetition contributors |
 | `@vue/compiler-core` | 3.5.42 | MIT | Copyright (c) 2018-present, Yuxi (Evan) You |
 | `@vue/compiler-dom` | 3.5.42 | MIT | Copyright (c) 2018-present, Yuxi (Evan) You |
 | `@vue/compiler-sfc` | 3.5.42 | MIT | Copyright (c) 2018-present, Yuxi (Evan) You |
@@ -649,6 +650,47 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 ### 4.7 BSD-3-Clause —— 适用于 1 个组件
 
+**适用组件**：`@open-spaced-repetition/srs-kit@1.0.1`
+
+**各组件版权行**：
+
+- `@open-spaced-repetition/srs-kit@1.0.1` —— Copyright (c) 2026, Open Spaced Repetition contributors
+
+**许可证正文**（照录 `node_modules\@open-spaced-repetition\srs-kit\LICENSE`，**一字未改**）：
+
+```
+BSD 3-Clause License
+
+Copyright (c) 2026, Open Spaced Repetition contributors
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+### 4.8 BSD-3-Clause —— 适用于 1 个组件
+
 **适用组件**：`source-map-js@1.2.1`
 
 **各组件版权行**：
@@ -687,7 +729,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 4.8 ISC —— 适用于 2 个组件
+### 4.9 ISC —— 适用于 2 个组件
 
 **适用组件**：`graceful-fs@4.2.11`、`semver@7.8.5`
 
@@ -718,7 +760,7 @@ IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 > 上面的正文里带的是 `graceful-fs` 自己的版权行；其余 1 个组件的版权行在上面的清单里，两者合起来构成完整声明（这正是 MIT/BSD 要求的「版权声明 + 许可声明」两件套）。
 
-### 4.9 ISC —— 适用于 1 个组件
+### 4.10 ISC —— 适用于 1 个组件
 
 **适用组件**：`picocolors@1.1.1`
 
@@ -746,7 +788,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### 4.10 MIT —— 适用于 15 个组件
+### 4.11 MIT —— 适用于 15 个组件
 
 **适用组件**：`@codemirror/autocomplete@6.20.3`、`@codemirror/language@6.12.4`、`@codemirror/state@6.7.4`、`@marijn/find-cluster-break@1.0.4`、`@codemirror/view@6.43.11`、`@lezer/common@1.5.2`、`@lezer/highlight@1.2.3`、`@lezer/lr@1.4.10`、`@codemirror/commands@6.11.0`、`@codemirror/lang-cpp@6.0.3`、`@lezer/cpp@1.1.6`、`@codemirror/lang-java@6.0.2`、`@lezer/java@1.1.4`、`@codemirror/lang-python@6.2.1`、`@lezer/python@1.1.19`
 
@@ -796,9 +838,9 @@ THE SOFTWARE.
 
 > 上面的正文里带的是 `@codemirror/autocomplete` 自己的版权行；其余 14 个组件的版权行在上面的清单里，两者合起来构成完整声明（这正是 MIT/BSD 要求的「版权声明 + 许可声明」两件套）。
 
-### 4.11 MIT —— 适用于 13 个组件
+### 4.12 MIT —— 适用于 13 个组件
 
-**适用组件**：`lazy-val@1.0.5`、`tiny-typed-emitter@2.1.0`、`@vue/devtools-api@7.7.10`、`@vue/devtools-kit@7.7.10`、`birpc@2.9.0`、`mitt@3.0.1`、`perfect-debounce@1.0.0`、`superjson@2.2.6`、`copy-anything@4.1.0`、`@vue/devtools-shared@7.7.10`、`splitpanes@4.1.2`、`unpdf@2.1.0`、`safer-buffer@2.1.2`
+**适用组件**：`lazy-val@1.0.5`、`tiny-typed-emitter@2.1.0`、`@vue/devtools-api@7.7.10`、`@vue/devtools-kit@7.7.10`、`birpc@2.9.0`、`mitt@3.0.1`、`perfect-debounce@1.0.0`、`superjson@2.2.6`、`copy-anything@4.1.0`、`@vue/devtools-shared@7.7.10`、`ts-fsrs@6.0.1`、`unpdf@2.1.0`、`safer-buffer@2.1.2`
 
 **各组件版权行**：
 
@@ -812,7 +854,7 @@ THE SOFTWARE.
 - `superjson@2.2.6` —— Copyright (c) 2020 Simon Knott and superjson contributors
 - `copy-anything@4.1.0` —— Copyright (c) 2018 Luca Ban - Mesqueeb
 - `@vue/devtools-shared@7.7.10` —— Copyright (c) 2023 webfansplz
-- `splitpanes@4.1.2` —— Copyright (c) 2018 Antoni Andre
+- `ts-fsrs@6.0.1` —— Copyright (c) 2026 Open Spaced Repetition
 - `unpdf@2.1.0` —— Copyright (c) 2023-PRESENT Johann Schopplich
 - `safer-buffer@2.1.2` —— Copyright (c) 2018 Nikita Skovoroda <chalkerx@gmail.com>
 
@@ -844,7 +886,7 @@ SOFTWARE.
 
 > 上面的正文里带的是 `lazy-val` 自己的版权行；其余 12 个组件的版权行在上面的清单里，两者合起来构成完整声明（这正是 MIT/BSD 要求的「版权声明 + 许可声明」两件套）。
 
-### 4.12 MIT —— 适用于 10 个组件
+### 4.13 MIT —— 适用于 10 个组件
 
 **适用组件**：`vue@3.5.42`、`@vue/shared@3.5.42`、`@vue/runtime-dom@3.5.42`、`@vue/runtime-core@3.5.42`、`@vue/reactivity@3.5.42`、`@vue/compiler-sfc@3.5.42`、`@vue/compiler-core@3.5.42`、`@vue/compiler-dom@3.5.42`、`@vue/compiler-ssr@3.5.42`、`@vue/server-renderer@3.5.42`
 
@@ -889,7 +931,7 @@ THE SOFTWARE.
 
 > 上面的正文里带的是 `vue` 自己的版权行；其余 9 个组件的版权行在上面的清单里，两者合起来构成完整声明（这正是 MIT/BSD 要求的「版权声明 + 许可声明」两件套）。
 
-### 4.13 MIT —— 适用于 7 个组件
+### 4.14 MIT —— 适用于 7 个组件
 
 **适用组件**：`electron-updater@6.8.11`、`builder-util-runtime@9.3.1`、`ms@2.1.3`、`katex@0.19.1`、`pinia@3.0.4`、`hookable@5.5.3`、`vue-router@4.6.4`
 
@@ -931,7 +973,7 @@ SOFTWARE.
 
 > 上面的正文里带的是 `electron-updater` 自己的版权行；其余 6 个组件的版权行在上面的清单里，两者合起来构成完整声明（这正是 MIT/BSD 要求的「版权声明 + 许可声明」两件套）。
 
-### 4.14 MIT —— 适用于 4 个组件
+### 4.15 MIT —— 适用于 4 个组件
 
 **适用组件**：`crelt@1.0.7`、`style-mod@4.1.3`、`w3c-keyname@2.2.8`、`@babel/parser@7.29.8`
 
@@ -968,7 +1010,7 @@ THE SOFTWARE.
 
 > 上面的正文里带的是 `crelt` 自己的版权行；其余 3 个组件的版权行在上面的清单里，两者合起来构成完整声明（这正是 MIT/BSD 要求的「版权声明 + 许可声明」两件套）。
 
-### 4.15 MIT —— 适用于 4 个组件
+### 4.16 MIT —— 适用于 4 个组件
 
 **适用组件**：`uc.micro@3.0.0`、`punycode.js@2.3.1`、`iconv-lite@0.7.3`、`electron@44.9.3`
 
@@ -1006,7 +1048,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 > 上面的正文里带的是 `uc.micro` 自己的版权行；其余 3 个组件的版权行在上面的清单里，两者合起来构成完整声明（这正是 MIT/BSD 要求的「版权声明 + 许可声明」两件套）。
 
-### 4.16 MIT —— 适用于 3 个组件
+### 4.17 MIT —— 适用于 3 个组件
 
 **适用组件**：`@formkit/auto-animate@0.10.0`、`estree-walker@2.0.2`、`magic-string@0.30.21`
 
@@ -1030,7 +1072,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 > 上面的正文里带的是 `@formkit/auto-animate` 自己的版权行；其余 2 个组件的版权行在上面的清单里，两者合起来构成完整声明（这正是 MIT/BSD 要求的「版权声明 + 许可声明」两件套）。
 
-### 4.17 MIT —— 适用于 3 个组件
+### 4.18 MIT —— 适用于 3 个组件
 
 **适用组件**：`markdown-it@15.0.1`、`linkify-it@6.1.0`、`markdown-it-container@4.0.0`
 
@@ -1069,7 +1111,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 > 上面的正文里带的是 `markdown-it` 自己的版权行；其余 2 个组件的版权行在上面的清单里，两者合起来构成完整声明（这正是 MIT/BSD 要求的「版权声明 + 许可声明」两件套）。
 
-### 4.18 MIT —— 适用于 3 个组件
+### 4.19 MIT —— 适用于 3 个组件
 
 **适用组件**：`@babel/types@7.29.8`、`@babel/helper-string-parser@7.29.7`、`@babel/helper-validator-identifier@7.29.7`
 
@@ -1108,7 +1150,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 > 上面的正文里带的是 `@babel/types` 自己的版权行；其余 2 个组件的版权行在上面的清单里，两者合起来构成完整声明（这正是 MIT/BSD 要求的「版权声明 + 许可声明」两件套）。
 
-### 4.19 MIT —— 适用于 2 个组件
+### 4.20 MIT —— 适用于 2 个组件
 
 **适用组件**：`fs-extra@10.1.0`、`jsonfile@6.2.1`
 
@@ -1139,7 +1181,7 @@ OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHE
 
 > 上面的正文里带的是 `fs-extra` 自己的版权行；其余 1 个组件的版权行在上面的清单里，两者合起来构成完整声明（这正是 MIT/BSD 要求的「版权声明 + 许可声明」两件套）。
 
-### 4.20 MIT —— 适用于 2 个组件
+### 4.21 MIT —— 适用于 2 个组件
 
 **适用组件**：`postcss@8.5.28`、`nanoid@3.3.18`
 
@@ -1175,7 +1217,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 > 上面的正文里带的是 `postcss` 自己的版权行；其余 1 个组件的版权行在上面的清单里，两者合起来构成完整声明（这正是 MIT/BSD 要求的「版权声明 + 许可声明」两件套）。
 
-### 4.21 MIT —— 适用于 1 个组件
+### 4.22 MIT —— 适用于 1 个组件
 
 **适用组件**：`animejs@4.5.0`
 
@@ -1197,7 +1239,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 4.22 MIT —— 适用于 1 个组件
+### 4.23 MIT —— 适用于 1 个组件
 
 **适用组件**：`universalify@2.0.1`
 
@@ -1230,7 +1272,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 4.23 MIT —— 适用于 1 个组件
+### 4.24 MIT —— 适用于 1 个组件
 
 **适用组件**：`js-yaml@4.3.2`
 
@@ -1264,7 +1306,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### 4.24 MIT —— 适用于 1 个组件
+### 4.25 MIT —— 适用于 1 个组件
 
 **适用组件**：`lodash.escaperegexp@4.1.2`
 
@@ -1324,7 +1366,7 @@ licenses; we recommend you read them, as their terms may differ from the
 terms above.
 ```
 
-### 4.25 MIT —— 适用于 1 个组件
+### 4.26 MIT —— 适用于 1 个组件
 
 **适用组件**：`lodash.isequal@4.5.0`
 
@@ -1384,7 +1426,7 @@ licenses; we recommend you read them, as their terms may differ from the
 terms above.
 ```
 
-### 4.26 MIT —— 适用于 1 个组件
+### 4.27 MIT —— 适用于 1 个组件
 
 **适用组件**：`debug@4.4.3`
 
@@ -1416,7 +1458,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN 
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 4.27 MIT —— 适用于 1 个组件
+### 4.28 MIT —— 适用于 1 个组件
 
 **适用组件**：`commander@5.1.0`
 
@@ -1451,7 +1493,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 4.28 MIT —— 适用于 1 个组件
+### 4.29 MIT —— 适用于 1 个组件
 
 **适用组件**：`mdurl@2.1.0`
 
@@ -1509,7 +1551,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
 ```
 
-### 4.29 MIT —— 适用于 1 个组件
+### 4.30 MIT —— 适用于 1 个组件
 
 **适用组件**：`rfdc@1.4.1`
 
@@ -1537,7 +1579,7 @@ CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFT
 IN THE SOFTWARE.
 ```
 
-### 4.30 MIT —— 适用于 1 个组件
+### 4.31 MIT —— 适用于 1 个组件
 
 **适用组件**：`csstype@3.2.3`
 
@@ -1569,7 +1611,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 4.31 MIT —— 适用于 1 个组件
+### 4.32 MIT —— 适用于 1 个组件
 
 **适用组件**：`@jridgewell/sourcemap-codec@1.6.0`
 
@@ -1601,7 +1643,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 4.32 PSF-2.0 —— 适用于 1 个组件
+### 4.33 PSF-2.0 —— 适用于 1 个组件
 
 **适用组件**：`argparse@3.0.1`
 

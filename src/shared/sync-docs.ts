@@ -16,7 +16,7 @@ const WRITES: Record<SyncDoc, readonly (keyof typeof IPC)[]> = {
   practice: ['practiceRecord'],
   cet6: ['cet6SaveRecord', 'cet6ResetRecord', 'cet6SetLastMode', 'cet6GradeSubjective'],
   cet4: ['cet4SaveRecord', 'cet4ResetRecord', 'cet4SetLastMode', 'cet4GradeSubjective'],
-  vocab: ['cet6VocabAdd', 'cet6VocabUpdate', 'cet6VocabRemove', 'cet6VocabLookup'],
+  vocab: ['cet6VocabAdd', 'cet6VocabUpdate', 'cet6VocabRemove', 'cet6VocabLookup', 'cet6VocabSetPrefs'],
   study: [
     'studySaveMemory', 'studyForgetMemory', 'studyUpdatePosition', 'studySaveNote', 'studyArchiveNote',
     'studyImportMaterials', 'studyGeneratePlan', 'studySetTaskStatus', 'studyConfirmPlan', 'studyDiscardPlan', 'studyEditTasks',
