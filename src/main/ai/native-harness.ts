@@ -567,6 +567,9 @@ export class NativeHarness {
             if (totalBytes > MAX_TURN_BYTES) throw new Error('Provider output exceeds turn limit')
             emitContent(delta.text)
           } else if (delta?.type === 'thinking_delta' && typeof delta.thinking === 'string') {
+            // 推理和正文共用一轮的总量上限，否则大量推理能绕过上限把主进程内存撑大
+            totalBytes += delta.thinking.length
+            if (totalBytes > MAX_TURN_BYTES) throw new Error('Provider output exceeds turn limit')
             reasoning += delta.thinking
           }
         } else if (parsed.type === 'message_delta' && parsed.delta?.stop_reason) {
@@ -585,6 +588,8 @@ export class NativeHarness {
         }
         const delta = choice.delta ?? choice.message ?? {}
         if (typeof delta.reasoning_content === 'string' && delta.reasoning_content) {
+          totalBytes += delta.reasoning_content.length
+          if (totalBytes > MAX_TURN_BYTES) throw new Error('Provider output exceeds turn limit')
           reasoning += delta.reasoning_content
         }
         if (typeof delta.content === 'string' && delta.content) {

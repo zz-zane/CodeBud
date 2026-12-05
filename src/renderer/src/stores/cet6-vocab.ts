@@ -108,14 +108,17 @@ export const useCet6VocabStore = defineStore('cet6-vocab', () => {
   }
 
   /** 撤回上一张：把评分前的进度写回 */
-  async function restore(id: string, review: Cet6VocabReview | null): Promise<boolean> {
+  /** expect = 本端评分后看到的状态；另一端之后又评过这张卡时主进程拒绝撤回，重新拉列表 */
+  async function restore(id: string, review: Cet6VocabReview | null, expect: Cet6VocabReview | null): Promise<boolean> {
     try {
       // review 取自响应式的撤回栈，是嵌套代理：单独剥成纯对象再过 IPC（整包 toIpc 只剥外层，会 DataCloneError）
-      all.value = await window.miai.cet6.vocab.update(id, { restore: review ? toIpc(review) : null })
+      all.value = await window.miai.cet6.vocab.update(id, { restore: review ? toIpc(review) : null, expect: expect ? toIpc(expect) : null })
       return true
     } catch (err) {
-      console.error('[cet6-vocab] restore failed', err)
-      toast(CET6.VOCAB_UPDATE_FAILED, 'error')
+      const conflict = err instanceof Error && err.message.includes('cet6-vocab: conflict')
+      if (!conflict) console.error('[cet6-vocab] restore failed', err)
+      toast(conflict ? CET6.VOCAB_UNDO_CONFLICT : CET6.VOCAB_UPDATE_FAILED, conflict ? 'warn' : 'error')
+      if (conflict) await load()
       return false
     }
   }

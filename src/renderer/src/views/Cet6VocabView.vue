@@ -22,7 +22,7 @@ import {
 import {
   estimateVocabMinutes, forecastVocabDue, isShortStep, planVocabQueue, previewVocabDue, recommendDailyNew, VOCAB_DAILY, VOCAB_MAX_REPEATS
 } from '../../../shared/vocab-fsrs'
-import { shiftDateKey } from '../../../shared/dates'
+import { parseDateKey, shiftDateKey } from '../../../shared/dates'
 import { useProgressStore } from '../stores/progress'
 import MiIcon from '../components/base/MiIcon.vue'
 import MiSelect from '../components/base/MiSelect.vue'
@@ -45,7 +45,9 @@ const busy = ref<Set<string>>(new Set())
 onMounted(() => void vocab.load())
 onBeforeUnmount(() => void vocab.flushPending())
 
-const due = computed(() => vocab.entries.filter((e) => isVocabDue(e, today.value)))
+/** 待复习 = 背过且按记忆曲线到期；从没背过的是新词，不算待复习（与今日计划同口径） */
+const isDueReview = (e: Cet6VocabEntry): boolean => !!e.review && isVocabDue(e, today.value)
+const due = computed(() => vocab.entries.filter(isDueReview))
 
 function glossText(e: Cet6VocabEntry): string {
   const g = e.gloss
@@ -65,7 +67,7 @@ const examOptions = computed(() => {
 const shown = computed(() => {
   const q = query.value.trim().toLowerCase()
   return vocab.entries.filter((e) => {
-    if (filter.value === 'due' && !isVocabDue(e, today.value)) return false
+    if (filter.value === 'due' && !isDueReview(e)) return false
     if (filter.value === 'word' && e.kind !== 'word') return false
     if (filter.value === 'sentence' && e.kind !== 'sentence') return false
     if (filter.value === 'mastered' && !e.mastered) return false
@@ -137,6 +139,7 @@ async function fillAll(): Promise<void> {
   fill.value = { done: 0, total: ids.length }
   let failed = 0
   for (const id of ids) {
+    if (unmounted) break // 离开生词本就停，不在后台继续耗 AI 额度
     const e = vocab.entries.find((x) => x.id === id)
     if (e && glossIncomplete(e)) {
       const res = await vocab.lookup({ text: e.text, context: e.context, source: e.source })
@@ -206,7 +209,8 @@ watch(query, () => {
   if (!searchWord.value) remote.value = null
   else searchTimer = setTimeout(() => runSearch(false), 800)
 })
-onBeforeUnmount(() => clearTimeout(searchTimer))
+let unmounted = false
+onBeforeUnmount(() => { unmounted = true; clearTimeout(searchTimer) })
 
 function runSearch(force: boolean): void {
   clearTimeout(searchTimer)
@@ -262,6 +266,12 @@ const forecast = computed(() => forecastVocabDue(vocab.entries, today.value))
 const recommendedNew = computed(() => recommendDailyNew(forecast.value))
 const planMinutes = computed(() => estimateVocabMinutes(plan.value.review, plan.value.fresh))
 const forecastMax = computed(() => Math.max(1, ...forecast.value))
+/** 预测条下的日期：今天 / 明天 / 周X（「6 天后」在 34px 宽的条下会挤出去） */
+function forecastLabel(i: number): string {
+  if (i < 2) return CET6.vocabForecastDay(i)
+  const p = parseDateKey(shiftDateKey(today.value, i) ?? '')
+  return p ? CET6.WEEKDAY_SHORT[new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay()] : ''
+}
 
 /** 开始时定下这一轮的队列；评分后学习步骤里的卡插回几张之后 */
 const queue = ref<string[]>([])
@@ -334,7 +344,7 @@ const intervals = computed<Record<Cet6VocabGrade, string>>(() => {
 })
 
 // 撤回：评分前的 review（纯对象拷贝）+ 当时的队列位置
-const undoStack = ref<Array<{ id: string; review: Cet6VocabReview | null; pos: number; queue: string[]; mastered: boolean; passed: boolean; first: boolean }>>([])
+const undoStack = ref<Array<{ id: string; review: Cet6VocabReview | null; after: Cet6VocabReview | null; pos: number; queue: string[]; mastered: boolean; passed: boolean; first: boolean }>>([])
 
 let gradeBusy = false
 async function grade(g: Cet6VocabGrade): Promise<void> {
@@ -346,7 +356,7 @@ async function grade(g: Cet6VocabGrade): Promise<void> {
   gradeBusy = false
   if (!ok) return
   const first = !session.value.graded.has(c.id)
-  undoStack.value = [...undoStack.value.slice(-19), { id: c.id, review: prev, pos: pos.value, queue: [...queue.value], mastered: false, passed: g !== 'again', first }]
+  undoStack.value = [...undoStack.value.slice(-19), { id: c.id, review: prev, after: vocab.entries.find((e) => e.id === c.id)?.review ?? null, pos: pos.value, queue: [...queue.value], mastered: false, passed: g !== 'again', first }]
   session.value.graded.add(c.id)
   session.value.grades++
   if (g !== 'again') session.value.passed++
@@ -371,7 +381,7 @@ function advance(): void {
 async function undo(): Promise<void> {
   const last = undoStack.value[undoStack.value.length - 1]
   if (!last) return
-  const ok = last.mastered ? (await vocab.setMastered(last.id, false), true) : await vocab.restore(last.id, last.review)
+  const ok = last.mastered ? (await vocab.setMastered(last.id, false), true) : await vocab.restore(last.id, last.review, last.after)
   if (!ok) return
   undoStack.value = undoStack.value.slice(0, -1)
   if (!last.mastered) {
@@ -392,7 +402,7 @@ async function masterCurrent(): Promise<void> {
   const c = card.value
   if (!c) return
   await vocab.setMastered(c.id, true)
-  undoStack.value = [...undoStack.value.slice(-19), { id: c.id, review: null, pos: pos.value, queue: [...queue.value], mastered: true, passed: false, first: false }]
+  undoStack.value = [...undoStack.value.slice(-19), { id: c.id, review: null, after: null, pos: pos.value, queue: [...queue.value], mastered: true, passed: false, first: false }]
   queue.value = queue.value.filter((id, i) => i < pos.value || id !== c.id)
   slide.value = 'next'
   flipped.value = false
@@ -436,6 +446,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <span class="cv-counts"><span class="cv-c-new">{{ counts[0] }}</span><span class="cv-c-learn">{{ counts[1] }}</span><span class="cv-c-rev">{{ counts[2] }}</span></span>
       </template>
       <button type="button" class="cv-pill" :disabled="undoStack.length === 0" data-action="undo" @click="undo">{{ CET6.VOCAB_UNDO }}</button>
+      <span v-if="!finished && card" class="cv-state" :data-state="card.review?.state ?? 0">{{ stateLabel(card) }}</span>
       <span v-if="!finished && queue.length" class="pg-meta cv-num">{{ CET6.vocabReviewProgress(Math.min(pos + 1, queue.length), queue.length) }}</span>
     </div>
     <div v-if="queue.length" class="cv-progress" aria-hidden="true"><span :style="{ width: `${(pos / queue.length) * 100}%` }" /></div>
@@ -444,12 +455,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <div v-if="finished || (vocab.loaded && queue.length === 0)" key="done" class="cv-done">
         <MiIcon name="circle-check" :size="32" />
         <h2>{{ queue.length ? CET6.VOCAB_REVIEW_DONE : CET6.VOCAB_NOTHING_DUE }}</h2>
-        <div v-if="queue.length" class="cv-stats">
-          <div class="cv-stat"><b>{{ summary.count }}</b><span>{{ CET6.VOCAB_STAT.count }}</span></div>
-          <div class="cv-stat"><b>{{ summary.rate }}%</b><span>{{ CET6.VOCAB_STAT.rate }}</span></div>
-          <div class="cv-stat"><b>{{ CET6.vocabDuration(summary.seconds) }}</b><span>{{ CET6.VOCAB_STAT.time }}</span></div>
-          <div class="cv-stat"><b>{{ CET6.vocabStreak(summary.streak) }}</b><span>{{ CET6.VOCAB_STAT.streak }}</span></div>
-        </div>
+        <dl v-if="queue.length" class="cv-stats">
+          <div><dt>{{ CET6.VOCAB_STAT.count }}</dt><dd>{{ summary.count }}</dd></div>
+          <div><dt>{{ CET6.VOCAB_STAT.rate }}</dt><dd>{{ summary.rate }}%</dd></div>
+          <div><dt>{{ CET6.VOCAB_STAT.time }}</dt><dd>{{ CET6.vocabDuration(summary.seconds) }}</dd></div>
+          <div><dt>{{ CET6.VOCAB_STAT.streak }}</dt><dd>{{ CET6.vocabStreak(summary.streak) }}</dd></div>
+        </dl>
         <p class="pg-meta">
           <template v-if="summary.overflow">{{ CET6.vocabOverflow(summary.overflow) }} · </template>{{ CET6.vocabTomorrow(summary.tomorrow) }}
         </p>
@@ -460,7 +471,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       </div>
 
       <section v-else-if="card" :key="`${card.id}-${pos}`" class="cv-card" aria-live="polite" :title="flipped ? CET6.VOCAB_REVIEW_KEYS_BACK : CET6.VOCAB_REVIEW_KEYS_FRONT">
-        <span class="cv-state" :data-state="card.review?.state ?? 0">{{ stateLabel(card) }}</span>
         <p class="cv-word" :class="{ sentence: card.kind === 'sentence', small: flipped }" lang="en">
           {{ card.text }}<span v-if="flipped && card.gloss?.phonetic" class="cv-ph">{{ card.gloss.phonetic }}</span><span v-if="flipped && card.gloss?.pos" class="cv-ph">{{ card.gloss.pos }}</span>
         </p>
@@ -539,10 +549,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <div class="cv-forecast" :aria-label="CET6.VOCAB_FORECAST">
         <span class="pg-meta">{{ CET6.VOCAB_FORECAST }}</span>
         <div class="cv-bars">
-          <div v-for="(n, i) in forecast" :key="i" class="cv-bar" :title="`${CET6.vocabForecastDay(i)} ${n}`">
+          <div v-for="(n, i) in forecast" :key="i" class="cv-bar" :title="`${forecastLabel(i)} ${n}`">
             <span class="cv-bar-n">{{ n || '' }}</span>
             <span class="cv-bar-fill" :style="{ height: `${Math.max(2, (n / forecastMax) * 56)}px` }" :class="{ today: i === 0 }" />
-            <span class="cv-bar-d">{{ CET6.vocabForecastDay(i) }}</span>
+            <span class="cv-bar-d">{{ forecastLabel(i) }}</span>
           </div>
         </div>
       </div>
@@ -608,7 +618,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <span v-if="hideZh(e) && shortGloss(e)" class="cv-mask" :title="CET6.VOCAB_REVEAL" @click.stop="toggle('zh', e.id)">{{ CET6.VOCAB_REVEAL }}</span>
             <span v-else-if="shortGloss(e)" class="cv-row-gloss cv-click" :title="CET6.VOCAB_HIDE" @click.stop="toggle('zh', e.id)">{{ shortGloss(e) }}</span>
             <span v-else class="cv-row-gloss empty">{{ CET6.VOCAB_NO_GLOSS }}</span>
-            <span v-if="isVocabDue(e, today)" class="cv-tag">{{ CET6.VOCAB_DUE_TAG }}</span>
+            <span v-if="isDueReview(e)" class="cv-tag">{{ CET6.VOCAB_DUE_TAG }}</span>
+            <span v-else-if="!e.review && !e.mastered" class="cv-tag cv-tag-new">{{ CET6.VOCAB_STATE.fresh }}</span>
             <MiIcon v-else-if="e.mastered" name="circle-check" :size="14" class="cv-row-ok" />
             <MiIcon name="chevron-right" :size="14" class="cv-row-chev" />
           </button>
@@ -662,19 +673,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .cv-row-gloss { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mi-text-2); font-size: var(--mi-fs-label); }
 .cv-row-gloss.empty { color: var(--mi-text-3); }
 .cv-tag { flex-shrink: 0; padding: 1px 8px; border-radius: 999px; background: var(--mi-warn-fill); color: var(--mi-warn-deep); font-size: var(--mi-fs-caption); }
+.cv-tag-new { background: var(--mi-blue-light); color: var(--mi-blue-deep); }
 .cv-row-ok { flex-shrink: 0; color: var(--mi-success-deep); align-self: center; }
 .cv-row-chev { flex-shrink: 0; align-self: center; color: var(--mi-text-3); transition: transform var(--mi-dur-fast) var(--mi-ease); }
 .cv-item.open .cv-row-chev { transform: rotate(90deg); }
 .cv-item.mastered .cv-row-word { color: var(--mi-text-2); }
 
-.cv-detail { display: flex; flex-direction: column; gap: 4px; padding: 0 var(--mi-sp-1) var(--mi-sp-3); }
-.cv-ctx { margin: 4px 0 0; font-family: var(--mi-font-serif); font-size: var(--mi-fs-label); line-height: 1.7; color: var(--mi-text-2); }
+.cv-detail { display: flex; flex-direction: column; gap: 4px; padding: 0 var(--mi-sp-1) var(--mi-sp-3); animation: cv-in var(--mi-dur) var(--mi-ease-out) both; }
+.cv-ctx { margin: 4px 0 0; font-family: var(--mi-font-serif); font-size: var(--mi-fs-label); line-height: 1.7; color: var(--mi-text-2); text-wrap: pretty; }
 .cv-ctx mark { padding: 0 2px; border-radius: 3px; background: var(--mi-warn-fill); color: var(--mi-text); }
 .cv-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--mi-sp-2); margin-top: var(--mi-sp-2); }
 .cv-spacer { flex: 1; }
 
 /* 今日计划 */
-.cv-plan { display: flex; gap: var(--mi-sp-6); align-items: flex-end; justify-content: space-between; flex-wrap: wrap; margin-bottom: var(--mi-sp-4); padding: var(--mi-sp-4) var(--mi-sp-5, 20px); border: 1px solid var(--mi-border); border-radius: 12px; background: var(--mi-card); }
+.cv-plan { container-type: inline-size; display: flex; gap: var(--mi-sp-6); align-items: flex-end; justify-content: space-between; flex-wrap: wrap; margin-bottom: var(--mi-sp-4); padding: var(--mi-sp-4) var(--mi-sp-5, 20px); border: 1px solid var(--mi-border); border-radius: 12px; background: var(--mi-card); }
 .cv-plan-main { display: flex; flex-direction: column; gap: var(--mi-sp-2); min-width: 0; }
 .cv-plan-title { margin: 0; font-size: var(--mi-fs-label); font-weight: 500; color: var(--mi-text-2); }
 .cv-plan-nums { display: flex; gap: var(--mi-sp-6); }
@@ -689,17 +701,21 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .cv-bars { display: flex; align-items: flex-end; gap: 6px; height: 92px; }
 .cv-bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; width: 34px; height: 100%; }
 .cv-bar-n { color: var(--mi-text-2); font-size: var(--mi-fs-caption); font-variant-numeric: tabular-nums; }
-.cv-bar-fill { width: 18px; border-radius: 4px 4px 2px 2px; background: var(--mi-border); transition: height 320ms var(--mi-ease-out); }
+.cv-bar-fill { width: 18px; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--mi-text-3) 70%, transparent); transition: height var(--mi-dur-slow) var(--mi-ease-out); }
 .cv-bar-fill.today { background: var(--mi-blue-deep); }
+@container (max-width: 560px) {
+  .cv-forecast { width: 100%; }
+  .cv-bars { justify-content: space-between; }
+}
 .cv-bar-d { color: var(--mi-text-3); font-size: var(--mi-fs-caption); white-space: nowrap; }
 
 /* 显示方式 + 遮挡块 */
 .cv-modes { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--mi-border); border-radius: var(--mi-radius-ctl); }
 .cv-mask {
-  flex: 0 1 auto; min-width: 72px; padding: 1px 10px; border-radius: 6px; background: var(--mi-border); color: var(--mi-text-3);
+  flex: 0 1 auto; min-width: 72px; padding: 1px 10px; border-radius: 6px; background: var(--mi-border); color: var(--mi-text-2);
   font-size: var(--mi-fs-caption); cursor: pointer; user-select: none; transition: background-color var(--mi-dur-fast) var(--mi-ease);
 }
-.cv-mask:hover { background: var(--mi-blue-light); color: var(--mi-text-2); }
+.cv-mask:hover { background: var(--mi-blue-light); color: var(--mi-text); }
 .cv-row-en { display: inline-flex; align-items: baseline; gap: var(--mi-sp-3); min-width: 0; cursor: pointer; }
 .cv-row-en.sentence { flex: 1 1 60%; overflow: hidden; }
 .cv-click { cursor: pointer; }
@@ -726,24 +742,24 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .cv-pill:hover:not(:disabled) { background: var(--mi-blue-light); color: var(--mi-text); }
 .cv-pill:disabled { opacity: 0.45; cursor: default; }
 .cv-progress { height: 3px; margin: var(--mi-sp-3) 0 var(--mi-sp-6); border-radius: 999px; background: var(--mi-border); overflow: hidden; }
-.cv-progress span { display: block; height: 100%; background: var(--mi-blue-deep); transition: width 320ms var(--mi-ease-out); }
+.cv-progress span { display: block; height: 100%; background: var(--mi-blue-deep); transition: width var(--mi-dur-slow) var(--mi-ease-out); }
 
 .cv-card { display: flex; flex-direction: column; align-items: center; gap: var(--mi-sp-3); padding: var(--mi-sp-8) var(--mi-sp-6); border: 1px solid var(--mi-border); border-radius: 14px; background: var(--mi-card); text-align: center; }
 .cv-state { padding: 1px 8px; border-radius: 999px; background: var(--mi-warn-fill); color: var(--mi-warn-deep); font-size: var(--mi-fs-caption); }
 .cv-state[data-state='0'] { background: var(--mi-blue-light); color: var(--mi-blue-deep); }
 .cv-state[data-state='1'], .cv-state[data-state='3'] { background: var(--mi-error-fill); color: var(--mi-error-deep); }
-.cv-word { margin: 0; font-family: var(--mi-font-serif); font-size: var(--mi-fs-hero); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; transition: font-size 220ms var(--mi-ease-out); }
+.cv-word { margin: 0; font-family: var(--mi-font-serif); font-size: var(--mi-fs-hero); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; transition: font-size var(--mi-dur) var(--mi-ease-out); }
 .cv-word.small { font-size: var(--mi-fs-title); }
-.cv-word.sentence { font-size: var(--mi-fs-read); font-weight: 400; line-height: 1.6; }
+.cv-word.sentence { font-size: var(--mi-fs-read); font-weight: 400; line-height: 1.6; text-wrap: pretty; }
 .cv-ph { margin-left: 12px; font-family: var(--mi-font-family); font-size: var(--mi-fs-label); font-weight: 400; color: var(--mi-text-3); }
 .cv-card .cv-ctx { max-width: 52ch; }
-.cv-back { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding-top: var(--mi-sp-3); border-top: 1px dashed var(--mi-border); animation: cv-in 260ms var(--mi-ease-out) both; }
+.cv-back { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding-top: var(--mi-sp-3); border-top: 1px dashed var(--mi-border); animation: cv-in var(--mi-dur-slow) var(--mi-ease-out) both; }
 @keyframes cv-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .cv-show { margin-top: var(--mi-sp-2); }
 
 .cv-grades-wrap { margin-top: var(--mi-sp-4); }
 .cv-grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mi-sp-2); }
-.cv-grade { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px var(--mi-sp-2); border: 1px solid var(--mi-border); border-radius: 10px; background: var(--mi-card); font: inherit; cursor: pointer; touch-action: manipulation; transition: border-color var(--mi-dur-fast) var(--mi-ease), background-color var(--mi-dur-fast) var(--mi-ease), transform 80ms var(--mi-ease-out); }
+.cv-grade { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px var(--mi-sp-2); border: 1px solid var(--mi-border); border-radius: 10px; background: var(--mi-card); font: inherit; cursor: pointer; touch-action: manipulation; transition: border-color var(--mi-dur-fast) var(--mi-ease), background-color var(--mi-dur-fast) var(--mi-ease), transform 60ms var(--mi-ease-out); }
 .cv-grade:active { transform: scale(0.97); }
 .cv-grade:focus-visible { outline: 2px solid var(--mi-border-control); outline-offset: 2px; }
 .cv-grade[data-grade='again']:hover { border-color: var(--mi-error-deep); background: var(--mi-error-fill); }
@@ -755,21 +771,23 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .cv-grade-hint { font-size: var(--mi-fs-caption); color: var(--mi-text-3); }
 
 .cv-done { display: flex; flex-direction: column; align-items: center; gap: var(--mi-sp-3); padding: var(--mi-sp-8) 0; color: var(--mi-success-deep); text-align: center; }
-.cv-done h2 { margin: 0; color: var(--mi-text); font-size: var(--mi-fs-title); font-weight: 500; }
-.cv-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mi-sp-3); width: 100%; }
-.cv-stat { display: flex; flex-direction: column; gap: 4px; padding: 14px var(--mi-sp-2); border: 1px solid var(--mi-border); border-radius: 10px; background: var(--mi-card); }
-.cv-stat b { color: var(--mi-text); font-size: var(--mi-fs-title); font-weight: 500; font-variant-numeric: tabular-nums; }
-.cv-stat span { color: var(--mi-text-3); font-size: var(--mi-fs-caption); }
+.cv-done h2 { margin: 0; color: var(--mi-text); font-size: var(--mi-fs-title); font-weight: 500; text-wrap: balance; }
+.cv-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--mi-sp-2) var(--mi-sp-6); margin: 0; color: var(--mi-text); }
+.cv-stats > div { display: flex; align-items: baseline; gap: 6px; }
+.cv-stats dt { color: var(--mi-text-3); font-size: var(--mi-fs-label); }
+.cv-stats dd { margin: 0; font-size: var(--mi-fs-body); font-weight: 500; font-variant-numeric: tabular-nums; }
 .cv-done-actions { display: flex; gap: var(--mi-sp-2); }
 
 /* 切卡：前进从右滑入、撤回从左滑入；评分栏从下浮起 */
-.cv-slide-next-enter-active, .cv-slide-next-leave-active, .cv-slide-prev-enter-active, .cv-slide-prev-leave-active { transition: opacity 200ms var(--mi-ease-out), transform 220ms var(--mi-ease-out); }
+.cv-slide-next-enter-active, .cv-slide-prev-enter-active { transition: opacity var(--mi-dur) var(--mi-ease-out), transform var(--mi-dur) var(--mi-ease-out); }
+/* 退场要短，不挡下一张进场 */
+.cv-slide-next-leave-active, .cv-slide-prev-leave-active { transition: opacity var(--mi-dur-exit) var(--mi-ease), transform var(--mi-dur-exit) var(--mi-ease); }
 .cv-slide-next-enter-from { opacity: 0; transform: translateX(24px); }
 .cv-slide-next-leave-to { opacity: 0; transform: translateX(-24px); }
 .cv-slide-prev-enter-from { opacity: 0; transform: translateX(-24px); }
 .cv-slide-prev-leave-to { opacity: 0; transform: translateX(24px); }
-.cv-rise-enter-active { transition: opacity 220ms var(--mi-ease-out), transform 240ms var(--mi-ease-out); }
-.cv-rise-leave-active { transition: opacity 120ms var(--mi-ease); }
+.cv-rise-enter-active { transition: opacity var(--mi-dur) var(--mi-ease-out), transform var(--mi-dur) var(--mi-ease-out); }
+.cv-rise-leave-active { transition: opacity var(--mi-dur-exit) var(--mi-ease); }
 .cv-rise-enter-from { opacity: 0; transform: translateY(10px); }
 .cv-rise-leave-to { opacity: 0; }
 /* 「减少动态效果」由全局 motion.css 总闸统一压到 1ms（切卡直接换），这里不另写降级 */
@@ -780,7 +798,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   .cv-word { font-size: var(--mi-fs-title); }
   .cv-grade-label kbd { display: none; }
   .cv-counts { gap: 6px; font-size: var(--mi-fs-caption); }
-  .cv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* 手机：评分栏贴底，单手按 */
   .cv-review { padding-bottom: 96px; }
   .cv-grades-wrap { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--mi-border); background: var(--mi-card); }

@@ -229,11 +229,23 @@ export function upsertEntry(file: Cet6VocabFile, input: Cet6VocabInput, gloss: C
   return { ok: true, file: { ...file, entries: [entry, ...file.entries] }, entry, added: true }
 }
 
-/** 只允许改 mastered，或把 review 恢复成撤回前的值（null = 新卡）；id 不存在或值不合格时原样返回 */
-export function updateEntry(file: Cet6VocabFile, id: string, patch: { mastered?: unknown; restore?: unknown }): Cet6VocabFile {
+export class VocabConflictError extends Error {
+  constructor() { super('cet6-vocab: conflict'); this.name = 'VocabConflictError' }
+}
+
+/**
+ * 只允许改 mastered，或把 review 恢复成撤回前的值（null = 新卡）；id 不存在或值不合格时原样返回。
+ * 撤回带 expect（发起端评分后看到的 review）：卡片当前状态和它不一致 = 另一端在这之后又评过，抛冲突，不覆盖别人的新评分。
+ */
+export function updateEntry(file: Cet6VocabFile, id: string, patch: { mastered?: unknown; restore?: unknown; expect?: unknown }): Cet6VocabFile {
   if ('restore' in patch) {
     const review = patch.restore === null ? null : normalizeReview(patch.restore)
     if (patch.restore !== null && !review) return file
+    if ('expect' in patch) {
+      const cur = file.entries.find((e) => e.id === id)
+      const want = patch.expect === null ? null : normalizeReview(patch.expect)
+      if (cur && JSON.stringify(cur.review) !== JSON.stringify(want)) throw new VocabConflictError()
+    }
     return { ...file, entries: file.entries.map((e) => (e.id === id ? { ...e, review } : e)) }
   }
   const mastered = patch.mastered

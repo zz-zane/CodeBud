@@ -35,14 +35,15 @@ describe('cet6-vocab store 撤回', () => {
     const patches = stub()
     const review = nextVocabReview(null, 'good', new Date('2026-12-04T04:00:00.000Z'))
     const stack = reactive([{ review }])
-    const ok = await useCet6VocabStore().restore('a', stack[0].review)
+    const ok = await useCet6VocabStore().restore('a', stack[0].review, null)
     expect(ok).toBe(true)
-    expect(patches).toEqual([{ restore: review }])
+    expect(patches).toEqual([{ restore: review, expect: null }])
   })
 
-  it('撤回到新卡：restore 为 null', async () => {
+  it('撤回到新卡：restore 为 null，带上评分后的状态供主进程核对', async () => {
     const patches = stub()
-    expect(await useCet6VocabStore().restore('a', null)).toBe(true)
-    expect(patches).toEqual([{ restore: null }])
+    const review = nextVocabReview(null, 'good', new Date('2026-12-04T04:00:00.000Z'))
+    expect(await useCet6VocabStore().restore('a', null, review)).toBe(true)
+    expect(patches).toEqual([{ restore: null, expect: review }])
   })
 })

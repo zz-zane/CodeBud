@@ -3,8 +3,8 @@
 import { app, BrowserWindow, dialog, protocol } from 'electron'
 import type { IpcMainInvokeEvent, OpenDialogOptions } from 'electron'
 import { createReadStream, existsSync, statSync } from 'node:fs'
-import { stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { realpath, stat } from 'node:fs/promises'
+import { extname, join, relative } from 'node:path'
 import { Readable } from 'node:stream'
 import { CET6_MAIN } from '../shared/copy'
 import { assertSupportedVersion, NewerDataVersionError } from '../shared/data-version'
@@ -162,6 +162,13 @@ export interface Cet6AssetRequest {
  * HTTP 路由各包一层，路径围栏与 Range 只此一份实现。
  * `extra`：传输层自己要加的头（协议加 CORS 头；HTTP 不开 CORS，只带 Accept-Ranges）。
  */
+const AUDIO_EXT = new Set(['.mp3', '.m4a', '.aac', '.wav', '.ogg', '.oga', '.opus', '.flac', '.wma'])
+
+/** target 相对 base 的路径；不在 base 里时返回含 '..' 的路径，交给 resolveUnder 判越界 */
+function relativeTo(base: string, target: string): string {
+  return relative(base, target) || '.'
+}
+
 export async function cet6AssetResponse(
   req: Cet6AssetRequest,
   roots: { dataRoot: string; mediaRoot: string | null },
@@ -178,6 +185,16 @@ export async function cet6AssetResponse(
   if (!root) return deny(404, 'no media root')
   const full = resolveUnder(root, fence.segs)
   if (!full) return deny(403, 'outside-root')
+  // 听力目录是用户自选的任意文件夹：只放音频，且按真实路径（解开快捷方式 / 符号链接后）再确认还在目录里，
+  // 免得手机连接经由这里读到目录外或非音频文件（2026-12-05 Codex 后端检查）
+  if (req.kind === 'media') {
+    if (!AUDIO_EXT.has(extname(full).toLowerCase())) return deny(403, 'not-audio')
+    try {
+      if (!resolveUnder(await realpath(root), [relativeTo(await realpath(root), await realpath(full))])) return deny(403, 'outside-root')
+    } catch {
+      return deny(404, 'not found')
+    }
+  }
 
   let st
   try {

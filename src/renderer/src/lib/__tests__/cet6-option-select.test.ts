@@ -50,4 +50,10 @@ describe('手机长按选词（不触发系统复制菜单）', () => {
     expect(bar).toMatch(/if \(longPressed\) \{ longPressed = false; e\.preventDefault\(\); return \}/)
     expect(bar).toMatch(/function onSelectionChange\(\): void \{\s*\/\/[^\n]*\n\s*if \(picked\) return/)
   })
+
+  it('手机长按选词不作用在控件上：按住选项是作答，不吞点击（2026-12-05 实测按住 0.5 秒选不上）', () => {
+    expect(bar).toContain("closest('button, a, [role=\"button\"], label, select')")
+    expect(bar).toMatch(/function onTouchStart\(e: TouchEvent\): void \{\s*if \([^\n]*onControl\(e\.target\)\) return/)
+    expect(bar).toMatch(/if \(onControl\(e\.target\)\) \{ hide\(\); return \}/)
+  })
 })

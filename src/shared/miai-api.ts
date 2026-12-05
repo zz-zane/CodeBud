@@ -129,7 +129,7 @@ export function createMiaiApi(t: MiaiTransport) {
     vocab: {
       list: (): Promise<Cet6VocabEntry[]> => t.invoke(IPC.cet6VocabList),
       add: (input: Cet6VocabInput): Promise<Cet6VocabEntry[]> => t.invoke(IPC.cet6VocabAdd, input),
-      update: (id: string, patch: { mastered: boolean } | { grade: Cet6VocabGrade } | { restore: Cet6VocabReview | null }): Promise<Cet6VocabEntry[]> => t.invoke(IPC.cet6VocabUpdate, id, patch),
+      update: (id: string, patch: { mastered: boolean } | { grade: Cet6VocabGrade } | { restore: Cet6VocabReview | null; expect?: Cet6VocabReview | null }): Promise<Cet6VocabEntry[]> => t.invoke(IPC.cet6VocabUpdate, id, patch),
       remove: (ids: string[]): Promise<Cet6VocabEntry[]> => t.invoke(IPC.cet6VocabRemove, ids),
       lookup: (input: Cet6VocabInput): Promise<Cet6LookupResult> => t.invoke(IPC.cet6VocabLookup, input),
       prefs: (): Promise<Cet6VocabPrefs> => t.invoke(IPC.cet6VocabPrefs),

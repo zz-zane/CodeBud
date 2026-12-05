@@ -277,6 +277,8 @@ export function createRemoteServer(deps: RemoteServerDeps): RemoteServer {
     if (!isRemoteChannelAllowed(channel)) return json(res, 403, { ok: false, error: 'forbidden' })
     const invoke = deps.lookupHandler(channel)
     if (!invoke) return json(res, 404, { ok: false, error: 'no-handler' })
+    // 读请求体期间桌面可能已撤销这台设备：交给 handler 前按当前令牌再认一次
+    if (authenticate(req)?.id !== device.id) return json(res, 401, { ok: false, error: 'revoked' })
     try {
       const data = await invoke(fakeEvent(device.id), (args as unknown[] | undefined) ?? [])
       return json(res, 200, { ok: true, data: data === undefined ? null : redactForRemote(channel, data) })

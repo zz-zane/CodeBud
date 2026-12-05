@@ -1,7 +1,5 @@
 // 六级生词本存储与 AI 查询（docs/27 §8.3）。cet6-vocab.json，主进程是唯一写方。
 // 纯 Node（不依赖 electron）：AI 调用由 features/cet6.ts 以 `ask` 注入。
-import { copyFileSync, existsSync } from 'node:fs'
-import { join } from 'node:path'
 import {
   buildLookupPrompt,
   classifyText,
@@ -24,6 +22,7 @@ import {
   type Cet6VocabPrefs
 } from '../shared/cet6-vocab'
 import { createJsonStore } from './store/json-store'
+import { assertSupportedVersion } from '../shared/data-version'
 
 export type VocabAsk = (prompt: string) => Promise<{ ok: true; text: string } | { ok: false; reason: Exclude<Cet6LookupFail, 'bad-response' | 'full'> }>
 
@@ -38,26 +37,21 @@ export interface Cet6VocabService {
 }
 
 export function createCet6VocabService(dir: string, ask: VocabAsk): Cet6VocabService {
-  const store = createJsonStore<Cet6VocabFile>(dir, 'cet6-vocab.json')
-  const file = join(dir, 'cet6-vocab.json')
-  let backedUp = false
+  // 根结构不对（entries 不是数组）当坏文件：json-store 会留副本并回读 .bak，而不是当成空生词本再写回盖掉备份
+  const store = createJsonStore<Cet6VocabFile>(dir, 'cet6-vocab.json', {
+    validate: (v) => typeof v === 'object' && v !== null && Array.isArray((v as { entries?: unknown }).entries)
+  })
 
   function load(): Cet6VocabFile {
     const raw = store.read()
-    if (raw === null) {
-      if (existsSync(file) && !backedUp) {
-        // 文件在但读不出：留日志并另存一份，绝不静默用空档覆盖
-        backedUp = true
-        console.error('[miai] cet6-vocab| cet6-vocab.json unreadable, keeping a copy as cet6-vocab.json.corrupt')
-        try {
-          copyFileSync(file, file + '.corrupt')
-        } catch (err) {
-          console.error('[miai] cet6-vocab| backup of corrupt file failed', err)
-        }
-      }
-      return { version: 3, prefs: normalizeVocabPrefs(null), entries: [] }
-    }
+    if (raw === null) return { version: 3, prefs: normalizeVocabPrefs(null), entries: [] }
     return normalizeVocabFile(raw)
+  }
+
+  /** 所有写口都走这里：盘上是更新版本程序写的文件就拒绝写回，免得降版抹掉新版字段 */
+  function save(next: Cet6VocabFile): void {
+    assertSupportedVersion(store.read(), 3)
+    store.write(next)
   }
 
   function assertInput(raw: unknown): NonNullable<ReturnType<typeof sanitizeVocabInput>> {
@@ -80,7 +74,7 @@ export function createCet6VocabService(dir: string, ask: VocabAsk): Cet6VocabSer
     setPrefs(raw) {
       const prefs = normalizeVocabPrefs(raw)
       if ((raw as { dailyNew?: unknown } | null)?.dailyNew !== prefs.dailyNew) throw new Error('cet6-vocab: invalid prefs')
-      store.write({ ...load(), prefs })
+      save({ ...load(), prefs })
       return prefs
     },
     add(raw) {
@@ -89,33 +83,33 @@ export function createCet6VocabService(dir: string, ask: VocabAsk): Cet6VocabSer
       // 带上刚才「释义」查到的结果，省得再问一次 AI
       const res = upsertEntry(file, input, glossCache.get(vocabKey(input.text)) ?? null, crypto.randomUUID(), new Date().toISOString())
       if (!res.ok) throw new Error('cet6-vocab: full')
-      if (res.file !== file) store.write(res.file)
+      if (res.file !== file) save(res.file)
       return res.file.entries
     },
     update(id, patch) {
       if (typeof id !== 'string' || id.length === 0 || id.length > 100) throw new Error('cet6-vocab: invalid id')
-      const p = (typeof patch === 'object' && patch !== null ? patch : {}) as { mastered?: unknown; grade?: unknown; restore?: unknown }
+      const p = (typeof patch === 'object' && patch !== null ? patch : {}) as { mastered?: unknown; grade?: unknown; restore?: unknown; expect?: unknown }
       // 翻卡自评：按主进程时钟排程，不信渲染层给的时间
       if (VOCAB_GRADES.includes(p.grade as Cet6VocabGrade)) {
         const graded = gradeEntry(load(), id, p.grade as Cet6VocabGrade, new Date())
-        store.write(graded)
+        save(graded)
         return graded.entries
       }
       // 撤回上一张：把评分前的 review 写回（归一化校验在 updateEntry 里）
       if ('restore' in p) {
-        const restored = updateEntry(load(), id, { restore: p.restore })
-        store.write(restored)
+        const restored = updateEntry(load(), id, 'expect' in p ? { restore: p.restore, expect: p.expect } : { restore: p.restore })
+        save(restored)
         return restored.entries
       }
       if (typeof p.mastered !== 'boolean') throw new Error('cet6-vocab: invalid patch')
       const next = updateEntry(load(), id, { mastered: p.mastered })
-      store.write(next)
+      save(next)
       return next.entries
     },
     remove(ids) {
       if (!Array.isArray(ids) || ids.length > 5000 || ids.some((x) => typeof x !== 'string')) throw new Error('cet6-vocab: invalid ids')
       const next = removeEntries(load(), ids as string[])
-      store.write(next)
+      save(next)
       return next.entries
     },
     async lookup(raw) {
@@ -130,7 +124,7 @@ export function createCet6VocabService(dir: string, ask: VocabAsk): Cet6VocabSer
       remember(vocabKey(input.text), gloss)
       const file = load()
       const res = upsertEntry(file, input, gloss, crypto.randomUUID(), now)
-      if (res.ok && !res.added) store.write(res.file)
+      if (res.ok && !res.added) save(res.file)
       const entry: Cet6VocabEntry = res.ok ? res.entry : { id: '', text: input.text, kind: classifyText(input.text), context: input.context, source: input.source, addedAt: now, mastered: false, gloss, review: null }
       return { ok: true, entry, added: false }
     }

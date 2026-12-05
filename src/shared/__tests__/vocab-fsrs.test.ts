@@ -34,6 +34,15 @@ describe('v2 → v3 迁移', () => {
     expect(normalizeVocabReview({ due: 'bad' }, REVIEW_INTERVALS_DAYS)).toBeNull()
   })
 
+  it('迁移来的旧词首次学习日未知：不占当天的新词额度（2026-12-05 Codex 后端检查）', () => {
+    const old = normalizeVocabReview({ step: 3, due: '2026-12-19' }, REVIEW_INTERVALS_DAYS)!
+    expect(old.firstAt).toBeNull()
+    const fresh = ['1', '2', '3', '4', '5'].map((id) => ({ id, addedAt: '2026-11-01T00:00:00.000Z', mastered: false, review: null }))
+    expect(planVocabQueue([...fresh, { id: 'o', addedAt: '2026-11-01T00:00:00.000Z', mastered: false, review: old }], '2026-12-05', { dailyNew: 5 }).fresh).toBe(5)
+    expect(normalizeVocabReview(JSON.parse(JSON.stringify(old)), REVIEW_INTERVALS_DAYS)).toEqual(old)
+    expect(nextVocabReview(old, 'good', NOW).firstAt).toBeNull()
+  })
+
   it('v3 原样读回（幂等）', () => {
     const r = nextVocabReview(null, 'good', NOW)
     expect(normalizeVocabReview(JSON.parse(JSON.stringify(r)), REVIEW_INTERVALS_DAYS)).toEqual(r)

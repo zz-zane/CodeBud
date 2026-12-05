@@ -38,7 +38,7 @@ defineProps<{ gloss: Cet6Gloss; centered?: boolean }>()
 
 <style scoped>
 .cg { display: flex; flex-direction: column; gap: 4px; text-align: left; }
-.cg-meaning { margin: 0; font-size: var(--mi-fs-body); line-height: 1.6; }
+.cg-meaning { margin: 0; font-size: var(--mi-fs-body); line-height: 1.6; text-wrap: pretty; }
 .cg.centered { align-items: center; gap: 8px; text-align: center; }
 .cg.centered .cg-meaning { font-size: var(--mi-fs-read); font-weight: 500; }
 .cg.centered .cg-sec { align-self: stretch; padding-top: var(--mi-sp-3); border-top: 1px dashed var(--mi-border); text-align: left; }
@@ -48,8 +48,8 @@ defineProps<{ gloss: Cet6Gloss; centered?: boolean }>()
 .cg-h { margin: 0 0 2px; font-size: var(--mi-fs-caption); font-weight: 500; color: var(--mi-text-3); }
 .cg-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding-left: var(--mi-sp-4); }
 .cg-list li { display: flex; flex-direction: column; gap: 1px; }
-.cg-en { font-family: var(--mi-font-serif); font-size: var(--mi-fs-label); line-height: 1.6; }
-.cg-zh { color: var(--mi-text-2); font-size: var(--mi-fs-caption); line-height: 1.6; }
+.cg-en { font-family: var(--mi-font-serif); font-size: var(--mi-fs-label); line-height: 1.6; text-wrap: pretty; overflow-wrap: anywhere; }
+.cg-zh { color: var(--mi-text-2); font-size: var(--mi-fs-caption); line-height: 1.6; text-wrap: pretty; }
 .cg-similar li { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--mi-sp-2); }
 .cg-word { font-family: var(--mi-font-serif); font-weight: 500; }
 </style>

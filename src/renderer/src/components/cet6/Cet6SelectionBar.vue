@@ -185,8 +185,16 @@ function pick(r: Range): void {
   captureRange(r)
 }
 
+/**
+ * 按在可点的控件上（选项、题号、按钮、链接）：那是在作答 / 操作，不做长按选词、也不吞点击。
+ * 2026-12-05 用户实测：手指在选项上停 0.45 秒以上，点击被当成选词吞掉，「点了选项选不上」，接着点同题其他选项又被当成延伸选词。
+ */
+function onControl(target: EventTarget | null): boolean {
+  return target instanceof Element && !!target.closest('button, a, [role="button"], label, select')
+}
+
 function onTouchStart(e: TouchEvent): void {
-  if (e.touches.length !== 1 || inBar(e.target)) return
+  if (e.touches.length !== 1 || inBar(e.target) || onControl(e.target)) return
   pressAt = { x: e.touches[0].clientX, y: e.touches[0].clientY }
   longPressed = false
   clearTimeout(pressTimer)
@@ -206,6 +214,8 @@ function onTouchEnd(e: TouchEvent): void {
   // 长按选词后松手：吞掉随后的 click，免得在选项上长按顺手选了答案
   if (longPressed) { longPressed = false; e.preventDefault(); return }
   if (!picked || !shown.value || inBar(e.target)) return
+  // 已选着词时点到控件：收起选词条，让这次点击照常作答
+  if (onControl(e.target)) { hide(); return }
   const t = e.changedTouches[0]
   const r = t ? wordRangeAt(t.clientX, t.clientY) : null
   if (r && blockOf(r.startContainer) === blockOf(picked.startContainer)) {

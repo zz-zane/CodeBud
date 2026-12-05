@@ -26,8 +26,8 @@ export interface VocabReview {
   learningSteps: number
   scheduledDays: number
   lastReviewAt: string | null
-  /** 第一次评分的时刻：每日新卡额度按它数 */
-  firstAt: string
+  /** 第一次评分的时刻：每日新卡额度按它数。null = 未知（v2 迁移来的旧词），不占任何一天的新词额度 */
+  firstAt: string | null
 }
 
 /**
@@ -56,7 +56,7 @@ function toCard(r: VocabReview | null, now: Date): Card {
   }
 }
 
-function fromCard(c: Card, firstAt: string): VocabReview {
+function fromCard(c: Card, firstAt: string | null): VocabReview {
   const dueAt = c.due.toISOString()
   return {
     state: c.state as VocabCardState,
@@ -76,7 +76,7 @@ const round = (n: number): number => Math.round(n * 1e4) / 1e4
 
 /** 评分后的下一状态 */
 export function nextVocabReview(cur: VocabReview | null, grade: VocabGrade, now: Date): VocabReview {
-  return fromCard(scheduler.next(toCard(cur, now), now, RATING[grade]).card, cur?.firstAt ?? now.toISOString())
+  return fromCard(scheduler.next(toCard(cur, now), now, RATING[grade]).card, cur ? cur.firstAt : now.toISOString())
 }
 
 /** 四档各自的下次到期时刻（按钮上显示「本轮再看 / N 天后」） */
@@ -127,7 +127,7 @@ export function normalizeVocabReview(raw: unknown, intervals: readonly number[])
       learningSteps: Math.round(num(r.learningSteps, 0, 100, 0)),
       scheduledDays: Math.round(num(r.scheduledDays, 0, 36500, 0)),
       lastReviewAt: iso(r.lastReviewAt),
-      firstAt: iso(r.firstAt) ?? iso(r.lastReviewAt) ?? dueAt
+      firstAt: iso(r.firstAt)
     }
   }
   // v2
@@ -137,8 +137,8 @@ export function normalizeVocabReview(raw: unknown, intervals: readonly number[])
   if (!at) return null
   const last = new Date(Date.parse(at) - days * 86400000).toISOString()
   return step < 0
-    ? { state: 3, due: r.due, dueAt: at, stability: 1, difficulty: 6.5, reps: 1, lapses: 1, learningSteps: 0, scheduledDays: 1, lastReviewAt: last, firstAt: last }
-    : { state: 2, due: r.due, dueAt: at, stability: days, difficulty: 5, reps: step + 1, lapses: 0, learningSteps: 0, scheduledDays: days, lastReviewAt: last, firstAt: last }
+    ? { state: 3, due: r.due, dueAt: at, stability: 1, difficulty: 6.5, reps: 1, lapses: 1, learningSteps: 0, scheduledDays: 1, lastReviewAt: last, firstAt: null }
+    : { state: 2, due: r.due, dueAt: at, stability: days, difficulty: 5, reps: step + 1, lapses: 0, learningSteps: 0, scheduledDays: days, lastReviewAt: last, firstAt: null }
 }
 
 // ---------------------------------------------------------------- 每日队列
@@ -162,7 +162,7 @@ export interface VocabQueuePlan {
 /** 今天的队列：到期复习全部（最早到期在前）；新卡（最早加入在前）≤ 每日新词数 + 加练 − 今天已学。复习与新卡约 3:1 穿插 */
 export function planVocabQueue(entries: readonly VocabQueueItem[], today: string, opts: { dailyNew?: number; extraFresh?: number } = {}): VocabQueuePlan {
   let freshDone = 0
-  for (const e of entries) if (e.review && localDateKeyOf(e.review.firstAt) === today) freshDone++
+  for (const e of entries) if (e.review?.firstAt && localDateKeyOf(e.review.firstAt) === today) freshDone++
   const live = entries.filter((e) => !e.mastered)
   const r = live.filter((e) => e.review && e.review.due <= today).sort((a, b) => a.review!.dueAt.localeCompare(b.review!.dueAt))
   const fresh = live.filter((e) => !e.review).sort((a, b) => a.addedAt.localeCompare(b.addedAt))
