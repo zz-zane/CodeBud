@@ -3,7 +3,9 @@
  * 手机底部标签栏：与侧栏主导航同源（lib/nav-items.ts 里 key 为 today / courses / practice / review / ai 的五项），只在手机宽度由 App.vue 渲染。
  * 样式全在 styles/phone.css（.phone-tabbar*），桌面不会命中。
  */
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useSettingsStore } from '../../stores/settings'
 import { useAiAssistantStore } from '../../stores/ai-assistant'
 import { phoneTabItems, isNavActive } from '../../lib/nav-items'
 import { PHONE } from '../../lib/copy'
@@ -12,7 +14,8 @@ import { PHONE } from '../../lib/copy'
 const ai = useAiAssistantStore()
 const route = useRoute()
 const router = useRouter()
-const tabs = phoneTabItems()
+const settings = useSettingsStore()
+const tabs = computed(() => phoneTabItems(settings.config.phoneTabs))
 
 function go(path: string): void {
   if (route.path !== path) {

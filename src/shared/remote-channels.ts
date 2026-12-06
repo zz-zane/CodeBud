@@ -54,7 +54,9 @@ export const REMOTE_DENIED_KEYS = [
   'remoteRevokeAll', 'remoteRegenerateCode',
   'videoGenerate', 'videoProgress', 'videoVerifyPrompt', 'videoVerifyAnswer',
   // 自动更新为桌面端专属（docs/34 §2）：手机端不暴露检查/安装入口
-  'updateGetStatus', 'updateCheck', 'updateInstall', 'updateStatus'
+  'updateGetStatus', 'updateCheck', 'updateInstall', 'updateStatus',
+  // 朗读在电脑的扬声器上出声；手机用浏览器自己的语音（docs/41 §2）
+  'speechHasEnglish', 'speechSpeak', 'speechStop'
 ] as const satisfies readonly IpcKey[]
 
 const ALLOWED_CHANNELS: ReadonlySet<string> = new Set(REMOTE_ALLOWED_KEYS.map((k) => IPC[k]))

@@ -15,6 +15,7 @@ import { remoteFeature } from './remote'
 import { videoFeature } from './video'
 import { updateFeature } from './update'
 import { todosFeature } from './todos'
+import { speechFeature } from './speech'
 
 /**
  * 功能清单 —— 顺序即注册顺序，也是 before-quit 时 dispose 的顺序。
@@ -38,5 +39,6 @@ export const FEATURES: MainFeature[] = [
   runnerFeature,
   remoteFeature,
   videoFeature,
-  updateFeature
+  updateFeature,
+  speechFeature
 ]

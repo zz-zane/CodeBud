@@ -30,6 +30,7 @@ import {
   type WrongUpdateItem
 } from '../../shared/types'
 import { isAiKey, parseQuestionKey } from '../../shared/question-key'
+import { localDateKeyOf } from '../../shared/dates'
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -144,6 +145,8 @@ export function mergeWrongRecord(
       ex.lastWrongAt = now
       ex.cleared = false
       delete ex.clearedAt
+      // 待复查期间又答错：回到普通错题，下次答对重新从第一步算
+      delete ex.firstCorrectAt
       // 又错一次 = **从"已移除"里复活**。规格钦定：再答错即使被删也恢复成在库、
       // 并且计数继续累加。删掉 removed/removedAt 两个字段而不是置 false ——
       // 「字段在 = 删过」让筛选和判空只有一种读法，少一个能想歪的地方。
@@ -257,6 +260,8 @@ function cleanEntry(raw: unknown): WrongBookEntry | null {
   }
   const clearedAt = str(raw.clearedAt)
   if (clearedAt) entry.clearedAt = clearedAt
+  const firstCorrectAt = str(raw.firstCorrectAt)
+  if (firstCorrectAt && !entry.cleared) entry.firstCorrectAt = firstCorrectAt
   const source = str(raw.source)
   if (source) entry.source = source
   // removed / hole 只在 **true** 时才写回字段：缺席 = 没有。
@@ -298,6 +303,8 @@ function cleanEntries(list: unknown[]): { entries: WrongBookEntry[]; dropped: nu
  *   1 = 2026-09-29 起。根从**裸数组**换成信封；条目加 source / removed / hole。
  *       老文件（裸数组、条目里没有那三个字段）和 v1 是同一批数据的两种写法，
  *       所以两种形状都要认 —— 见下面第一个分支。
+ *   2 = 2026-12-06 起（docs/41 §1）。条目加可选 firstCorrectAt（待复查）。v1 → v2 不改任何条目：
+ *       没有这个字段 = 还没在重做里答对过，正是旧数据的意思；只把版本号写成 2。
  *
  * `needsRewrite` = 「磁盘上那份和内存里这份不一样，值得写回去」，三种情况为 true：
  *   ① 认出了裸数组（要把它换成信封）② version 不是当前值 ③ 有条目被丢掉。
@@ -394,4 +401,40 @@ export function applyWrongUpdate(
     else if (patch.hole === false) delete ex.hole
   }
   return out
+}
+
+// ---------------------------------------------------------------- 错题重做答对（wrongbook:clear）
+
+/**
+ * 错题重做里答对了这些题（docs/41 §1）：**隔天再答对一次才移出**。
+ *   · 第一次答对 → 不移出，记 firstCorrectAt（待复查）
+ *   · 之后某一天（北京时间日期更晚）再答对 → cleared，清掉 firstCorrectAt
+ *   · 同一天再答对 → 什么都不变（刚看完解析马上重做答对，不算记住了）
+ * 已移出的、找不到的 key 不动。返回新列表与这次真正移出 / 进入待复查的 key（结果页如实报数）。
+ */
+export function applyWrongClear(
+  all: WrongBookEntry[],
+  keys: readonly string[],
+  now: string
+): { entries: WrongBookEntry[]; cleared: string[]; pending: string[] } {
+  const want = new Set(keys)
+  const today = localDateKeyOf(now)
+  const cleared: string[] = []
+  const pending: string[] = []
+  const entries = all.map((e) => {
+    if (e.cleared || !want.has(e.key)) return e
+    const next = { ...e }
+    const firstDay = next.firstCorrectAt ? localDateKeyOf(next.firstCorrectAt) : null
+    if (!next.firstCorrectAt || !firstDay) {
+      next.firstCorrectAt = now
+      pending.push(next.key)
+    } else if (today && firstDay < today) {
+      next.cleared = true
+      next.clearedAt = now
+      delete next.firstCorrectAt
+      cleared.push(next.key)
+    }
+    return next
+  })
+  return { entries, cleared, pending }
 }

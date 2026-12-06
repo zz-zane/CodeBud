@@ -13,6 +13,7 @@ import { SETTINGS } from '../lib/copy'
 import { UPDATE_SHARED } from '../../../shared/copy'
 import { STUDY_COPY } from '../lib/study-copy'
 import ProviderList from '../components/domain/ProviderList.vue'
+import StudyUsageTab from '../components/study/StudyUsageTab.vue'
 import { sendsKeyInPlainText } from '../lib/api-url-safety'
 import { LANG_LABEL } from '../lib/labels'
 import { REVIEW_STRATEGIES } from '../../../shared/review-schedule'
@@ -31,10 +32,30 @@ import MiButton from '../components/base/MiButton.vue'
 import MiHint from '../components/base/MiHint.vue'
 import MiIcon from '../components/base/MiIcon.vue'
 import MiSelect from '../components/base/MiSelect.vue'
+import { NAV_ITEMS } from '../lib/nav-items'
+import { isRemote } from '../lib/asset-base'
+import { DEFAULT_PHONE_TABS, PHONE_TAB_COUNT } from '../../../shared/phone-tabs'
 
 const props = defineProps<{ card: SettingsCard }>()
 
 const settings = useSettingsStore()
+
+// ---- 手机底栏（docs/41 §3）：选满 5 个才保存；顺序跟侧栏一致。只在电脑上改（手机连不了 config:save）
+const remote = isRemote()
+const tabDraft = ref<string[]>([...settings.config.phoneTabs])
+watch(() => settings.config.phoneTabs, (v) => { tabDraft.value = [...v] })
+const navLabel = (key: string): string => NAV_ITEMS.find((i) => i.key === key)?.label ?? key
+function togglePhoneTab(key: string): void {
+  const has = tabDraft.value.includes(key)
+  if (!has && tabDraft.value.length >= PHONE_TAB_COUNT) return
+  const next = NAV_ITEMS.map((i) => i.key).filter((k) => (k === key ? !has : tabDraft.value.includes(k)))
+  tabDraft.value = next
+  if (next.length === PHONE_TAB_COUNT) void settings.update({ phoneTabs: next })
+}
+function resetPhoneTabs(): void {
+  tabDraft.value = [...DEFAULT_PHONE_TABS]
+  void settings.update({ phoneTabs: [...DEFAULT_PHONE_TABS] })
+}
 const update = useUpdateStore()
 const zoom = useZoomStore()
 const aiStore = useAiAssistantStore()
@@ -318,6 +339,34 @@ onMounted(() => {
             <MiButton size="sm" variant="secondary" :disabled="zoom.percent === 100" @click="zoom.reset()">
               {{ SETTINGS.ZOOM_RESET_BTN }}
             </MiButton>
+          </div>
+        </div>
+      </div>
+      <div v-if="!remote" class="card" data-section="phone-tabs">
+        <div class="row column">
+          <div class="row-info">
+            <span class="row-label">{{ SETTINGS.PHONE_TABS_LABEL }}</span>
+            <span class="row-desc">{{ SETTINGS.PHONE_TABS_HINT }}</span>
+          </div>
+          <div class="tab-preview" aria-hidden="true">
+            <span v-for="k in tabDraft" :key="k">{{ navLabel(k) }}</span>
+          </div>
+          <div class="tab-chips">
+            <button
+              v-for="item in NAV_ITEMS"
+              :key="item.key"
+              type="button"
+              class="tab-chip"
+              :class="{ on: tabDraft.includes(item.key) }"
+              :aria-pressed="tabDraft.includes(item.key)"
+              :disabled="!tabDraft.includes(item.key) && tabDraft.length >= PHONE_TAB_COUNT"
+              :data-tab="item.key"
+              @click="togglePhoneTab(item.key)"
+            >{{ item.label }}</button>
+          </div>
+          <div class="tab-foot">
+            <span class="row-desc">{{ SETTINGS.phoneTabsCount(tabDraft.length, PHONE_TAB_COUNT) }}</span>
+            <MiButton size="sm" variant="secondary" data-action="reset-phone-tabs" @click="resetPhoneTabs">{{ SETTINGS.PHONE_TABS_RESET }}</MiButton>
           </div>
         </div>
       </div>
@@ -735,6 +784,11 @@ onMounted(() => {
         </div>
       </div>
 
+      <!-- 5.2 用量（2026-12 从资料库搬来，docs/41 §4） -->
+      <div class="card" data-section="usage">
+        <h2 class="card-title">{{ STUDY_COPY.TABS.USAGE }}</h2>
+        <StudyUsageTab class="settings-usage" />
+      </div>
     </div>
 
     <!-- 6. 关于与更新 -->
@@ -899,6 +953,16 @@ onMounted(() => {
   margin: var(--mi-sp-4) 0;
   opacity: 0.6;
 }
+.settings-usage { gap: var(--mi-sp-4); max-width: none; }
+.row-desc { font-size: var(--mi-fs-caption); color: var(--mi-text-3); }
+[data-section='phone-tabs'] .row-info { display: flex; flex-direction: column; gap: 2px; }
+[data-section='phone-tabs'] :is(.tab-preview, .tab-chips, .tab-foot) { align-self: stretch; }
+.tab-preview { display: flex; justify-content: space-around; gap: var(--mi-sp-2); padding: var(--mi-sp-2); border: 1px solid var(--mi-border); border-radius: 10px; background: var(--mi-bg); font-size: var(--mi-fs-caption); color: var(--mi-text-2); }
+.tab-chips { display: flex; flex-wrap: wrap; gap: var(--mi-sp-2); }
+.tab-chip { padding: 5px 12px; border: 1px solid var(--mi-border); border-radius: 8px; background: transparent; color: var(--mi-text-2); font: var(--mi-fs-label) var(--mi-font-family); cursor: pointer; }
+.tab-chip.on { border-color: var(--mi-blue-deep); background: var(--mi-blue-light); color: var(--mi-blue-deep); font-weight: 500; }
+.tab-chip:disabled { cursor: default; color: var(--mi-text-3); }
+.tab-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--mi-sp-3); }
 .slider-row {
   display: flex;
   align-items: center;

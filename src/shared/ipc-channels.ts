@@ -199,7 +199,11 @@ export const IPC = {
   updateGetStatus: 'update:get-status',
   updateCheck: 'update:check',
   updateInstall: 'update:install',
-  updateStatus: 'update:status'
+  updateStatus: 'update:status',
+  // 生词闪卡发音（docs/41 §2）：Electron 的 speechSynthesis 在 Windows 上拿不到语音，桌面端由主进程调系统 SAPI
+  speechHasEnglish: 'speech:has-english',
+  speechSpeak: 'speech:speak',
+  speechStop: 'speech:stop'
 } as const
 
 export type IpcChannel = (typeof IPC)[keyof typeof IPC]

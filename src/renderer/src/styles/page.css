@@ -52,6 +52,10 @@
 .pg-search > input { width: 100%; height: var(--mi-ctl); padding: 0 var(--mi-sp-3) 0 32px; box-sizing: border-box; border: 1px solid var(--mi-border); border-radius: var(--mi-radius-ctl); background: var(--mi-bg); color: var(--mi-text); font: var(--mi-fs-label) var(--mi-font-family); outline: none; }
 .pg-search > input:focus { border-color: var(--mi-blue-deep); }
 
+/* 文字里的跳转链接（配色同 .markdown-body a：--mi-blue-deep 当字对比度不够） */
+.pg-link { color: var(--mi-blue-ink); text-decoration: none; }
+.pg-link:hover { text-decoration: underline; }
+
 /* 空状态 */
 .pg-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--mi-sp-3); padding: var(--mi-sp-12) var(--mi-sp-4); text-align: center; font-size: var(--mi-fs-label); color: var(--mi-text-3); }
 .pg-empty p { margin: 0; }

@@ -218,7 +218,7 @@ function formatTime(ts: number): string {
             @click="showArchived = !showArchived"
           ><MiIcon name="archive" /></button>
           <button v-if="!remote" type="button" class="icon-btn" :title="STUDY_COPY.KNOWLEDGE.EXPORT_BTN" :aria-label="STUDY_COPY.KNOWLEDGE.EXPORT_BTN" :disabled="actionLoading" @click="handleExport"><MiIcon name="download" /></button>
-          <button type="button" class="mi-btn-primary new-note-btn" :title="STUDY_COPY.KNOWLEDGE.NEW_NOTE" :aria-label="STUDY_COPY.KNOWLEDGE.NEW_NOTE" @click="startNewNote()"><MiIcon name="plus" /></button>
+          <button type="button" class="mi-btn-primary new-note-btn" data-action="new-note" @click="startNewNote()"><MiIcon name="plus" />{{ STUDY_COPY.KNOWLEDGE.NEW_NOTE }}</button>
         </div>
         <MiSelect
           v-if="study.tags.length > 0"
@@ -311,6 +311,7 @@ function formatTime(ts: number): string {
         <div v-else class="pg-empty note-empty-state">
           <MiIcon name="note" :size="24" />
           <p>{{ filteredNotes.length ? STUDY_COPY.KNOWLEDGE.DETAIL_HINT : STUDY_COPY.KNOWLEDGE.EMPTY_HINT }}</p>
+          <p class="pg-meta">{{ STUDY_COPY.KNOWLEDGE.SUB }} <RouterLink class="pg-link" to="/memo" data-action="to-memo">{{ STUDY_COPY.KNOWLEDGE.TO_MEMO }}</RouterLink></p>
         </div>
       </div>
     </div>
@@ -323,7 +324,7 @@ function formatTime(ts: number): string {
 .note-list-col { display: flex; flex-direction: column; gap: var(--mi-sp-2); min-width: 0; }
 .toolbar-actions { display: flex; align-items: center; gap: 2px; }
 .toolbar-actions .pg-search { min-width: 0; margin-right: 2px; }
-button.new-note-btn { width: 32px; padding: 0; }
+button.new-note-btn { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; white-space: nowrap; }
 .tag-select { width: 100%; }
 .note-items-container { display: flex; flex-direction: column; gap: 1px; overflow-y: auto; max-height: calc(100vh - 240px); }
 .note-list-item { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: var(--mi-sp-2) var(--mi-sp-3); border: 0; border-radius: var(--radius-lg, 8px); background: transparent; text-align: left; cursor: pointer; box-sizing: border-box; font-family: var(--mi-font-family); }

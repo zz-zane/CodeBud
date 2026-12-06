@@ -48,6 +48,7 @@ function toPublic(c: (typeof DEFAULT_APP_CONFIG)): PublicAppConfig {
     envCache: c.envCache,
     learning: { ...c.learning },
     update: { ...c.update },
+    phoneTabs: [...c.phoneTabs],
     ai: {
       hasKey: c.ai.apiKey.trim() !== '',
       baseUrl: c.ai.baseUrl,
@@ -170,6 +171,7 @@ export const useSettingsStore = defineStore('settings', () => {
       envCache: cur.envCache,
       learning: { ...cur.learning },
       update: { ...cur.update },
+      phoneTabs: [...cur.phoneTabs],
       ai: ai ?? {
         baseUrl: cur.ai.baseUrl,
         model: cur.ai.model,

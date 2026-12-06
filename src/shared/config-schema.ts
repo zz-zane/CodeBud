@@ -18,6 +18,7 @@
  * ⚠️ 本文件在 `src/` 下、被文案闸门扫，**字符串一律英文**（给开发者看的），
  *    中文只出现在注释里。
  */
+import { normalizePhoneTabs } from './phone-tabs'
 import {
   DEFAULT_APP_CONFIG,
   LANG_OF_CODE,
@@ -533,6 +534,15 @@ export const CONFIG_FIELDS: { [K in ConfigFieldKey]: ConfigField<K> } = {
             ? incoming.reviewStrategy
             : current.reviewStrategy
       }
+    }
+  },
+  phoneTabs: {
+    read: (raw) => normalizePhoneTabs(raw),
+    expose: (v) => normalizePhoneTabs(v),
+    merge(incoming, current) {
+      if (incoming === undefined) return current
+      if (!Array.isArray(incoming)) throw new Error('invalid config payload')
+      return normalizePhoneTabs(incoming)
     }
   },
   update: {

@@ -107,7 +107,7 @@ export const NAV = {
    * 图标 📒 而不是 📝：📝 在题型表里已经有主（「填空」），侧栏再挂一个
    * 同款的笔，用户会把它和练习混起来；📒 是"本子"，和"备忘"是一回事。
    */
-  MEMO: '学习笔记',
+  MEMO: '课堂笔记',
   /**
    * 大肥鱼仓库（P3 ⑨）—— 每天复习攒下来的奖励图都摆在这儿。
    *
@@ -374,7 +374,7 @@ export const TOAST = {
   /** 练习页：错题本里的题找不到对应课了 */
   WRONG_ENTRIES_BROKEN: '错题对应的课程已不存在',
   /** 练习页：重做错题（带题数） */
-  retryWrong: (count: number): string => `重做 ${count} 道错题，全部答对即可移出租题本`,
+  retryWrong: (count: number): string => `重做 ${count} 道错题：答对后隔天再答对一次即可移出错题本`,
 
   // ── 收藏的题目（学习闭环 §6）──
 
@@ -682,7 +682,7 @@ export const EMPTY = {
   WRONGBOOK_EMPTY: {
     pose: 'proud',
     text: '错题本暂无错题',
-    subText: '做错的题会自动收录到这里，重做答对即可移出'
+    subText: '做错的题会自动收录到这里，重做答对后隔天再答对一次即可移出'
   },
   /** 错题本「已移除」筛选下为空（和上面那条不是同一件事：这里是"还没删过"） */
   WRONGBOOK_NO_REMOVED: {
@@ -691,6 +691,11 @@ export const EMPTY = {
     subText: '错题行点「移除」，它会先来这里待着，随时能恢复'
   },
   /** 错题本「漏洞」筛选下为空 */
+  WRONGBOOK_NO_PENDING: {
+    pose: 'think',
+    text: '没有待复查的错题',
+    subText: '在错题本里重做答对的题会先到这里，隔天再答对一次就移出'
+  },
   WRONGBOOK_NO_HOLE: {
     pose: 'think',
     text: '暂无重点标记题目',
@@ -727,7 +732,7 @@ export const EMPTY = {
   MEMO_EMPTY: {
     pose: 'expect',
     text: '选择或新建一条笔记',
-    subText: '点「新建备忘」，代码和知识点都能收进来'
+    subText: '点「新建笔记」，代码和知识点都能收进来'
   },
   /**
    * 备忘录：**筛选/搜索之后**为空（和上面那条不是一句话，别合并）。
@@ -851,6 +856,7 @@ export const QUIZ = {
    * 同一次消除，两处不能两套说法。
    */
   graduated: (n: number): string => `${n} 道错题毕业啦`,
+  pendingCheck: (n: number): string => `${n} 道错题答对了，明天再答对一次就移出错题本`,
   /**
    * 结果页：错题回执行（V1-22「答错之后没有回执」）。
    *
@@ -1218,7 +1224,9 @@ export const ENV = {
 export const TITLE = {
   OVERVIEW_TAB_STATS: '学习总览',
   OVERVIEW_TAB_FAVORITES: '我的收藏',
-  OVERVIEW_TAB_MEMO: '学习笔记',
+  OVERVIEW_TAB_MEMO: '课堂笔记',
+  MEMO_SUB: '上课时在课文旁记的笔记。整理成文、要互相链接的，放在资料库的知识库。',
+  MEMO_TO_KNOWLEDGE: '去知识库',
 
   /** 侧栏已经叫「⚙️ 设置」了，大标题没理由换个说法 */
   SETTINGS: NAV.SETTINGS,
@@ -1270,7 +1278,7 @@ export const TITLE = {
    * 侧栏那一格挨着一屏图标，要短才好认；大标题是这一页的落款，
    * 「大肥鱼备忘录」念起来才是这个东西的名字（蓝本里就是这么叫的）。
    */
-  MEMO: '学习笔记',
+  MEMO: '课堂笔记',
 
   /**
    * 仓库大标题（P3 ⑨）。与侧栏那一格同一句 —— 这一页就是那格的**全部内容**，
@@ -2085,6 +2093,11 @@ export const SETTINGS = {
   AI_TEST_TESTING: '正在测试连接...',
   AI_CLEAR_KEY_BTN: '清除 Key',
   LABEL_ZOOM: '正文与代码缩放',
+  PHONE_TABS_LABEL: '手机底栏',
+  PHONE_TABS_HINT: '手机浏览器底部显示的 5 个入口，其余入口在左上角菜单里。',
+  phoneTabsCount: (n: number, max: number): string =>
+    n === max ? `已选 ${n} / ${max} · 再点一个已选的可以取消` : `已选 ${n} / ${max} · 再选 ${max - n} 个才会保存`,
+  PHONE_TABS_RESET: '恢复默认',
   ENV_RECHECK: '重新检测环境',
   ENV_CHECKING: '正在检测系统编译与解释环境...',
   /**
@@ -2268,7 +2281,7 @@ export const PRACTICE = {
    * 复习还老抽这几课」。放在页顶，紧挨 wrongbookDesc。
    */
   WRONGBOOK_GRADUATE_ONLY:
-    '在错题本页面点击「重做」并答对即可移出待练列表。其他练习模式答对仅作为常规练习，不会移出错题本。',
+    '在错题本里重做答对后进入「待复查」，隔天再答对一次才移出。其他练习模式答对不会移出错题本。',
   /** 错题本页签：一次性重做全部 */
   RETRY_ALL: '重做全部',
   /** 错题条目上「错 N 次」的角标 */
@@ -2288,6 +2301,10 @@ export const PRACTICE = {
 
   /** 三枚状态筛（带计数，和 tabWrongbook 同款 —— 数码在文案里，模板里不拼字符串） */
   filterActive: (n: number): string => `在库（${n}）`,
+  filterPending: (n: number): string => `待复查（${n}）`,
+  PENDING_WAIT: '待复查 · 明天再答对一次就移出',
+  PENDING_DUE: '可复查 · 今天答对就移出',
+  PENDING_HINT: '在错题本里重做答对过一次。隔天再答对一次才算真正记住，那时移出错题本。',
   filterRemoved: (n: number): string => `已移除（${n}）`,
   filterHole: (n: number): string => `漏洞（${n}）`,
   /** 漏洞行首那面小旗的读屏/悬停文案 */
@@ -2443,7 +2460,7 @@ export const MEMO = {
   KIND_KNOWLEDGE: '知识性备忘',
 
   /** 新建按钮 */
-  NEW: '新建备忘',
+  NEW: '新建笔记',
   /** 工具条搜索框 */
   SEARCH_PH: '搜索标题或正文',
   /** 编辑器两个输入框 */
@@ -3163,6 +3180,7 @@ export const CET6 = {
   STATE_SUBMITTED: '已交卷',
   BACK: '返回试卷目录',
   FONT_DEC: '缩小字号',
+  MORE_MENU: '更多',
   FONT_INC: '放大字号',
   TIMER_PAUSE: '暂停计时',
   TIMER_RESUME: '继续计时',
@@ -3306,6 +3324,12 @@ export const CET6 = {
   VOCAB_REVIEW_EXIT: '退出复习',
   vocabReviewProgress: (i: number, n: number): string => `${i} / ${n}`,
   VOCAB_SHOW: '显示答案',
+  VOCAB_DIR_LABEL: '出题方向',
+  VOCAB_DIR: { 'en-zh': '英→中', 'zh-en': '中→英', mixed: '混合' } as Record<string, string>,
+  VOCAB_RECALL_EN: '回想英文单词',
+  VOCAB_SPEAK: '朗读',
+  VOCAB_AUTOSPEAK: '自动发音',
+  VOCAB_AUTOSPEAK_HINT: '翻面时自动朗读单词（使用系统自带的英文语音）',
   VOCAB_GRADE: { again: '忘记', hard: '模糊', good: '认识', easy: '简单' },
   VOCAB_AGAIN_SOON: '本轮再看',
   /** 评分按钮下的下次间隔 */
@@ -3329,6 +3353,9 @@ export const CET6 = {
   VOCAB_PLAN_NEW_LABEL: '每日新词',
   VOCAB_RECOMMENDED: '推荐',
   vocabPlanMinutes: (m: number): string => `约 ${m} 分钟`,
+  vocabPlanSummary: (review: number, fresh: number): string => `今日 ${review} 复习 · ${fresh} 新词`,
+  VOCAB_PLAN_MORE: '计划',
+  VOCAB_START_SHORT: '开始背词',
   VOCAB_FORECAST: '未来 7 天到期',
   vocabForecastDay: (i: number): string => (i === 0 ? '今天' : i === 1 ? '明天' : `${i} 天后`),
   WEEKDAY_SHORT: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
@@ -3439,7 +3466,7 @@ export const PHONE = {
   TITLE_LESSON: '课文',
   TITLE_CET6_VOCAB: '生词本',
   TITLE_FAVORITES: '收藏',
-  TITLE_MEMO: '备忘',
+  TITLE_MEMO: '课堂笔记',
   CET6_SPLIT_LABEL: '调整原文与题目的分屏比例',
   ASK_AI_SELECTION: '问 AI',
   BACK: '返回上一页',
@@ -3456,7 +3483,8 @@ export const TODO_COPY = {
   doneCount: (d: number, n: number): string => `已完成 ${d} / ${n}`,
   ADD_PLACEHOLDER: '添加待办，回车保存',
   ADD: '添加',
-  EMPTY: '今天还没有待办。写下想做的事，或在任务页把任务组排到每天。',
+  EMPTY: '今天还没有待办。写下想做的事，或',
+  EMPTY_LINK: '在任务页把任务组排到每天',
   DONE_LABEL: (t: string): string => `完成：${t}`,
   MOVE_UP: '上移',
   MOVE_DOWN: '下移',
@@ -3521,6 +3549,8 @@ export const TODAY = {
   ROW_REVIEW: '复习到期',
   dueTotalTitle: (total: number, today: number): string => `共 ${total} 课到期，今天先复习 ${today} 课`,
   ROW_WRONG: '错题重做',
+  ROW_WRONG_CHECK: '错题复查',
+  WRONG_CHECK_META: '昨天答对过，今天再答对就移出',
   ROW_VOCAB: '生词复习',
   moduleCount: (label: string, n: number): string => `${label} ${n}`,
   MODULE_SEP: ' · ',

@@ -36,6 +36,7 @@ import {
 } from '../../../shared/cet6'
 import MiButton from '../components/base/MiButton.vue'
 import MiIcon from '../components/base/MiIcon.vue'
+import MiPopMenu from '../components/base/MiPopMenu.vue'
 import MiHint from '../components/base/MiHint.vue'
 import MiModal from '../components/base/MiModal.vue'
 import Cet6Paper from '../components/cet6/Cet6Paper.vue'
@@ -134,6 +135,17 @@ const pickedLetter = computed(() => {
   return submitted.value && q.answer ? normalizedAnswer(q) : answers.value[q.id] || ''
 })
 const flagged = computed(() => !!currentQid.value && cet6.marks.has(currentQid.value))
+/** 手机顶栏「⋯」菜单（docs/41 §3）：字号与生词本收进来，顶栏只留返回 · 卷名 · 计时 · 交卷 */
+const moreItems = computed(() => [
+  { key: 'font-dec', label: CET6.FONT_DEC },
+  { key: 'font-inc', label: CET6.FONT_INC },
+  ...(cet6.examLock ? [] : [{ key: 'vocab', label: CET6.vocabBtn(vocab.entries.length) }])
+])
+function onMore(key: string): void {
+  if (key === 'font-dec') adjustFont(-1)
+  else if (key === 'font-inc') adjustFont(1)
+  else if (key === 'vocab') void router.push('/cet6/vocab')
+}
 const fontStyle = computed(() => ({ fontSize: `${16 + fontDelta.value}px` }))
 
 // ---- 音频：<audio> 常驻，只看第一个听力部分
@@ -512,6 +524,7 @@ function stripClass(q: Cet6Question): Record<string, boolean> {
       <span v-if="exam" class="cet6-mode" data-mode-badge>
         <MiIcon v-if="isExamMode" name="clock" :size="14" />{{ isExamMode ? CET6.MODE_EXAM : CET6.MODE_PRACTICE }}
       </span>
+      <div class="cet6-navs">
       <nav v-if="exam" class="pg-chips" aria-label="Part">
         <button
           v-for="(s, i) in exam.sections"
@@ -538,6 +551,7 @@ function stripClass(q: Cet6Question): Record<string, boolean> {
           {{ t.label }}
         </button>
       </nav>
+      </div>
       <span class="cet6-spacer" />
       <button
         v-if="!cet6.examLock"
@@ -549,8 +563,8 @@ function stripClass(q: Cet6Question): Record<string, boolean> {
       >
         <MiIcon name="book" :size="16" /><span v-if="vocab.entries.length" class="pg-count">{{ vocab.entries.length }}</span>
       </button>
-      <button type="button" class="icon-btn" :title="CET6.FONT_DEC" :aria-label="CET6.FONT_DEC" @click="adjustFont(-1)">A-</button>
-      <button type="button" class="icon-btn" :title="CET6.FONT_INC" :aria-label="CET6.FONT_INC" @click="adjustFont(1)">A+</button>
+      <button type="button" class="icon-btn cet6-font-btn" :title="CET6.FONT_DEC" :aria-label="CET6.FONT_DEC" @click="adjustFont(-1)">A-</button>
+      <button type="button" class="icon-btn cet6-font-btn" :title="CET6.FONT_INC" :aria-label="CET6.FONT_INC" @click="adjustFont(1)">A+</button>
       <button
         type="button"
         class="pg-chip cet6-timer"
@@ -565,6 +579,7 @@ function stripClass(q: Cet6Question): Record<string, boolean> {
       <MiButton v-if="exam" :variant="submitted ? 'secondary' : 'primary'" data-action="submit" @click="onSubmitClick">
         {{ submitted ? CET6.REDO : CET6.SUBMIT }}
       </MiButton>
+      <MiPopMenu class="cet6-more" :items="moreItems" :label="CET6.MORE_MENU" icon trigger-class="icon-btn" data-action="exam-more" @select="onMore"><span aria-hidden="true">⋯</span></MiPopMenu>
     </header>
 
     <p v-if="cet6.examError" class="mi-alert-error cet6-alert" role="alert">{{ cet6.examError }}</p>
@@ -719,6 +734,8 @@ function stripClass(q: Cet6Question): Record<string, boolean> {
 
 <style scoped>
 .cet6-exam { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: calc(var(--mi-topbar-h) + 4px) 16px 0; box-sizing: border-box; }
+.cet6-navs { display: contents; }
+.cet6-more { display: none; }
 .cet6-top { display: flex; align-items: center; gap: var(--mi-sp-2) var(--mi-sp-3); flex-wrap: wrap; flex-shrink: 0; padding-bottom: var(--mi-sp-2); border-bottom: 1px solid var(--mi-border); }
 .cet6-exam-title { font-family: var(--mi-font-serif); font-size: var(--mi-fs-body); font-weight: 500; white-space: nowrap; }
 .cet6-spacer { flex: 1; }

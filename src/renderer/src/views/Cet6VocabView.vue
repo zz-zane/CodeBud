@@ -16,8 +16,8 @@ import { CET6 } from '../lib/copy'
 import { today } from '../lib/day-clock'
 import { relativeDayLabel } from '../../../shared/today'
 import {
-  classifyText, isVocabDue, validateSelection, vocabKey, VOCAB_GRADES,
-  type Cet6Gloss, type Cet6LookupFail, type Cet6VocabEntry, type Cet6VocabGrade, type Cet6VocabReview
+  cardFace, classifyText, isVocabDue, validateSelection, vocabKey, VOCAB_DIRECTIONS, VOCAB_GRADES,
+  type Cet6Gloss, type VocabDirection, type Cet6LookupFail, type Cet6VocabEntry, type Cet6VocabGrade, type Cet6VocabReview
 } from '../../../shared/cet6-vocab'
 import {
   estimateVocabMinutes, forecastVocabDue, isShortStep, planVocabQueue, previewVocabDue, recommendDailyNew, VOCAB_DAILY, VOCAB_MAX_REPEATS
@@ -28,6 +28,8 @@ import MiIcon from '../components/base/MiIcon.vue'
 import MiSelect from '../components/base/MiSelect.vue'
 import MiButton from '../components/base/MiButton.vue'
 import Cet6GlossBody from '../components/cet6/Cet6GlossBody.vue'
+import MiTabs from '../components/base/MiTabs.vue'
+import { ensureEnglishVoice, hasEnglishVoice, speakEnglish, stopSpeaking } from '../lib/speak-en'
 
 type Filter = 'all' | 'due' | 'word' | 'sentence' | 'mastered'
 const FILTERS: Filter[] = ['all', 'due', 'word', 'sentence', 'mastered']
@@ -280,6 +282,32 @@ const flipped = ref(false)
 const repeats = new Map<string, number>()
 const reviewing = computed(() => route.query.review === '1')
 const card = computed(() => vocab.entries.find((e) => e.id === queue.value[pos.value]) ?? null)
+
+// ---- 出题方向 + 发音（docs/41 §2）：偏好存本机，和列表的显示方式同一做法
+const DIR_KEY = 'miai.cet6-vocab.direction'
+const SPEAK_KEY = 'miai.cet6-vocab.autospeak'
+function readPref(key: string): string | null {
+  try { return localStorage.getItem(key) } catch { return null }
+}
+function savePref(key: string, v: string): void {
+  try { localStorage.setItem(key, v) } catch { /* 存不了就只在本次生效 */ }
+}
+const savedDir = readPref(DIR_KEY) as VocabDirection | null
+const direction = ref<VocabDirection>(savedDir && VOCAB_DIRECTIONS.includes(savedDir) ? savedDir : 'en-zh')
+const autoSpeak = ref(readPref(SPEAK_KEY) !== 'off')
+watch(direction, (v) => savePref(DIR_KEY, v))
+watch(autoSpeak, (v) => { savePref(SPEAK_KEY, v ? 'on' : 'off'); if (!v) stopSpeaking() })
+const dirTabs = VOCAB_DIRECTIONS.map((k) => ({ key: k, label: CET6.VOCAB_DIR[k] }))
+function cycleDirection(): void {
+  direction.value = VOCAB_DIRECTIONS[(VOCAB_DIRECTIONS.indexOf(direction.value) + 1) % VOCAB_DIRECTIONS.length]
+}
+/** 手机上今日计划默认收成一行，点「计划」才展开每日新词与 7 天预测（docs/41 §3） */
+const planOpen = ref(false)
+const face = computed(() => (card.value ? cardFace(card.value, direction.value, today.value) : 'en-zh'))
+/** 英文这一面露出来了（英→中的正面或任何背面）才给朗读按钮：中→英的正面念出来就等于报答案 */
+const canSpeak = computed(() => hasEnglishVoice.value && !!card.value && (flipped.value || face.value === 'en-zh'))
+watch(reviewing, (r) => { if (r) ensureEnglishVoice() }, { immediate: true })
+watch(flipped, (f) => { if (f && autoSpeak.value && hasEnglishVoice.value && card.value) speakEnglish(card.value.text) })
 const finished = computed(() => reviewing.value && queue.value.length > 0 && pos.value >= queue.value.length)
 /** 卡片切换的过渡方向：前进 / 撤回 */
 const slide = ref<'next' | 'prev'>('next')
@@ -292,6 +320,7 @@ function startReview(): void {
   void router.push({ path: route.path, query: { review: '1' } })
 }
 function exitReview(): void {
+  stopSpeaking()
   void router.push({ path: route.path })
 }
 function buildQueue(): void {
@@ -434,17 +463,20 @@ function onKey(e: KeyboardEvent): void {
   if (g && flipped.value) { e.preventDefault(); void grade(g) }
 }
 onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); stopSpeaking() })
 </script>
 
 <template>
   <div v-if="reviewing" class="pg cv-review">
     <div class="cv-review-bar">
-      <button type="button" class="cv-link" @click="exitReview"><MiIcon name="arrow-left" :size="14" />{{ CET6.VOCAB_REVIEW_EXIT }}</button>
+      <button type="button" class="cv-link" :aria-label="CET6.VOCAB_REVIEW_EXIT" @click="exitReview"><MiIcon name="arrow-left" :size="14" /><span class="cv-exit-label">{{ CET6.VOCAB_REVIEW_EXIT }}</span></button>
       <span class="cv-spacer" />
       <template v-if="!finished && queue.length">
         <span class="cv-counts"><span class="cv-c-new">{{ counts[0] }}</span><span class="cv-c-learn">{{ counts[1] }}</span><span class="cv-c-rev">{{ counts[2] }}</span></span>
       </template>
+      <MiTabs v-model="direction" class="cv-dir" data-testid="vocab-direction" :tabs="dirTabs" :aria-label="CET6.VOCAB_DIR_LABEL" />
+      <button type="button" class="cv-pill cv-dir-cycle" :title="CET6.VOCAB_DIR_LABEL" data-action="cycle-direction" @click="cycleDirection">{{ CET6.VOCAB_DIR[direction] }}</button>
+      <button v-if="hasEnglishVoice" type="button" class="cv-pill cv-autospeak" :aria-pressed="autoSpeak" :title="CET6.VOCAB_AUTOSPEAK_HINT" data-action="toggle-autospeak" @click="autoSpeak = !autoSpeak"><MiIcon :name="autoSpeak ? 'volume' : 'volume-x'" :size="13" /><span>{{ CET6.VOCAB_AUTOSPEAK }}</span></button>
       <button type="button" class="cv-pill" :disabled="undoStack.length === 0" data-action="undo" @click="undo">{{ CET6.VOCAB_UNDO }}</button>
       <span v-if="!finished && card" class="cv-state" :data-state="card.review?.state ?? 0">{{ stateLabel(card) }}</span>
       <span v-if="!finished && queue.length" class="pg-meta cv-num">{{ CET6.vocabReviewProgress(Math.min(pos + 1, queue.length), queue.length) }}</span>
@@ -471,10 +503,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       </div>
 
       <section v-else-if="card" :key="`${card.id}-${pos}`" class="cv-card" aria-live="polite" :title="flipped ? CET6.VOCAB_REVIEW_KEYS_BACK : CET6.VOCAB_REVIEW_KEYS_FRONT">
-        <p class="cv-word" :class="{ sentence: card.kind === 'sentence', small: flipped }" lang="en">
-          {{ card.text }}<span v-if="flipped && card.gloss?.phonetic" class="cv-ph">{{ card.gloss.phonetic }}</span><span v-if="flipped && card.gloss?.pos" class="cv-ph">{{ card.gloss.pos }}</span>
-        </p>
-        <p v-if="!flipped && card.gloss?.phonetic" class="pg-meta">{{ card.gloss.phonetic }}</p>
+        <template v-if="!flipped && face === 'zh-en'">
+          <p class="cv-word cv-word-zh" data-face="zh-en">{{ card.gloss?.meaning }}</p>
+          <p class="pg-meta">{{ card.gloss?.pos ? `${card.gloss.pos} · ` : '' }}{{ CET6.VOCAB_RECALL_EN }}</p>
+        </template>
+        <template v-else>
+          <p class="cv-word" :class="{ sentence: card.kind === 'sentence', small: flipped }" lang="en">
+            {{ card.text }}<span v-if="flipped && card.gloss?.phonetic" class="cv-ph">{{ card.gloss.phonetic }}</span><span v-if="flipped && card.gloss?.pos" class="cv-ph">{{ card.gloss.pos }}</span>
+            <button v-if="canSpeak" type="button" class="cv-speak" :title="CET6.VOCAB_SPEAK" :aria-label="CET6.VOCAB_SPEAK" data-action="speak" @click.stop="speakEnglish(card.text)"><MiIcon name="volume" :size="16" /></button>
+          </p>
+          <p v-if="!flipped && card.gloss?.phonetic" class="pg-meta">{{ card.gloss.phonetic }}</p>
+        </template>
         <p v-if="!flipped && clozeContext(card)" class="cv-ctx" lang="en">{{ clozeContext(card) }}</p>
 
         <div v-if="flipped" class="cv-back">
@@ -521,7 +560,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       </div>
     </div>
 
-    <section v-if="vocab.entries.length" class="cv-plan" data-section="plan">
+    <section v-if="vocab.entries.length" class="cv-plan" :class="{ open: planOpen }" data-section="plan">
+      <div class="cv-plan-compact">
+        <div class="cv-plan-sum">
+          <b>{{ CET6.vocabPlanSummary(plan.review, plan.fresh) }}</b>
+          <button type="button" class="cv-plan-toggle" :aria-expanded="planOpen" data-action="toggle-plan" @click="planOpen = !planOpen">
+            {{ CET6.vocabPlanMinutes(planMinutes) }} · {{ CET6.VOCAB_PLAN_MORE }}<MiIcon name="chevron-right" :size="12" class="cv-plan-chev" />
+          </button>
+        </div>
+        <MiButton variant="primary" size="sm" :disabled="plan.ids.length === 0" data-action="start-review-compact" @click="startReview">{{ CET6.VOCAB_START_SHORT }}</MiButton>
+      </div>
       <div class="cv-plan-main">
         <h2 class="cv-plan-title">{{ CET6.VOCAB_PLAN_TITLE }}</h2>
         <div class="cv-plan-nums">
@@ -687,6 +735,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 /* 今日计划 */
 .cv-plan { container-type: inline-size; display: flex; gap: var(--mi-sp-6); align-items: flex-end; justify-content: space-between; flex-wrap: wrap; margin-bottom: var(--mi-sp-4); padding: var(--mi-sp-4) var(--mi-sp-5, 20px); border: 1px solid var(--mi-border); border-radius: 12px; background: var(--mi-card); }
+.cv-plan-compact { display: none; }
 .cv-plan-main { display: flex; flex-direction: column; gap: var(--mi-sp-2); min-width: 0; }
 .cv-plan-title { margin: 0; font-size: var(--mi-fs-label); font-weight: 500; color: var(--mi-text-2); }
 .cv-plan-nums { display: flex; gap: var(--mi-sp-6); }
@@ -759,6 +808,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .cv-back { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding-top: var(--mi-sp-3); border-top: 1px dashed var(--mi-border); animation: cv-in var(--mi-dur-slow) var(--mi-ease-out) both; }
 @keyframes cv-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .cv-show { margin-top: var(--mi-sp-2); }
+.cv-word-zh { font-family: var(--mi-font-family); }
+.cv-speak { display: inline-flex; vertical-align: middle; margin-left: 10px; padding: 5px; border: 0; border-radius: 999px; background: var(--mi-blue-light); color: var(--mi-text-2); cursor: pointer; }
+.cv-speak:hover { color: var(--mi-text); }
+.cv-autospeak { display: inline-flex; align-items: center; gap: 4px; }
+.cv-autospeak[aria-pressed='false'] { color: var(--mi-text-3); }
+.cv-dir-cycle { display: none; }
 
 .cv-grades-wrap { margin-top: var(--mi-sp-4); }
 .cv-grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mi-sp-2); }
@@ -797,13 +852,33 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 @media (max-width: 560px) {
   .cv-row-ph { display: none; }
+  /* 生词本首屏（docs/41 §3）：今日计划收成一行，开始按钮挪进这张卡；筛选与显示方式一行横滑 */
+  /* .pg 的块间距是 32，计划卡和筛选是一组，收到 12 */
+  .cv-plan { padding: 10px 10px 10px 14px; gap: var(--mi-sp-3); margin-bottom: calc(var(--mi-sp-3) - var(--mi-sp-8)); }
+  .cv-plan-compact { display: flex; align-items: center; gap: var(--mi-sp-2); width: 100%; }
+  .cv-plan-sum { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+  .cv-plan-sum b { font-weight: 500; }
+  .cv-plan-toggle { display: inline-flex; align-items: center; gap: 2px; align-self: flex-start; padding: 0; border: 0; background: none; color: var(--mi-text-3); font: var(--mi-fs-caption) var(--mi-font-family); cursor: pointer; }
+  .cv-plan-chev { transform: rotate(90deg); }
+  .cv-plan.open .cv-plan-chev { transform: rotate(-90deg); }
+  .cv-plan:not(.open) .cv-plan-main, .cv-plan:not(.open) .cv-forecast { display: none; }
+  .cv-plan.open .cv-plan-nums { display: none; }
+  .cet6-vocab:has(.cv-plan) .cv-head-actions [data-action='start-review'] { display: none; }
+  .cet6-vocab > .pg-toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .cet6-vocab > .pg-toolbar > * { flex-shrink: 0; }
+  .cet6-vocab > .pg-toolbar > .cv-spacer { display: none; }
   .cv-card { padding: var(--mi-sp-6) var(--mi-sp-3); }
   .cv-word { font-size: var(--mi-fs-title); }
   .cv-grade-label kbd { display: none; }
   .cv-counts { gap: 6px; font-size: var(--mi-fs-caption); }
-  .cv-review-bar { gap: var(--mi-sp-2); }
+  .cv-review-bar { gap: 6px; }
   /* 当前卡的状态在左边计数里已能看出，窄屏放不下就让给计数 */
   .cv-review-bar > .cv-state { display: none; }
+  /* 手机放不下分段控件：换成点一下切换的小按钮；自动发音只留图标 */
+  .cv-review-bar > .cv-dir { display: none; }
+  .cv-review-bar > .cv-dir-cycle { display: inline-flex; }
+  .cv-autospeak span { display: none; }
+  .cv-exit-label { display: none; }
   /* 手机：评分栏贴底，单手按 */
   .cv-review { padding-bottom: 96px; }
   .cv-grades-wrap { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--mi-border); background: var(--mi-card); }

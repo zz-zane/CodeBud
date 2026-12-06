@@ -24,6 +24,7 @@
  * ⚠️ 本文件在 `src/` 下、被文案闸门扫，**字符串一律英文**（给开发者看的），
  *    中文只出现在注释里。
  */
+import { normalizePhoneTabs } from './phone-tabs'
 import { CURRENT_CONFIG_VERSION, DEFAULT_APP_CONFIG, type AppConfig, type EnvCache } from './types'
 import {
   CONFIG_FIELDS,
@@ -78,6 +79,10 @@ export const CONFIG_MIGRATIONS: Record<number, (file: Record<string, unknown>) =
     file.update = {
       auto: typeof u.auto === 'boolean' ? u.auto : true
     }
+  },
+  // v25 → v26：加 `phoneTabs`（手机底栏五项，docs/41 §3）；缺字段 / 坏值补默认五项，其余字段不动。
+  25: (file) => {
+    file.phoneTabs = normalizePhoneTabs(file.phoneTabs)
   }
 }
 

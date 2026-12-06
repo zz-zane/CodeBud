@@ -73,7 +73,8 @@ export function createMiaiApi(t: MiaiTransport) {
    */
   recordWrongbook: (items: WrongRecordItem[]): Promise<string[]> =>
     t.invoke(IPC.wrongbookRecord, items),
-  clearWrongbook: (keys: string[]): Promise<void> => t.invoke(IPC.wrongbookClear, keys),
+  /** 返回这次真正移出的与进入「待复查」的 key（隔天再答对才移出，docs/41 §1） */
+  clearWrongbook: (keys: string[]): Promise<{ cleared: string[]; pending: string[] }> => t.invoke(IPC.wrongbookClear, keys),
   /**
    * 用户手动动一条错题：软删 / 恢复 / 标知识点漏洞（学习闭环）。
    *
@@ -301,6 +302,12 @@ export function createMiaiApi(t: MiaiTransport) {
     install: (): Promise<{ ok: boolean }> => t.invoke(IPC.updateInstall),
     onStatus: (cb: (snapshot: UpdateSnapshot) => void): (() => void) =>
       t.on(IPC.updateStatus, (snapshot) => cb(snapshot as UpdateSnapshot))
+  },
+  /** 电脑端朗读英文（Windows 自带语音，docs/41 §2）；手机端用浏览器自己的 speechSynthesis，不走这里 */
+  speech: {
+    hasEnglish: (): Promise<boolean> => t.invoke(IPC.speechHasEnglish),
+    speak: (text: string): Promise<void> => t.invoke(IPC.speechSpeak, text),
+    stop: (): Promise<void> => t.invoke(IPC.speechStop)
   }
 }
 

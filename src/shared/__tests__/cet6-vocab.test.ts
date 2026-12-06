@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  cardFace,
   VOCAB_LIMITS,
   buildLookupPrompt,
   classifyText,
@@ -273,5 +274,28 @@ describe('来源等级（四六级卷号格式相同，靠 level 跳对卷）', 
     ] })
     expect(file.entries[0].source?.level).toBe('cet4')
     expect(file.entries[1].source).toEqual({ examId: '2024-12-1', sectionType: 'reading' })
+  })
+})
+
+describe('cardFace：闪卡出题方向（docs/41 §2）', () => {
+  const gloss = { phonetic: '', pos: 'v.', meaning: '使恶化', collocations: [], translation: '', structure: [], examples: [], similar: [], at: '' }
+  const word = (id: string, g: typeof gloss | null = gloss) => ({ id, kind: 'word' as const, gloss: g })
+
+  it('英→中 / 中→英按偏好出', () => {
+    expect(cardFace(word('a'), 'en-zh', '2026-12-06')).toBe('en-zh')
+    expect(cardFace(word('a'), 'zh-en', '2026-12-06')).toBe('zh-en')
+  })
+
+  it('句子、没有中文释义的词一律英→中（不出空卡）', () => {
+    expect(cardFace({ id: 's', kind: 'sentence', gloss }, 'zh-en', '2026-12-06')).toBe('en-zh')
+    expect(cardFace(word('b', null), 'zh-en', '2026-12-06')).toBe('en-zh')
+    expect(cardFace(word('c', { ...gloss, meaning: '  ' }), 'mixed', '2026-12-06')).toBe('en-zh')
+  })
+
+  it('混合：同一天同一张卡方向不变，一批卡里两个方向都有', () => {
+    const ids = Array.from({ length: 40 }, (_, i) => `w${i}`)
+    const day = ids.map((id) => cardFace(word(id), 'mixed', '2026-12-06'))
+    expect(ids.map((id) => cardFace(word(id), 'mixed', '2026-12-06'))).toEqual(day)
+    expect(new Set(day)).toEqual(new Set(['en-zh', 'zh-en']))
   })
 })

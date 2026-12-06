@@ -168,6 +168,9 @@ const baseRows = computed<TodoRow[]>(() => {
     const hint = counts.reviewDueTotal.value > counts.reviewDueToday.value.length ? TODAY.dueTotalTitle(counts.reviewDueTotal.value, counts.reviewDueToday.value.length) : undefined
     rows.push({ key: 'review', icon: 'refresh', title: TODAY.ROW_REVIEW, meta, num: counts.reviewDue.value, due: true, hint, to: '/review' })
   }
+  if (counts.wrongCheckDue.value > 0) {
+    rows.push({ key: 'wrong-check', icon: 'refresh', title: TODAY.ROW_WRONG_CHECK, meta: TODAY.WRONG_CHECK_META, num: counts.wrongCheckDue.value, due: true, to: { path: '/practice', query: { tab: 'wrongbook', filter: 'pending' } } })
+  }
   if (counts.wrongCount.value > 0) {
     const when = counts.lastWrongAt.value ? relativeDayLabel(counts.lastWrongAt.value, today.value) : ''
     rows.push({ key: 'wrong', icon: 'flag', title: TODAY.ROW_WRONG, meta: when ? TODAY.lastWrong(when) : '', num: counts.wrongCount.value, to: { path: '/practice', query: { tab: 'wrongbook' } } })

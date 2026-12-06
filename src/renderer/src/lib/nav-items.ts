@@ -1,5 +1,6 @@
 import { AI_ASSISTANT, APP_SIDEBAR } from './copy'
 import { STUDY_COPY } from './study-copy'
+import { DEFAULT_PHONE_TABS } from '../../../shared/phone-tabs'
 
 /**
  * 主导航的唯一定义：侧栏（Sidebar.vue）与手机底部标签栏（PhoneTabBar.vue）共用，
@@ -37,11 +38,9 @@ export function navSections(items: readonly NavItem[] = NAV_ITEMS): NavItem[][] 
   return out
 }
 
-/** 手机底部标签栏的五项（按此顺序）；其余（四六级、资料库、进度、设置）留在抽屉里 */
-export const PHONE_TAB_KEYS = ['today', 'courses', 'practice', 'review', 'ai'] as const
-
-export function phoneTabItems(items: readonly NavItem[] = NAV_ITEMS): NavItem[] {
-  return PHONE_TAB_KEYS.map((k) => items.find((i) => i.key === k)).filter((i): i is NavItem => !!i)
+/** 手机底部标签栏的五项（按给定顺序；设置 → 外观 →「手机底栏」可换，docs/41 §3）；其余留在抽屉里 */
+export function phoneTabItems(keys: readonly string[] = DEFAULT_PHONE_TABS, items: readonly NavItem[] = NAV_ITEMS): NavItem[] {
+  return keys.map((k) => items.find((i) => i.key === k)).filter((i): i is NavItem => !!i)
 }
 
 /** 当前路径属于哪个主导航入口；不属于任何入口返回 null */

@@ -308,6 +308,16 @@
   :root:root #app .cet6-top { gap: var(--mi-sp-1) var(--mi-sp-2); padding-bottom: var(--mi-sp-2); }
   :root:root #app .cet6-exam-title { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   :root:root #app .cet6-top .pg-chips { flex: 1 1 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  /* 顶栏两行（docs/41 §3）：第一行 返回 · 卷名 · 计时 · 交卷 · ⋯；第二行 Part 与阅读篇目合成一行横滑。
+     字号、生词本收进「⋯」，模式徽章让给卷名 */
+  :root:root #app .cet6-top { flex-wrap: wrap; }
+  :root:root #app .cet6-navs { display: flex; order: 9; flex: 1 1 100%; gap: var(--mi-sp-2); overflow-x: auto; scrollbar-width: none; }
+  :root:root #app .cet6-navs > .pg-chips { flex: 0 0 auto; overflow: visible; }
+  :root:root #app .cet6-top :is(.cet6-mode, .cet6-vocab-btn, .cet6-font-btn) { display: none; }
+  :root:root #app .cet6-more { display: inline-flex; }
+  /* MiPopMenu 默认往上展开（为底部输入框设计）；顶栏里要往下 */
+  :root:root #app .cet6-more .pm-list { top: calc(100% + 6px); bottom: auto; }
+  :root:root #app .cet6-top .cet6-timer svg { display: none; }
   :root:root #app .cet6-spacer { display: none; }
   :root:root #app .cet6-top .cet6-timer { margin-left: auto; }
   :root:root #app .cet6-vocab-btn { min-width: 40px; }

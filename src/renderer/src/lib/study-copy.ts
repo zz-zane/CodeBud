@@ -88,6 +88,8 @@ export const STUDY_COPY = {
     TITLE: '本地 Markdown 知识库',
     DESC: '个人学习笔记与知识沉淀，支持 Wiki 链接、双向引用与 Markdown 导出。',
     NEW_NOTE: '新建笔记',
+    SUB: '整理成文的笔记，可互相链接。上课时随手记的在「课堂笔记」。',
+    TO_MEMO: '去课堂笔记',
     SEARCH_PLACEHOLDER: '搜索笔记',
     TAG_FILTER_ALL: '全部标签',
     PREVIEW_TAB: '预览笔记',

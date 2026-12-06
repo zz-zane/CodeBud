@@ -15,6 +15,7 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import {
+  applyWrongClear,
   applyWrongRecord,
   applyWrongUpdate,
   assertWrongRecordItem,
@@ -714,5 +715,55 @@ describe('applyWrongUpdate：手动删 / 恢复 / 标漏洞', () => {
     const snapshot = JSON.parse(JSON.stringify(before))
     applyWrongUpdate(before, [{ key: 'common-01:q1', patch: { removed: true } }], NOW)
     expect(before).toEqual(snapshot)
+  })
+})
+
+describe('applyWrongClear：隔天再答对才移出（docs/41 §1）', () => {
+  // 北京时间 = UTC+8：12-05 23:00 北京 = 12-05T15:00Z；12-06 00:30 北京 = 12-05T16:30Z
+  const DAY1 = '2026-12-05T02:00:00.000Z'
+  const DAY1_LATE = '2026-12-05T15:00:00.000Z'
+  const DAY2_EARLY = '2026-12-05T16:30:00.000Z'
+
+  it('第一次答对：不移出，进待复查', () => {
+    const r = applyWrongClear([stored('common-01:q1')], ['common-01:q1'], DAY1)
+    expect(r.entries[0]).toMatchObject({ cleared: false, firstCorrectAt: DAY1 })
+    expect(r).toMatchObject({ cleared: [], pending: ['common-01:q1'] })
+  })
+
+  it('同一天再答对：不变（北京时间同一天，跨 UTC 午夜也算同一天）', () => {
+    const first = applyWrongClear([stored('common-01:q1')], ['common-01:q1'], DAY1).entries
+    const again = applyWrongClear(first, ['common-01:q1'], DAY1_LATE)
+    expect(again.entries[0]).toMatchObject({ cleared: false, firstCorrectAt: DAY1 })
+    expect(again).toMatchObject({ cleared: [], pending: [] })
+  })
+
+  it('隔天（北京时间过了午夜）再答对：移出', () => {
+    const first = applyWrongClear([stored('common-01:q1')], ['common-01:q1'], DAY1).entries
+    const next = applyWrongClear(first, ['common-01:q1'], DAY2_EARLY)
+    expect(next.entries[0]).toMatchObject({ cleared: true, clearedAt: DAY2_EARLY })
+    expect(next.entries[0].firstCorrectAt).toBeUndefined()
+    expect(next.cleared).toEqual(['common-01:q1'])
+  })
+
+  it('待复查期间又答错：回到普通错题，计数 +1', () => {
+    const first = applyWrongClear([stored('common-01:q1')], ['common-01:q1'], DAY1).entries
+    const wrong = mergeWrongRecord(first, [{ key: 'common-01:q1' }], DAY1_LATE)
+    expect(wrong[0].firstCorrectAt).toBeUndefined()
+    expect(wrong[0].wrongCount).toBe(2)
+  })
+
+  it('已移出的、不在名单里的条目不动；不改入参', () => {
+    const all = [stored('common-01:q1', { cleared: true, clearedAt: DAY1 }), stored('common-01:q2')]
+    const r = applyWrongClear(all, ['common-01:q1'], DAY2_EARLY)
+    expect(r.entries).toEqual(all)
+    expect(all[1].firstCorrectAt).toBeUndefined()
+  })
+
+  it('v1 文件读进来照常、版本写成 2；firstCorrectAt 能读回，已移出的条目不带它', () => {
+    const { file, needsRewrite } = normalizeWrongbook({ version: 1, entries: [stored('common-01:q1'), stored('common-01:q2', { firstCorrectAt: DAY1 }), stored('common-01:q3', { cleared: true, firstCorrectAt: DAY1 })] })
+    expect(CURRENT_WRONGBOOK_VERSION).toBe(2)
+    expect(file.version).toBe(2)
+    expect(needsRewrite).toBe(true)
+    expect(file.entries.map((e) => e.firstCorrectAt)).toEqual([undefined, DAY1, undefined])
   })
 })

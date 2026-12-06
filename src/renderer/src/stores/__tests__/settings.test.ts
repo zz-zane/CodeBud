@@ -61,6 +61,7 @@ function publicConfig(over: Partial<PublicAppConfig> = {}): PublicAppConfig {
     envCache: {},
     learning: { explainMode: 'text', reviewStrategy: 'standard' },
     update: { auto: true },
+    phoneTabs: ["today", "courses", "practice", "review", "ai"],
     ai: { hasKey: false, baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat', dynamicEnabled: false },
     ...over
   }

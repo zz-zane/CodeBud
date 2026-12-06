@@ -214,6 +214,7 @@ const bodyKb = computed(() => (utf8Bytes(selected.value?.body ?? '') / 1024).toF
   <div class="memo-page">
     <div class="pg-head memo-head">
       <h1 class="page-title pg-title">{{ TITLE.MEMO }}</h1>
+      <p class="pg-meta memo-sub">{{ TITLE.MEMO_SUB }} <RouterLink class="pg-link" to="/study?tab=knowledge" data-action="to-knowledge">{{ TITLE.MEMO_TO_KNOWLEDGE }}</RouterLink></p>
     </div>
 
     <!-- loaded gate：没读完之前不画列表，否则会先显示一次「还没有笔记」 -->
@@ -286,6 +287,7 @@ const bodyKb = computed(() => (utf8Bytes(selected.value?.body ?? '') / 1024).toF
 </template>
 
 <style scoped>
+.memo-sub { flex-basis: 100%; margin: 0; }
 .memo-page { display: flex; flex-direction: column; gap: var(--mi-sp-4); }
 .memo-blank { padding-top: 40px; }
 .memo-grid { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: var(--mi-sp-8); align-items: start; }

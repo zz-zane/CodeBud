@@ -23,7 +23,8 @@ import { computeAlgoProgress, computePerLang } from '../lib/overview'
 import { useStagePaperFlow } from '../lib/stage-practice'
 import { useExtendStarter } from '../lib/extend'
 import { usePracticeStarter } from '../lib/startPractice'
-import { splitWrongbook } from '../lib/wrongbook-view'
+import { pendingCheck, splitWrongbook } from '../lib/wrongbook-view'
+import { today } from '../lib/day-clock'
 import { buildPool, type PoolItem } from '../../../shared/challenge'
 import { buildPaper } from '../../../shared/quiz-paper'
 import { pickPrioritizedPaper } from '../lib/practice-paper'
@@ -171,8 +172,10 @@ function startRandom() {
 // ---- 错题本
 
 /** 三枚状态筛：在库 / 已移除 / 漏洞（学习闭环 §10.1） */
-type WrongFilter = 'active' | 'removed' | 'hole'
+type WrongFilter = 'active' | 'pending' | 'removed' | 'hole'
 const filter = ref<WrongFilter>('active')
+// 今天页「错题复查」带 filter=pending 进来
+watch(() => route.query.filter, (f) => { if (f === 'pending') filter.value = 'pending' }, { immediate: true })
 
 /**
  * 四组筛选（在库 / 已移除 / 漏洞 / 已毕业）从 `lib/wrongbook-view.ts` 拿 ——
@@ -185,13 +188,19 @@ const activeEntries = computed(() => slices.value.active)
 const removedEntries = computed(() => slices.value.removed)
 const holeEntries = computed(() => slices.value.hole)
 const clearedCount = computed(() => slices.value.cleared.length)
+/** 待复查（docs/41 §1）：答对过一次、隔天再答对才移出；due = 今天能复查的 */
+const check = computed(() => pendingCheck(activeEntries.value, today.value))
+const pendingEntries = computed(() => check.value.pending)
+const dueKeys = computed(() => new Set(check.value.due.map((e) => e.key)))
 
 const visibleEntries = computed(() =>
   filter.value === 'removed'
     ? removedEntries.value
     : filter.value === 'hole'
       ? holeEntries.value
-      : activeEntries.value
+      : filter.value === 'pending'
+        ? pendingEntries.value
+        : activeEntries.value
 )
 
 const emptyState = computed(() =>
@@ -199,7 +208,9 @@ const emptyState = computed(() =>
     ? EMPTY.WRONGBOOK_NO_REMOVED
     : filter.value === 'hole'
       ? EMPTY.WRONGBOOK_NO_HOLE
-      : EMPTY.WRONGBOOK_EMPTY
+      : filter.value === 'pending'
+        ? EMPTY.WRONGBOOK_NO_PENDING
+        : EMPTY.WRONGBOOK_EMPTY
 )
 
 /**
@@ -208,7 +219,12 @@ const emptyState = computed(() =>
  * 已移除视图没有这个按钮（那一屏只有「恢复」——把删掉的东西重做一遍不是诉求）。
  */
 const redoTargets = computed(() =>
-  filter.value === 'hole' ? holeEntries.value : activeEntries.value
+  filter.value === 'hole'
+    ? holeEntries.value
+    // 待复查视图只重做今天能复查的：当天再答对不会移出，白做一遍
+    : filter.value === 'pending'
+      ? check.value.due
+      : activeEntries.value
 )
 
 /** 去内容包里按「课号 + 题号」找内置题。找不到返回 null（题被移走了） */
@@ -516,6 +532,7 @@ watch(
       <div class="pg-toolbar">
         <div class="pg-chips wrong-filters">
           <button type="button" class="pg-chip" :class="{ active: filter === 'active' }" :aria-pressed="filter === 'active'" @click="filter = 'active'">{{ PRACTICE.filterActive(activeEntries.length) }}</button>
+          <button v-if="pendingEntries.length" type="button" class="pg-chip" :class="{ active: filter === 'pending' }" :aria-pressed="filter === 'pending'" data-filter="pending" @click="filter = 'pending'">{{ PRACTICE.filterPending(pendingEntries.length) }}</button>
           <button type="button" class="pg-chip" :class="{ active: filter === 'removed' }" :aria-pressed="filter === 'removed'" @click="filter = 'removed'">{{ PRACTICE.filterRemoved(removedEntries.length) }}</button>
           <button type="button" class="pg-chip" :class="{ active: filter === 'hole' }" :aria-pressed="filter === 'hole'" @click="filter = 'hole'">{{ PRACTICE.filterHole(holeEntries.length) }}</button>
           <span class="pg-meta-item wrong-note" :title="PRACTICE.WRONGBOOK_GRADUATE_ONLY" :aria-label="PRACTICE.WRONGBOOK_GRADUATE_ONLY" role="note">
@@ -539,6 +556,7 @@ watch(
               <span v-if="entryInfo(e).ai" class="pg-meta-item" :title="PRACTICE.AI_ENTRY_TAG"><MiIcon name="sparkles" :size="12" />AI</span>
               <span v-if="e.source">{{ PRACTICE.sourceLabel(e.source) }}</span>
               <span>{{ PRACTICE.wrongTimes(e.wrongCount) }}</span>
+              <span v-if="e.firstCorrectAt" class="wrong-pending" :class="{ due: dueKeys.has(e.key) }" :title="PRACTICE.PENDING_HINT">{{ dueKeys.has(e.key) ? PRACTICE.PENDING_DUE : PRACTICE.PENDING_WAIT }}</span>
               <span>{{ wrongDate(e) }}</span>
             </div>
           </div>
@@ -609,6 +627,8 @@ watch(
 </template>
 
 <style scoped>
+.wrong-pending { padding: 0 8px; border-radius: 999px; background: var(--mi-blue-light); color: var(--mi-blue-deep); }
+.wrong-pending.due { background: var(--mi-warn-fill); color: var(--mi-warn-deep); }
 .row-icon { color: var(--mi-text-3); }
 .row-title { font-size: var(--mi-fs-body); font-weight: 500; color: var(--mi-text); }
 .practice-list .pg-row { padding-block: var(--mi-sp-4); flex-wrap: wrap; }

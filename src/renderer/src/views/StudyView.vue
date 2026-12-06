@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { STUDY_COPY } from '../lib/study-copy'
 import { isRemote } from '../lib/asset-base'
@@ -8,8 +8,7 @@ import StudyMemoryTab from '../components/study/StudyMemoryTab.vue'
 import StudyKnowledgeTab from '../components/study/StudyKnowledgeTab.vue'
 import StudyMaterialsTab from '../components/study/StudyMaterialsTab.vue'
 import StudyTasksTab from '../components/study/StudyTasksTab.vue'
-import StudyConnectionsTab from '../components/study/StudyConnectionsTab.vue'
-import StudyUsageTab from '../components/study/StudyUsageTab.vue'
+import { useSettingsDialogStore } from '../stores/settings-dialog'
 import StudyMathTab from '../components/study/StudyMathTab.vue'
 import VideoLibrary from '../components/domain/video/VideoLibrary.vue'
 import { VIDEO_UI } from '../lib/copy'
@@ -19,16 +18,24 @@ const route = useRoute()
 const router = useRouter()
 const study = useStudyStore()
 
-type TabKey = 'memory' | 'knowledge' | 'materials' | 'tasks' | 'connections' | 'usage' | 'math' | 'video'
+type TabKey = 'memory' | 'knowledge' | 'materials' | 'tasks' | 'math' | 'video'
 
 const currentTab = computed<TabKey>(() => {
   const tab = String(route.query.tab || 'knowledge') as TabKey
-  const validTabs: TabKey[] = ['memory', 'knowledge', 'materials', 'tasks', 'connections', 'usage', 'math', 'video']
+  const validTabs: TabKey[] = ['memory', 'knowledge', 'materials', 'tasks', 'math', 'video']
   return validTabs.includes(tab) && !(isRemote() && REMOTE_HIDDEN_TABS.includes(tab)) ? tab : 'knowledge'
 })
 
-// 手机浏览器里没有外部连接（ACP）管理与数学计算（这两类通道不在远程白名单里）
-const REMOTE_HIDDEN_TABS: TabKey[] = ['connections', 'math']
+// 手机浏览器里没有数学计算（通道不在远程白名单里）
+const REMOTE_HIDDEN_TABS: TabKey[] = ['math']
+
+// 「模型」「用量」2026-12 移到设置 → AI（docs/41 §4）：资料库只留学习相关的页签。旧链接照样能用
+const settingsDialog = useSettingsDialogStore()
+watch(() => route.query.tab, (t) => {
+  if (t !== 'connections' && t !== 'usage') return
+  void router.replace({ path: '/study', query: { tab: 'knowledge' } })
+  settingsDialog.openSettings('ai')
+}, { immediate: true })
 
 const allTabs: { key: TabKey; label: string; icon: MiIconName }[] = [
   { key: 'knowledge', label: STUDY_COPY.TABS.KNOWLEDGE, icon: 'note' },
@@ -36,8 +43,6 @@ const allTabs: { key: TabKey; label: string; icon: MiIconName }[] = [
   { key: 'tasks', label: STUDY_COPY.TABS.TASKS, icon: 'list-checks' },
   { key: 'memory', label: STUDY_COPY.TABS.MEMORY, icon: 'lightbulb' },
   { key: 'video', label: VIDEO_UI.LIBRARY, icon: 'play' },
-  { key: 'connections', label: STUDY_COPY.TABS.CONNECTIONS, icon: 'plug' },
-  { key: 'usage', label: STUDY_COPY.TABS.USAGE, icon: 'chart' },
   { key: 'math', label: STUDY_COPY.TABS.MATH, icon: 'curve' }
 ]
 const tabsConfig = isRemote() ? allTabs.filter((t) => !REMOTE_HIDDEN_TABS.includes(t.key)) : allTabs
@@ -89,8 +94,6 @@ function onTabKey(event: KeyboardEvent): void {
       <StudyTasksTab v-else-if="currentTab === 'tasks'" />
       <StudyMemoryTab v-else-if="currentTab === 'memory'" />
       <VideoLibrary v-else-if="currentTab === 'video'" />
-      <StudyConnectionsTab v-else-if="currentTab === 'connections'" />
-      <StudyUsageTab v-else-if="currentTab === 'usage'" />
       <StudyMathTab v-else-if="currentTab === 'math'" />
     </div>
   </div>

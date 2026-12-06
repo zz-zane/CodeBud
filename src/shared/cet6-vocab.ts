@@ -311,3 +311,25 @@ export function parseGloss(raw: string, kind: 'word' | 'sentence', now: string):
   const prose = text.slice(0, VOCAB_LIMITS.field)
   return { phonetic: '', pos: '', meaning: kind === 'word' ? prose : '', collocations: [], translation: kind === 'sentence' ? prose : '', structure: [], examples: [], similar: [], at: now }
 }
+
+// ---------------------------------------------------------------- 闪卡出题方向（docs/41 §2）
+
+/** 闪卡出题方向。偏好存本机；FSRS 记忆状态两个方向共用一份（不拆卡、不改生词本结构） */
+export type VocabDirection = 'en-zh' | 'zh-en' | 'mixed'
+export const VOCAB_DIRECTIONS: readonly VocabDirection[] = ['en-zh', 'zh-en', 'mixed']
+
+/**
+ * 这张卡这次怎么出。句子、没有中文释义的词一律英→中（中→英会是一张空卡，回想整句也不现实）；
+ * 混合按 id + 当天日期定，同一天里同一张卡方向不变（撤回、再来一轮都一样）。
+ */
+export function cardFace(
+  e: Pick<Cet6VocabEntry, 'id' | 'kind' | 'gloss'>,
+  pref: VocabDirection,
+  dayKey: string
+): 'en-zh' | 'zh-en' {
+  if (pref === 'en-zh' || e.kind === 'sentence' || !e.gloss?.meaning?.trim()) return 'en-zh'
+  if (pref === 'zh-en') return 'zh-en'
+  let h = 0
+  for (const ch of e.id + dayKey) h = (h * 31 + ch.charCodeAt(0)) | 0
+  return (h & 1) === 0 ? 'en-zh' : 'zh-en'
+}

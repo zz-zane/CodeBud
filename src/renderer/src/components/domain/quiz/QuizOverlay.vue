@@ -83,6 +83,8 @@ const codeRunLocked = computed(() => quiz.isCurrentCorrect === true)
  * 结果页先出来、回话一到行就补上 —— 这是刻意如此（宁可晚一拍，不报没发生的事）。
  */
 const graduatedCount = computed(() => s.value?.lastCleared ?? 0)
+/** 答对了、但要隔天再答对一次才移出的错题数（docs/41 §1） */
+const pendingCount = computed(() => s.value?.lastPending ?? 0)
 
 /**
  * 这一局**已判分且答错**的题数（V1-22 的回执行读数）。
@@ -399,6 +401,9 @@ function confirmExit() {
             <!-- 错题本毕业行（V1-26）：只在 wrong 模式真毕业过才出现 -->
             <div v-if="graduatedCount > 0" class="result-graduated">
               {{ QUIZ.graduated(graduatedCount) }}
+            </div>
+            <div v-if="pendingCount > 0" class="result-pending" data-testid="result-pending">
+              {{ QUIZ.pendingCheck(pendingCount) }}
             </div>
             <!-- 错题回执行（V1-22）：错了 + 真在记才有这句；去向做成下面那颗按钮 -->
             <div v-if="showWrongReceipt" class="result-wrongs">
@@ -777,6 +782,7 @@ function confirmExit() {
   margin: var(--mi-sp-3) 0 var(--mi-sp-2);
 }
 /* 错题本毕业行（V1-26）：蓝墨那支（对比度审计过） */
+.result-pending { color: var(--mi-text-2); font-size: var(--mi-fs-label); }
 .result-graduated {
   font-size: var(--mi-fs-label);
   font-weight: 500;

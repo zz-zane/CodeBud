@@ -156,6 +156,8 @@ export interface QuizSession {
    * 结果页只会显示最后一批的 1。
    */
   lastCleared: number
+  /** 这一局答对、但要隔天再答对一次才移出的错题数（docs/41 §1，结果页「M 道待明天复查」读它；同 lastCleared 只在成功回话里累加） */
+  lastPending: number
   startedAt: string
   finishedAt: string | null
 }
@@ -303,6 +305,7 @@ export const useQuizStore = defineStore('quiz', () => {
       runFails: questions.map(() => 0),
       autoRevealed: questions.map(() => false),
       lastCleared: 0,
+      lastPending: 0,
       startedAt: new Date().toISOString(),
       finishedAt: null
     }
@@ -834,12 +837,14 @@ export const useQuizStore = defineStore('quiz', () => {
     if (clearKeys.length > 0) {
       void window.miai
         .clearWrongbook(clearKeys)
-        .then(() => {
+        .then((res) => {
           // 毕业如实入账（V1-26）：结果页的「X 道错题毕业啦」读它。
           // 只在成功回话里加（发请求时加 = 写盘失败也报喜），且累加
           // （一局多次 flush，赋值会冲掉前几批）—— 两条理由都在
           // `QuizSession.lastCleared` 的字段注释里。
-          s.lastCleared += clearKeys.length
+          // 隔天再答对才移出（docs/41 §1）：按主进程回的结果数，第一次答对的只是进了「待复查」
+          s.lastCleared += res?.cleared?.length ?? 0
+          s.lastPending += res?.pending?.length ?? 0
           // 消除同样是盘上变化 → 角标同步（V2-17，理由同上面 record 那条）
           void loadWrongbook()
         })

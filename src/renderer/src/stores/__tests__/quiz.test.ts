@@ -408,6 +408,18 @@ describe('错题毕业计数（V1-26）：写盘成功才入账、多批累加',
     expect(quiz.session!.lastCleared).toBe(1)
   })
 
+  it('第一次答对只进待复查：不报毕业，报「明天再答对一次」（docs/41 §1）', async () => {
+    const log = stubMiai()
+    log.clearAsPending = true
+    const quiz = useQuizStore()
+    quiz.startQuiz('wrong', '__wrong__', [choice('q1', '一')], ['python-03:q9'])
+    quiz.answerCurrent(correctAnswerOf(quiz.current!))
+    quiz.submit()
+    await new Promise((r) => setTimeout(r, 0))
+    expect(quiz.session!.lastCleared).toBe(0)
+    expect(quiz.session!.lastPending).toBe(1)
+  })
+
   it('★ 写盘失败不入账；补账成功那次才入账（会话对象被 close 摘掉也读得到）', async () => {
     const log = stubMiai({ failClear: true })
     const quiz = useQuizStore()

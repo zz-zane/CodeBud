@@ -1,6 +1,6 @@
 import { handle } from '../ipc'
 import { IPC } from '../../shared/ipc-channels'
-import { applyWrongRecord, applyWrongUpdate, normalizeWrongbook } from '../store/wrongbook-merge'
+import { applyWrongClear, applyWrongRecord, applyWrongUpdate, normalizeWrongbook } from '../store/wrongbook-merge'
 import type { WrongBookEntry, WrongRecordItem, WrongUpdateItem } from '../../shared/types'
 import { CURRENT_WRONGBOOK_VERSION } from '../../shared/types'
 import { isNewerFile } from '../store/json-store'
@@ -77,18 +77,11 @@ export const wrongbookFeature: MainFeature = {
       if (!Array.isArray(keys) || keys.some((k) => typeof k !== 'string')) {
         throw new Error('invalid wrongbook payload')
       }
-      const all = readWrongbook()
-      const now = new Date().toISOString()
-      // AI 题和内置题走**同一套**：答对就标 cleared，不特殊对待。
-      // 给某一类题开个例外（比如「答对了直接删」）看着只多一行，
-      // 代价是「历史会保留」那句话从此只对一半的题成立，而用户没法知道是哪一半
-      for (const e of all) {
-        if (!e.cleared && keys.includes(e.key)) {
-          e.cleared = true
-          e.clearedAt = now
-        }
-      }
-      writeWrongbook(all)
+      // AI 题和内置题走**同一套**规则，不特殊对待（理由：「历史会保留」那句话要对所有题都成立）。
+      // 隔天再答对才移出（docs/41 §1），规则在 applyWrongClear（纯函数，单测在 store/__tests__）
+      const { entries, cleared, pending } = applyWrongClear(readWrongbook(), keys, new Date().toISOString())
+      writeWrongbook(entries)
+      return { cleared, pending }
     })
 
     // 用户手动动一条：软删 / 恢复 / 标漏洞（学习闭环）。

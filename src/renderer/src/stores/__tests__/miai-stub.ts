@@ -83,6 +83,8 @@ export interface MiaiLog {
   failRecord: boolean
   /** 让 `clearWrongbook` 直接 reject —— 测「消除失败回滚 + 收尾重试」 */
   failClear: boolean
+  /** 让 `clearWrongbook` 回「全部进待复查」—— 测第一次答对不毕业（docs/41 §1） */
+  clearAsPending?: boolean
   /** 每次 `memo.save` 收到的载荷（已克隆）—— 备忘录的落盘断言看它 */
   memoSaved: MemoFile[]
   /** `memo.get` 下一次返回什么（默认**空表**，见 window.miai 里那段注释） */
@@ -190,7 +192,8 @@ export function stubMiai(
       clearWrongbook: (keys: string[]) => {
         log.cleared.push(structuredClone(keys))
         if (log.failClear) return Promise.reject(new Error('stub: clear failed'))
-        return Promise.resolve()
+        // 默认按「隔天复查答对」回：全部移出（老测试数的就是毕业数）；测待复查时改 log.clearAsPending
+        return Promise.resolve(log.clearAsPending ? { cleared: [], pending: [...keys] } : { cleared: [...keys], pending: [] })
       },
       updateWrongbook: (updates: WrongUpdateItem[]) => {
         log.updates.push(structuredClone(updates))

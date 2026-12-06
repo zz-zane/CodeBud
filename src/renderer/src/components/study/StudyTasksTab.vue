@@ -372,7 +372,7 @@ function navigateToLesson(lessonId: string): void {
             </span>
           </div>
           <div class="tk-group-actions">
-            <button type="button" class="icon-btn" :title="TODO_COPY.SCHED_BTN" :aria-label="TODO_COPY.SCHED_BTN" data-action="schedule" @click="scheduling = g.plan"><MiIcon name="clock" :size="15" /></button>
+            <MiButton size="sm" variant="secondary" icon="clock" data-action="schedule" @click="scheduling = g.plan">{{ TODO_COPY.SCHED_BTN }}</MiButton>
             <button type="button" class="icon-btn" :title="T.RENAME_GROUP" :aria-label="T.RENAME_GROUP" @click="startRename(g.plan)"><MiIcon name="pencil" :size="15" /></button>
             <button type="button" class="icon-btn danger" :title="T.DELETE_GROUP" :aria-label="T.DELETE_GROUP" @click="deletingGroup = g.plan"><MiIcon name="trash" :size="15" /></button>
           </div>

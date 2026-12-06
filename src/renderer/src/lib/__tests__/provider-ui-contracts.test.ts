@@ -12,9 +12,9 @@ describe('Provider 界面契约', () => {
   const menu = read('components/base/MiPopMenu.vue')
   const list = read('components/domain/ProviderList.vue')
 
-  it('设置与资料库「模型」页签渲染同一个组件', () => {
+  it('模型管理只在设置 → AI（资料库的「模型」页签 2026-12 去掉了，docs/41 §4）', () => {
     expect(read('views/SettingsView.vue')).toContain('ProviderList')
-    expect(read('components/study/StudyConnectionsTab.vue')).toContain('ProviderList')
+    expect(read('views/StudyView.vue')).not.toContain('StudyConnectionsTab')
   })
 
   it('手机端（isRemote）：Provider 芯片只读、没有设置入口与模型 / 强度菜单', () => {

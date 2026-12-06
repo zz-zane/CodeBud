@@ -556,6 +556,11 @@ export interface WrongBookEntry {
   cleared: boolean
   clearedAt?: string
   /**
+   * 在错题重做里**第一次答对**的时刻（v2，docs/41 §1）。有它 = 「待复查」：
+   * 要等到之后某一天（北京时间日期更晚）再答对一次才真正移出；中途再答错就清掉它。
+   */
+  firstCorrectAt?: string
+  /**
    * **最近一次答错时**用户在哪（练习模式：`lesson` / `random` / `challenge` / …）。
    *
    * 【它说的不是「题是哪来的」】界面上那枚来源徽章 = **进入错题本的途径**，
@@ -648,7 +653,7 @@ export interface WrongBookFile {
 }
 
 /** `wrongbook.json` 当前 schema 版本（版本表见 `normalizeWrongbook` 的注释） */
-export const CURRENT_WRONGBOOK_VERSION = 1
+export const CURRENT_WRONGBOOK_VERSION = 2
 
 /**
  * `wrongbook:update` 要打/摘的标记。**只有用户手动动作**进得来 ——
@@ -1047,6 +1052,8 @@ export interface AppConfig {
   update: {
     auto: boolean
   }
+  /** 手机底栏的五个入口（NAV_ITEMS 的 key，docs/41 §3）。**v25 → v26 新增** */
+  phoneTabs: string[]
 }
 
 export type ExplainMode = 'text' | 'video'
@@ -1087,7 +1094,7 @@ export type ReviewStrategy = 'standard' | 'sprint'
  * | 24 | 加 `learning`（`{ explainMode: 'text' | 'video', reviewStrategy: 'standard' | 'sprint' }`，docs/33 §B0）；`CONFIG_MIGRATIONS[23]` 补全默认字段 |
  * | 25 | 加 `update`（`{ auto: boolean }`，默认 `{ auto: true }`，docs/34）；`CONFIG_MIGRATIONS[24]` 补全默认字段 |
  */
-export const CURRENT_CONFIG_VERSION = 25
+export const CURRENT_CONFIG_VERSION = 26
 
 /** 默认配置（主进程与渲染进程共用的初始值，避免两处漂移） */
 export const DEFAULT_APP_CONFIG: AppConfig = {
@@ -1125,7 +1132,8 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   remote: { enabled: false, port: 17600 },
   envCache: {},
   learning: { explainMode: 'text', reviewStrategy: 'standard' },
-  update: { auto: true }
+  update: { auto: true },
+  phoneTabs: ['today', 'courses', 'practice', 'review', 'ai']
 }
 
 /**

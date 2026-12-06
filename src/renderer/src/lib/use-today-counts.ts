@@ -7,7 +7,7 @@ import { useSettingsStore } from '../stores/settings'
 import { useCet6VocabStore } from '../stores/cet6-vocab'
 import { planVocabQueue } from '../../../shared/vocab-fsrs'
 import { poolLessonsOf, type ReviewScope } from './review-practice'
-import { splitWrongbook } from './wrongbook-view'
+import { pendingCheck, splitWrongbook } from './wrongbook-view'
 import { LANG_LABEL } from './labels'
 import { ALGO_COURSE } from './copy'
 import { buildSchedule, pickDueToday } from '../../../shared/review-schedule'
@@ -72,6 +72,8 @@ export function useTodayCounts() {
 
   const wrongEntries = computed(() => splitWrongbook(quiz.wrongbook).active)
   const wrongCount = computed(() => wrongEntries.value.length)
+  /** 今天可以复查的错题（昨天或更早答对过一次，docs/41 §1） */
+  const wrongCheckDue = computed(() => pendingCheck(wrongEntries.value, today.value).due.length)
   /** 未消除错题里最近一次答错的时间（ISO）；没有则 null */
   const lastWrongAt = computed<string | null>(() => {
     let best: string | null = null
@@ -82,5 +84,5 @@ export function useTodayCounts() {
   // 今天要背的生词：按记忆曲线到期的复习 + 每日新词数（与生词本「开始背词」同一口径）
   const vocabCount = computed(() => planVocabQueue(vocab.entries, today.value, { dailyNew: vocab.dailyNew }).ids.length)
 
-  return { ensureLoaded, reviewDue, reviewDueToday, reviewDueTotal, dueIdsFor, overdueDays, reviewByModule, wrongCount, lastWrongAt, vocabCount }
+  return { ensureLoaded, reviewDue, reviewDueToday, reviewDueTotal, dueIdsFor, overdueDays, reviewByModule, wrongCount, wrongCheckDue, lastWrongAt, vocabCount }
 }

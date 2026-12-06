@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { directionOf, isDetailRoute, parentRouteOf, routeDepth, slideKind } from '../phone-nav'
 import { NAV_ITEMS, isNavActive, navGroupOf, navSections, phoneTabItems } from '../nav-items'
+import { PHONE_TAB_CHOICES } from '../../../../shared/phone-tabs'
 import { KB_OPEN_THRESHOLD, computeKbInset, installKeyboardInset, isKbOpen, type KbWindow } from '../keyboard-inset'
 import { createScrollMemory } from '../scroll-memory'
 
@@ -178,5 +179,14 @@ describe('滚动位置记忆', () => {
     expect(m.get('b')).toBe(0)
     expect(m.get('a')).toBe(3)
     expect(m.get('c')).toBe(4)
+  })
+})
+
+describe('手机底栏可选入口都在主导航里（docs/41 §3）', () => {
+  it('PHONE_TAB_CHOICES 与 NAV_ITEMS 的 key 一一对应', () => {
+    expect([...PHONE_TAB_CHOICES].sort()).toEqual(NAV_ITEMS.map((i) => i.key).sort())
+  })
+  it('按给定顺序取', () => {
+    expect(phoneTabItems(['today', 'cet', 'vocab', 'review', 'ai']).map((i) => i.key)).toEqual(['today', 'cet', 'vocab', 'review', 'ai'])
   })
 })

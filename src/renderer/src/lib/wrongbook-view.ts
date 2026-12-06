@@ -19,6 +19,7 @@
  * 两句话都是真的。所以这里照原样保留四条**独立**的判据，不做互斥。
  */
 import type { WrongBookEntry } from '../../../shared/types'
+import { localDateKeyOf } from '../../../shared/dates'
 
 export interface WrongbookSlices {
   /** 在库 = 没毕业、也没被手动删掉 —— 列表默认显示的那批 */
@@ -43,4 +44,17 @@ export function splitWrongbook(all: readonly WrongBookEntry[]): WrongbookSlices 
      */
     cleared: all.filter((e) => e.cleared)
   }
+}
+
+/**
+ * 待复查的错题（docs/41 §1）：在重做里答对过一次、还要隔天再答对一次才移出。
+ * due = 第一次答对的那天早于今天（北京时间）—— 今天再答对就能移出了。
+ */
+export function pendingCheck(active: readonly WrongBookEntry[], todayKey: string): { pending: WrongBookEntry[]; due: WrongBookEntry[] } {
+  const pending = active.filter((e) => !!e.firstCorrectAt)
+  const due = pending.filter((e) => {
+    const day = localDateKeyOf(e.firstCorrectAt as string)
+    return !!day && day < todayKey
+  })
+  return { pending, due }
 }

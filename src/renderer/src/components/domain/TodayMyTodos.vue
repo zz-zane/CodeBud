@@ -103,7 +103,7 @@ const dayLabel = (day: string): string => relativeDayLabel(day, today.value)
         </div>
       </li>
     </ul>
-    <p v-else class="mt-empty">{{ T.EMPTY }}</p>
+    <p v-else class="mt-empty">{{ T.EMPTY }}<RouterLink class="pg-link" to="/study?tab=tasks" data-action="to-tasks">{{ T.EMPTY_LINK }}</RouterLink>。</p>
 
     <!-- 计划建议 -->
     <div v-if="todos.suggestions.length" class="mt-sub">
