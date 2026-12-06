@@ -16,13 +16,17 @@ import { useContentStore } from '../stores/content'
 import { useProgressStore } from '../stores/progress'
 import { usePracticeStore } from '../stores/practice'
 import { useCetStore } from '../stores/cet6'
+import { useCetWrongStore } from '../stores/cet-wrong'
+import { useCet6VocabStore } from '../stores/cet6-vocab'
+import { pickCet6InProgress, pickHeroLessonId } from '../../../shared/today'
+import { CET_WRONG_TYPES } from '../../../shared/cet6-wrong'
 import { isLessonMastered, lessonMastery } from '../../../shared/mastery'
 import { localDateKeyOf } from '../../../shared/dates'
 import { CET_LEVELS } from '../../../shared/cet6'
 import { today } from '../lib/day-clock'
 import { LANG_LABEL, STAGE_LABEL } from '../lib/labels'
 import { computeAlgoProgress, computePerLang, learnedCount, overallPercent } from '../lib/overview'
-import { ALGO_COURSE, cetCopy, EMPTY, OVERVIEW, TITLE } from '../lib/copy'
+import { ALGO_COURSE, CET_WRONG, cetCopy, EMPTY, OVERVIEW, TITLE } from '../lib/copy'
 import { useLessonOpener } from '../lib/openLesson'
 import MiButton from '../components/base/MiButton.vue'
 import MiIcon from '../components/base/MiIcon.vue'
@@ -50,7 +54,9 @@ function token(name: string): string {
 const content = useContentStore()
 const progress = useProgressStore()
 const practice = usePracticeStore()
-const cetLevels = CET_LEVELS.map((level) => ({ level, store: useCetStore(level), copy: cetCopy(level) }))
+const cetLevels = CET_LEVELS.map((level) => ({ level, store: useCetStore(level), wrong: useCetWrongStore(level), copy: cetCopy(level) }))
+const vocab = useCet6VocabStore()
+const vocabMastered = computed(() => vocab.entries.filter((e) => e.mastered).length)
 const route = useRoute()
 const router = useRouter()
 
@@ -74,15 +80,49 @@ const commonLearned = computed(() => learnedCount(progress.learnedSet, commonLes
 const commonPercent = computed(() => overallPercent(progress.learnedSet, commonLessons.value))
 
 const { openLesson } = useLessonOpener()
-const recentLesson = computed(() => (content.recentLessonId ? content.lessonOf(content.recentLessonId) : null))
+/** 和今天页同一条规则（docs/40 §3）：最近没学完的课，或最近学完那课所在课程线的下一节；什么都没学过才是「从第一课开始」 */
+const recentLesson = computed(() => {
+  if (progress.learnedSet.size === 0 && !content.recentLessonId) return null
+  const id = pickHeroLessonId({
+    recentId: content.recentLessonId,
+    learned: progress.learnedSet,
+    learnedAt: progress.profile.learnedAt,
+    next: (x) => content.nextWrittenAfterId(x),
+    course: (x) => (x.startsWith('algo-') ? 'algo' : content.lessonOf(x)?.lang ?? x.split('-')[0]),
+    fallback: content.continueLesson?.id ?? null
+  })
+  return id ? content.lessonOf(id) ?? null : null
+})
 function continueLearning(): void {
-  const id = content.continueLesson?.id
+  const id = recentLesson.value?.id ?? content.continueLesson?.id
   if (id) openLesson(id)
 }
 
 const allLessons = computed(() => [...content.bundle.lessons, ...content.algoBundle.lessons])
 const allPercent = computed(() => overallPercent(progress.learnedSet, allLessons.value))
 const allLearned = computed(() => learnedCount(progress.learnedSet, allLessons.value))
+
+/** 四六级各题型正确率（docs/40 §2）：只列交过卷的级别 */
+const cetAcc = computed(() =>
+  cetLevels.filter((c) => c.wrong.papers.length > 0).map((c) => ({
+    ...c,
+    cells: CET_WRONG_TYPES.map((t) => {
+      const { correct, total } = c.wrong.accuracy[t]
+      return { t, pct: total ? Math.round((correct / total) * 100) : null }
+    })
+  }))
+)
+
+/** 编程课一节没学、但在做四六级：主按钮指向四六级，而不是「从第一课开始」 */
+const cetHero = computed(() => {
+  if (allLearned.value > 0) return null
+  for (const c of cetLevels) {
+    const p = pickCet6InProgress(c.store.records, c.store.metas)
+    if (p) return { label: OVERVIEW.continueCet(p.title), to: { path: `/${c.level}/${p.id}`, query: { mode: p.mode } } }
+  }
+  const w = cetLevels.find((c) => c.wrong.items.length > 0)
+  return w ? { label: OVERVIEW.goWrong(w.wrong.items.length), to: { path: `/${w.level}/wrong` } } : null
+})
 const algoLearned = computed(() => learnedCount(progress.learnedSet, content.algoBundle.lessons))
 const algoPercent = computed(() => overallPercent(progress.learnedSet, content.algoBundle.lessons))
 
@@ -105,6 +145,8 @@ const calendarData = computed(() => {
     if (!d) continue
     byDay.set(d, (byDay.get(d) ?? 0) + 1)
   }
+  // 打卡日（标记已学、练习收尾、四六级交卷、背单词都会记）：只做六级、只背单词的日子也要亮（docs/40 §2）
+  for (const d of progress.profile.checkin.days) if (!byDay.has(d)) byDay.set(d, 1)
   return [...byDay.entries()].map(([d, n]) => [d, n] as [string, number])
 })
 
@@ -228,10 +270,8 @@ function resize() {
 }
 
 onMounted(() => {
-  for (const { store } of cetLevels) {
-    void store.loadState()
-    if (!store.catalogLoaded) void store.loadCatalog()
-  }
+  for (const { wrong } of cetLevels) void wrong.load() // 目录 + 记录 + 已交卷试卷（算正确率与错题数）
+  void vocab.load()
   if (!practice.loaded) void practice.load()
   syncCharts()
   window.addEventListener('resize', resize)
@@ -279,11 +319,12 @@ onBeforeUnmount(() => {
             <span class="hero-stat" :title="OVERVIEW.STAT_LEARNED"><MiIcon name="circle-check" :size="14" /><b>{{ allLearned }}</b>{{ OVERVIEW.learnedOfTotal(allLessons.length) }}</span>
             <button type="button" class="hero-stat stat-link" :title="OVERVIEW.STAT_FAVORITES" @click="activeTab = 'favorites'"><MiIcon name="star" :size="14" /><b>{{ progress.profile.favorites.length }}</b>{{ OVERVIEW.UNIT_LESSON }}</button>
             <button v-for="{ level, store, copy } in cetLevels" :key="level" type="button" class="hero-stat stat-link" :title="copy.STAT_TITLE" @click="router.push(`/${level}`)"><MiIcon name="graduation" :size="14" /><span>{{ copy.TITLE }}</span><b>{{ store.submittedCount }}</b>{{ copy.statUnit(store.metas.length) }}</button>
+            <button v-if="vocab.entries.length" type="button" class="hero-stat stat-link" :title="OVERVIEW.STAT_VOCAB" @click="router.push('/cet6/vocab')"><MiIcon name="book" :size="14" /><span>{{ OVERVIEW.STAT_VOCAB }}</span><b>{{ vocabMastered }}</b>{{ OVERVIEW.vocabOf(vocab.entries.length) }}</button>
             <span class="hero-stat" :title="`${OVERVIEW.STAT_HISTORY}（${OVERVIEW.STAT_HISTORY_NOTE}）`"><MiIcon name="repeat" :size="14" /><b>{{ progress.profile.history.length }}</b>{{ OVERVIEW.UNIT_TIMES }}</span>
           </div>
         </div>
-        <MiButton class="hero-continue" variant="primary" icon="play" :title="recentLesson?.title" @click="continueLearning">
-          {{ recentLesson ? OVERVIEW.continueLesson(recentLesson.title) : OVERVIEW.START_FIRST }}
+        <MiButton class="hero-continue" variant="primary" icon="play" :title="cetHero?.label ?? recentLesson?.title" @click="cetHero ? router.push(cetHero.to) : continueLearning()">
+          {{ cetHero ? cetHero.label : recentLesson ? OVERVIEW.continueLesson(recentLesson.title) : OVERVIEW.START_FIRST }}
         </MiButton>
       </section>
 
@@ -306,6 +347,17 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
+      <section v-if="cetAcc.length" class="pg-section">
+        <h2 class="pg-section-title"><MiIcon name="graduation" :size="14" />{{ OVERVIEW.CET_ACC_TITLE }}</h2>
+        <div v-for="c in cetAcc" :key="c.level" class="cet-acc-row">
+          <span class="cet-acc-level">{{ c.copy.TITLE }}</span>
+          <span v-for="cell in c.cells" :key="cell.t" class="cet-acc-cell" :class="{ weak: cell.t === c.wrong.weakest }">
+            {{ CET_WRONG.TYPE[cell.t] }} <b>{{ cell.pct === null ? '—' : `${cell.pct}%` }}</b>
+          </span>
+          <button type="button" class="stat-link cet-acc-link" @click="router.push(`/${c.level}/wrong`)">{{ CET_WRONG.entry(c.wrong.items.length) }} ›</button>
+        </div>
+      </section>
+
       <div class="chart-grid">
         <section class="pg-section">
           <h2 class="pg-section-title"><MiIcon name="target" :size="14" />{{ TITLE.RADAR_CARD }}</h2>
@@ -323,6 +375,12 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .overview-content { display: flex; flex-direction: column; gap: var(--mi-sp-8); }
+.cet-acc-row { display: flex; align-items: baseline; gap: var(--mi-sp-2) var(--mi-sp-6); flex-wrap: wrap; padding: var(--mi-sp-2) 0; border-bottom: 1px solid var(--mi-border); font-size: var(--mi-fs-label); color: var(--mi-text-2); }
+.cet-acc-level { min-width: 72px; color: var(--mi-text); font-weight: 500; }
+.cet-acc-cell b { color: var(--mi-text); font-weight: 500; font-variant-numeric: tabular-nums; }
+.cet-acc-cell.weak, .cet-acc-cell.weak b { color: var(--mi-blue-deep); }
+.cet-acc-link { margin-left: auto; padding: 0; border: 0; background: transparent; color: var(--mi-text-3); font: inherit; cursor: pointer; }
+.cet-acc-link:hover { color: var(--mi-text); }
 .subview-wrap :deep(.favorites-head) { display: none; }
 .hero { display: flex; align-items: center; gap: var(--mi-sp-6); flex-wrap: wrap; }
 .hero-text { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: var(--mi-sp-2); }

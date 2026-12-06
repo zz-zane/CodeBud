@@ -174,6 +174,7 @@ export class AcpClient {
     }
     let output = ''
     let warning = ''
+    let overflow = false
     const notices = new RetryNoticeFilter()
     this.refused = 0
     this.cancelling = false
@@ -181,7 +182,7 @@ export class AcpClient {
     const accept = (chunk: string) => {
       // Quota/rate warnings arrive as ordinary text; hold them back and report them as an error instead.
       if (!output && /^\s*⚠/.test(chunk) && (QUOTA_RE.test(chunk) || RATE_RE.test(chunk))) { warning += chunk; return }
-      if (output.length + chunk.length > 2_000_000) { this.cancel(); return }
+      if (output.length + chunk.length > 2_000_000) { overflow = true; this.cancel(); return }
       output += chunk
       onChunk(chunk)
     }
@@ -196,6 +197,8 @@ export class AcpClient {
       signal.throwIfAborted()
       const result = objectInput(await this.request('session/prompt', { sessionId, prompt: [{ type: 'text', text }] }, this.promptTimeoutMs))
       signal.throwIfAborted()
+      // 超长被我们自己取消：手里只有半截，不能当完整回答存进对话、更不能执行半截里的动作
+      if (overflow) throw new Error(STUDY_TEXT.ACP_TOO_LONG)
       const tail = notices.flush()
       if (tail) accept(tail)
       if (warning && !output) throw new Error(classifyAcpFailure(undefined, warning) ?? STUDY_TEXT.ACP_REQUEST_FAILED)

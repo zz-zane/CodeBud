@@ -4,7 +4,8 @@ import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useCetStore } from '../stores/cet6'
 import { useCet6VocabStore } from '../stores/cet6-vocab'
-import { APP_SIDEBAR, cetCopy } from '../lib/copy'
+import { useCetWrongStore } from '../stores/cet-wrong'
+import { APP_SIDEBAR, CET_WRONG, cetCopy } from '../lib/copy'
 import { rememberCetLevel } from '../lib/cet-level'
 import { isRemote } from '../lib/asset-base'
 
@@ -18,14 +19,14 @@ const level = useRoute().meta.cetLevel ?? 'cet6'
 const cet6 = useCetStore(level)
 const CET6 = cetCopy(level)
 const vocab = useCet6VocabStore()
+const wrong = useCetWrongStore(level)
 const router = useRouter()
 
 rememberCetLevel(level)
 
 onMounted(() => {
-  void cet6.loadState()
   void vocab.load()
-  if (!cet6.catalogLoaded) void cet6.loadCatalog()
+  void wrong.load() // 载目录 + 记录，再载已交卷试卷算错题数
 })
 
 const rows = computed(() => {
@@ -63,6 +64,9 @@ function answered(id: string): number {
       <div class="pg-actions">
         <button type="button" class="icon-btn cet6-vocab-btn" :title="CET6.vocabBtn(vocab.entries.length)" :aria-label="CET6.vocabBtn(vocab.entries.length)" @click="router.push('/cet6/vocab')">
           <MiIcon name="book" :size="16" /><span v-if="vocab.entries.length" class="pg-count">{{ vocab.entries.length }}</span>
+        </button>
+        <button type="button" class="icon-btn cet6-wrong-btn" :title="CET_WRONG.entry(wrong.items.length)" :aria-label="CET_WRONG.entry(wrong.items.length)" data-action="open-wrong" @click="router.push(`/${level}/wrong`)">
+          <MiIcon name="flag" :size="16" /><span v-if="wrong.items.length" class="pg-count">{{ wrong.items.length }}</span>
         </button>
         <button v-if="!remote" type="button" class="icon-btn" :title="CET6.MEDIA_BTN" :aria-label="CET6.MEDIA_BTN" @click="cet6.pickMediaRoot()">
           <MiIcon name="folder" :size="16" />

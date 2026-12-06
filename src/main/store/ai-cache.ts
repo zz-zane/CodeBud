@@ -129,7 +129,9 @@ export function cachePut(
 ): AiCacheFile {
   // 版本不对/形状坏掉的旧文件不参与合并 —— 否则一条坏条目会被新写入"救活"，
   // 而且坏 payload 的 `at` 可能在排序时把好条目挤掉
-  const entries: Record<string, AiCacheEntry> = { ...entriesOf(file), [key]: { at: now, payload } }
+  // 合并时同样丢掉坏条目：坏条目没有字符串 at，下面排序会抛错，让一次已经付过费的成功出题整个失败
+  const entries: Record<string, AiCacheEntry> = Object.fromEntries(Object.entries(entriesOf(file)).filter(([, v]) => isUsableEntry(v)))
+  entries[key] = { at: now, payload }
 
   const keys = Object.keys(entries)
   if (keys.length > AI_CACHE_CAP) {

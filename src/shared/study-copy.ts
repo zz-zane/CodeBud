@@ -35,6 +35,7 @@ export const STUDY_TEXT = {
   ACP_REQUEST_FAILED: "ACP 请求失败，请检查登录状态和适配器配置",
   ACP_NOT_CONNECTED: "ACP 适配器未连接",
   ACP_TIMEOUT: "ACP 请求超时，请重连后重试",
+  ACP_TOO_LONG: "回答过长，已中断。请缩小问题范围后重试",
   ACP_AUTH_UNKNOWN: "该适配器未声明此登录方式",
   ACP_TERMINAL_LOGIN: "此适配器需要在官方 CLI 终端完成登录，然后重新连接；应用不会读取你的凭据文件",
   ACP_BUSY: "该 ACP 连接正在回答另一个问题",

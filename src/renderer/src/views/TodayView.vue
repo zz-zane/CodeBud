@@ -9,6 +9,8 @@ import { useRouter, type RouteLocationRaw } from 'vue-router'
 import { useContentStore } from '../stores/content'
 import { useProgressStore } from '../stores/progress'
 import { useCetStore } from '../stores/cet6'
+import { useCetWrongStore } from '../stores/cet-wrong'
+import { focusCet, lastCetLevel } from '../lib/cet-level'
 import { useStudyStore } from '../stores/study'
 import { useSettingsStore } from '../stores/settings'
 import { useSettingsDialogStore } from '../stores/settings-dialog'
@@ -29,6 +31,7 @@ import {
   nextTasks,
   pickActivePlan,
   pickCet6InProgress,
+  pickHeroLessonId,
   planDay,
   planProgress,
   relativeDayLabel,
@@ -61,6 +64,7 @@ function onPhoneMq(e: MediaQueryListEvent): void {
 onMounted(() => {
   phoneMq?.addEventListener('change', onPhoneMq)
   counts.ensureLoaded()
+  for (const w of cetWrongStores) void w.wrong.ensureExams()
   for (const { store } of cetPapers) {
     void store.loadState()
     if (!store.catalogLoaded) void store.loadCatalog()
@@ -85,7 +89,17 @@ const streak = computed(() => {
 // ── 继续学习卡 ──
 // 新用户 = 没学过课、今天也没有任何待办（只刷四六级、背生词的人不是新用户，要看到生词等待办行，2026-12-04 Codex 实测）
 const isNewUser = computed(() => progress.loaded && progress.learnedSet.size === 0 && baseRows.value.length === 0)
-const lesson = computed(() => content.continueLesson)
+const lesson = computed(() => {
+  const id = pickHeroLessonId({
+    recentId: content.recentLessonId,
+    learned: progress.learnedSet,
+    learnedAt: progress.profile.learnedAt,
+    next: (x) => content.nextWrittenAfterId(x),
+    course: (x) => (x.startsWith('algo-') ? 'algo' : content.lessonOf(x)?.lang ?? x.split('-')[0]),
+    fallback: content.continueLesson?.id ?? null
+  })
+  return id ? content.lessonOf(id) ?? null : null
+})
 const moduleLessons = computed(() => {
   const l = lesson.value
   if (!l) return []
@@ -125,6 +139,26 @@ const cetPapers = CET_LEVELS.map((level) => {
     }
   }, { immediate: true })
   return { level, store, paper, total, startLabel: level === 'cet4' ? TODAY.START_CET4 : TODAY.START_CET6 }
+})
+
+// ── 四六级主卡片（docs/40 §3）：一节课没学、但在做四六级（或问卷选了四六级）时，主卡片推四六级 ──
+const cetWrongStores = CET_LEVELS.map((level) => ({ level, wrong: useCetWrongStore(level) }))
+watch(() => cetPapers.map((c) => Object.keys(c.store.records).length).join(), () => { for (const w of cetWrongStores) void w.wrong.ensureExams() })
+const cetHero = computed<{ title: string; caption: string; btn: string; to: RouteLocationRaw; rowKey?: string } | null>(() => {
+  if (!progress.loaded || progress.learnedSet.size > 0) return null
+  for (const { level, paper, total } of cetPapers) {
+    const p = paper.value
+    if (!p) continue
+    const questionTotal = total.value?.id === p.id ? total.value.total : null
+    return { title: level === 'cet4' ? `${APP_SIDEBAR.NAV_CET4} · ${p.title}` : p.title, caption: TODAY.cet6Meta(p.mode, p.answered, questionTotal), btn: TODAY.CONTINUE_CET, to: { path: `/${level}/${p.id}`, query: { mode: p.mode } }, rowKey: level }
+  }
+  const w = cetWrongStores.find((x) => x.wrong.items.length > 0)
+  if (w) return { title: TODAY.CET_WRONG_TITLE, caption: TODAY.cetWrongCaption(w.wrong.items.length), btn: TODAY.GO_REDO, to: { path: `/${w.level}/wrong` } }
+  if (focusCet.value) {
+    const level = lastCetLevel()
+    return { title: level === 'cet4' ? APP_SIDEBAR.NAV_CET4 : TODAY.CET_START_TITLE, caption: TODAY.CET_START_CAPTION, btn: TODAY.START_CET_BTN, to: { path: `/${level}` } }
+  }
+  return null
 })
 
 const baseRows = computed<TodoRow[]>(() => {
@@ -178,9 +212,11 @@ async function toggleTask(t: StudyTask): Promise<void> {
 
 const tasksRoute: RouteLocationRaw = { path: '/study', query: { tab: 'tasks' } }
 const rows = computed<TodoRow[]>(() => {
-  if (!isPhone.value || !plan.value || planRemaining.value === 0) return baseRows.value
+  // 主卡片已经推了这套作答中的卷，下面「今日学习」不再重复一行（只在显示时去掉，新用户判断仍按 baseRows）
+  const listed = cetHero.value?.rowKey ? baseRows.value.filter((r) => r.key !== cetHero.value?.rowKey) : baseRows.value
+  if (!isPhone.value || !plan.value || planRemaining.value === 0) return listed
   const n = Math.min(planRemaining.value, 3)
-  return [...baseRows.value, { key: 'plan', icon: 'list', title: TODAY.planRowTitle(plan.value.title), meta: TODAY.planRowMeta(n), num: n, to: tasksRoute }]
+  return [...listed, { key: 'plan', icon: 'list', title: TODAY.planRowTitle(plan.value.title), meta: TODAY.planRowMeta(n), num: n, to: tasksRoute }]
 })
 
 // ── 提问条 ──
@@ -231,8 +267,16 @@ function ask(): void {
       </div>
     </header>
 
+    <!-- 四六级主卡片（docs/40 §3） -->
+    <section v-if="cetHero" class="t-card t-cont" data-testid="today-cet-hero">
+      <div class="t-cont-body">
+        <div class="t-cont-title">{{ cetHero.title }}</div>
+        <div class="t-cap">{{ cetHero.caption }}</div>
+      </div>
+      <MiButton class="t-cont-btn" variant="primary" size="lg" icon="play" @click="router.push(cetHero.to)">{{ cetHero.btn }}</MiButton>
+    </section>
     <!-- 继续学习卡 -->
-    <section v-if="progress.loaded && lesson && !allLearned" class="t-card t-cont">
+    <section v-else-if="progress.loaded && lesson && !allLearned" class="t-card t-cont">
       <div class="t-cont-body">
         <div class="t-cont-title">{{ lesson.title }}</div>
         <div class="t-cap">{{ TODAY.continueCaption(moduleLabel, lessonNo, moduleLessons.length) }}</div>

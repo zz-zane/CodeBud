@@ -733,6 +733,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 /* 闪卡（设计稿 docs/33-ui/flashcard-17~20） */
 .cv-review { max-width: 640px; margin-inline: auto; }
 .cv-review-bar { display: flex; align-items: center; gap: var(--mi-sp-3); }
+/* 顶栏一行放完：各项不折行、不被挤压，只让中间的空白伸缩（手机 390px 上曾挤成竖排） */
+.cv-review-bar > * { flex-shrink: 0; white-space: nowrap; }
+.cv-review-bar > .cv-spacer { flex: 1 1 0; min-width: 0; }
 .cv-num { font-variant-numeric: tabular-nums; }
 .cv-counts { display: inline-flex; gap: 10px; font-size: var(--mi-fs-label); font-variant-numeric: tabular-nums; }
 .cv-c-new { color: var(--mi-blue-deep); }
@@ -798,6 +801,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   .cv-word { font-size: var(--mi-fs-title); }
   .cv-grade-label kbd { display: none; }
   .cv-counts { gap: 6px; font-size: var(--mi-fs-caption); }
+  .cv-review-bar { gap: var(--mi-sp-2); }
+  /* 当前卡的状态在左边计数里已能看出，窄屏放不下就让给计数 */
+  .cv-review-bar > .cv-state { display: none; }
   /* 手机：评分栏贴底，单手按 */
   .cv-review { padding-bottom: 96px; }
   .cv-grades-wrap { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--mi-border); background: var(--mi-card); }

@@ -1,6 +1,6 @@
 import { tmpdir } from 'node:os'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { StudyStore } from '../store'
 import { exportStudyVault, generateStudyPlan, importStudyMaterial, readStudyMaterial, setStudyTaskStatus, confirmStudyPlan, discardStudyPlan } from '../materials'
@@ -123,5 +123,16 @@ describe('materials, plans and knowledge', () => {
     expect(existsSync(exported)).toBe(true)
     expect(readFileSync(exported, 'utf8')).toContain('Updated [[Vectors]]')
     expect(() => exportStudyVault(store, destination)).toThrow()
+  })
+})
+
+describe('教材导入失败不留残件（2026-12-05 Codex 后端检查）', () => {
+  it('教材清单写不进去：报错，且不留原件副本与解析文本', async () => {
+    const file = join(dir, 'notes.txt')
+    writeFileSync(file, 'hello material')
+    vi.spyOn(store, 'update').mockImplementation(() => { throw new Error('index write failed') })
+    await expect(importStudyMaterial(store, file)).rejects.toThrow('index write failed')
+    const materials = join(store.directory, 'study-materials')
+    expect(existsSync(materials) ? readdirSync(materials) : []).toEqual([])
   })
 })

@@ -101,7 +101,7 @@ export type CetLevel = (typeof CET_LEVELS)[number]
 /** 练习支持暂停和选词；考试按等级倒计时，期间锁定界面（docs/27 §8.1）。 */
 export type Cet6Mode = 'practice' | 'exam'
 
-export const CURRENT_CET6_VERSION = 2
+export const CURRENT_CET6_VERSION = 3
 
 export interface Cet6AiGrade {
   score: number
@@ -116,6 +116,13 @@ export interface Cet6Record {
   seconds: number
   mode: Cet6Mode
   aiGrades?: Record<string, Cet6AiGrade>
+  /** 错题集里的重做（v3，docs/40 §1）：答对的题记进 mastered 不再显示；重做答错累计 misses。没有 = 还没重做过 */
+  drill?: Cet6Drill
+}
+
+export interface Cet6Drill {
+  mastered: string[]
+  misses: Record<string, number>
 }
 
 export interface Cet6File {
@@ -423,7 +430,24 @@ export function sanitizeRecord(raw: unknown): Cet6Record | null {
   }
   const aiGrades = sanitizeAiGrades(r.aiGrades)
   if (aiGrades) out.aiGrades = aiGrades
+  const drill = sanitizeDrill(r.drill)
+  if (drill) out.drill = drill
   return out
+}
+
+function sanitizeDrill(raw: unknown): Cet6Drill | undefined {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return undefined
+  const d = raw as Record<string, unknown>
+  const okKey = (k: unknown): k is string => typeof k === 'string' && k.length > 0 && k.length <= CET6_LIMITS.keyLength
+  const mastered = Array.isArray(d.mastered) ? [...new Set(d.mastered.filter(okKey))].slice(0, CET6_LIMITS.answerKeys) : []
+  const misses: Record<string, number> = {}
+  if (typeof d.misses === 'object' && d.misses !== null && !Array.isArray(d.misses)) {
+    for (const [k, v] of Object.entries(d.misses as Record<string, unknown>)) {
+      if (Object.keys(misses).length >= CET6_LIMITS.answerKeys) break
+      if (okKey(k) && typeof v === 'number' && Number.isFinite(v) && v > 0) misses[k] = Math.min(Math.floor(v), 999)
+    }
+  }
+  return { mastered, misses }
 }
 
 function sanitizeAiGrades(raw: unknown): Record<string, Cet6AiGrade> | undefined {
@@ -447,7 +471,7 @@ function sanitizeAiGrades(raw: unknown): Record<string, Cet6AiGrade> | undefined
   return Object.keys(out).length > 0 ? out : undefined
 }
 
-/** 将 v1 或未带版本号的 cet6.json 迁移至 v2，保留全部作答与设置 */
+/** 将 v1 / v2 或未带版本号的 cet6.json 迁移至当前版本，保留全部作答与设置（v3 只是记录里多了可选的 drill，旧记录原样保留） */
 function sameJson(left: unknown, right: unknown): boolean {
   if (left === right) return true
   if (Array.isArray(left) && Array.isArray(right)) return left.length === right.length && left.every((value, i) => sameJson(value, right[i]))
@@ -461,7 +485,7 @@ export function migrateCet6File(raw: unknown): Cet6File {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) throw new Error('cet6: invalid file')
   const f = raw as Record<string, unknown>
   assertSupportedVersion(f, CURRENT_CET6_VERSION)
-  if (f.version !== undefined && f.version !== 1 && f.version !== CURRENT_CET6_VERSION) throw new Error('cet6: unsupported version')
+  if (f.version !== undefined && f.version !== 1 && f.version !== 2 && f.version !== CURRENT_CET6_VERSION) throw new Error('cet6: unsupported version')
   if (f.mediaRoot !== undefined && f.mediaRoot !== null && typeof f.mediaRoot !== 'string') throw new Error('cet6: invalid media root')
   if (f.lastMode !== undefined && f.lastMode !== 'practice' && f.lastMode !== 'exam') throw new Error('cet6: invalid mode')
   if (f.records !== undefined && (typeof f.records !== 'object' || f.records === null || Array.isArray(f.records))) throw new Error('cet6: invalid records')
@@ -476,6 +500,7 @@ export function migrateCet6File(raw: unknown): Cet6File {
         key => sameJson(row[key], (clean as unknown as Record<string, unknown>)[key])
       ) && (row.mode === undefined || sameJson(row.mode, clean.mode))
         && (row.aiGrades === undefined || emptyGrades || sameJson(row.aiGrades, clean.aiGrades))
+        && (row.drill === undefined || sameJson(row.drill, clean.drill))
       if (!valid) {
         console.warn(`[miai] cet6| cannot preserve invalid record ${id}`)
         throw new Error(`cet6: invalid record ${id}`)

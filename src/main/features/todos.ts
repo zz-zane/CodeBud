@@ -2,6 +2,7 @@ import { handle } from '../ipc'
 import { IPC } from '../../shared/ipc-channels'
 import { emptyTodoFile, normalizeTodoFile, type TodoFile } from '../../shared/today-todo'
 import { createJsonStore } from '../store/json-store'
+import { assertSupportedVersion } from '../../shared/data-version'
 import type { MainFeature } from '../context'
 
 /**
@@ -20,6 +21,7 @@ export const todosFeature: MainFeature = {
     handle(IPC.todosGet, (): TodoFile => read())
     handle(IPC.todosSave, (_e, raw: unknown): TodoFile => {
       const file = normalizeTodoFile(raw)
+      assertSupportedVersion(store.read(), 1) // 盘上是更新版本程序写的：拒绝降版写回，免得抹掉新版字段
       store.write(file)
       return file
     })

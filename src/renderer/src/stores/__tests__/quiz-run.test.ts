@@ -861,3 +861,37 @@ describe('recordRun：结果必须属于**发起那一局**（2026-10-14 修·�
     expect(t3).toBeGreaterThan(t2)
   })
 })
+
+describe('卡住时的出口（2026-12-05 学生体验走查：改不出能跑的代码就卡死在第 1 题）', () => {
+  it('跑不通满两次 → 放出「查看解析」按钮（不自动弹，也不算答错）', () => {
+    const quiz = start(codefix())
+    quiz.recordRun(runCompileError())
+    expect(quiz.canRevealReference).toBe(false)
+    quiz.recordRun(runCrashed())
+    expect(quiz.canRevealReference).toBe(true)
+    expect(quiz.shouldAutoRevealReference).toBe(false)
+    expect(quiz.session!.wrongCounts[0]).toBe(0)
+  })
+
+  it('跳过这题：按答错记进错题本，去下一题', async () => {
+    const log = stubMiai()
+    const quiz = useQuizStore()
+    quiz.startQuiz('lesson', 'common-12', [codefix('q1'), choice('q2')], ['common-12:q1', 'common-12:q2'])
+    quiz.recordRun(runCompileError())
+    quiz.skipRunGraded()
+    expect(quiz.session!.index).toBe(1)
+    quiz.answerCurrent(0)
+    quiz.submit()
+    quiz.finish()
+    await Promise.resolve()
+    expect(recKeys(log)).toEqual(['common-12:q1'])
+  })
+
+  it('已经答对的题不能「跳过」成答错', () => {
+    const quiz = start(codefix('q1', '3'))
+    quiz.recordRun(runOk('3\n'))
+    quiz.submitRun()
+    quiz.skipRunGraded()
+    expect(quiz.isCurrentCorrect).toBe(true)
+  })
+})

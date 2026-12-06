@@ -6,6 +6,8 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useStudyStore } from '../../stores/study'
+import { useContentStore } from '../../stores/content'
+import { setFocusCet } from '../../lib/cet-level'
 import { STUDY_COPY } from '../../lib/study-copy'
 import { toast } from '../base/toast'
 import MiModal from '../base/MiModal.vue'
@@ -27,6 +29,9 @@ const known = ref<string[]>([])
 const style = ref<LearnerStyle>('analogy-first')
 const pace = ref<LearnerPace>('normal')
 const goal = ref('')
+/** 现在最想先学什么（docs/40 §3）：只决定今天页第一次推什么，不写进记忆 */
+const focus = ref<string | null>(null)
+const content = useContentStore()
 const saving = ref(false)
 const error = ref<string | null>(null)
 
@@ -48,13 +53,28 @@ function close(saved: boolean): void {
 const answers = computed(() => ({ known: known.value, style: style.value, pace: pace.value, goal: goal.value }))
 
 async function save(): Promise<void> {
+  // 只选了「先学四六级 / 某门课」、没填「已学过」：只记下想先学什么，不替他编一条「零基础」的学习背景
+  if (known.value.length === 0) {
+    applyFocus()
+    close(false)
+    return
+  }
   saving.value = true
   error.value = null
   const res = await study.saveMemory({ id: existing.value?.id, text: learnerMemoryText(answers.value), source: L.TITLE })
   saving.value = false
   if (!res.ok) { error.value = res.error; return }
+  applyFocus()
   toast(L.SAVED, 'success')
   close(true)
+}
+
+function applyFocus(): void {
+  if (!focus.value) return
+  setFocusCet(focus.value === 'cet')
+  if (focus.value === 'cet') return
+  const first = content.bundle.lessons.find((l) => l.lang === focus.value)
+  if (first) content.recordRecentLesson(first.id)
 }
 
 const styles = Object.entries(LEARNER_STYLE_TEXT) as Array<[LearnerStyle, string]>
@@ -117,6 +137,22 @@ const preview = computed(() => (known.value.length ? learnerMemoryText(answers.v
         </div>
       </fieldset>
 
+      <fieldset class="ls-q">
+        <legend class="ls-legend">{{ L.Q_FOCUS }}<span class="ls-aside">{{ L.FOCUS_ASIDE }}</span></legend>
+        <div class="ls-chips">
+          <button
+            v-for="[k, label] in L.FOCUS_OPTIONS"
+            :key="k"
+            type="button"
+            class="ls-chip"
+            :class="{ on: focus === k }"
+            :aria-pressed="focus === k"
+            :data-focus="k"
+            @click="focus = focus === k ? null : k"
+          ><MiIcon v-if="focus === k" name="check" :size="14" />{{ label }}</button>
+        </div>
+      </fieldset>
+
       <label class="ls-q">
         <span class="ls-legend">{{ L.Q_GOAL }}<span class="ls-aside">{{ L.OPTIONAL }}</span></span>
         <MiInput v-model="goal" maxlength="60" :placeholder="L.GOAL_PLACEHOLDER" />
@@ -130,9 +166,9 @@ const preview = computed(() => (known.value.length ? learnerMemoryText(answers.v
       <p v-if="error" class="ls-error" role="alert">{{ error }}</p>
     </div>
     <template #footer>
-      <span v-if="known.length === 0" class="ls-need">{{ L.NEED_KNOWN }}</span>
+      <span v-if="known.length === 0 && !focus" class="ls-need">{{ L.NEED_KNOWN }}</span>
       <MiButton variant="ghost" :disabled="saving" @click="close(false)">{{ L.SKIP }}</MiButton>
-      <MiButton variant="primary" :disabled="saving || known.length === 0" @click="save">{{ L.SAVE }}</MiButton>
+      <MiButton variant="primary" :disabled="saving || (known.length === 0 && !focus)" @click="save">{{ L.SAVE }}</MiButton>
     </template>
   </MiModal>
 </template>

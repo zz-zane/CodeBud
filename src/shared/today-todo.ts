@@ -96,7 +96,6 @@ export function normalizeTodoFile(raw: unknown): TodoFile {
     ids.add(it.id)
     if (it.source) sources.add(sourceKey(it.source))
     items.push(it)
-    if (items.length >= TODO_LIMITS.items) break
   }
   const schedules: PlanSchedule[] = []
   for (const x of Array.isArray(r.schedules) ? r.schedules : []) {
@@ -104,7 +103,19 @@ export function normalizeTodoFile(raw: unknown): TodoFile {
     if (s && !schedules.some((o) => o.planId === s.planId)) schedules.push(s)
   }
   const skipped = (Array.isArray(r.skipped) ? r.skipped : []).filter((x): x is string => typeof x === 'string' && x.length <= 250).slice(-TODO_LIMITS.skipped)
-  return { version: 1, items, schedules, skipped }
+  return { version: 1, items: capItems(items), schedules, skipped }
+}
+
+/**
+ * 超上限先清最早做完的，仍超才丢最早加的 —— 绝不丢刚加的那条。
+ * 以前是按顺序截前 2000 条：新待办排在最后，保存「成功」却被截掉（2026-12-05 Codex 后端检查）。
+ * 做完的关联步骤清掉也不会再被建议：勾完成时任务页的步骤同步标成了 done。
+ */
+function capItems(items: TodoItem[]): TodoItem[] {
+  const over = items.length - TODO_LIMITS.items
+  if (over <= 0) return items
+  const drop = new Set(items.filter((i) => i.doneAt).sort((a, b) => a.doneAt!.localeCompare(b.doneAt!)).slice(0, over).map((i) => i.id))
+  return items.filter((i) => !drop.has(i.id)).slice(-TODO_LIMITS.items)
 }
 
 // ---------------------------------------------------------------- 排到每天

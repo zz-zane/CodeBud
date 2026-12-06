@@ -92,6 +92,14 @@ describe('video store', () => {
     expect(readFileSync(file, 'utf8')).toBe('{broken')
     expect(readFileSync(file + '.bak', 'utf8')).toBe('{broken')
   })
+  it('同一个没改过的坏文件反复打开只留一份副本（2026-12-05 Codex 后端检查）', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'video-store-test-')); dirs.push(dir)
+    writeFileSync(join(dir, 'videos.json'), '{broken')
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const store = createVideoStore(dir)
+    for (let i = 0; i < 3; i++) expect(() => store.list()).toThrow()
+    expect(readdirSync(dir).sort()).toEqual(['videos.json', 'videos.json.bak'])
+  })
   it('keeps an existing backup when preserving a corrupt current file', () => {
     const dir = mkdtempSync(join(tmpdir(), 'video-store-test-')); dirs.push(dir)
     const file = join(dir, 'videos.json')

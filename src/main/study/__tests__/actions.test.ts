@@ -76,3 +76,17 @@ describe('audited study actions', () => {
     expect(malformed.text).toContain('未执行')
   })
 })
+
+describe('动作历史上限（2026-12-05 Codex 后端检查）', () => {
+  it('历史已满 50,000 条：新动作照常记录，只留最近 10,000 条，不报错', () => {
+    store.update(state => { state.actions = Array.from({ length: 50_000 }, (_, i) => ({ id: `old-${i}`, turnId: 'old', type: 'navigate', message: 'm', ok: true, at: i })) })
+    const result = apply([{ type: 'save_note', title: 'Loops', body: 'body' }], 'study-main', () => {}, 'new-turn')
+    expect(result.actions[0].ok).toBe(true)
+    const actions = store.read().actions ?? []
+    expect(actions).toHaveLength(10_000)
+    expect(actions.at(-1)?.turnId).toBe('new-turn')
+    // 同一请求重送：按历史认出来，不再存第二份笔记
+    apply([{ type: 'save_note', title: 'Loops', body: 'body' }], 'study-main', () => {}, 'new-turn')
+    expect(store.read().notes).toHaveLength(1)
+  })
+})

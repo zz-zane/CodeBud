@@ -1,5 +1,5 @@
 import { VIDEO_COPY } from '../../shared/video-copy'
-import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { VIDEO_FILE_VERSION, migrateVideoV1, validateVideoStructure, validateVideo, type ExplainerVideo } from '../../shared/video'
 import { VIDEO_TEXT } from '../../shared/copy'
@@ -8,6 +8,8 @@ type StoredVideo = ExplainerVideo & { migratedFrom?: 1 }
 type RejectedVideo = { index: number; raw: unknown }
 export function createVideoStore(dir: string) {
   const file = join(dir, 'videos.json')
+  /** 已留过副本的坏文件（大小+修改时间）：同一个没改过的坏文件每打开一次都整份复制会塞满磁盘 */
+  const preserved = new Set<string>()
 
   function read(): { videos: StoredVideo[]; rejected: RejectedVideo[]; readOnly: boolean } {
     if (!existsSync(file)) return { videos: [], rejected: [], readOnly: false }
@@ -39,9 +41,14 @@ export function createVideoStore(dir: string) {
       return { videos, rejected, readOnly }
     } catch (error) {
       if (unknownVersion) throw new Error(VIDEO_COPY.UNKNOWN_READ, { cause: error })
-      const backup = existsSync(file + '.bak') ? file + `.corrupt-${Date.now()}.bak` : file + '.bak'
-      copyFileSync(file, backup)
-      console.error('[video] failed to read videos; original copied to', backup, error)
+      const st = statSync(file)
+      const seen = `${st.size}:${st.mtimeMs}`
+      if (!preserved.has(seen)) {
+        const backup = existsSync(file + '.bak') ? file + `.corrupt-${Date.now()}.bak` : file + '.bak'
+        copyFileSync(file, backup)
+        preserved.add(seen)
+        console.error('[video] failed to read videos; original copied to', backup, error)
+      }
       throw new Error(VIDEO_TEXT.STORE_CORRUPT, { cause: error })
     }
   }

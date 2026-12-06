@@ -76,7 +76,11 @@ function place(): void {
   const w = bar.offsetWidth
   const h = bar.offsetHeight
   const gap = 8
-  const left = Math.min(Math.max(rect.left + rect.width / 2 - w / 2, gap), Math.max(gap, window.innerWidth - w - gap))
+  // 横向夹在答题区里，不盖到左侧导航栏（段首的词居中展开会越过答题区左缘）
+  const area = props.root?.getBoundingClientRect()
+  const minX = Math.max(gap, (area?.left ?? 0) + gap)
+  const maxX = Math.min(window.innerWidth, area?.right ?? window.innerWidth) - w - gap
+  const left = Math.min(Math.max(rect.left + rect.width / 2 - w / 2, minX), Math.max(minX, maxX))
   let top = touch ? rect.bottom + 28 : rect.top - h - gap
   if (!touch && top < gap) top = rect.bottom + gap
   if (touch && top + h > window.innerHeight - gap) top = rect.top - h - 28

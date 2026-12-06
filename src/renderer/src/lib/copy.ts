@@ -743,7 +743,7 @@ export const EMPTY = {
   CALENDAR_EMPTY: {
     pose: 'expect',
     text: '还没有学习记录',
-    subText: '完成课程并标记「已学」后，可在这里查看学习日期。'
+    subText: '学完一课、做完练习、交一套真题或背一轮单词后，可在这里查看学习日期。'
   },
   /**
    * 排行榜：服务端还没生成这个榜期的快照（computedAt = null）。
@@ -962,6 +962,7 @@ export const QUIZ = {
    * 报错讲解卡就在下面写着呢。
    */
   SUBMIT_NEED_RUN: '先让它跑通一次才能交',
+  SKIP_RUN: '跳过这题（记入错题本）',
   /**
    * 已经答对、封口之后，两个按钮上那个 tooltip。
    * 封口本身不用解释（做对了就该锁住，和其余题型提交后输入框 readonly 是一回事），
@@ -1324,6 +1325,11 @@ export const LESSON = {
 export const OVERVIEW = {
   COMMON_ALL: '全部',
   continueLesson: (title: string): string => `继续学习：${title}`,
+  continueCet: (title: string): string => `继续做题：${title}`,
+  goWrong: (n: number): string => `去错题集（${n} 题）`,
+  STAT_VOCAB: '生词已掌握',
+  vocabOf: (n: number): string => ` / ${n} 个`,
+  CET_ACC_TITLE: '四六级各题型正确率',
   START_FIRST: '从第一课开始',
   STAT_LEARNED: '已学课程',
   STAT_FAVORITES: '收藏课程',
@@ -1450,7 +1456,11 @@ export const REVIEW = {
   ALL_COURSES: '全部',
   scopeCount: (count: number): string => `${count} 课`,
   STRATEGY_STANDARD: '日常长期',
-  STRATEGY_SPRINT: '考前冲刺'
+  STRATEGY_SPRINT: '考前冲刺',
+  STRATEGY_LABEL: '复习节奏',
+  SIZE_UNIT: '题',
+  DUE_TODAY: '今天到期',
+  overdue: (days: number): string => `逾期 ${days} 天`
 } as const
 
 /**
@@ -3495,6 +3505,13 @@ export const TODAY = {
   estMinutes: (n: number): string => `约 ${n} 分钟`,
   CONTINUE_BTN: '继续学习',
   START_FIRST_BTN: '开始第一课',
+  CONTINUE_CET: '继续做题',
+  CET_WRONG_TITLE: '四六级错题集',
+  cetWrongCaption: (n: number): string => `${n} 道未掌握，重做答对即移出`,
+  GO_REDO: '去重做',
+  CET_START_TITLE: '六级真题',
+  CET_START_CAPTION: '从最近一套开始；练习模式可暂停、可查释义',
+  START_CET_BTN: '开始做题',
   ALL_LEARNED: '全部课程已学完',
   GO_REVIEW: '去复习',
   progressLabel: (lang: string): string => `${lang} 学习进度`,
@@ -3579,3 +3596,44 @@ const CET4_COPY = {
 export function cetCopy(level: import('../../../shared/cet6').CetLevel) {
   return level === 'cet4' ? CET4_COPY : CET6
 }
+
+// ──────────────────────────────────────────────────────────── 四六级错题集（docs/40 §1）
+
+export const CET_WRONG = {
+  TITLE: '错题集',
+  BACK: '四六级真题',
+  entry: (n: number): string => (n > 0 ? `错题 ${n}` : '错题集'),
+  drillN: (n: number): string => `连续重做 ${n} 题`,
+  ACC_TITLE: '各题型正确率',
+  accFrom: (n: number): string => `来自已交卷的 ${n} 套`,
+  drillType: (type: string): string => `练${type}`,
+  TYPE: { listening: '听力', 'word-bank': '选词填空', matching: '长篇匹配', reading: '仔细阅读' } as Record<string, string>,
+  ALL: '全部',
+  FILTER_LABEL: '按题型筛选',
+  mastered: (n: number): string => `已掌握 ${n} 题`,
+  misses: (n: number): string => `错 ${n} 次`,
+  meta: (paper: string, type: string, no: number): string => `${paper} · ${type} · Q${no}`,
+  REDO: '重做',
+  NEED_AUDIO: '需要听力音频',
+  NEED_AUDIO_REMOTE: '请先在电脑上设置听力音频目录',
+  PICK_DIR: '选择目录',
+  FOOT: '错题来自已交卷试卷的单选、选词填空和长篇匹配；写作与翻译不计入。重做答对即移出。',
+  EMPTY: '还没有错题。交卷后，做错的客观题会自动收进这里。',
+  EMPTY_FILTERED: '这个题型没有未掌握的错题。',
+  ALL_MASTERED: '错题都已掌握。',
+  LOADING: '正在载入已交卷试卷…',
+  EXIT: '退出重做',
+  progress: (i: number, n: number): string => `连续重做 ${i} / ${n}`,
+  RIGHT: '答对了，已从错题集移出',
+  wrong: (answer: string): string => `答错了，正确答案是 ${answer}。这题留在错题集`,
+  NEXT: '下一题',
+  FINISH: '完成',
+  SHOW_PASSAGE: '显示原文',
+  HIDE_PASSAGE: '收起原文',
+  SHOW_TRANSCRIPT: '显示听力原文',
+  YOUR_ANSWER: '你的答案',
+  blank: (n: number): string => `原文第 ${n} 空应填哪个词？`,
+  EXPLANATION: '解析',
+  summary: (right: number, total: number): string => `本轮 ${total} 题，答对 ${right} 题`,
+  SAVE_FAILED: '重做结果没有保存成功，请稍后再试。'
+} as const

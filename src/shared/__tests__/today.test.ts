@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  pickHeroLessonId,
   estimateMinutes,
   nextTasks,
   pickActivePlan,
@@ -148,4 +149,26 @@ describe('pickCet6InProgress', () => {
     expect(r?.id).toBe('a')
   })
   it('目录里没有的记录忽略', () => expect(pickCet6InProgress({ zz: rec({ q1: 'A' }) }, metas(['a']))).toBeNull())
+})
+
+describe('pickHeroLessonId（docs/40 §3）', () => {
+  const order = ['common-01', 'common-02', 'python-stage1-01', 'python-stage1-02', 'python-stage1-03']
+  const base = {
+    next: (id: string) => order[order.indexOf(id) + 1] ?? null,
+    course: (id: string) => id.split('-')[0],
+    fallback: 'common-01'
+  }
+  it('最近打开的课没学完就接着它', () => {
+    expect(pickHeroLessonId({ ...base, recentId: 'python-stage1-02', learned: new Set(['python-stage1-01']), learnedAt: { 'python-stage1-01': '2026-12-01' } })).toBe('python-stage1-02')
+  })
+  it('最近那课学完了：从最近学完的课往后找同一课程线第一节没学的', () => {
+    const learned = new Set(['python-stage1-01', 'python-stage1-02', 'common-01'])
+    const learnedAt = { 'common-01': '2026-11-01', 'python-stage1-01': '2026-12-01', 'python-stage1-02': '2026-12-02' }
+    expect(pickHeroLessonId({ ...base, recentId: 'python-stage1-02', learned, learnedAt })).toBe('python-stage1-03')
+    expect(pickHeroLessonId({ ...base, recentId: null, learned, learnedAt })).toBe('python-stage1-03')
+  })
+  it('那条课程线学完了或什么都没学 → fallback', () => {
+    expect(pickHeroLessonId({ ...base, recentId: null, learned: new Set(['python-stage1-01', 'python-stage1-02', 'python-stage1-03']), learnedAt: { 'python-stage1-03': '2026-12-03' } })).toBe('common-01')
+    expect(pickHeroLessonId({ ...base, recentId: null, learned: new Set(), learnedAt: {} })).toBe('common-01')
+  })
 })

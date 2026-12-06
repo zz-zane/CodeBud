@@ -112,3 +112,21 @@ describe('读口归一化', () => {
     expect(normalizeTodoFile(null)).toEqual(emptyTodoFile())
   })
 })
+
+describe('待办上限（2026-12-05 Codex 后端检查：第 2001 条保存后消失）', () => {
+  const many = (n: number, done: boolean) => Array.from({ length: n }, (_, i) => ({
+    id: `${done ? 'd' : 'u'}${i}`, title: 't', day: '2026-01-01', order: i, createdAt: NOW, doneAt: done ? `2026-01-01T00:00:${String(i % 60).padStart(2, '0')}.000Z` : null, source: null
+  }))
+  it('满 2000 条再加一条：新的留下，挤掉的是最早做完的', () => {
+    const full = { ...emptyTodoFile(), items: [...many(1000, true), ...many(1000, false)] }
+    const next = normalizeTodoFile(addTodo(full, { id: 'new', title: '新待办', day: '2026-12-05', now: NOW }))
+    expect(next.items).toHaveLength(2000)
+    expect(next.items.some((i) => i.id === 'new')).toBe(true)
+    expect(next.items.filter((i) => !i.doneAt)).toHaveLength(1001)
+  })
+  it('全是没做完的也不丢刚加的那条', () => {
+    const next = normalizeTodoFile(addTodo({ ...emptyTodoFile(), items: many(2000, false) }, { id: 'new', title: '新待办', day: '2026-12-05', now: NOW }))
+    expect(next.items.at(-1)?.id).toBe('new')
+    expect(next.items).toHaveLength(2000)
+  })
+})

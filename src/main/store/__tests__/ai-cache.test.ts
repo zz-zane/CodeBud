@@ -177,6 +177,14 @@ describe('cachePut：存一条，返回要落盘的新文件', () => {
     expect(next.entries.new).toBeDefined()
   })
 
+  it('缓存已满且含一条坏条目：新题照样存进去，坏条目被丢掉（2026-12-05 Codex 后端检查）', () => {
+    const full = cache({ ...manyEntries(AI_CACHE_CAP), bad: { payload: payload('x') } as unknown as AiCacheEntry })
+    const next = cachePut(full, 'new', payload('x'), 'zzz')
+    expect(next.entries.new).toBeDefined()
+    expect(next.entries.bad).toBeUndefined()
+    expect(Object.keys(next.entries)).toHaveLength(AI_CACHE_CAP)
+  })
+
   it('★ 重存会刷新 at，所以"最早"的依据是最近一次写入，不是最早一次', () => {
     // k000 本来最旧，但刚被重存过 —— 此刻该丢的是 k001。
     // 若实现淘汰时按"第一次存进来的时间"，这条会红

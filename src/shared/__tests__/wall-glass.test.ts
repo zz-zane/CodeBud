@@ -158,7 +158,9 @@ describe('opacity 快照：本次改动零新增（新增必须人工过目）',
   // 46 → 44（2026-11-28 删大白饭）：QuizOverlay.vue 答对回执 @keyframes rice-pop-in 的 from/to 两条随之删除。
   // 44 → 51（2026-12-04 生词闪卡）：Cet6VocabView.vue 切卡滑入滑出（next/prev 各 enter/leave，4 行）、评分栏浮起（2 行）、
   //   撤回按钮禁用态（1 行）。都是过渡与禁用态，不是叠在内容上的半透明层。
-  it('全库 opacity 声明数 = 51（含动画讲解过渡、列表错峰进场与生词闪卡）', () => {
+  // 51 → 53（2026-12-06 四六级错题集，docs/40 §1）：CetWrongDrill.vue 答完后其余选项变淡（1 行）、CetWrongView.vue 无错题的题型筛选禁用态（1 行）。
+  //   都是状态提示，不是叠在内容上的半透明层。
+  it('全库 opacity 声明数 = 53（含动画讲解过渡、列表错峰进场、生词闪卡与错题集）', () => {
     const hits: string[] = []
     for (const f of allFiles) {
       const lines = maskComments(readFileSync(f, 'utf8')).split('\n')
@@ -166,6 +168,6 @@ describe('opacity 快照：本次改动零新增（新增必须人工过目）',
         if (/opacity\s*:/.test(line)) hits.push(`${rel(f)}:${i + 1}`)
       })
     }
-    expect(hits.length, `全部命中：\n${hits.join('\n')}`).toBe(51)
+    expect(hits.length, `全部命中：\n${hits.join('\n')}`).toBe(53)
   })
 })

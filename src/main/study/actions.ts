@@ -20,6 +20,8 @@ const TASK_ACTION_OPS: Record<string, string> = {
   confirm_plan: 'confirm_plan'
 }
 
+const ACTION_HISTORY_KEEP = 10_000
+
 function actionId(turnId: string, index: number): string {
   const hex = createHash('sha256').update(`${turnId}:${index}`).digest('hex')
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`
@@ -84,7 +86,13 @@ export function applyStudyActions(input: { store: StudyStore; text: string; user
         } else throw new Error(STUDY_TEXT.ACTION_UNSUPPORTED)
         result.ok = true
       } catch (error) { result.message = STUDY_TEXT.ACTION_FAILED_PREFIX + (error instanceof Error ? error.message : STUDY_TEXT.ACTION_DATA_INVALID) }
-      input.store.update(state => { (state.actions ??= []).push(result) })
+      input.store.update(state => {
+        const list = (state.actions ??= [])
+        list.push(result)
+        // 只留最近的：历史只用来防重送重复执行（重送只会是最近的对话）。不裁的话满 50,000 条后存档校验拒写，
+        // 动作已生效、整条回复却报错，重送再执行一次（2026-12-05 Codex 后端检查）
+        if (list.length > ACTION_HISTORY_KEEP) list.splice(0, list.length - ACTION_HISTORY_KEEP)
+      })
       actions.push(result)
       lines.push(result.message)
     }

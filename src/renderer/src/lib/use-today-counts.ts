@@ -35,13 +35,15 @@ export function useTodayCounts() {
     if (!vocab.loaded) void vocab.load()
   }
 
-  const due = computed(() => {
-    if (!progress.loaded || !practice.loaded || !settings.config.reviewEnabled) return { total: 0, today: [] as string[], all: [] as string[] }
+  const schedule = computed(() => {
+    if (!progress.loaded || !practice.loaded || !settings.config.reviewEnabled) return []
     const lessons = poolLessonsOf(content.questionIndex, progress.learnedSet, 'all')
     const intervals = settings.config.learning?.reviewStrategy ?? 'standard'
-    const schedule = buildSchedule({ lessons, learnedAt: progress.profile.learnedAt, history: practice.history, todayKey: today.value, intervals })
-    return pickDueToday(schedule, today.value)
+    return buildSchedule({ lessons, learnedAt: progress.profile.learnedAt, history: practice.history, todayKey: today.value, intervals })
   })
+  const due = computed(() => pickDueToday(schedule.value, today.value))
+  /** 每课逾期几天（复习页列出到期课时显示，docs/40 §4） */
+  const overdueDays = computed(() => new Map(schedule.value.map((s) => [s.lessonId, s.overdueDays])))
   const dueIds = computed(() => due.value.today)
   const reviewDueToday = dueIds
   const reviewDueTotal = computed(() => due.value.total)
@@ -80,5 +82,5 @@ export function useTodayCounts() {
   // 今天要背的生词：按记忆曲线到期的复习 + 每日新词数（与生词本「开始背词」同一口径）
   const vocabCount = computed(() => planVocabQueue(vocab.entries, today.value, { dailyNew: vocab.dailyNew }).ids.length)
 
-  return { ensureLoaded, reviewDue, reviewDueToday, reviewDueTotal, dueIdsFor, reviewByModule, wrongCount, lastWrongAt, vocabCount }
+  return { ensureLoaded, reviewDue, reviewDueToday, reviewDueTotal, dueIdsFor, overdueDays, reviewByModule, wrongCount, lastWrongAt, vocabCount }
 }

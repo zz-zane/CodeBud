@@ -24,6 +24,7 @@ import { useProgressStore } from './stores/progress'
 import { usePracticeStore } from './stores/practice'
 import { isStudyRoute } from '../../shared/study-companion'
 import { weakLessonsByMastery } from '../../shared/mastery'
+import { isRemote } from './lib/asset-base'
 import { useAppHistory } from './lib/app-history'
 import { sidebarModeOf } from '../../shared/layout'
 import { AI_ASSISTANT, APP_SIDEBAR, LAYOUT, PAGE_NAV, PHONE, TODAY } from './lib/copy'
@@ -356,6 +357,8 @@ watch(
   () => studyStore.isInitialized,
   (ready) => {
     if (!ready || isBare.value || examLock.value) return
+    // 手机是电脑的第二块屏：「以后再说」记在各自浏览器里，手机上会再问一次桌面已经关掉的问卷（2026-12-05 学生体验走查）
+    if (isRemote()) return
     if (studyStore.memories.some((m) => isLearnerMemory(m.text))) return
     let dismissed = false
     try { dismissed = localStorage.getItem(SURVEY_DISMISSED_KEY) === '1' } catch { /* 存储不可用就照常询问 */ }

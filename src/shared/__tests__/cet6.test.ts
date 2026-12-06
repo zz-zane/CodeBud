@@ -291,7 +291,7 @@ describe('content/cet6 完整性（移植自 cet6_a test_frontend.py test_10）'
     }
     const migrated = migrateCet6File(v1)
     expect(migrated.version).toBe(CURRENT_CET6_VERSION)
-    expect(CURRENT_CET6_VERSION).toBe(2)
+    expect(CURRENT_CET6_VERSION).toBe(3)
     expect(migrated.mediaRoot).toBe('D:/Audio/cet6')
     expect(migrated.lastMode).toBe('exam')
     expect(migrated.records['2025-06-1']).toEqual(v1.records['2025-06-1'])
@@ -307,5 +307,18 @@ describe('content/cet6 完整性（移植自 cet6_a test_frontend.py test_10）'
     expect(withGrades?.aiGrades).toEqual({
       W1: { score: 12, comment: '论证清晰', at: 1700000000 }
     })
+  })
+
+  it('v2 → v3：记录原样保留；错题重做 drill 可选、按上限清洗（docs/40 §1）', async () => {
+    const { migrateCet6File } = await import('../cet6')
+    const base = { answers: { q1: 'A' }, marks: [], submitted: true, seconds: 60, mode: 'practice' }
+    const v2 = migrateCet6File({ version: 2, mediaRoot: null, lastMode: 'practice', records: { '2025-06-1': base } })
+    expect(v2.version).toBe(3)
+    expect(v2.records['2025-06-1']).toEqual(base)
+    const drill = { mastered: ['q1'], misses: { q2: 2 } }
+    const v3 = migrateCet6File({ version: 3, records: { '2025-06-1': { ...base, drill } } })
+    expect(v3.records['2025-06-1'].drill).toEqual(drill)
+    expect(sanitizeRecord({ ...base, drill: { mastered: ['q1', 'q1', 7], misses: { q2: -1, q3: 2.7 } } })?.drill).toEqual({ mastered: ['q1'], misses: { q3: 2 } })
+    expect(() => migrateCet6File({ version: 3, records: { '2025-06-1': { ...base, drill: { mastered: [1] } } } })).toThrow()
   })
 })

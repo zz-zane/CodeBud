@@ -122,6 +122,12 @@ export interface QuizSession {
    */
   wrongCounts: number[]
   /**
+   * 真跑题型「跑了但没跑通」（编译失败 / 运行报错）的次数，按题各记各的。
+   * 没跑通就交不了卷，交不了卷参考解按钮也不出现 —— 改不出能跑的代码的初学者会卡死在这一题。
+   * 跑不通满 `REVEAL_AFTER_WRONG` 次就放出「查看解析」按钮（2026-12-05 学生体验走查）。
+   */
+  runFails: number[]
+  /**
    * 「错够次数了、参考解已经自动弹过一次」—— 每题一格。
    *
    * 【为什么必须有它，不能让界面自己看着 `wrongCounts` 弹】
@@ -294,6 +300,7 @@ export const useQuizStore = defineStore('quiz', () => {
       checked: questions.map(() => false),
       runResults: questions.map(() => null),
       wrongCounts: questions.map(() => 0),
+      runFails: questions.map(() => 0),
       autoRevealed: questions.map(() => false),
       lastCleared: 0,
       startedAt: new Date().toISOString(),
@@ -481,6 +488,7 @@ export const useQuizStore = defineStore('quiz', () => {
     if (!isRunGraded(s.questions[i])) return
     s.runResults[i] = toIpc(result)
     s.checked[i] = false
+    if (verdictFromRun(s.questions[i], result) === null) s.runFails[i]++
   }
 
   /**
@@ -578,7 +586,7 @@ export const useQuizStore = defineStore('quiz', () => {
     const s = session.value
     if (!s) return false
     if (!isRunGraded(s.questions[s.index])) return false
-    return s.checked[s.index]
+    return s.checked[s.index] || s.runFails[s.index] >= REVEAL_AFTER_WRONG
   })
 
   /**
@@ -665,6 +673,18 @@ export const useQuizStore = defineStore('quiz', () => {
     if (!s || !s.checked[s.index]) return null
     return verdictOf(s, s.index)
   })
+
+  /**
+   * 真跑题卡住时的出口：这题按答错算（进错题本，下次再来），直接去下一题。
+   * 交不了卷的初学者原本只能退出整轮练习，后面的题一道都做不到（2026-12-05 学生体验走查）。
+   */
+  function skipRunGraded(): void {
+    const s = session.value
+    if (!s || !isRunGraded(s.questions[s.index]) || verdictOf(s, s.index)) return
+    s.runResults[s.index] = null
+    s.checked[s.index] = true
+    next()
+  }
 
   function next() {
     const s = session.value
@@ -1056,6 +1076,7 @@ export const useQuizStore = defineStore('quiz', () => {
     s.checked.splice(n)
     s.runResults.splice(n)
     s.wrongCounts.splice(n)
+    s.runFails.splice(n)
     s.autoRevealed.splice(n)
   }
 
@@ -1086,6 +1107,7 @@ export const useQuizStore = defineStore('quiz', () => {
     s.checked.push(...questions.map(() => false))
     s.runResults.push(...questions.map(() => null))
     s.wrongCounts.push(...questions.map(() => 0))
+    s.runFails.push(...questions.map(() => 0))
     s.autoRevealed.push(...questions.map(() => false))
     return true
   }
@@ -1108,6 +1130,7 @@ export const useQuizStore = defineStore('quiz', () => {
     verdictAt,
     isCurrentCorrect,
     next,
+    skipRunGraded,
     finish,
     restart,
     close,

@@ -46,7 +46,6 @@ export function recordStudyUsage(store: StudyStore, record: StudyUsageRecord): v
 
 export async function getStudyUsage(store: StudyStore, refresh: boolean, config: { provider: string; baseUrl: string; apiKey: string }): Promise<StudyUsage> {
   const quotas: StudyQuota[] = []
-  const state = store.read()
   if (refresh && config.provider === 'deepseek' && URL.canParse(config.baseUrl) && new URL(config.baseUrl).origin === 'https://api.deepseek.com' && config.apiKey) {
     try {
       const response = await fetch('https://api.deepseek.com/user/balance', { headers: { Authorization: `Bearer ${config.apiKey}` }, redirect: 'error', signal: AbortSignal.timeout(12_000) })
@@ -64,5 +63,6 @@ export async function getStudyUsage(store: StudyStore, refresh: boolean, config:
     }
   }
   if (!quotas.length) quotas.push({ provider: config.provider, label: STUDY_TEXT.QUOTA_LABEL, remaining: null, unit: '', source: STUDY_TEXT.QUOTA_NOT_READ, updatedAt: Date.now(), detail: STUDY_TEXT.QUOTA_UNKNOWN_DETAIL })
-  return { records: state.usage ?? [], quotas }
+  // 查完余额再读：查询期间新写入的用量也要算进这次刷新（2026-12-05 Codex 后端检查）
+  return { records: store.read().usage ?? [], quotas }
 }

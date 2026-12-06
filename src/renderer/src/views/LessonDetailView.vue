@@ -10,6 +10,7 @@ import { validateDomSelection, saveLessonAnnotation } from '../lib/lesson-annota
 import { useLessonOpener } from '../lib/openLesson'
 import { isRemote } from '../lib/asset-base'
 import { lessonPracticeQuestions, lessonPracticeRoute } from '../lib/startPractice'
+import { LESSON_PRACTICE_SIZE } from '../../../shared/quiz-paper'
 import { isIntroLesson, lessonNoteTitle } from '../lib/course-navigation'
 import { runView } from '../lib/run-result-view'
 import { LANG_OF_CODE, type LangOfCode } from '../../../shared/types'
@@ -175,6 +176,8 @@ const isFavorite = computed(() => progress.profile.favorites.includes(id.value))
  */
 const isAlgo = computed(() => id.value.startsWith('algo-'))
 const quizCount = computed(() => lessonPracticeQuestions(lesson.value).length)
+/** 一轮实际出几题（从题库里抽）：按钮写题库总数会让人以为要做 30 题，点进去只有 5 题 */
+const roundSize = computed(() => Math.min(quizCount.value, LESSON_PRACTICE_SIZE))
 const prevId = computed(() => (id.value ? content.prevWrittenBeforeId(id.value) : null))
 const nextId = computed(() => (id.value ? content.nextWrittenAfterId(id.value) : null))
 
@@ -412,7 +415,17 @@ function openInlineRun(lang: LangOfCode, code: string, blockEl: HTMLElement) {
   activeRunBlock.value = { lang, code, blockEl }
 
   runner.setCode(lang, code)
-  void runner.run()
+  revealInlineRun()
+  void runner.run().finally(revealInlineRun)
+}
+
+/** 运行区展开在代码块下方，课文底部的悬浮操作栏会把它盖住：展开后和跑完后都把它捲到操作栏上方 */
+function revealInlineRun(): void {
+  void nextTick(() => {
+    const card = inlineRunMount.value?.querySelector('.inline-runner-card')
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    card?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+  })
 }
 
 function closeInlineRun() {
@@ -426,7 +439,7 @@ function closeInlineRun() {
 function rerunInline() {
   if (activeRunBlock.value && !runner.running) {
     runner.setCode(activeRunBlock.value.lang, activeRunBlock.value.code)
-    void runner.run()
+    void runner.run().finally(revealInlineRun)
   }
 }
 
@@ -638,7 +651,7 @@ onBeforeUnmount(() => {
           <MiButton :variant="isLearned ? 'ghost' : 'secondary'" :icon="isLearned ? 'circle-check' : 'circle'" :title="isLearned ? LESSON.UNMARK_LEARNED : undefined" @click="toggleLearned">
             {{ isLearned ? ACTION.LEARNED : ACTION.MARK_LEARNED }}
           </MiButton>
-          <MiButton v-if="quizCount > 0" variant="primary" icon="list-checks" @click="startPractice">{{ ACTION.lessonQuiz(quizCount) }}</MiButton>
+          <MiButton v-if="quizCount > 0" variant="primary" icon="list-checks" @click="startPractice">{{ ACTION.lessonQuiz(roundSize) }}</MiButton>
           <span v-else-if="isAlgo" class="algo-no-quiz">{{ AI_ASSISTANT.ALGO_NO_QUIZ }}</span>
           <MiButton v-if="!remote" class="icon-only" variant="ghost" icon="play" :title="ACTION.RUN_CODE" :aria-label="ACTION.RUN_CODE" @click="runCode" />
           <MiButton class="icon-only" variant="ghost" icon="star" :icon-filled="isFavorite" :title="isFavorite ? ACTION.FAVORITED : ACTION.FAVORITE" :aria-label="isFavorite ? ACTION.FAVORITED : ACTION.FAVORITE" :aria-pressed="isFavorite" @click="toggleFavorite" />
@@ -1076,6 +1089,8 @@ onBeforeUnmount(() => {
 
 /* P1-2 代码块下方展开内联运行区样式 */
 .inline-runner-card {
+  /* 捲动定位时给底部悬浮操作栏（sticky，约 64px 高、距底 16px）留出位置 */
+  scroll-margin-bottom: 96px;
   margin: var(--mi-sp-3) 0 var(--mi-sp-6);
   padding: var(--mi-sp-4) var(--mi-sp-4);
   background: var(--mi-card);

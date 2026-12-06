@@ -117,3 +117,34 @@ export function pickCet6InProgress(
   }
   return null
 }
+
+/**
+ * 今天页「继续学习」那一课（docs/40 §3）：
+ * 最近打开的课还没学完 → 就它（打开了还没学完，接着学）；
+ * 否则从最近学完的那课（learnedAt 最新）起，在**同一课程线**里往后找第一节没学的 ——
+ * 以前最近那课学完了还一直推它，或者学 Python 的人被推回「通用知识第 1 课」。
+ * 这条课程线都学完了 / 什么都没学过 → fallback。
+ */
+export function pickHeroLessonId(p: {
+  recentId: string | null
+  learned: ReadonlySet<string>
+  learnedAt: Readonly<Record<string, string>>
+  next: (id: string) => string | null
+  course: (id: string) => string
+  fallback: string | null
+}): string | null {
+  if (p.recentId && !p.learned.has(p.recentId)) return p.recentId
+  let latest: string | null = null
+  for (const [id, at] of Object.entries(p.learnedAt)) {
+    if (p.learned.has(id) && (latest === null || at > p.learnedAt[latest])) latest = id
+  }
+  const anchor = latest ?? p.recentId
+  if (anchor) {
+    const course = p.course(anchor)
+    for (let id: string | null = anchor, guard = 0; id && guard < 1000; id = p.next(id), guard++) {
+      if (p.course(id) !== course) break
+      if (!p.learned.has(id)) return id
+    }
+  }
+  return p.fallback
+}

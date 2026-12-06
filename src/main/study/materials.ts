@@ -1,6 +1,6 @@
 import { STUDY_TEXT } from '../../shared/study-copy'
 import { randomUUID } from 'node:crypto'
-import { copyFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import { extractText, getDocumentProxy } from 'unpdf'
 import type { StudyMaterial, StudyPlan, StudyTask } from '../../shared/study-companion'
@@ -31,11 +31,16 @@ export async function importStudyMaterial(store: StudyStore, file: string): Prom
   if (!text.trim() || text.length > MAX_TEXT || text.includes('\0')) throw new Error(STUDY_TEXT.MATERIAL_TEXT_INVALID)
   const id = randomUUID()
   const dir = join(store.directory, 'study-materials', id)
-  mkdirSync(dir, { recursive: true })
-  copyFileSync(file, join(dir, `original${extension}`))
-  writeFileSync(join(dir, 'content.txt'), text, 'utf8')
   const material: StudyMaterial = { id, name: basename(file), kind: extension.slice(1), charCount: text.length, createdAt: Date.now(), status: 'ready' }
-  store.update(state => { state.materials.push(material) })
+  try {
+    mkdirSync(dir, { recursive: true })
+    copyFileSync(file, join(dir, `original${extension}`))
+    writeFileSync(join(dir, 'content.txt'), text, 'utf8')
+    store.update(state => { state.materials.push(material) })
+  } catch (error) {
+    rmSync(dir, { recursive: true, force: true }) // 没登记进教材清单的副本谁也找不到，留着只占空间
+    throw error
+  }
   return material
 }
 

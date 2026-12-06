@@ -9,7 +9,7 @@ export function directionOf(prev: unknown, next: unknown): SlideDir {
   return 'none'
 }
 
-const DEPTH1 = new Set(['/memo', '/favorites', '/playground'])
+const DEPTH1 = new Set(['/memo', '/favorites', '/playground', '/cet6/wrong', '/cet4/wrong'])
 
 /** 0 = 顶层页面（标签栏 / 抽屉可直达）；1 = 列表页；2 = 详情页（课文、六级试卷） */
 export function routeDepth(path: string): 0 | 1 | 2 {

@@ -185,6 +185,10 @@ const knownType = computed(() => {
  * 因为那两个共用一份运行中的状态），这一排只在**已经交过之后**补一个「下一题」。
  * 交了之后想继续改也行 —— 两个按钮都还在，`checked` 会被下一次改动清掉。
  */
+const showSkipRun = computed(() => {
+  const q = quiz.current
+  return !!q && isRunGraded(q) && s.value?.checked[s.value.index] !== true
+})
 const showActionRow = computed(() => {
   const q = quiz.current
   if (!q) return false
@@ -560,6 +564,10 @@ function confirmExit() {
             <MiButton v-if="quiz.isCurrentCorrect === false" variant="secondary" icon="play" @click="explainWrongWithVideo">{{ VT.explainWrong }}</MiButton>
             <div v-if="quiz.isCurrentCorrect === false && !dismissedVideoHints.has(currentKey) && (videoPreferred || (s.wrongCounts[s.index] ?? 0) >= 2)" class="video-hint">
               <span>{{ VIDEO_UI.WRONG_HINT }}</span><MiButton size="sm" variant="primary" @click="explainWrongWithVideo">{{ VIDEO_UI.WRONG }}</MiButton><MiButton size="sm" variant="ghost" @click="dismissedVideoHints.add(currentKey)">{{ VIDEO_UI.DISMISS }}</MiButton>
+            </div>
+            <!-- 真跑题还没交上卷（跑不通就交不了）：给一个出口，按答错记进错题本，免得卡死在这一题 -->
+            <div v-if="showSkipRun" class="quiz-actions">
+              <MiButton variant="ghost" data-action="skip-run" @click="quiz.skipRunGraded()">{{ QUIZ.SKIP_RUN }}</MiButton>
             </div>
             <div v-if="showActionRow" class="quiz-actions">
               <!--
