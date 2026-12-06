@@ -207,9 +207,12 @@
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+.markdown-body .code-copy.code-insert { border-color: var(--mi-blue-deep); color: var(--mi-blue-ink); background: var(--mi-card); }
 .markdown-body .code-block:has(.code-run) code.hljs {
   padding-right: 180px;
 }
+/* AI 面板很窄：「放入代码框」的按钮列放在代码上方，不在右边留 180px（会把代码挤成一条）。要写在上一条后面才盖得住 */
+.markdown-body .code-block:has(.code-insert) code.hljs { padding: 44px 14px 12px 14px; }
 
 /* 代码着色（highlight.js 打出来的 hljs-* 类名）
  *
@@ -387,3 +390,130 @@
 
 /* 长公式在窄屏（手机）上自己横向滚动，不把整个对话区撑出横向滚动条 */
 .markdown-body .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+
+/* AI 改动卡片（docs/44 §3，设计稿 36）：文件名 + 改动数 + 不要 / 应用，下面逐行删 / 加 */
+.markdown-body .edit-card {
+  margin: var(--mi-sp-3) 0;
+  border: 1px solid var(--mi-border);
+  border-radius: var(--mi-radius);
+  background: var(--mi-bg);
+  overflow: hidden;
+}
+.markdown-body .edit-head {
+  display: flex;
+  align-items: center;
+  gap: var(--mi-sp-2);
+  padding: var(--mi-sp-2) var(--mi-sp-3);
+  background: var(--mi-blue-light);
+  border-bottom: 1px solid var(--mi-border);
+  font-size: var(--mi-fs-caption);
+}
+.markdown-body .edit-file {
+  font-family: var(--mi-code);
+  font-weight: 500;
+  color: var(--mi-text);
+}
+.markdown-body .edit-count {
+  color: var(--mi-text-3);
+}
+.markdown-body .edit-count::before {
+  content: '· ';
+}
+.markdown-body .edit-state {
+  margin-left: auto;
+  color: var(--mi-text-3);
+  font-size: var(--mi-fs-caption);
+}
+.markdown-body .edit-card.is-applied .edit-state {
+  color: var(--mi-success-deep);
+  font-weight: 500;
+}
+.markdown-body .edit-card.is-rejected .edit-state {
+  color: var(--mi-text-3);
+}
+.markdown-body .edit-btn {
+  border: 1px solid var(--mi-border);
+  border-radius: var(--mi-radius-sm);
+  background: var(--mi-bg);
+  color: var(--mi-text);
+  padding: 3px var(--mi-sp-3);
+  font-family: var(--mi-font-family);
+  font-size: var(--mi-fs-caption);
+  font-weight: 400;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.markdown-body .edit-btn:hover:not(:disabled) {
+  background: var(--mi-blue);
+}
+.markdown-body .edit-btn.edit-apply {
+  background: var(--mi-blue-deep);
+  border-color: var(--mi-blue-deep);
+  color: var(--mi-btn-primary-text);
+  font-weight: 500;
+}
+.markdown-body .edit-btn.edit-apply:hover:not(:disabled) {
+  background: var(--mi-blue-ink);
+  border-color: var(--mi-blue-ink);
+}
+.markdown-body .edit-btn:disabled {
+  background: var(--mi-canvas);
+  border-color: var(--mi-border);
+  color: var(--mi-text-3);
+  cursor: default;
+}
+.markdown-body .edit-body {
+  padding: var(--mi-sp-1) 0;
+  font-family: var(--mi-code);
+  font-size: var(--mi-fs-caption);
+  line-height: 1.65;
+  overflow-x: auto;
+  background: var(--mi-bg);
+}
+.markdown-body .edit-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mi-sp-2);
+  min-width: 100%;
+  width: max-content;
+  box-sizing: border-box;
+  padding: 1px var(--mi-sp-3);
+  white-space: pre;
+}
+.markdown-body .edit-no {
+  min-width: 24px;
+  text-align: right;
+  color: var(--mi-text-3);
+  user-select: none;
+  flex-shrink: 0;
+}
+.markdown-body .edit-mark {
+  width: 10px;
+  text-align: center;
+  user-select: none;
+  flex-shrink: 0;
+  font-weight: 500;
+}
+.markdown-body .edit-text {
+  flex: 1 0 auto;
+}
+.markdown-body .edit-del {
+  background: var(--mi-error-fill);
+  color: var(--mi-error-deep);
+}
+.markdown-body .edit-add {
+  background: var(--mi-success-fill);
+  color: var(--mi-success-deep);
+}
+.markdown-body .edit-card.is-rejected .edit-del,
+.markdown-body .edit-card.is-rejected .edit-add {
+  background: var(--mi-canvas);
+  color: var(--mi-text-3);
+}
+.markdown-body .edit-gap {
+  height: 6px;
+  background: var(--mi-canvas);
+  border-top: 1px dashed var(--mi-border);
+  border-bottom: 1px dashed var(--mi-border);
+  margin: 2px 0;
+}

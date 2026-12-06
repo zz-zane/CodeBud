@@ -287,8 +287,11 @@ if (!gotTheLock) {
     const mainWindow = createWindow()
     const mainReady = wireMainReady(mainWindow)
 
+    // 自动化测试（agent 用 Playwright 驱动）设 MIAI_TEST_HIDDEN=1：窗口照常加载渲染但不显示，
+    // 不弹到用户桌面上抢焦点（2026-12-06 用户要求测试在后台进行）。正常启动不受影响
+    const hiddenForTest = process.env.MIAI_TEST_HIDDEN === '1'
     void mainReady.then(() => {
-      if (!mainWindow.isDestroyed()) mainWindow.show()
+      if (!mainWindow.isDestroyed() && !hiddenForTest) mainWindow.show()
     })
 
     loadMainWindow(mainWindow)

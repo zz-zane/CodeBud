@@ -514,3 +514,85 @@ describe('每项运行的取消信号', () => {
     15_000
   )
 })
+
+describe('runProcess 互动运行（io）：stdin 不关、输出实时转出、用户输入记进输出', () => {
+  it('先收到提示，再写入一行，程序读到后结束；结果 stdout 是「提示 + 输入 + 回应」', async () => {
+    const script = "process.stdout.write('ask:'); process.stdin.once('data', (d) => { process.stdout.write('got:' + String(d).trim() + '\\n'); process.exit(0) })"
+    const live: string[] = []
+    let handle: { write(t: string): void; end(): void } | null = null
+    const p = runProcess(process.execPath, ['-e', script], {
+      cwd: process.cwd(),
+      timeoutMs: 10000,
+      io: {
+        onOutput: (_s, c) => {
+          live.push(String(c))
+          // 提示出来了才「打字」：证明输出是实时到的，不是等进程结束才给
+          if (String(c).includes('ask:')) handle?.write('21\n')
+        },
+        onStdin: (h) => { handle = h }
+      }
+    })
+    const r = await p
+    expect(r.stderr.toString('utf8')).toBe('')
+    expect(r.exitCode).toBe(0)
+    expect(live.join('')).toContain('ask:')
+    expect(r.transcript).toBe('ask:21\ngot:21\n')
+    // 原始 stdout 只有程序自己的输出：回显不混进字节（否则跨块的汉字会被拆坏）
+    expect(r.stdout.toString('utf8')).toBe('ask:got:21\n')
+    expect(handle).toBeNull() // 结束时交回 null，后续输入不会再往已退出的进程写
+  })
+
+  it('end()：读到文件末尾的程序能退出循环', async () => {
+    const script = "let n = 0; process.stdin.on('data', () => n++); process.stdin.on('end', () => { process.stdout.write('eof'); process.exit(0) })"
+    let handle: { write(t: string): void; end(): void } | null = null
+    const p = runProcess(process.execPath, ['-e', script], {
+      cwd: process.cwd(),
+      timeoutMs: 10000,
+      io: { onOutput: () => {}, onStdin: (h) => { if (h) { h.write('a\n'); h.end() } handle = h } }
+    })
+    const r = await p
+    expect(r.transcript).toBe('a\neof')
+    expect(handle).toBeNull()
+  })
+
+  it('汉字被拆在两块之间、中间插进一行输入：记录里汉字完好（Codex 2026-12-06 复现过乱码）', async () => {
+    // 先写「中」的前两个字节，等输入到了再写最后一个字节
+    const script = "const b = Buffer.from('中'); process.stdout.write(b.subarray(0, 2)); process.stdin.once('data', () => { process.stdout.write(b.subarray(2)); process.stdout.write('END'); process.exit(0) })"
+    let handle: { write(t: string): void; end(): void } | null = null
+    let sent = false
+    const r = await runProcess(process.execPath, ['-e', script], {
+      cwd: process.cwd(),
+      timeoutMs: 10000,
+      io: {
+        onOutput: () => {},
+        onStdin: (h) => { handle = h; if (h && !sent) { sent = true; setTimeout(() => h.write('x\n'), 300) } }
+      }
+    })
+    expect(r.transcript).toBe('x\n中END')
+    expect(handle).toBeNull()
+  })
+
+  it('预填输入没有换行：补上换行，Scanner 式的读法能立刻读到', async () => {
+    const script = "process.stdin.once('data', (d) => { process.stdout.write(JSON.stringify(String(d))); process.exit(0) })"
+    const r = await runProcess(process.execPath, ['-e', script], {
+      cwd: process.cwd(),
+      timeoutMs: 10000,
+      stdin: '40',
+      io: { onOutput: () => {}, onStdin: () => {} }
+    })
+    expect(r.transcript).toBe(JSON.stringify('40\n'))
+  })
+
+  it('失控的输出：到上限只停一次、之后不再往界面转发', async () => {
+    const script = "const s = 'x'.repeat(4096); setInterval(() => process.stdout.write(s), 0)"
+    let forwarded = 0
+    const r = await runProcess(process.execPath, ['-e', script], {
+      cwd: process.cwd(),
+      timeoutMs: 20000,
+      io: { onOutput: (_s, t) => { forwarded += t.length }, onStdin: () => {} }
+    })
+    expect(r.truncated).toBe(true)
+    expect(r.timedOut).toBe(false)
+    expect(forwarded).toBeLessThanOrEqual(MAX_OUTPUT_BYTES)
+  }, 30000)
+})

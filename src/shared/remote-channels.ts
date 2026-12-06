@@ -56,7 +56,11 @@ export const REMOTE_DENIED_KEYS = [
   // 自动更新为桌面端专属（docs/34 §2）：手机端不暴露检查/安装入口
   'updateGetStatus', 'updateCheck', 'updateInstall', 'updateStatus',
   // 朗读在电脑的扬声器上出声；手机用浏览器自己的语音（docs/41 §2）
-  'speechHasEnglish', 'speechSpeak', 'speechStop'
+  'speechHasEnglish', 'speechSpeak', 'speechStop',
+  // 附件抽文字走字节流，手机端照旧在浏览器里读纯文本（docs/44 §1）
+  'aiReadDocument',
+  // 互动运行跟着运行本身走：仅电脑端
+  'runnerStdin', 'runnerOutput'
 ] as const satisfies readonly IpcKey[]
 
 const ALLOWED_CHANNELS: ReadonlySet<string> = new Set(REMOTE_ALLOWED_KEYS.map((k) => IPC[k]))

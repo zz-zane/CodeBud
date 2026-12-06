@@ -7,7 +7,8 @@ import { envMissingResult } from '../../shared/env-cache'
 import type { EnvReport } from '../../shared/types'
 import { RUNNER, EXPORT_MARKDOWN_PICK } from '../../shared/copy'
 import { refreshLangs, nativeEnv } from '../env/detect'
-import { enqueueRun, killAllLiveChildren, MAX_CODE_BYTES, MAX_STDIN_BYTES } from '../runner/runner'
+import { enqueueRun, killAllLiveChildren, MAX_CODE_BYTES, MAX_STDIN_BYTES, type RunIo } from '../runner/runner'
+import { isSafeJavaFileName, MAX_JAVA_FILES } from '../../shared/java-files'
 import { enqueueNativeRun, nativeGateReason } from '../runner/native'
 import { exportCodeToFile, openInNativeIde } from '../runner/native-ide'
 import { detectIdes } from '../runner/detect-ide'
@@ -50,6 +51,19 @@ export const runnerFeature: MainFeature = {
     const { readConfig, commitEnvReport } = ctx
     /** 所有排队中 / 运行中的任务：停止要停掉全部，不能只停最后一个请求 */
     const activeRuns = new Set<AbortController>()
+    /** 正在跑的互动程序的 stdin（同一时刻只有一个：运行是单任务队列） */
+    let liveStdin: { write(text: string): void; end(): void } | null = null
+    /**
+     * 互动运行已发起、但程序还没启动（还在编译）时用户就敲了 Enter：先排着，程序一启动按顺序送进去，
+     * 不丢（Codex 2026-12-06 实测：编译期间送的第一行会丢）。上限同 stdin 总量
+     */
+    let pendingRun = false
+    let queued: string[] = []
+    let queuedBytes = 0
+    const deliver = (h: { write(text: string): void; end(): void }, text: string): void => {
+      if (text === '\u0004') h.end()
+      else h.write(text)
+    }
 
     // ---- 代码运行（M5-02）：入参校验 → 环境报告（缓存保鲜）→ 单任务队列
     //
@@ -78,6 +92,24 @@ export const runnerFeature: MainFeature = {
       if (req.timeoutSec != null && !Number.isFinite(req.timeoutSec)) throw new Error('invalid run payload')
       if (req.native !== undefined && typeof req.native !== 'boolean') {
         throw new Error('invalid run payload')
+      }
+      if (req.interactive !== undefined && typeof req.interactive !== 'boolean') {
+        throw new Error('invalid run payload')
+      }
+      if (req.files !== undefined) {
+        if (!Array.isArray(req.files) || req.files.length > MAX_JAVA_FILES) throw new Error('invalid run payload')
+        let total = Buffer.byteLength(req.code, 'utf8')
+        for (const f of req.files) {
+          if (!f || typeof f.name !== 'string' || typeof f.code !== 'string' || !isSafeJavaFileName(f.name)) throw new Error('invalid run payload')
+          total += Buffer.byteLength(f.code, 'utf8')
+        }
+        if (total > MAX_CODE_BYTES) throw new Error('code too large')
+      }
+      // 从这一刻起用户就可能在输出框敲字（界面一按运行就给了输入处）：开始收排队
+      if (req.interactive === true) {
+        pendingRun = true
+        queued = []
+        queuedBytes = 0
       }
       if (Buffer.byteLength(req.code, 'utf8') > MAX_CODE_BYTES) throw new Error('code too large')
       if (req.stdin != null && Buffer.byteLength(req.stdin, 'utf8') > MAX_STDIN_BYTES) {
@@ -152,13 +184,51 @@ export const runnerFeature: MainFeature = {
       if (req.native === true) {
         return await enqueueNativeRun(full, report, { env: await nativeEnv() }, controller.signal)
       }
-      return await enqueueRun(full, report, controller.signal)
+      // 互动运行：已解码的输出推回发起运行的窗口；程序一启动就把排着的输入按顺序送进去
+      let io: RunIo | undefined
+      if (req.interactive === true) {
+        const sender = _e?.sender
+        io = {
+          onOutput(stream, text) {
+            if (sender && !sender.isDestroyed()) sender.send(IPC.runnerOutput, { stream, text })
+          },
+          onStdin(h) {
+            liveStdin = h
+            if (h) for (const t of queued.splice(0)) deliver(h, t)
+            queuedBytes = 0
+          }
+        }
+      }
+      return await enqueueRun(full, report, controller.signal, io)
       } catch (error) {
         if (controller.signal.aborted) return canceled()
         throw error
       } finally {
         activeRuns.delete(controller)
+        if (req?.interactive === true) {
+          pendingRun = false
+          liveStdin = null
+          queued = []
+          queuedBytes = 0
+        }
       }
+    })
+
+    handle(IPC.runnerStdin, (_e, text: unknown) => {
+      if (typeof text !== 'string' || Buffer.byteLength(text, 'utf8') > MAX_STDIN_BYTES) {
+        throw new Error('invalid stdin payload')
+      }
+      // Ctrl+Z / Ctrl+D 那一下（'\u0004'）：结束输入，读到文件末尾的程序（while (sc.hasNext())）才能退出循环
+      if (liveStdin) {
+        deliver(liveStdin, text)
+        return true
+      }
+      // 还在编译 / 检测环境：排队，程序启动后送进去
+      const size = Buffer.byteLength(text, 'utf8')
+      if (!pendingRun || queuedBytes + size > MAX_STDIN_BYTES) return false
+      queued.push(text)
+      queuedBytes += size
+      return true
     })
 
     handle(IPC.runnerCancel, () => {

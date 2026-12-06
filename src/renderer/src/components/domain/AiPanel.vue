@@ -18,19 +18,32 @@ import { useSettingsDialogStore } from '../../stores/settings-dialog'
 import { useSettingsStore } from '../../stores/settings'
 import { isPinnedToBottom, shouldSendAiMessage } from '../../lib/ai-input'
 import { renderMarkdown } from '../../lib/md'
-import { AI_ASSISTANT, TOAST, VIDEO_UI } from '../../lib/copy'
+import { AI_ASSISTANT, CODE_BLOCK, TOAST, VIDEO_UI } from '../../lib/copy'
 import { useVideoStore } from '../../stores/video'
 import { VIDEO_GENERATION_TEXT as VT } from '../../../../shared/video-copy'
 import { toast } from '../base/toast'
-import { AI_APP } from '../../../../shared/copy'
+import { AI_APP, LANG_DISPLAY } from '../../../../shared/copy'
+import { codeFingerprint } from '../../../../shared/code-hash'
 import type { TutoringAction } from '../../../../shared/types'
 import AiRichMessage from './AiRichMessage.vue'
 import MiPopMenu from '../base/MiPopMenu.vue'
 import AiThinkingDraft from './AiThinkingDraft.vue'
 import ComposerProviderBar from './ComposerProviderBar.vue'
-import { formatBytes, prepareDraftAttachment, type AiDraftAttachment } from '../../lib/composer-types'
+import {
+  attachmentChipSummary,
+  attachmentIconKind,
+  playgroundQuickActionState,
+  prepareDraftAttachment,
+  type AiDraftAttachment
+} from '../../lib/composer-types'
 import { STUDY_MAIN_SESSION_ID, useStudyStore } from '../../stores/study'
 import { useContentStore } from '../../stores/content'
+import { useRunnerStore } from '../../stores/runner'
+import { autoInsertTarget, insertCodeToEditor } from '../../lib/insert-code'
+import { applyAiEdit, currentFileName, SINGLE_FILE_NAME } from '../../lib/apply-code-edit'
+import { hunkLines, parseEditBody } from '../../../../shared/code-edits'
+import { isRemote } from '../../lib/asset-base'
+import { LANG_OF_CODE } from '../../../../shared/types'
 
 const props = withDefaults(defineProps<{ variant?: 'rail' | 'main' }>(), { variant: 'rail' })
 const isMain = computed(() => props.variant === 'main')
@@ -91,6 +104,45 @@ const messages = computed(() => aiStore.currentMessages)
  * 残留在 true 的状态由 store 的 loadOnce 在进程启动时复位，不需要这里再兜。
  */
 const isStreaming = computed(() => aiStore.isStreaming)
+
+// 回答结束：人在「运行代码」页、代码框是空的 → 把回答里第一段能跑的代码放进去（docs/43 J3，带撤销）
+const runner = useRunnerStore()
+/**
+ * 在「运行代码」页时自动把当前文件带给 AI（docs/44 §3），AI 才能看代码、给改动。
+ * 学员点 × 去掉后，同一个文件不再自动加回来；换了文件再加。手机端不带（不能应用改动）。
+ */
+let fileTagDismissed: string | null = null
+let fileTagTimer: ReturnType<typeof setTimeout> | undefined
+function syncFileTag(): void {
+  const onPlayground = router.currentRoute.value.path === '/playground' && !isRemote()
+  const name = currentFileName()
+  const code = runner.code
+  const existing = aiStore.contextTags.find((t) => t.type === 'file')
+  if (existing && existing.title !== name && fileTagDismissed === existing.title) fileTagDismissed = null
+  if (!onPlayground || !code.trim() || fileTagDismissed === name) {
+    if (existing) aiStore.removeContextTag(existing.id)
+    return
+  }
+  if (existing && existing.title === name && existing.content === code) return
+  if (existing) aiStore.removeContextTag(existing.id)
+  aiStore.addContextTag({ id: `file-${name}`, type: 'file', title: name, content: code, removable: true })
+}
+watch([() => router.currentRoute.value.path, () => runner.code, () => runner.lang, () => runner.activeJava], () => {
+  clearTimeout(fileTagTimer)
+  fileTagTimer = setTimeout(syncFileTag, 300)
+}, { immediate: true })
+// 学员手动去掉文件标签：记住，别马上又加回来
+watch(() => aiStore.contextTags.some((t) => t.type === 'file'), (has, had) => {
+  if (had && !has && router.currentRoute.value.path === '/playground' && runner.code.trim()) fileTagDismissed = currentFileName()
+})
+watch(isStreaming, (now, before) => {
+  if (!before || now || isRemote()) return
+  const msgs = aiStore.currentSession?.messages ?? []
+  const last = msgs[msgs.length - 1]
+  if (!last || last.role !== 'assistant') return
+  const target = autoInsertTarget(last.content, router.currentRoute.value.path === '/playground', runner.code, runner.codes)
+  if (target) insertCodeToEditor(target.lang, target.code, router)
+})
 const hasApiKey = computed(() => Boolean(settings.config.ai?.hasKey) || Boolean(study.activeConnectionId))
  
 
@@ -101,6 +153,86 @@ const hasApiKey = computed(() => Boolean(settings.config.ai?.hasKey) || Boolean(
 const canSend = computed(() => hasApiKey.value && (!!aiStore.draft.trim() || (!videoMode.value && aiStore.pendingAttachments.length > 0)) && !composing.value)
 const streamingText = computed(() => aiStore.streamingText)
 const sessionTitle = computed(() => aiStore.currentSession?.title || AI_ASSISTANT.DEFAULT_SESSION_TITLE)
+
+// ── docs/44：已就绪教材、已选教材与练习场快捷钮 ──
+const readyMaterials = computed(() => study.materials.filter((m) => m.status === 'ready'))
+const selectedMaterials = computed(() => {
+  const byId = new Map(readyMaterials.value.map((m) => [m.id, m]))
+  return aiStore.pendingMaterialIds.map((id) => byId.get(id)).filter((m): m is NonNullable<typeof m> => Boolean(m))
+})
+const materialPreviewNames = computed(() =>
+  readyMaterials.value.slice(0, 2).map((m) => m.name).join(' · ')
+)
+const quickActions = computed(() =>
+  playgroundQuickActionState({
+    onPlayground: router.currentRoute.value.path === '/playground',
+    isRemote: isRemote(),
+    hasApiKey: hasApiKey.value,
+    isStreaming: isStreaming.value,
+    contextTags: aiStore.contextTags,
+    lastResult: runner.lastResult
+  })
+)
+
+function onQuickReview(): void {
+  if (!quickActions.value.canReview) return
+  // 审查的是整个文件：这一次不带选区，否则提示词只剩选中的几行（Codex 第三轮 #44-UI-01）；选区标签留着给后面的提问
+  void aiStore.sendMessage(AI_ASSISTANT.QUICK_REVIEW_PROMPT, aiStore.contextTags.filter((t) => t.type !== 'selection'))
+  void nextTick(toBottom)
+}
+
+function onQuickExplainSelection(): void {
+  if (!quickActions.value.canExplainSelection) return
+  void aiStore.sendMessage(AI_ASSISTANT.QUICK_EXPLAIN_SELECTION_PROMPT)
+  void nextTick(toBottom)
+}
+
+function onQuickFixError(): void {
+  if (!quickActions.value.canFixError || !runner.lastResult) return
+  const r = runner.lastResult
+  const errText = (r.stderr || r.message || r.stdout || '').trim()
+  aiStore.attachRunFailure({
+    fp: runner.lastRunFp || codeFingerprint(runner.code),
+    langLabel: LANG_DISPLAY[runner.lang],
+    code: runner.code,
+    errorText: errText || AI_ASSISTANT.ERROR_TAG_TITLE
+  })
+  void aiStore.sendMessage(AI_ASSISTANT.QUICK_FIX_ERROR_PROMPT)
+  void nextTick(toBottom)
+}
+
+/** 给消息区里的改动卡片补上原文行号（docs/44 §3，设计稿 36；不碰 data-* 属性和 .edit-raw） */
+function hydrateEditCardLines(): void {
+  const box = messageContainer.value
+  if (!box) return
+  const cards = box.querySelectorAll<HTMLElement>('[data-edit-card]:not([data-lines-hydrated])')
+  for (const card of cards) {
+    const file = card.dataset.file ?? ''
+    const raw = card.querySelector('.edit-raw')?.textContent ?? ''
+    const source =
+      runner.lang === 'java'
+        ? (runner.allJavaFiles.find((f) => f.name === file)?.code ?? '')
+        : file === SINGLE_FILE_NAME[runner.lang]
+          ? runner.code
+          : ''
+    if (!source || !raw) continue
+    const hunks = parseEditBody(raw)
+    const lines = hunks.flatMap((h) => hunkLines(source, h))
+    const rows = card.querySelectorAll<HTMLElement>('.edit-row')
+    if (rows.length !== lines.length) continue
+    for (let i = 0; i < rows.length; i++) {
+      if (rows[i].querySelector('.edit-no')) continue
+      const noEl = document.createElement('span')
+      noEl.className = 'edit-no'
+      noEl.setAttribute('aria-hidden', 'true')
+      noEl.textContent = lines[i].no === null ? '' : String(lines[i].no)
+      const markEl = rows[i].querySelector('.edit-mark')
+      if (markEl) markEl.after(noEl)
+      else rows[i].insertBefore(noEl, rows[i].firstChild)
+    }
+    card.dataset.linesHydrated = '1'
+  }
+}
 
 // ── 滚动：只在贴底时跟随；往上翻就不打扰，并给「回到最新」（§6.3） ──
 const pinned = ref(true)
@@ -127,7 +259,7 @@ function restore() {
     else { box.scrollTop = saved.top; pinned.value = false }
   })
 }
-onMounted(restore)
+onMounted(() => { restore(); void nextTick(hydrateEditCardLines) })
 // 手机键盘开合时输入区自己抬起（phone.css），贴底的对话保持贴底；不贴底的不动
 function onKbViewport(): void {
   if (isPhoneViewport() && pinned.value) requestAnimationFrame(toBottom)
@@ -135,9 +267,10 @@ function onKbViewport(): void {
 onMounted(() => window.visualViewport?.addEventListener('resize', onKbViewport))
 onBeforeUnmount(() => window.visualViewport?.removeEventListener('resize', onKbViewport))
 onBeforeUnmount(() => remember(aiStore.currentSessionId))
-watch(() => aiStore.currentSessionId, (_next, prev) => { if (prev) remember(prev); restore() })
+watch(() => aiStore.currentSessionId, (_next, prev) => { if (prev) remember(prev); restore(); void nextTick(hydrateEditCardLines) })
 watch([() => messages.value.length, streamingText, isStreaming], () => {
   if (pinned.value) void nextTick(toBottom)
+  if (!isStreaming.value) void nextTick(hydrateEditCardLines)
 })
 
 // 手机：点发送 / 停止不能让输入框失焦（键盘会收起）；桌面保持原行为
@@ -229,7 +362,7 @@ function handleCardAction(action: { type: 'feynman' | 'visualize' | 'prompt' | '
   }
 }
 function tagKind(type: string) {
-  return type === 'lesson' ? AI_ASSISTANT.TAG_LESSON : type === 'code' ? AI_ASSISTANT.TAG_CODE : type === 'error' ? AI_ASSISTANT.TAG_ERROR : type === 'memory' ? AI_ASSISTANT.TAG_MEMORY : AI_ASSISTANT.TAG_SELECTION
+  return type === 'lesson' ? AI_ASSISTANT.TAG_LESSON : type === 'code' ? AI_ASSISTANT.TAG_CODE : type === 'error' ? AI_ASSISTANT.TAG_ERROR : type === 'memory' ? AI_ASSISTANT.TAG_MEMORY : type === 'file' ? AI_ASSISTANT.TAG_FILE : AI_ASSISTANT.TAG_SELECTION
 }
 function onMsgContentClick(event: MouseEvent) {
   const target = event.target as Element | null
@@ -246,6 +379,30 @@ function onMsgContentClick(event: MouseEvent) {
       aiStore.isOpen = true
       void router.push(`/lesson/${lessonId}`)
     }
+    return
+  }
+  // AI 改动卡片（docs/44 §3）：应用 / 不要。状态只记在卡片上（重新渲染后按钮会回来，再点一次会因原文对不上而提示）
+  const editCard = target.closest<HTMLElement>('[data-edit-card]')
+  if (editCard && target.closest('[data-edit-apply], [data-edit-reject]')) {
+    event.preventDefault()
+    if (editCard.classList.contains('is-done')) return
+    const apply = !!target.closest('[data-edit-apply]')
+    const raw = editCard.querySelector('.edit-raw')?.textContent ?? ''
+    const ok = !apply || applyAiEdit(editCard.dataset.file ?? '', parseEditBody(raw), router) === 'applied'
+    if (!ok) return
+    editCard.classList.add('is-done', apply ? 'is-applied' : 'is-rejected')
+    const state = editCard.querySelector('.edit-state')
+    if (state) state.textContent = apply ? CODE_BLOCK.EDIT_APPLIED : CODE_BLOCK.EDIT_REJECTED
+    editCard.querySelectorAll<HTMLButtonElement>('.edit-btn').forEach((b) => { b.disabled = true })
+    return
+  }
+  // 代码块「放入代码框」（docs/43 J3）
+  const insertBtn = target.closest<HTMLElement>('[data-insert]')
+  if (insertBtn) {
+    event.preventDefault()
+    const lang = LANG_OF_CODE.find((l) => l === insertBtn.getAttribute('data-insert'))
+    const code = insertBtn.closest('.code-block')?.querySelector('code')?.textContent ?? ''
+    if (lang && code.trim()) insertCodeToEditor(lang, code.replace(/\n$/, ''), router)
     return
   }
   const copyBtn = target.closest<HTMLElement>('[data-copy]')
@@ -267,11 +424,62 @@ function openInMain() { void router.push('/ai') }
 const fileInput = ref<HTMLInputElement | null>(null)
 const attachmentNotice = ref('')
 const isDragOver = ref(false)
-const ATTACH_LABEL = AI_ASSISTANT.ATTACH
+const plusMenuOpen = ref(false)
+const materialSubmenuOpen = ref(false)
+const plusMenuRoot = ref<HTMLElement | null>(null)
+
+function closePlusMenu(): void {
+  if (!plusMenuOpen.value) return
+  plusMenuOpen.value = false
+  materialSubmenuOpen.value = false
+  document.removeEventListener('pointerdown', onPlusMenuOutside, true)
+}
+
+function onPlusMenuOutside(e: Event): void {
+  if (!plusMenuRoot.value?.contains(e.target as Node)) closePlusMenu()
+}
+
+function togglePlusMenu(): void {
+  if (plusMenuOpen.value) {
+    closePlusMenu()
+    return
+  }
+  plusMenuOpen.value = true
+  materialSubmenuOpen.value = false
+  document.addEventListener('pointerdown', onPlusMenuOutside, true)
+  if (!study.isInitialized) void study.init()
+}
+
+function onPlusMenuKeydown(e: KeyboardEvent): void {
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    e.stopPropagation()
+    closePlusMenu()
+  }
+}
 
 function openFilePicker() {
+  closePlusMenu()
   fileInput.value?.click()
 }
+
+function onToggleMaterial(id: string): void {
+  attachmentNotice.value = ''
+  if (aiStore.pendingMaterialIds.includes(id)) {
+    aiStore.removeMaterial(id)
+    return
+  }
+  if (!aiStore.addMaterial(id)) {
+    attachmentNotice.value = AI_ASSISTANT.MATERIAL_LIMIT
+  }
+}
+
+function onPasteHintClick(): void {
+  closePlusMenu()
+  inputArea.value?.focus()
+}
+
+onBeforeUnmount(() => document.removeEventListener('pointerdown', onPlusMenuOutside, true))
 
 function onPreviewError(attachment: AiDraftAttachment) {
   if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl)
@@ -507,6 +715,17 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
             </button>
             <MiButton variant="ghost" icon="x" size="sm" class="resume-close" :aria-label="VIDEO_UI.CLOSE" @click="video.current = null" />
           </div>
+          <div v-if="quickActions.visible" class="quick-actions-bar" role="group" :aria-label="AI_ASSISTANT.QUICK_ACTIONS_LABEL">
+            <button type="button" class="quick-action-btn" data-quick-action="review" :disabled="!quickActions.canReview" @click="onQuickReview">
+              {{ AI_ASSISTANT.QUICK_REVIEW }}
+            </button>
+            <button type="button" class="quick-action-btn" data-quick-action="explain-selection" :disabled="!quickActions.canExplainSelection" @click="onQuickExplainSelection">
+              {{ AI_ASSISTANT.QUICK_EXPLAIN_SELECTION }}
+            </button>
+            <button type="button" class="quick-action-btn" data-quick-action="fix-error" :disabled="!quickActions.canFixError" @click="onQuickFixError">
+              {{ AI_ASSISTANT.QUICK_FIX_ERROR }}
+            </button>
+          </div>
           <div v-if="!isMain && aiStore.contextTags.length" class="context-tags-bar">
             <div class="tags-scroller"><span v-for="t in aiStore.contextTags" :key="t.id" class="context-tag" :class="t.type" :title="t.content"><span>{{ tagKind(t.type) }} · {{ t.title }}</span><button v-if="t.removable !== false" type="button" class="tag-close-btn" :aria-label="AI_ASSISTANT.removeContextLabel(t.title)" :title="AI_ASSISTANT.removeContextLabel(t.title)" @click="aiStore.removeContextTag(t.id)">×</button></span></div>
           </div>
@@ -527,6 +746,35 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
             <div v-if="isMain && aiStore.contextTags.length" class="context-tags-bar">
               <div class="tags-scroller"><span v-for="t in aiStore.contextTags" :key="t.id" class="context-tag" :class="t.type" :title="t.content"><span>{{ tagKind(t.type) }} · {{ t.title }}</span><button v-if="t.removable !== false" type="button" class="tag-close-btn" :aria-label="AI_ASSISTANT.removeContextLabel(t.title)" :title="AI_ASSISTANT.removeContextLabel(t.title)" @click="aiStore.removeContextTag(t.id)">×</button></span></div>
             </div>
+            <div v-if="aiStore.pendingAttachments.length || selectedMaterials.length" class="attach-strip">
+              <div
+                v-for="a in aiStore.pendingAttachments"
+                :key="a.id"
+                class="attach-chip"
+                :class="`is-${attachmentIconKind(a)}`"
+                :title="attachmentChipSummary(a) || a.name"
+              >
+                <img v-if="a.kind === 'image' && a.previewUrl" :src="a.previewUrl" alt="" class="attach-thumb" @error="onPreviewError(a)" />
+                <span v-else class="attach-file-icon" :class="`is-${attachmentIconKind(a)}`" aria-hidden="true">
+                  <svg v-if="attachmentIconKind(a) === 'image'" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="m21 15-5-5L5 20" /></svg>
+                  <svg v-else-if="attachmentIconKind(a) === 'word'" viewBox="0 0 24 24"><path d="M14 3v5h5M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M8 13l1.5 5L11 14l1.5 4L14 13" /></svg>
+                  <svg v-else-if="attachmentIconKind(a) === 'pdf'" viewBox="0 0 24 24"><path d="M14 3v5h5M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M8 14h8M8 17h5" /></svg>
+                  <svg v-else viewBox="0 0 24 24"><path d="M14 3v5h5M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M9 13h6M9 17h4" /></svg>
+                </span>
+                <span class="attach-meta">
+                  <span class="attach-name">{{ a.name }}</span>
+                  <span v-if="attachmentChipSummary(a)" class="attach-size">· {{ attachmentChipSummary(a) }}</span>
+                </span>
+                <button type="button" class="attach-remove" :aria-label="AI_ASSISTANT.ATTACH_REMOVE(a.name)" :title="AI_ASSISTANT.ATTACH_REMOVE(a.name)" @click="aiStore.removeAttachment(a.id)">&times;</button>
+              </div>
+              <div v-for="m in selectedMaterials" :key="m.id" class="attach-chip is-material" :title="m.name">
+                <span class="attach-file-icon is-material" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+                </span>
+                <span class="attach-meta"><span class="attach-name">{{ AI_ASSISTANT.materialChipLabel(m.name) }}</span></span>
+                <button type="button" class="attach-remove" :aria-label="AI_ASSISTANT.materialRemoveLabel(m.name)" :title="AI_ASSISTANT.materialRemoveLabel(m.name)" @click="aiStore.removeMaterial(m.id)">&times;</button>
+              </div>
+            </div>
             <textarea
               ref="inputArea"
               v-model="aiStore.draft"
@@ -541,23 +789,61 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
               @compositionstart="composing = true"
               @compositionend="composing = false"
             />
-            <div v-if="aiStore.pendingAttachments.length" class="attach-strip">
-              <div v-for="a in aiStore.pendingAttachments" :key="a.id" class="attach-chip" :title="a.kind === 'file' && a.textContent !== undefined ? AI_ASSISTANT.ATTACH_TEXT : AI_ASSISTANT.ATTACH_METADATA">
-                <img v-if="a.kind === 'image' && a.previewUrl" :src="a.previewUrl" alt="" class="attach-thumb" @error="onPreviewError(a)" />
-                <span v-else class="attach-file-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M14 3v5h5M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /></svg>
-                </span>
-                <span class="attach-meta"><span class="attach-name">{{ a.name }}</span><span class="attach-size">{{ formatBytes(a.size) }} · {{ a.kind === 'file' && a.textContent !== undefined ? AI_ASSISTANT.ATTACH_TEXT : AI_ASSISTANT.ATTACH_METADATA }}</span></span>
-                <button type="button" class="attach-remove" :aria-label="AI_ASSISTANT.ATTACH_REMOVE(a.name)" :title="AI_ASSISTANT.ATTACH_REMOVE(a.name)" @click="aiStore.removeAttachment(a.id)">&times;</button>
-              </div>
-            </div>
             <div v-if="attachmentNotice" class="inline-error" role="status">{{ attachmentNotice }}</div>
             <div class="input-bottom">
               <div class="input-lead">
-                <button type="button" class="lead-chip icon-lead" :disabled="aiStore.isReadingAttachments" :title="AI_ASSISTANT.ATTACH_INFO" :aria-label="ATTACH_LABEL" @click="openFilePicker">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
-                </button>
-                <input ref="fileInput" type="file" multiple class="attach-input" accept="image/*,.txt,.md,.c,.h,.cpp,.java,.py,.json" @change="onFilesPicked" />
+                <div ref="plusMenuRoot" class="plus-menu-wrap" @keydown="onPlusMenuKeydown">
+                  <button
+                    type="button"
+                    class="lead-chip icon-lead plus-trigger"
+                    :disabled="aiStore.isReadingAttachments"
+                    aria-haspopup="menu"
+                    :aria-expanded="plusMenuOpen"
+                    :aria-label="AI_ASSISTANT.PLUS_MENU_LABEL"
+                    :title="AI_ASSISTANT.PLUS_MENU_LABEL"
+                    @click="togglePlusMenu"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  </button>
+                  <div v-if="plusMenuOpen" class="plus-menu" role="menu" :aria-label="AI_ASSISTANT.PLUS_MENU_LABEL">
+                    <template v-if="!materialSubmenuOpen">
+                      <button type="button" role="menuitem" class="plus-menu-item" @click="openFilePicker">
+                        <span class="pm-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg></span>
+                        <span class="pm-item-label">{{ AI_ASSISTANT.MENU_UPLOAD_FILE }}</span>
+                      </button>
+                      <button type="button" role="menuitem" class="plus-menu-item" data-menu-materials @click="materialSubmenuOpen = true">
+                        <span class="pm-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg></span>
+                        <span class="pm-item-label">{{ AI_ASSISTANT.MENU_ATTACH_MATERIAL }}</span>
+                        <span v-if="materialPreviewNames" class="pm-item-preview">{{ materialPreviewNames }}</span>
+                        <span class="pm-item-arrow" aria-hidden="true">›</span>
+                      </button>
+                      <button type="button" role="menuitem" class="plus-menu-item" @click="onPasteHintClick">
+                        <span class="pm-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></svg></span>
+                        <span class="pm-item-label">{{ AI_ASSISTANT.MENU_PASTE_HINT }}</span>
+                      </button>
+                    </template>
+                    <template v-else>
+                      <button type="button" role="menuitem" class="plus-menu-item is-back" @click="materialSubmenuOpen = false">
+                        <span class="pm-item-arrow" aria-hidden="true">‹</span>
+                        <span class="pm-item-label">{{ AI_ASSISTANT.MATERIAL_BACK }}</span>
+                      </button>
+                      <div v-if="readyMaterials.length === 0" class="plus-menu-empty">{{ AI_ASSISTANT.MENU_ATTACH_MATERIAL_EMPTY }}</div>
+                      <button
+                        v-for="m in readyMaterials"
+                        :key="m.id"
+                        type="button"
+                        role="menuitemcheckbox"
+                        class="plus-menu-item"
+                        :aria-checked="aiStore.pendingMaterialIds.includes(m.id)"
+                        @click="onToggleMaterial(m.id)"
+                      >
+                        <span class="pm-item-label">{{ m.name }}</span>
+                        <svg v-if="aiStore.pendingMaterialIds.includes(m.id)" class="pm-item-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                      </button>
+                    </template>
+                  </div>
+                </div>
+                <input ref="fileInput" type="file" multiple class="attach-input" @change="onFilesPicked" />
                 <MiPopMenu :items="tutorOptions" :label="AI_ASSISTANT.TUTOR_MODE" :disabled="isStreaming || video.loading" @select="tutoringMode = $event"><span class="pm-label">{{ tutorOptions.find(option => option.checked)?.label }}</span></MiPopMenu>
               </div>
               <div class="input-trail">
@@ -728,16 +1014,43 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
 .icon-lead { display:inline-flex; align-items:center; justify-content:center; padding:var(--mi-sp-1) var(--mi-sp-2); }
 .icon-lead svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .attach-input { display:none; }
-.attach-strip { display:flex; flex-wrap:wrap; align-items:center; gap:var(--mi-sp-2); padding:0 2px var(--mi-sp-2); }
-.attach-chip { display:inline-flex; align-items:center; gap:var(--mi-sp-2); flex:0 0 auto; max-width:240px; min-height:36px; padding:3px var(--mi-sp-2) 3px 3px; border:1px solid var(--mi-border-control); border-radius:10px; background:var(--mi-card); box-sizing:border-box; }
-.attach-thumb { width:32px; height:32px; border-radius:8px; object-fit:cover; flex:0 0 auto; display:block; }
-.attach-file-icon { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; flex:0 0 auto; color:var(--mi-text-3); }
-.attach-file-icon svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-.attach-meta { display:flex; flex-direction:column; min-width:0; line-height:1.25; }
+.attach-strip { display:flex; flex-wrap:wrap; align-items:center; gap:var(--mi-sp-2); padding:0 0 var(--mi-sp-2); }
+.attach-chip { display:inline-flex; align-items:center; gap:var(--mi-sp-1); flex:0 0 auto; max-width:260px; min-height:28px; padding:3px var(--mi-sp-2); border:1px solid var(--mi-border); border-radius:var(--mi-radius-sm); background:var(--mi-blue-light); box-sizing:border-box; }
+.attach-chip.is-material { border-color:color-mix(in srgb, var(--mi-blue-deep) 24%, transparent); background:color-mix(in srgb, var(--mi-blue-deep) 10%, var(--mi-bg)); color:var(--mi-blue-ink); }
+.attach-chip.is-material .attach-name { color:var(--mi-blue-ink); }
+.attach-thumb { width:20px; height:20px; border-radius:4px; object-fit:cover; flex:0 0 auto; display:block; }
+.attach-file-icon { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; flex:0 0 auto; color:var(--mi-text-2); }
+.attach-file-icon.is-word { color:var(--mi-cat-blue); }
+.attach-file-icon.is-pdf { color:var(--mi-error-deep); }
+.attach-file-icon.is-image { color:var(--mi-success-deep); }
+.attach-file-icon.is-material { color:var(--mi-blue-deep); }
+.attach-file-icon svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.attach-meta { display:inline-flex; align-items:center; gap:var(--mi-sp-1); min-width:0; line-height:1.3; }
 .attach-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--mi-fs-caption); color:var(--mi-text); }
-.attach-size { font-size:var(--mi-fs-caption); color:var(--mi-text-3); }
+.attach-size { flex:0 0 auto; white-space:nowrap; font-size:var(--mi-fs-caption); color:var(--mi-text-3); }
 .attach-remove { flex:0 0 auto; width:18px; height:18px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--mi-text-3); font-size:var(--mi-fs-body); line-height:1; cursor:pointer; }
 .attach-remove:hover { background:var(--cds-fill-ghost-hover); color:var(--mi-text); }
+
+/* ── 「＋」附件/教材弹出菜单（设计稿 35）── */
+.plus-menu-wrap { position:relative; display:inline-flex; }
+.plus-menu { position:absolute; left:0; bottom:calc(100% + 8px); z-index:30; min-width:230px; max-width:300px; max-height:260px; overflow-y:auto; padding:var(--mi-sp-1); background:var(--mi-bg); border:1px solid var(--mi-border); border-radius:var(--mi-radius); box-shadow:var(--mi-shadow-lg); display:flex; flex-direction:column; gap:2px; }
+.plus-menu-item { display:flex; align-items:center; gap:var(--mi-sp-2); width:100%; padding:var(--mi-sp-2) var(--mi-sp-3); border:0; border-radius:var(--mi-radius-sm); background:transparent; color:var(--mi-text); font:inherit; font-size:var(--mi-fs-label); text-align:left; cursor:pointer; }
+.plus-menu-item:hover, .plus-menu-item:focus-visible { background:var(--mi-blue-light); outline:none; }
+.plus-menu-item.is-back { color:var(--mi-text-2); border-bottom:1px solid var(--mi-border); border-radius:var(--mi-radius-sm) var(--mi-radius-sm) 0 0; }
+.pm-item-icon { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; color:var(--mi-text-2); flex:0 0 auto; }
+.pm-item-icon svg, .pm-item-check { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
+.pm-item-check { color:var(--mi-blue-deep); margin-left:auto; }
+.pm-item-label { flex:0 0 auto; white-space:nowrap; }
+.pm-item-preview { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--mi-fs-caption); color:var(--mi-text-3); }
+.pm-item-arrow { margin-left:auto; color:var(--mi-text-3); flex:0 0 auto; }
+.plus-menu-item.is-back .pm-item-arrow { margin-left:0; }
+.plus-menu-empty { padding:var(--mi-sp-2) var(--mi-sp-3); font-size:var(--mi-fs-caption); color:var(--mi-text-3); }
+
+/* ── 练习场代码搭档快捷钮（设计稿 36）── */
+.quick-actions-bar { display:flex; flex-wrap:wrap; align-items:center; gap:var(--mi-sp-2); }
+.quick-action-btn { padding:var(--mi-sp-1) var(--mi-sp-3); border:1px solid var(--mi-border); border-radius:var(--mi-radius-sm); background:var(--mi-bg); color:var(--mi-text); font:inherit; font-size:var(--mi-fs-caption); font-weight:400; line-height:1.4; cursor:pointer; white-space:nowrap; transition:background-color var(--mi-dur-fast) var(--mi-ease), border-color var(--mi-dur-fast) var(--mi-ease); }
+.quick-action-btn:hover:not(:disabled) { background:var(--mi-blue-light); border-color:var(--mi-blue-deep); color:var(--mi-blue-ink); }
+.quick-action-btn:disabled { background:var(--mi-canvas); border-color:var(--mi-border); color:var(--mi-text-3); cursor:not-allowed; }
 
 .ai-textarea { display:block; box-sizing:border-box; width:100%; min-height:48px; max-height:140px; resize:vertical; border:0; outline:0; color:var(--mi-text); background:transparent; font:inherit; line-height:1.5; }
 .input-bottom { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--mi-sp-1) var(--mi-sp-2); }

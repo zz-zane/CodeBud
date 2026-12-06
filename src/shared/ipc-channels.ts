@@ -144,6 +144,8 @@ export const IPC = {
 
   // ---------------------------------------------------------------- AI Assistant (2026-10-27)
   aiChatSend: 'ai:chat-send',
+  /** 聊天框附件抽文字（PDF / Word / 文本，docs/44 §1）；仅电脑端 */
+  aiReadDocument: 'ai:read-document',
   aiChatStream: 'ai:chat-stream',
   aiChatCancel: 'ai:chat-cancel',
   aiSessionsGet: 'ai:sessions-get',
@@ -203,7 +205,10 @@ export const IPC = {
   // 生词闪卡发音（docs/41 §2）：Electron 的 speechSynthesis 在 Windows 上拿不到语音，桌面端由主进程调系统 SAPI
   speechHasEnglish: 'speech:has-english',
   speechSpeak: 'speech:speak',
-  speechStop: 'speech:stop'
+  speechStop: 'speech:stop',
+  // 互动运行：用户在输出框里敲的内容 → 程序 stdin；程序输出 → 界面（主进程推送）
+  runnerStdin: 'runner:stdin',
+  runnerOutput: 'runner:output'
 } as const
 
 export type IpcChannel = (typeof IPC)[keyof typeof IPC]

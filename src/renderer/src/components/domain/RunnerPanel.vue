@@ -33,6 +33,11 @@ import MiRichText from '../base/MiRichText.vue'
 import MiSelect from '../base/MiSelect.vue'
 import { toast } from '../base/toast'
 import CodeEditor from './CodeEditor.vue'
+import RunLiveInput from './RunLiveInput.vue'
+import JavaFileTabs from './JavaFileTabs.vue'
+import { currentFileName } from '../../lib/apply-code-edit'
+import { entryFileOf } from '../../../../shared/java-files'
+import { errorMarksOf, type ErrorMark } from '../../lib/run-diagnosis'
 import IdePickerModal from './IdePickerModal.vue'
 import type { IdeCandidate, LangOfCode } from '../../../../shared/types'
 
@@ -64,6 +69,25 @@ const langModel = computed({
 // 手机浏览器里没有本机编译器 / IDE（这些通道不在远程白名单里）：运行禁用并说明，IDE 与导出入口不显示
 const remote = isRemote()
 const canRun = computed(() => !remote && !runner.running && runner.code.trim().length > 0)
+
+// ---- 快捷键与状态栏（docs/43 J7）
+const cursor = ref({ line: 1, col: 1 })
+/** 编辑器里当前还在的报错行（插行后会移动、改掉的会消失）；「第 N 行」按钮看它，不看旧的报错文字 */
+const liveErrorLines = ref<number[]>([])
+const showKeys = ref(false)
+function runFromKey(): void {
+  if (canRun.value) void runner.run({ project: true })
+}
+function stopFromKey(): void {
+  if (runner.running) void runner.cancel()
+}
+/** 焦点不在编辑器里（比如在输出框输入）时也能用 F5 / Ctrl+Enter / Shift+F5；编辑器自己处理过的不重复 */
+function onPanelKey(e: KeyboardEvent): void {
+  if (e.defaultPrevented) return
+  if (e.key === 'F5' && e.shiftKey) { e.preventDefault(); stopFromKey() }
+  else if (e.key === 'F5' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); runFromKey() }
+  else if (e.key === 'Escape' && showKeys.value) showKeys.value = false
+}
 
 /**
  * 「🛠 本地 IDE 打开」和「📤 导出并复制路径」的行内反馈
@@ -334,13 +358,87 @@ function askAiAboutFailure() {
 const editor = ref<{
   focus: () => void
   clear: () => void
+  revealLine: (n: number) => void
 } | null>(null)
+
+/** 这次失败的全部报错位置（docs/43 J2；多文件时带文件名）；取消 / 超时 / 环境问题不标 */
+const allErrorMarks = computed<ErrorMark[]>(() => {
+  const r = runner.lastResult
+  if (!r || r.ok || r.canceled || r.timedOut || r.envIssue) return []
+  return errorMarksOf(runner.lang, r.phase, r.stderr)
+})
+// ---- Java 多文件（docs/43 J8）
+const multiJava = computed(() => runner.lang === 'java' && runner.javaFiles.length > 1)
+/** 编辑器只标当前文件的；单文件时不按文件名过滤（类名和标签名可能不同） */
+const errorMarks = computed<ErrorMark[]>(() =>
+  multiJava.value ? allErrorMarks.value.filter((m) => !m.file || m.file === runner.activeJava) : allErrorMarks.value
+)
+const javaEntry = computed(() => entryFileOf(runner.allJavaFiles, runner.activeJava)?.name ?? null)
+const javaErrorCounts = computed<Record<string, number>>(() => {
+  const out: Record<string, number> = {}
+  if (multiJava.value) for (const m of allErrorMarks.value) if (m.file) out[m.file] = (out[m.file] ?? 0) + 1
+  return out
+})
+/** 「第 N 行」跳去哪：当前文件还有标记就去那；否则去别的文件的第一处（先切文件） */
+const jumpTarget = computed<{ file: string | null; line: number } | null>(() => {
+  if (liveErrorLines.value.length) return { file: null, line: liveErrorLines.value[0] }
+  const other = multiJava.value ? allErrorMarks.value.find((m) => m.file && m.file !== runner.activeJava && runner.javaFiles.some((f) => f.name === m.file)) : undefined
+  return other ? { file: other.file ?? null, line: other.line } : null
+})
+/**
+ * 编辑器里选中一段 → 作为「选中 第 a–b 行」标签带给 AI（docs/44 §3，设计稿 36）；取消选中就拿掉。
+ * 防抖：拖选过程中不要每一下都换标签。手机端不带。
+ */
+const SELECTION_TAG_ID = 'sel-editor'
+let selTimer: ReturnType<typeof setTimeout> | undefined
+function onEditorSelection(sel: { fromLine: number; toLine: number; text: string } | null): void {
+  clearTimeout(selTimer)
+  selTimer = setTimeout(() => {
+    const had = aiStore.contextTags.some((t) => t.id === SELECTION_TAG_ID)
+    if (had) aiStore.removeContextTag(SELECTION_TAG_ID)
+    if (remote || !sel || !sel.text.trim()) return
+    const file = currentFileName()
+    aiStore.addContextTag({
+      id: SELECTION_TAG_ID,
+      type: 'selection',
+      title: AI_ASSISTANT.selectionLines(sel.fromLine, sel.toLine),
+      content: `${AI_ASSISTANT.selectionHeader(file, sel.fromLine, sel.toLine)}\n${sel.text}`,
+      removable: true
+    })
+  }, 250)
+}
+
+function jumpToError(): void {
+  const t = jumpTarget.value
+  if (!t) return
+  if (t.file) {
+    runner.setActiveJava(t.file)
+    void nextTick(() => setTimeout(() => editor.value?.revealLine(t.line), 50))
+  } else editor.value?.revealLine(t.line)
+}
+// 换文件：上一个文件的即时报错行作废（新文件挂载时若有标记会重新报上来）
+watch(() => runner.activeJava, () => {
+  liveErrorLines.value = []
+  // 新文件的编辑器重新挂载，光标在开头；不重置的话状态栏会留着上个文件的行列
+  cursor.value = { line: 1, col: 1 }
+})
+function removeJava(name: string): void {
+  const removed = runner.removeJavaFile(name)
+  if (removed) toast(RUNNER_UI.fileRemoved(name), 'success', 5000, { label: RUNNER_UI.UNDO, run: () => runner.restoreJavaFile(removed.file, removed.index) })
+}
 
 /**
  * 输出区正文（桌宠的兜底落脚点）：报错行不在视口里 / 认不出行号时，
  * 鱼站到输出区的上沿（见 lib/pet-bridge.ts 的上报口径）。
  */
 const outBodyEl = ref<HTMLElement>()
+
+// ---- 互动运行（Java）：终端组件在 RunLiveInput.vue；这里只管外层输出区跟着滚到底
+const liveMode = computed(() => runner.running && runner.interactive)
+// 输出一长就跟着滚到底
+watch(() => runner.liveOutput, () => {
+  void nextTick(() => { const el = outBodyEl.value; if (el && liveMode.value) el.scrollTop = el.scrollHeight })
+})
 
 /** 视口矩形小工具：拿不到元素（还没渲染）就 null */
 
@@ -410,11 +508,13 @@ watch(
 </script>
 
 <template>
-  <section class="runner-panel">
+  <section class="runner-panel" @keydown="onPanelKey">
     <div class="toolbar">
       <div class="tb-row">
         <MiSelect v-model="langModel" :options="LANG_OPTIONS" :disabled="runner.running" :aria-label="RUNNER_UI.LANG_LABEL" />
+        <!-- Java 在终端里直接输入（docs/44 §2），不再要预填输入框；其他语言暂留 -->
         <MiInput
+          v-if="runner.lang !== 'java'"
           class="tb-stdin"
           v-model="runner.stdin"
           :placeholder="RUNNER_UI.STDIN_PLACEHOLDER"
@@ -448,16 +548,30 @@ watch(
         <MiButton v-if="runner.running" variant="secondary" icon="stop" @click="runner.cancel()">
           {{ RUNNER_UI.STOP }}
         </MiButton>
-        <MiButton v-if="!remote" variant="primary" icon="play" :loading="runner.running" :disabled="!canRun" @click="runner.run()">
-          {{ runner.running ? RUNNER_UI.RUNNING : RUNNER_UI.RUN }}
+        <MiButton v-if="!remote" variant="primary" icon="play" :loading="runner.running" :disabled="!canRun" @click="runner.run({ project: true })">
+          {{ runner.running ? RUNNER_UI.RUNNING : multiJava && javaEntry ? RUNNER_UI.runEntry(javaEntry) : RUNNER_UI.RUN }}
         </MiButton>
         <span v-if="remote" class="remote-note">{{ REMOTE_GATE.DESKTOP_ONLY }}</span>
       </div>
     </div>
 
     <div class="code-area">
-      <div class="code-bar">
-        <span class="out-title">{{ RUNNER_UI.CODE_TITLE }}</span>
+      <div class="code-bar" :class="{ 'has-tabs': runner.lang === 'java' && !remote }">
+        <JavaFileTabs
+          v-if="runner.lang === 'java' && !remote"
+          class="code-tabs"
+          :files="runner.allJavaFiles"
+          :active="runner.activeJava"
+          :entry="javaEntry"
+          :error-counts="javaErrorCounts"
+          :disabled="runner.running"
+          @select="runner.setActiveJava"
+          @create="runner.addJavaFile"
+          @rename="runner.renameJavaFile"
+          @remove="removeJava"
+        />
+        <span v-else class="out-title">{{ RUNNER_UI.CODE_TITLE }}</span>
+        <span v-if="runner.savedAt" class="code-saved">{{ RUNNER_UI.AUTOSAVED }}</span>
         <!--
           清空代码。禁而不是藏：这个按钮的位置是固定的，运行时藏起来会让下方
           编辑器整块往上跳一下，主人会以为界面抽了一下。置灰则一眼看出
@@ -475,19 +589,42 @@ watch(
         </button>
       </div>
       <div ref="editorSlotEl" class="editor-slot">
+        <!-- Java 多文件：每个文件一个编辑器实例，撤销历史互不串（切文件后按 Ctrl+Z 不会改到别的文件） -->
         <CodeEditor
+          :key="runner.lang === 'java' ? `java:${runner.activeJava}` : 'single'"
           ref="editor"
           v-model="runner.code"
           :lang="runner.lang"
           :readonly="runner.running"
+          :error-marks="errorMarks"
           height="100%"
+          @error-lines="(lines: number[]) => (liveErrorLines = lines)"
+          @cursor="(l: number, c: number) => (cursor = { line: l, col: c })"
+          @selection="onEditorSelection"
+          @run="runFromKey"
+          @stop="stopFromKey"
         />
+      </div>
+      <div class="status-bar" data-testid="editor-status">
+        <span v-if="runner.lang === 'java'">{{ runner.activeJava }}</span>
+        <span>{{ RUNNER_UI.cursorPos(cursor.line, cursor.col) }}</span>
+        <span>{{ LANG_LABEL[runner.lang] }}</span>
+        <span>UTF-8</span>
+        <span class="status-spacer" />
+        <span v-if="multiJava && javaEntry" class="status-hint">{{ RUNNER_UI.entryFile(javaEntry) }}</span>
+        <span v-if="!remote" class="status-hint">{{ RUNNER_UI.KEY_HINT }}</span>
+        <button v-if="!remote" type="button" class="status-keys" :aria-expanded="showKeys" data-action="show-keys" @click="showKeys = !showKeys">
+          <MiIcon name="info" :size="12" />{{ RUNNER_UI.KEYS_BTN }}
+        </button>
+        <div v-if="showKeys" class="keys-pop" role="dialog" :aria-label="RUNNER_UI.KEYS_BTN">
+          <div v-for="[k, what] in RUNNER_UI.KEYS" :key="k" class="keys-row"><kbd>{{ k }}</kbd><span>{{ what }}</span></div>
+        </div>
       </div>
     </div>
 
     <div class="output" :class="view.tone">
       <div class="out-head">
-        <span class="out-title">{{ RUNNER_UI.OUTPUT_TITLE }}</span>
+        <span class="out-title">{{ runner.lang === 'java' ? RUNNER_UI.TERMINAL_TITLE : RUNNER_UI.OUTPUT_TITLE }}</span>
         <!-- 长解释（showMessage）不挤在这一行：这行是单行省略号截断的，
              整段解释塞进来会被切成半句话 -->
         <span v-if="view.statusText && !view.showMessage" class="out-status">
@@ -495,6 +632,16 @@ watch(
           <span class="out-status-text">{{ view.statusText }}</span>
           <span v-if="view.showDuration" class="out-time">· {{ RUNNER_UI.duration(view.durationMs) }}</span>
         </span>
+        <button
+          v-if="jumpTarget"
+          type="button"
+          class="out-jump"
+          data-action="jump-error"
+          :title="RUNNER_UI.JUMP_ERROR_HINT"
+          @click="jumpToError"
+        >
+          <MiIcon name="arrow-up" :size="12" />{{ multiJava ? `${jumpTarget.file ?? runner.activeJava} ` : '' }}{{ RUNNER_UI.errorLine(jumpTarget.line) }}
+        </button>
         <!-- 只在真有东西可清的时候出现，免得是个点了没反应的死按钮 -->
         <button
           v-if="!runner.running && result"
@@ -541,6 +688,9 @@ watch(
           <div v-if="view.phase === 'idle'" class="hint">
             <div class="hint-main">{{ RUNNER_UI.IDLE }}</div>
           </div>
+
+          <!-- 正在跑（互动）：输出边到边显示，末尾就是输入处 -->
+          <RunLiveInput v-else-if="view.phase === 'running' && liveMode" />
 
           <!-- 正在跑 -->
           <div v-else-if="view.phase === 'running'" class="hint running">
@@ -712,6 +862,20 @@ watch(
   font-size: var(--mi-fs-caption);
 }
 
+.code-tabs { flex: 1 1 auto; min-width: 0; }
+/* 标签栏贴边（设计稿 32）：去掉代码栏的内边距和白底，标签栏自己的底线不再重复 */
+.code-bar.has-tabs { align-items: stretch; padding: 0 var(--mi-sp-2) 0 0; background: var(--mi-blue-light); }
+.code-bar.has-tabs > :not(.code-tabs) { align-self: center; }
+.code-bar.has-tabs :deep(.jft-bar) { border-bottom: none; }
+.code-saved { flex-shrink: 0; color: var(--mi-text-3); font-size: var(--mi-fs-caption); }
+.status-bar { position: relative; display: flex; align-items: center; gap: var(--mi-sp-3); padding: 4px var(--mi-sp-3); border-top: 1px solid var(--mi-border); background: var(--mi-bg); color: var(--mi-text-2); font-size: var(--mi-fs-caption); }
+.status-spacer { flex: 1 1 auto; }
+.status-hint { color: var(--mi-text-3); }
+.status-keys { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--mi-border); border-radius: 6px; background: transparent; color: var(--mi-text-2); font: inherit; cursor: pointer; }
+.status-keys:hover, .status-keys[aria-expanded='true'] { background: var(--mi-blue-light); color: var(--mi-text); }
+.keys-pop { position: absolute; right: var(--mi-sp-3); bottom: calc(100% + 6px); z-index: 20; display: grid; gap: 4px; min-width: 260px; padding: var(--mi-sp-3); border: 1px solid var(--mi-border); border-radius: 10px; background: var(--mi-card); box-shadow: var(--mi-shadow-lg); }
+.keys-row { display: flex; align-items: center; justify-content: space-between; gap: var(--mi-sp-4); color: var(--mi-text); }
+.keys-row kbd { padding: 0 6px; border: 1px solid var(--mi-border); border-radius: 4px; font: var(--mi-fs-caption) var(--mi-font-family); color: var(--mi-text-2); white-space: nowrap; }
 .editor-slot {
   flex: 1;
   min-height: 0;
@@ -764,6 +928,8 @@ watch(
   white-space: nowrap;
   max-width: 42ch;
 }
+.out-jump { display: inline-flex; align-items: center; gap: 3px; margin-left: var(--mi-sp-2); padding: 1px 10px; border: 1px solid var(--mi-error-deep); border-radius: 999px; background: var(--mi-error-fill); color: var(--mi-error-deep); font: 500 var(--mi-fs-label) var(--mi-font-family); cursor: pointer; }
+.out-jump:hover { background: color-mix(in srgb, var(--mi-error-deep) 12%, var(--mi-error-fill)); }
 .out-time {
   color: var(--mi-text-3);
   flex-shrink: 0;

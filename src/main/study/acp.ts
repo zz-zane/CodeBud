@@ -1,4 +1,5 @@
 import { STUDY_TEXT } from '../../shared/study-copy'
+import type { ChatImage } from '../ai/native-harness'
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -150,15 +151,15 @@ export class AcpClient {
     this.spare = textInput(objectInput(await this.request('session/new', { cwd: this.directory, mcpServers: [] })).sessionId, 500)
   }
 
-  async prompt(appSessionId: string, text: string, signal: AbortSignal, onChunk: (text: string) => void): Promise<{ text: string; usage: ProviderUsage | null }> {
+  async prompt(appSessionId: string, text: string, signal: AbortSignal, onChunk: (text: string) => void, images: ChatImage[] = []): Promise<{ text: string; usage: ProviderUsage | null }> {
     // 同步占位：promptInner 在设 listener 之前要 await 建会话，两路并发会同时通过 listener 检查、互相覆盖输出
     if (this.busy) throw new Error(STUDY_TEXT.ACP_BUSY)
     this.busy = true
-    try { return await this.promptInner(appSessionId, text, signal, onChunk) }
+    try { return await this.promptInner(appSessionId, text, signal, onChunk, images) }
     finally { this.busy = false }
   }
 
-  private async promptInner(appSessionId: string, text: string, signal: AbortSignal, onChunk: (text: string) => void): Promise<{ text: string; usage: ProviderUsage | null }> {
+  private async promptInner(appSessionId: string, text: string, signal: AbortSignal, onChunk: (text: string) => void, images: ChatImage[] = []): Promise<{ text: string; usage: ProviderUsage | null }> {
     if (this.listener) throw new Error(STUDY_TEXT.ACP_BUSY)
     signal.throwIfAborted()
     let sessionId = this.sessions.get(appSessionId)
@@ -195,7 +196,7 @@ export class AcpClient {
     signal.addEventListener('abort', abort, { once: true })
     try {
       signal.throwIfAborted()
-      const result = objectInput(await this.request('session/prompt', { sessionId, prompt: [{ type: 'text', text }] }, this.promptTimeoutMs))
+      const result = objectInput(await this.request('session/prompt', { sessionId, prompt: [...images.map((i) => ({ type: 'image', mimeType: i.mime, data: i.data })), { type: 'text', text }] }, this.promptTimeoutMs))
       signal.throwIfAborted()
       // 超长被我们自己取消：手里只有半截，不能当完整回答存进对话、更不能执行半截里的动作
       if (overflow) throw new Error(STUDY_TEXT.ACP_TOO_LONG)
@@ -387,11 +388,11 @@ export class StudyConnections {
     this.store.update(state => { state.activeConnectionId = id })
   }
 
-  async prompt(appSessionId: string, text: string, signal: AbortSignal, onChunk: (text: string) => void) {
+  async prompt(appSessionId: string, text: string, signal: AbortSignal, onChunk: (text: string) => void, images: ChatImage[] = []) {
     const id = this.store.read().activeConnectionId
     if (!id) throw new Error(STUDY_TEXT.ACP_NOT_SELECTED)
     if (!this.clients.get(id)?.connected) await this.connect(id)
-    return this.clients.get(id)!.prompt(appSessionId, text, signal, onChunk)
+    return this.clients.get(id)!.prompt(appSessionId, text, signal, onChunk, images)
   }
 
   /** Kills at once; the promise settles when the agent has really exited (or after the 5s bound). */

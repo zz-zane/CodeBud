@@ -26,6 +26,7 @@ import cppLang from 'highlight.js/lib/languages/cpp'
 import javaLang from 'highlight.js/lib/languages/java'
 import pythonLang from 'highlight.js/lib/languages/python'
 import '../styles/md.css'
+import { EDIT_FENCE, parseEditBody } from '../../../shared/code-edits'
 
 hljs.registerLanguage('c', cLang)
 hljs.registerLanguage('cpp', cppLang)
@@ -428,6 +429,27 @@ md.renderer.rules.math_block = (tokens, idx) => {
 }
 
 /** 代码块围栏：hljs 高亮 + 复制按钮 */
+/** AI 改动卡片的 HTML：文件名、改动数、「不要 / 应用」，逐处列删 / 加的行；原文藏在 .edit-raw 里给「应用」时重新解析 */
+function renderEditCard(file: string, content: string): string | null {
+  if (!/^[\w.-]{1,80}$/.test(file)) return null
+  const hunks = parseEditBody(content)
+  if (!hunks.length) return null
+  const esc = md.utils.escapeHtml
+  const rows = hunks.map((h) => [
+    ...(h.search ? h.search.split('\n') : []).map((l) => `<div class="edit-row edit-del"><span class="edit-mark">-</span><span class="edit-text">${esc(l) || ' '}</span></div>`),
+    ...(h.replace ? h.replace.split('\n') : []).map((l) => `<div class="edit-row edit-add"><span class="edit-mark">+</span><span class="edit-text">${esc(l) || ' '}</span></div>`)
+  ].join('')).join('<div class="edit-gap"></div>')
+  return (
+    `<div class="edit-card" data-edit-card data-file="${esc(file)}">` +
+    `<div class="edit-head"><span class="edit-file">${esc(file)}</span><span class="edit-count">${CODE_BLOCK.editCount(hunks.length)}</span>` +
+    `<span class="edit-state" aria-live="polite"></span>` +
+    `<button class="edit-btn" data-edit-reject type="button">${CODE_BLOCK.EDIT_REJECT}</button>` +
+    `<button class="edit-btn edit-apply" data-edit-apply type="button">${CODE_BLOCK.EDIT_APPLY}</button></div>` +
+    `<div class="edit-body">${rows}</div>` +
+    `<pre class="edit-raw" hidden>${esc(content)}</pre></div>`
+  )
+}
+
 md.renderer.rules.fence = (tokens, idx, options, env, self) => {
   const token = tokens[idx]
   const lang = (token.info || '').trim().split(/\s+/)[0]
@@ -471,6 +493,12 @@ md.renderer.rules.fence = (tokens, idx, options, env, self) => {
     }
   }
 
+  // AI 的改动（docs/44 §3）：```edit:Main.java 渲染成改动卡片；还没写完（解析不出改动）时照普通代码块显示
+  if (lang.startsWith(EDIT_FENCE) && (env as { insertable?: boolean }).insertable && !isRemote()) {
+    const card = renderEditCard(lang.slice(EDIT_FENCE.length), token.content)
+    if (card) return card
+  }
+
   let highlighted = ''
   if (lang && hljs.getLanguage(lang)) {
     try {
@@ -482,7 +510,11 @@ md.renderer.rules.fence = (tokens, idx, options, env, self) => {
   const body = highlighted || md.utils.escapeHtml(token.content)
   const label = highlighted ? md.utils.escapeHtml(lang) : 'text'
   const runLang = (env as { runnable?: boolean }).runnable && !isRemote() ? LANG_OF_CODE.find((item) => item === lang) : undefined
-  const run = runLang ? `<button class="code-copy code-run" data-run="${runLang}" type="button">${CODE_BLOCK.RUN}</button>` : ''
+  // AI 回答里的代码块：「放入代码框」（docs/43 J3）。AI 常写 ```py / ```c++，认成标准语言名
+  const insertLang = (env as { insertable?: boolean }).insertable && !isRemote() ? codeLangOf(lang) : undefined
+  const run =
+    (runLang ? `<button class="code-copy code-run" data-run="${runLang}" type="button">${CODE_BLOCK.RUN}</button>` : '') +
+    (insertLang ? `<button class="code-copy code-run code-insert" data-insert="${insertLang}" type="button">${CODE_BLOCK.INSERT}</button>` : '')
   const copyBtn =
     `<button class="code-copy" data-copy type="button" title="${CODE_BLOCK.COPY}" aria-label="${CODE_BLOCK.COPY}">` +
     `<svg class="copy-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>` +
@@ -550,7 +582,15 @@ md.use(container, 'success', admonition('success', ADMONITION.SUCCESS_ICON, ADMO
 /**
  * 渲染一课正文：返回 HTML + 提取出的对比块与演示块。
  */
-export function renderMarkdown(body: string, runnable = false, wikiLinks = false): {
+/** 代码块语言标签 → 能跑的四门语言之一（认 AI 常用的别名）；认不出返回 undefined */
+export function codeLangOf(tag: string): (typeof LANG_OF_CODE)[number] | undefined {
+  const t = tag.toLowerCase()
+  const alias: Record<string, string> = { py: 'python', python3: 'python', 'c++': 'cpp', cc: 'cpp', cxx: 'cpp', h: 'c' }
+  const name = alias[t] ?? t
+  return LANG_OF_CODE.find((l) => l === name)
+}
+
+export function renderMarkdown(body: string, runnable = false, wikiLinks = false, insertable = false): {
   html: string
   compareBlocks: CompareBlock[]
   demoBlocks: DemoBlock[]
@@ -563,7 +603,7 @@ export function renderMarkdown(body: string, runnable = false, wikiLinks = false
   const flashCardsBlocks: FlashCardsBlock[] = []
   const pretestBlocks: PretestBlock[] = []
   const animBlocks: AnimBlock[] = []
-  const html = md.render(body, { compareBlocks, demoBlocks, flashCardsBlocks, pretestBlocks, animBlocks, runnable, wikiLinks })
+  const html = md.render(body, { compareBlocks, demoBlocks, flashCardsBlocks, pretestBlocks, animBlocks, runnable, wikiLinks, insertable })
   return { html, compareBlocks, demoBlocks, flashCardsBlocks, pretestBlocks, animBlocks }
 }
 

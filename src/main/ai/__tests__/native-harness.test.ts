@@ -393,3 +393,46 @@ describe('NativeHarness truncated stream', () => {
     }
   })
 })
+
+describe('图片随消息发送（docs/44 §1）', () => {
+  async function withServer(reply: (body: any, res: http.ServerResponse) => void, run: (port: number) => Promise<void>) {
+    const server = http.createServer((req, res) => {
+      let raw = ''
+      req.on('data', (c) => (raw += c))
+      req.on('end', () => reply(JSON.parse(raw), res))
+    })
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
+    try { await run((server.address() as { port: number }).port) } finally { server.close() }
+  }
+  const image = { mime: 'image/png', data: 'iVBORw0KGgo=' }
+
+  it('OpenAI 兼容：用户消息变成 text + image_url；会话历史只存文字', async () => {
+    const bodies: any[] = []
+    await withServer((body, res) => {
+      bodies.push(body)
+      res.writeHead(200, { 'Content-Type': 'text/event-stream' })
+      res.write('data: ' + JSON.stringify({ choices: [{ delta: { content: 'ok' }, finish_reason: 'stop' }] }) + '\n\n')
+      res.end('data: [DONE]\n\n')
+    }, async (port) => {
+      const harness = new NativeHarness({ getConfig: () => ({ protocol: 'openai', baseUrl: `http://127.0.0.1:${port}`, apiKey: 'k', model: 'deepseek-chat', systemPrompt: '' }) })
+      const res = await harness.runTurn({ sessionId: 's', prompt: '看图', images: [image] })
+      expect(res.ok).toBe(true)
+      expect(bodies[0].messages.at(-1).content).toEqual([{ type: 'text', text: '看图' }, { type: 'image_url', image_url: { url: 'data:image/png;base64,iVBORw0KGgo=' } }])
+      expect(harness.getSessionHistory('s')[0]).toEqual({ role: 'user', content: '看图' })
+    })
+  })
+
+  it('Anthropic：image 块在前；模型拒收图片 → images-rejected', async () => {
+    const bodies: any[] = []
+    await withServer((body, res) => {
+      bodies.push(body)
+      res.writeHead(400, { 'Content-Type': 'application/json' })
+      res.end(JSON.stringify({ error: { message: 'unknown variant `image_url`, expected `text`' } }))
+    }, async (port) => {
+      const harness = new NativeHarness({ getConfig: () => ({ protocol: 'anthropic', baseUrl: `http://127.0.0.1:${port}`, apiKey: 'k', model: 'm', systemPrompt: '' }) })
+      const res = await harness.runTurn({ sessionId: 's', prompt: '看图', images: [image] })
+      expect(bodies[0].messages.at(-1).content[0]).toEqual({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'iVBORw0KGgo=' } })
+      expect(res).toMatchObject({ ok: false, reason: 'images-rejected' })
+    })
+  })
+})

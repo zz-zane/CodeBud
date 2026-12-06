@@ -1186,6 +1186,8 @@ export type ConfigSavePayload = Omit<AppConfig, 'ai' | 'remote'> & {
  * 合成一个「失败了」等于把人晾在原地。
  */
 export type AiFailReason =
+  /** 带图片的请求被模型明确拒绝（docs/44 §1） */
+  | 'images-rejected'
   /** 没配 Key。这不是错误，是「还没开这个功能」，界面该引导去设置页 */
   | 'no-key'
   /** 「AI 动态出题」总开关关着。不是故障，是用户没授权花自己的 Token */
@@ -1273,6 +1275,17 @@ export interface RunRequest {
    * 一律抛错（见 main/index.ts），防止旧渲染层或手工 IPC 绕开它。
    */
   native?: boolean
+  /**
+   * 互动运行（练习场 / 课文运行器）：程序跑着的时候输入管道不关，输出边产生边推给界面，
+   * 用户在输出框里敲的内容经 `runner:stdin` 送进去（`stdin` 里的预填内容先写入）。
+   * 结果里的 stdout 是「输出 + 用户敲的内容」按时间交错的完整记录。目前只对 Java 生效。
+   */
+  interactive?: boolean
+  /**
+   * Java 多文件（docs/43 J8）：除入口（`code`）之外的其余 `.java` 文件，一起写进运行目录、一起编译。
+   * 文件名只许 `类名.java`。其他语言忽略
+   */
+  files?: { name: string; code: string }[]
 }
 
 export interface RunResult {
@@ -1345,7 +1358,8 @@ export interface RunResult {
 
 export type AiProtocol = 'openai' | 'anthropic'
 export type AiProviderPreset = 'deepseek' | 'openai' | 'anthropic' | 'custom'
-export type AiChatContextTagType = 'lesson' | 'code' | 'error' | 'selection' | 'memory'
+/** file = 练习场当前文件，AI 可以给改动（docs/44 §3）；title 是文件名 */
+export type AiChatContextTagType = 'lesson' | 'code' | 'error' | 'selection' | 'memory' | 'file'
 export type ReasoningEffort = 'low' | 'medium' | 'high' | 'xhigh'
 
 export interface AiChatAttachment {
@@ -1354,6 +1368,8 @@ export interface AiChatAttachment {
   size: number
   kind: 'image' | 'file'
   textContent?: string
+  /** 图片内容（base64，不含 data: 前缀）。只随这一次发送走，不写进聊天记录（docs/44 §1） */
+  image?: { mime: string; data: string }
 }
 
 export type TutoringAction = 'direct' | 'hint' | 'approach' | 'explain' | 'diagnose' | 'feynman' | 'visualize' | 'solve'
@@ -1402,6 +1418,8 @@ export interface AiChatSendPayload {
   tutoringAction?: TutoringAction
   reasoningEffort?: ReasoningEffort
   attachments?: AiChatAttachment[]
+  /** 学员在「＋ 附上教材」里点选的教材（docs/44 §1.3）；不传时自动在全部教材里检索 */
+  materialIds?: string[]
 }
 
 export type AiChatStreamEvent =

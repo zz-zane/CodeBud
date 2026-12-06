@@ -91,6 +91,8 @@ function stubRunCode(
         calls.push(req)
         return impl(req)
       },
+      onRunnerOutput: () => () => {},
+      runnerInput: () => Promise.resolve(false),
       getConfig: () =>
         Promise.resolve(
           structuredClone(
@@ -548,5 +550,23 @@ describe('换语言 setLang', () => {
 
     expect(s.code).toBe('int main() { return 0; }')
     expect(s.lastResult, '切到自己不该顺手清结果').not.toBeNull()
+  })
+})
+
+describe('Java 多文件运行（docs/43 J8）', () => {
+  it('练习场运行：入口文件当 code，其余文件是能过 IPC 的纯对象；课文等入口只跑当前一段', async () => {
+    const calls = stubRunCode(async () => result())
+    const s = useRunnerStore()
+    s.setLang('java')
+    s.code = 'public class Main { public static void main(String[] a) { new Student(); } }'
+    s.addJavaFile('Student')
+    s.code = 'public class Student {}'
+    s.setActiveJava('Main.java')
+    await s.run({ project: true })
+    expect(calls[0].code).toContain('class Main')
+    expect(calls[0].files).toEqual([{ name: 'Student.java', code: 'public class Student {}' }])
+    expect(() => structuredClone(calls[0].files)).not.toThrow()
+    await s.run()
+    expect(calls[1].files).toBeUndefined()
   })
 })

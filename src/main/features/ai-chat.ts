@@ -13,7 +13,13 @@ import { AI_APP } from '../../shared/copy'
 import { createJsonStore } from '../store/json-store'
 import { normalizePractice } from '../store/practice-merge'
 import { lessonMastery } from '../../shared/mastery'
-import { validChatExtras } from '../ai/chat-request'
+import { MAX_ATTACHMENT_TEXT, validChatExtras } from '../ai/chat-request'
+import { extractDocumentText } from '../ai/document-text'
+import { IMAGES_REJECTED } from '../ai/native-harness'
+import { materialPrompt, searchPassages } from '../study/material-search'
+import { readyMaterialTexts } from '../study/materials'
+
+const MAX_DOCUMENT_BYTES = 25 * 1024 * 1024
 import { buildAssistantSystemPrompt, buildStudentUserPrompt } from '../../shared/ai-assistant-prompt'
 import { showEffortForModel } from '../../shared/ai-model-capabilities'
 import type { AiChatSendPayload, AiChatSession } from '../../shared/types'
@@ -55,6 +61,17 @@ export const aiChatFeature: MainFeature = {
       return { ok: false }
     })
 
+    handle(IPC.aiReadDocument, async (_e, name: unknown, bytes: unknown) => {
+      if (typeof name !== 'string' || name.length > 260 || !(bytes instanceof Uint8Array) || bytes.length > MAX_DOCUMENT_BYTES) throw new Error('invalid document payload')
+      try {
+        const text = await extractDocumentText(name, bytes)
+        const truncated = text.length > MAX_ATTACHMENT_TEXT
+        return { ok: true, text: truncated ? text.slice(0, MAX_ATTACHMENT_TEXT) : text, truncated }
+      } catch (error) {
+        return { ok: false, reason: error instanceof Error ? error.message : String(error) }
+      }
+    })
+
     handle(IPC.aiChatCancel, (_e, sessionId: string) => {
       const ac = activeChatControllers.get(sessionId)
       if (ac) {
@@ -67,8 +84,9 @@ export const aiChatFeature: MainFeature = {
     handle(IPC.aiChatSend, async (event, payload: AiChatSendPayload) => {
       const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
       if (!payload || !validChatExtras(payload.reasoningEffort, payload.attachments)) throw new Error('Invalid chat extras')
-      if ((payload.sessionId !== STUDY_MAIN_SESSION_ID && !uuid.test(payload.sessionId)) || !uuid.test(payload.turnId) || !uuid.test(payload.cliSessionId) || typeof payload.isResume !== 'boolean' || typeof payload.userMessage !== 'string' || (!payload.userMessage.trim() && !payload.attachments?.length) || payload.userMessage.length > 100000 || (payload.contextTags !== undefined && (!Array.isArray(payload.contextTags) || payload.contextTags.length > 4 || payload.contextTags.some(t => !t || typeof t.content !== 'string' || t.content.length > 100000 || typeof t.title !== 'string' || !['lesson','code','error','selection','memory'].includes(t.type))))) throw new Error('Invalid chat request')
+      if ((payload.sessionId !== STUDY_MAIN_SESSION_ID && !uuid.test(payload.sessionId)) || !uuid.test(payload.turnId) || !uuid.test(payload.cliSessionId) || typeof payload.isResume !== 'boolean' || typeof payload.userMessage !== 'string' || (!payload.userMessage.trim() && !payload.attachments?.length) || payload.userMessage.length > 100000 || (payload.contextTags !== undefined && (!Array.isArray(payload.contextTags) || payload.contextTags.length > 4 || payload.contextTags.some(t => !t || typeof t.content !== 'string' || t.content.length > 100000 || typeof t.title !== 'string' || !['lesson','code','error','selection','memory','file'].includes(t.type))))) throw new Error('Invalid chat request')
       if ((payload.tutoringAction !== undefined && !['direct', 'hint', 'approach', 'explain', 'diagnose', 'feynman', 'visualize', 'solve'].includes(payload.tutoringAction)) || (payload.references !== undefined && (!Array.isArray(payload.references) || payload.references.length > 3 || payload.references.some(r => !r || typeof r.lessonId !== 'string' || r.lessonId.length > 100 || typeof r.title !== 'string' || r.title.length > 200 || typeof r.excerpt !== 'string' || !r.excerpt || r.excerpt.length > 200)))) throw new Error('Invalid tutoring context')
+      if (payload.materialIds !== undefined && (!Array.isArray(payload.materialIds) || payload.materialIds.length > 10 || !payload.materialIds.every((id) => typeof id === 'string' && uuid.test(id)))) throw new Error('Invalid material ids')
       if (activeChatControllers.has(payload.sessionId)) throw new Error('A turn is already active for this session')
       const ac = new AbortController()
       activeChatControllers.set(payload.sessionId, ac)
@@ -87,6 +105,8 @@ export const aiChatFeature: MainFeature = {
           return { lessonId, ...lessonMastery(file.history, lessonId) }
         }
         const prompt = studyContext(learningState, payload.userMessage, currentMastery(learningState)) + STUDY_TEXT.SESSION_CONTEXT(payload.sessionId === STUDY_MAIN_SESSION_ID ? STUDY_TEXT.MAIN_HINT : STUDY_TEXT.TOPIC_HINT) + buildStudentUserPrompt(payload.userMessage, payload.contextTags, payload.references, payload.tutoringAction, showEffortForModel(cfg.ai.model || 'deepseek-chat') ? payload.reasoningEffort : undefined, payload.attachments)
+          + materialPrompt(searchPassages(readyMaterialTexts(studyStore, payload.materialIds), payload.userMessage, payload.materialIds?.length ? 8 : 4, payload.materialIds?.length ? 1 : 2))
+        const images = (payload.attachments ?? []).flatMap((file) => (file.image ? [file.image] : []))
         const completeTurn = async (text: string) => {
           const enriched = await runStudyAsyncActions({ text, sessionId: payload.sessionId,
             calculate: input => isRemoteEvent(event) ? Promise.reject(new Error(STUDY_TEXT.MATH_REMOTE_DISABLED)) : runMathViaMcp(input, studyMathPath, storageDir),
@@ -147,7 +167,7 @@ export const aiChatFeature: MainFeature = {
           const recent = studyConnections.hasSession(payload.sessionId) ? '' : STUDY_TEXT.RECENT_HISTORY_INTRO + JSON.stringify(saved.slice(0, -1).slice(-12).map(message => ({ role: message.role, content: message.content.slice(0, 2000) }))).replace(/</g, '\\u003c') + '</recent_conversation>\n'
           let result: Awaited<ReturnType<typeof studyConnections.prompt>>
           // Connection failures (not signed in, quota, process exit, timeout) carry a specific message for the chat.
-          try { result = await studyConnections.prompt(payload.sessionId, buildAssistantSystemPrompt() + STUDY_ACTION_INSTRUCTIONS + recent + '\n' + prompt, ac.signal, text => { if (!ac.signal.aborted) emit({ type: 'chunk', text }) }) }
+          try { result = await studyConnections.prompt(payload.sessionId, buildAssistantSystemPrompt() + STUDY_ACTION_INSTRUCTIONS + recent + '\n' + prompt, ac.signal, text => { if (!ac.signal.aborted) emit({ type: 'chunk', text }) }, images) }
           catch (error) { if (ac.signal.aborted) throw error; emit({ type: 'error', error: error instanceof Error && error.message ? error.message : AI_APP.ERR_PROCESS_ABORTED }); return }
           if (result.usage) recordStudyUsage(studyStore, { ...result.usage, id: payload.turnId, at: Date.now(), provider: connection?.kind ?? 'acp', model: connection?.label ?? 'ACP', sessionId: payload.sessionId, source: 'acp-prompt-result' })
           if (!ac.signal.aborted) await completeTurn(result.text)
@@ -166,12 +186,13 @@ export const aiChatFeature: MainFeature = {
           sessionId: payload.cliSessionId,
           isResume: payload.isResume,
           prompt,
+          images,
           signal: ac.signal,
           onUsage: usage => recordStudyUsage(studyStore, { ...usage, id: `${payload.turnId}-${usageRound++}`, at: Date.now(), provider: cfg.ai.provider ?? 'custom', model: cfg.ai.model, sessionId: payload.sessionId, source: 'provider-sse' }),
           onChunk: (text) => { if (!ac.signal.aborted) emit({ type: 'chunk', text }) }
         })
         if (result.ok && !ac.signal.aborted) await completeTurn(result.data.text)
-        else emit({ type: 'error', error: result.ok ? 'canceled' : result.reason })
+        else emit({ type: 'error', error: result.ok ? 'canceled' : result.reason === IMAGES_REJECTED ? AI_APP.ERR_IMAGES_REJECTED : result.reason })
       } catch {
         // 用户按了停止（ACP 路径会把中止重新抛到这里）：和内置 API 一样报 canceled，不报「进程中断」
         emit({ type: 'error', error: ac.signal.aborted ? 'canceled' : AI_APP.ERR_PROCESS_ABORTED })

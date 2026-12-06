@@ -54,7 +54,8 @@ function renderHtml(raw?: string): string {
   const safe = typeof raw === 'string' ? raw : ''
   if (!safe) return ''
   try {
-    return renderMarkdown(safe).html
+    // 第 4 个参数：代码块带「放入代码框」按钮（docs/43 J3；手机端 md.ts 自己会去掉）
+    return renderMarkdown(safe, false, false, true).html
   } catch {
     return safe.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   }

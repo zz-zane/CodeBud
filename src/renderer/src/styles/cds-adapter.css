@@ -96,6 +96,8 @@ input, select, textarea { accent-color: var(--mi-blue-deep); }
 #app .claude-app-container .tb-row { gap: var(--mi-sp-2); flex-wrap: wrap; }
 #app .claude-app-container .code-area { border: 1px solid var(--mi-border); border-radius: var(--cds-radius-code); overflow: hidden; }
 #app .claude-app-container :is(.code-bar,.out-head) { padding: var(--mi-sp-2) var(--mi-sp-3); background: var(--cds-surface-0); border-bottom: 1px solid var(--mi-border); }
+/* Java 多文件：标签栏贴边（docs/43 J8 设计稿 32），要压过上一条 */
+#app .claude-app-container .code-bar.has-tabs { padding: 0 var(--mi-sp-2) 0 0; background: var(--mi-blue-light); }
 #app .claude-app-container .bar-btn { border: 0; border-radius: var(--radius-md); background: transparent; }
 #app .claude-app-container .output { border: 1px solid var(--mi-border); border-radius: var(--cds-radius-code); overflow: hidden; background: var(--cds-surface-2); }
 #app .claude-app-container .out-status { font-size: var(--mi-fs-caption); font-variant-numeric: tabular-nums; }

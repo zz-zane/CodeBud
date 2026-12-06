@@ -21,6 +21,8 @@ export interface RunTurnParams {
   sessionId?: string
   isResume?: boolean
   prompt: string
+  /** 随本轮用户消息一起发的图片（base64，docs/44 §1）；不进会话历史 */
+  images?: ChatImage[]
   /** 仅本轮替换配置里的系统提示词（一次性专用问答用）；不传则沿用配置 */
   systemPrompt?: string
   timeoutMs?: number
@@ -121,10 +123,17 @@ export interface NativeHarnessOptions {
   getConfig: () => HarnessUpstreamConfig
 }
 
+export interface ChatImage { mime: string; data: string }
+
 export interface SessionMessage {
   role: 'user' | 'assistant'
   content: string
+  /** 只在本轮的用户消息上出现；recordSession 只存文字 */
+  images?: ChatImage[]
 }
+
+/** 模型明确不收图片（带图请求被 4xx 拒绝）时抛这个，聊天页据此提示换模型 */
+export const IMAGES_REJECTED: AiFailReason = 'images-rejected'
 
 interface ProviderRoundResult {
   text: string
@@ -379,7 +388,7 @@ export class NativeHarness {
           ? [...(this.sessions.get(sessionId) ?? [])]
           : []
 
-      history.push({ role: 'user', content: params.prompt || '' })
+      history.push({ role: 'user', content: params.prompt || '', ...(params.images?.length ? { images: params.images } : {}) })
       let continuationCount = 0
 
       while (true) {
@@ -437,6 +446,7 @@ export class NativeHarness {
       if (isTimedOut) {
         return { ok: false, reason: 'timeout', detail: `Request timed out after ${timeoutMs}ms` }
       }
+      if (err?.imagesRejected) return { ok: false, reason: IMAGES_REJECTED, detail: String(err.message || '') }
       const status = typeof err?.status === 'number' ? err.status : 0
       const rawMsg = String(err?.message || 'Unknown error')
       const safeMsg = cfg.apiKey ? rawMsg.split(cfg.apiKey).join('[REDACTED]') : rawMsg
@@ -480,16 +490,26 @@ export class NativeHarness {
         max_tokens: 4096,
         stream: true,
         ...(cfg.systemPrompt ? { system: cfg.systemPrompt } : {}),
-        messages: messages.map((m) => ({ role: m.role, content: m.content }))
+        messages: messages.map((m) => ({
+          role: m.role,
+          content: m.images?.length
+            ? [...m.images.map((i) => ({ type: 'image', source: { type: 'base64', media_type: i.mime, data: i.data } })), { type: 'text', text: m.content }]
+            : m.content
+        }))
       }
     } else {
       headers['Authorization'] = `Bearer ${cfg.apiKey}`
-      const openAiMessages: Array<{ role: string; content: string }> = []
+      const openAiMessages: Array<{ role: string; content: unknown }> = []
       if (cfg.systemPrompt?.trim()) {
         openAiMessages.push({ role: 'system', content: cfg.systemPrompt.trim() })
       }
       for (const m of messages) {
-        openAiMessages.push({ role: m.role, content: m.content })
+        openAiMessages.push({
+          role: m.role,
+          content: m.images?.length
+            ? [{ type: 'text', text: m.content }, ...m.images.map((i) => ({ type: 'image_url', image_url: { url: `data:${i.mime};base64,${i.data}` } }))]
+            : m.content
+        })
       }
       bodyObj = {
         model: cfg.model || 'deepseek-chat',
@@ -513,6 +533,10 @@ export class NativeHarness {
       } catch {}
       const error: any = new Error(`Upstream HTTP ${response.status}: ${errPreview}`)
       error.status = response.status
+      // 带图被拒（400/415/422 且报错提到图片 / 内容格式）：单独标出来，别和普通服务器错误混在一起
+      if (messages.some((m) => m.images?.length) && [400, 415, 422].includes(response.status) && /image|vision|multimodal|content|variant|unsupported/i.test(errPreview)) {
+        error.imagesRejected = true
+      }
       throw error
     }
 

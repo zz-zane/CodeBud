@@ -20,7 +20,8 @@ import {
   DIAG_TEXT_MAX,
   diagnosisOf,
   failKindOf,
-  firstErrorLine
+  firstErrorLine,
+  errorMarksOf
 } from '../run-diagnosis'
 import type { DiagnosisInput } from '../run-diagnosis'
 import type { RunResult } from '../../../../shared/types'
@@ -303,5 +304,38 @@ describe('diagnosisOf：什么时候该说话、说哪一句', () => {
     expect(d?.kind).toBe('fail')
     expect(d?.expected).toBe('')
     expect(d?.actual).toBe('')
+  })
+})
+
+describe('errorMarksOf：编辑器报错标记（docs/43 J2）', () => {
+  it('javac：多处报错、列来自 ^、symbol 并进摘要', () => {
+    const err = [
+      'Main.java:25: error: cannot find symbol',
+      '        bubbleSort(data);',
+      '        ^',
+      '  symbol:   method bubbleSort(int[])',
+      '  location: class Main',
+      'Main.java:30: error: \';\' expected',
+      '        int x = 1',
+      '                 ^',
+      '2 errors'
+    ].join('\n')
+    expect(errorMarksOf('java', 'compile', err)).toEqual([
+      { file: 'Main.java', line: 25, col: 9, message: 'cannot find symbol：method bubbleSort(int[])' },
+      { file: 'Main.java', line: 30, col: 18, message: "';' expected" }
+    ])
+  })
+  it('Java 运行时异常：跳过 JDK 帧，取用户代码那一行', () => {
+    const err = [
+      'Exception in thread "main" java.lang.NumberFormatException: For input string: "abc"',
+      '\tat java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)',
+      '\tat java.base/java.lang.Integer.parseInt(Integer.java:661)',
+      '\tat Main.main(Main.java:7)'
+    ].join('\n')
+    expect(errorMarksOf('java', 'run', err)).toEqual([{ file: 'Main.java', line: 7, message: 'NumberFormatException: For input string: "abc"' }])
+  })
+  it('认不出就空；其他语言沿用 firstErrorLine', () => {
+    expect(errorMarksOf('java', 'run', 'Killed')).toEqual([])
+    expect(errorMarksOf('c', 'compile', "main.c:7:5: error: 'x' undeclared")).toEqual([{ line: 7 }])
   })
 })

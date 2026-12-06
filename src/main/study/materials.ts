@@ -2,7 +2,7 @@ import { STUDY_TEXT } from '../../shared/study-copy'
 import { randomUUID } from 'node:crypto'
 import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
-import { extractText, getDocumentProxy } from 'unpdf'
+import { extractDocumentText } from '../ai/document-text'
 import type { StudyMaterial, StudyPlan, StudyTask } from '../../shared/study-companion'
 import { idInput, objectInput, StudyStore, textInput } from './store'
 
@@ -12,22 +12,10 @@ const MAX_TEXT = 2_000_000
 export async function importStudyMaterial(store: StudyStore, file: string): Promise<StudyMaterial> {
   if (!statSync(file).isFile() || statSync(file).size > MAX_FILE_BYTES) throw new Error(STUDY_TEXT.MATERIAL_FILE_TOO_LARGE)
   const extension = extname(file).toLowerCase()
-  if (!['.md', '.txt', '.pdf'].includes(extension)) throw new Error(STUDY_TEXT.MATERIAL_FORMAT_UNSUPPORTED)
+  if (!['.md', '.txt', '.pdf', '.docx'].includes(extension)) throw new Error(STUDY_TEXT.MATERIAL_FORMAT_UNSUPPORTED)
   const bytes = readFileSync(file)
-  let text: string
-  if (extension === '.pdf') {
-    if (!bytes.subarray(0, 1024).includes(Buffer.from('%PDF-'))) throw new Error(STUDY_TEXT.MATERIAL_PDF_INVALID)
-    const pdf = await getDocumentProxy(new Uint8Array(bytes), { useSystemFonts: false, disableFontFace: true, stopAtErrors: true })
-    const timer = setTimeout(() => { void pdf.loadingTask.destroy() }, 30_000)
-    try {
-      if (pdf.numPages > 1200) throw new Error(STUDY_TEXT.MATERIAL_PAGES_TOO_MANY)
-      const result = await extractText(pdf)
-      text = (result.text as string[]).map((page, index) => STUDY_TEXT.MATERIAL_PAGE(index + 1, page)).join('\n\n')
-      if (!(result.text as string[]).some(page => page.trim())) throw new Error(STUDY_TEXT.MATERIAL_OCR_REQUIRED)
-    } finally { clearTimeout(timer); await pdf.loadingTask.destroy() }
-  } else {
-    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/^\uFEFF/, '')
-  }
+  // PDF / Word / 文本统一走 document-text（AI 聊天框附件同一套，docs/44 §1）
+  const text = await extractDocumentText(basename(file), bytes)
   if (!text.trim() || text.length > MAX_TEXT || text.includes('\0')) throw new Error(STUDY_TEXT.MATERIAL_TEXT_INVALID)
   const id = randomUUID()
   const dir = join(store.directory, 'study-materials', id)
@@ -48,6 +36,22 @@ export function readStudyMaterial(store: StudyStore, value: unknown): { text: st
   const id = idInput(value)
   if (!store.read().materials.some(material => material.id === id && material.status === 'ready')) throw new Error(STUDY_TEXT.MATERIAL_NOT_READY)
   return { text: readFileSync(join(store.directory, 'study-materials', id, 'content.txt'), 'utf8') }
+}
+
+const textCache = new Map<string, string>()
+/** 已就绪教材的全文（读过就缓存；教材文件导入后不再变）。ids 给了就只取这些 */
+export function readyMaterialTexts(store: StudyStore, ids?: readonly string[]): Array<{ id: string; name: string; text: string }> {
+  const out: Array<{ id: string; name: string; text: string }> = []
+  for (const m of store.read().materials) {
+    if (m.status !== 'ready' || (ids && !ids.includes(m.id))) continue
+    let text = textCache.get(m.id)
+    if (text === undefined) {
+      try { text = readFileSync(join(store.directory, 'study-materials', m.id, 'content.txt'), 'utf8') } catch { continue }
+      textCache.set(m.id, text)
+    }
+    out.push({ id: m.id, name: m.name, text })
+  }
+  return out
 }
 
 export function materialSections(text: string): Array<{ ref: string; text: string }> {

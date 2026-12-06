@@ -38,6 +38,8 @@ import { java } from '@codemirror/lang-java'
 import { python } from '@codemirror/lang-python'
 import { LANG_OF_CODE } from '../../../shared/types'
 import type { LangOfCode } from '../../../shared/types'
+import { javaCompletionExtension } from './java-completions'
+import { editorFormatKeymap, editorSearchExtension } from './editor-search'
 
 // ──────────────────────────────────────────────────────────── 语法
 
@@ -62,7 +64,7 @@ export function languageExtension(lang: LangOfCode): Extension {
     case 'cpp':
       return cpp()
     case 'java':
-      return java()
+      return [java(), javaCompletionExtension()]
     case 'python':
       return python()
     default: {
@@ -110,8 +112,10 @@ export function baseEditorExtensions(onDocChanged: (doc: string) => void): Exten
     // 长行折行显示。不折的话，一行长代码会顶出一条横向滚动条，
     // 新手根本想不到要往右拖，只会觉得「后面被截掉了」。
     EditorView.lineWrapping,
+    editorSearchExtension(),
     keymap.of([
       ...closeBracketsKeymap,
+      ...editorFormatKeymap,
       ...defaultKeymap,
       ...historyKeymap,
       ...foldKeymap,
@@ -281,7 +285,240 @@ export const miEditorThemeSpec = {
     backgroundColor: 'var(--mi-blue-light)',
     outline: '1px solid var(--mi-blue-deep)'
   },
-  '.cm-foldPlaceholder': { backgroundColor: 'var(--mi-blue-light)', border: 'none', color: 'var(--mi-text-2)' }
+  '.cm-foldPlaceholder': { backgroundColor: 'var(--mi-blue-light)', border: 'none', color: 'var(--mi-text-2)' },
+  // ── 查找 / 替换 / 跳转行面板（J5，走 --mi-* 令牌，对齐设计稿 31）──
+  '.cm-panels': {
+    backgroundColor: 'var(--mi-blue-light)',
+    color: 'var(--mi-text)',
+    fontFamily: 'var(--mi-font-family)',
+    fontSize: '12px'
+  },
+  '.cm-panels.cm-panels-top': {
+    borderBottom: '1px solid var(--mi-border)'
+  },
+  '.cm-panel.cm-search': {
+    padding: '6px 30px 6px 10px',
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: '5px 6px'
+  },
+  '.cm-panel.cm-search br': {
+    flexBasis: '100%',
+    height: '0',
+    display: 'block'
+  },
+  '.cm-panel.cm-search input.cm-textfield': {
+    backgroundColor: 'var(--mi-bg)',
+    color: 'var(--mi-text)',
+    border: '1px solid var(--mi-border)',
+    borderRadius: 'var(--mi-radius-sm)',
+    padding: '3px 8px',
+    fontSize: '12px',
+    fontFamily: 'var(--mi-code)',
+    outline: 'none',
+    minWidth: '160px',
+    margin: '0'
+  },
+  '.cm-panel.cm-search input.cm-textfield:focus': {
+    borderColor: 'var(--mi-blue-deep)'
+  },
+  '.cm-panel.cm-search button.cm-button': {
+    backgroundImage: 'none',
+    backgroundColor: 'var(--mi-bg)',
+    color: 'var(--mi-text-2)',
+    border: '1px solid var(--mi-border)',
+    borderRadius: 'var(--mi-radius-sm)',
+    padding: '3px 8px',
+    fontSize: '12px',
+    fontFamily: 'var(--mi-font-family)',
+    cursor: 'pointer',
+    margin: '0'
+  },
+  '.cm-panel.cm-search button.cm-button:hover': {
+    backgroundColor: 'var(--mi-blue)',
+    color: 'var(--mi-text)'
+  },
+  '.cm-panel.cm-search button[name=replaceAll]': {
+    backgroundColor: 'var(--mi-blue-deep)',
+    color: 'var(--mi-btn-primary-text)',
+    borderColor: 'var(--mi-blue-deep)'
+  },
+  '.cm-panel.cm-search button[name=replaceAll]:hover': {
+    backgroundColor: 'var(--mi-blue-ink)',
+    color: 'var(--mi-btn-primary-text)'
+  },
+  '.cm-panel.cm-search label': {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '4px',
+    fontSize: '12px',
+    color: 'var(--mi-text-2)',
+    cursor: 'pointer',
+    margin: '0 2px'
+  },
+  '.cm-panel.cm-search [name=close]': {
+    top: '6px',
+    right: '6px',
+    width: '22px',
+    height: '22px',
+    borderRadius: 'var(--mi-radius-sm)',
+    color: 'var(--mi-text-3)',
+    cursor: 'pointer',
+    fontSize: '15px',
+    lineHeight: '22px',
+    textAlign: 'center'
+  },
+  '.cm-panel.cm-search [name=close]:hover': {
+    backgroundColor: 'var(--mi-blue)',
+    color: 'var(--mi-text)'
+  },
+  '.cm-panel.cm-goto-line': {
+    padding: '6px 10px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    fontFamily: 'var(--mi-font-family)',
+    fontSize: '12px'
+  },
+  '.cm-panel.cm-goto-line input': {
+    backgroundColor: 'var(--mi-bg)',
+    color: 'var(--mi-text)',
+    border: '1px solid var(--mi-border)',
+    borderRadius: 'var(--mi-radius-sm)',
+    padding: '3px 8px',
+    fontSize: '12px',
+    fontFamily: 'var(--mi-code)',
+    outline: 'none'
+  },
+  '.cm-panel.cm-goto-line input:focus': {
+    borderColor: 'var(--mi-blue-deep)'
+  },
+  '.cm-panel.cm-goto-line button[type=submit]': {
+    backgroundImage: 'none',
+    backgroundColor: 'var(--mi-blue-deep)',
+    color: 'var(--mi-btn-primary-text)',
+    border: 'none',
+    borderRadius: 'var(--mi-radius-sm)',
+    padding: '4px 10px',
+    fontSize: '12px',
+    fontFamily: 'var(--mi-font-family)',
+    cursor: 'pointer'
+  },
+  '.cm-panel.cm-goto-line button[name=close]': {
+    backgroundImage: 'none',
+    backgroundColor: 'transparent',
+    border: 'none',
+    color: 'var(--mi-text-3)',
+    borderRadius: 'var(--mi-radius-sm)',
+    width: '22px',
+    height: '22px',
+    cursor: 'pointer',
+    marginLeft: 'auto'
+  },
+  '.cm-panel.cm-goto-line button[name=close]:hover': {
+    backgroundColor: 'var(--mi-blue)',
+    color: 'var(--mi-text)'
+  },
+  '.cm-searchMatch': {
+    backgroundColor: 'color-mix(in srgb, var(--mi-warn) 45%, transparent)',
+    borderRadius: '2px'
+  },
+  '.cm-searchMatch.cm-searchMatch-selected': {
+    backgroundColor: 'color-mix(in srgb, var(--mi-blue-deep) 26%, transparent)',
+    outline: '1px solid var(--mi-blue-deep)'
+  },
+  '.cm-selectionMatch': {
+    backgroundColor: 'color-mix(in srgb, var(--mi-blue-deep) 14%, transparent)',
+    borderRadius: '2px'
+  },
+  // ── Java 补全弹层（J4，走 --mi-* 令牌，对齐设计稿 31）──
+  '.cm-tooltip': {
+    border: '1px solid var(--mi-border)',
+    backgroundColor: 'var(--mi-bg)',
+    borderRadius: 'var(--mi-radius)',
+    boxShadow: 'var(--mi-shadow-lg)',
+    overflow: 'hidden'
+  },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul': {
+    fontFamily: 'var(--mi-code)',
+    fontSize: '12px',
+    minWidth: '280px',
+    maxWidth: '420px',
+    maxHeight: '240px',
+    padding: '4px'
+  },
+  '.cm-tooltip-autocomplete > ul > li': {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    padding: '5px 8px',
+    borderRadius: 'var(--mi-radius-sm)',
+    color: 'var(--mi-text)',
+    lineHeight: '1.4'
+  },
+  '.cm-tooltip-autocomplete > ul > li[aria-selected]': {
+    backgroundColor: 'color-mix(in srgb, var(--mi-blue-deep) 12%, var(--mi-bg))',
+    color: 'var(--mi-text)'
+  },
+  '.cm-completionLabel': {
+    fontWeight: '500',
+    flexShrink: '0'
+  },
+  '.cm-completionMatchedText': {
+    textDecoration: 'none',
+    color: 'var(--mi-blue-deep)',
+    fontWeight: '700'
+  },
+  '.cm-completionDetail': {
+    marginLeft: 'auto',
+    paddingLeft: '12px',
+    fontFamily: 'var(--mi-font-family)',
+    fontStyle: 'normal',
+    fontSize: '11px',
+    color: 'var(--mi-text-3)',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap'
+  },
+  '.cm-mi-badge': {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '1px 6px',
+    borderRadius: '4px',
+    fontFamily: 'var(--mi-font-family)',
+    fontSize: '10px',
+    fontWeight: '600',
+    lineHeight: '1.4',
+    flexShrink: '0',
+    backgroundColor: 'var(--mi-blue-light)',
+    color: 'var(--mi-text-2)'
+  },
+  '.cm-mi-badge-snippet': {
+    backgroundColor: 'color-mix(in srgb, var(--mi-blue-deep) 14%, transparent)',
+    color: 'var(--mi-blue-deep)'
+  },
+  '.cm-mi-badge-method': {
+    backgroundColor: 'color-mix(in srgb, var(--mi-cat-blue) 14%, transparent)',
+    color: 'var(--mi-cat-blue)'
+  },
+  '.cm-mi-badge-keyword': {
+    backgroundColor: 'color-mix(in srgb, var(--mi-purple) 24%, transparent)',
+    color: 'var(--mi-purple-ink)'
+  },
+  '.cm-mi-badge-class': {
+    backgroundColor: 'var(--mi-success-fill)',
+    color: 'var(--mi-success-deep)'
+  },
+  '.cm-mi-badge-variable': {
+    backgroundColor: 'var(--mi-warn-fill)',
+    color: 'var(--mi-warn-deep)'
+  },
+  '.cm-snippetField': {
+    backgroundColor: 'color-mix(in srgb, var(--mi-blue-deep) 16%, transparent)',
+    borderRadius: '2px'
+  }
 } as const
 
 /**

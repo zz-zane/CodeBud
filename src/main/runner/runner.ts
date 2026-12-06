@@ -12,6 +12,7 @@ import { dirname, isAbsolute, join } from 'path'
 import { performance } from 'perf_hooks'
 import { RUNNER } from '../../shared/copy'
 import type { EnvReport, LangOfCode, RunRequest, RunResult } from '../../shared/types'
+import { isSafeJavaFileName } from '../../shared/java-files'
 
 // ---------------------------------------------------------------- 常量与纯函数（可单测）
 
@@ -25,6 +26,15 @@ export const MAX_OUTPUT_BYTES = 256 * 1024
  * 若共用运行超时，用户把超时调短后「代码没错却编译被误杀」。
  */
 export const COMPILE_TIMEOUT_MS = 60 * 1000
+/** 互动运行的硬上限：程序在等用户输入是正常的，不能套 10 秒运行超时；死循环靠界面的「停止」 */
+export const INTERACTIVE_TIMEOUT_MS = 10 * 60 * 1000
+
+/** 互动运行的两头：输出推给界面、把「往 stdin 写」交出去（进程结束时交回 null） */
+export interface RunIo {
+  /** 已解码的文字（Java 的输出钉成了 UTF-8，按流各自解码；用户敲的内容以 stdout 文字回显） */
+  onOutput(stream: 'stdout' | 'stderr', text: string): void
+  onStdin(handle: { write(text: string): void; end(): void } | null): void
+}
 
 const TEXT_DECODERS = {
   utf8: new TextDecoder('utf-8', { fatal: true }),
@@ -87,7 +97,7 @@ export function unescapeCompilerIdentifiers(s: string): string {
 }
 
 /** 流式收集器：超 256KB 截断并打标 */
-export function makeCollector(): { push: (chunk: Buffer) => void; result: () => { buf: Buffer; truncated: boolean } } {
+export function makeCollector(): { push: (chunk: Buffer) => void; result: () => { buf: Buffer; truncated: boolean }; full: () => boolean } {
   const chunks: Buffer[] = []
   let size = 0
   let truncated = false
@@ -105,6 +115,10 @@ export function makeCollector(): { push: (chunk: Buffer) => void; result: () => 
     },
     result() {
       return { buf: Buffer.concat(chunks), truncated }
+    },
+    /** 是否已到上限（常数时间，不拼缓冲；互动运行每来一块都要问） */
+    full() {
+      return truncated
     }
   }
 }
@@ -209,6 +223,8 @@ export interface ProcResult {
   truncated: boolean
   /** spawn 本身失败（exe 不存在 / 无权限 / EMFILE 等）时的原因；正常退出为 undefined */
   spawnError?: string
+  /** 互动运行才有：程序输出与用户输入按时间交错的完整文字记录（代替 stdout 给界面看） */
+  transcript?: string
 }
 
 /**
@@ -403,6 +419,8 @@ export function runProcess(
     signal?: AbortSignal
     /** 见函数头注释。只有「把整行交给 cmd.exe」时必须为 true */
     verbatim?: boolean
+    /** 互动运行：stdin 不关、输出实时转出（见 RunIo） */
+    io?: RunIo
   }
 ): Promise<ProcResult> {
   return new Promise((resolve) => {
@@ -415,8 +433,27 @@ export function runProcess(
     liveChildren.add(child)
     const out = makeCollector()
     const err = makeCollector()
-    child.stdout.on('data', (c: Buffer) => out.push(c))
-    child.stderr.on('data', (c: Buffer) => err.push(c))
+    const io = opts.io
+    // 互动运行：输出边到边转给界面。按流各自解码（stream 模式不切坏跨块的汉字），
+    // 用户敲的内容以**文字**插进记录 —— 混进原始字节会把正好跨块的汉字拆成乱码（Codex 2026-12-06 实测）
+    const decoders = { stdout: new TextDecoder('utf-8'), stderr: new TextDecoder('utf-8') }
+    let transcript = ''
+    let runaway = false
+    const onChunk = (stream: 'stdout' | 'stderr', col: ReturnType<typeof makeCollector>, c: Buffer): void => {
+      col.push(c)
+      if (!io || runaway) return
+      if (col.full()) {
+        // 失控的打印（死循环在输出）：只杀一次、之后不再转发 —— 每块都 taskkill 会把主进程拖慢
+        runaway = true
+        if (child.pid !== undefined) killTree(child.pid)
+        return
+      }
+      const text = decoders[stream].decode(c, { stream: true })
+      if (stream === 'stdout') transcript += text
+      if (text) io.onOutput(stream, text)
+    }
+    child.stdout.on('data', (c: Buffer) => onChunk('stdout', out, c))
+    child.stderr.on('data', (c: Buffer) => onChunk('stderr', err, c))
 
     let timedOut = false
     let done = false
@@ -425,17 +462,20 @@ export function runProcess(
     const finish = (exitCode: number | null): void => {
       if (done) return
       done = true
+      io?.onStdin(null)
       opts.signal?.removeEventListener('abort', abort)
       for (const t of timers) clearTimeout(t)
       const r1 = out.result()
       const r2 = err.result()
+      if (io && !runaway) transcript += decoders.stdout.decode()
       resolve({
         stdout: r1.buf,
         stderr: r2.buf,
         exitCode,
         timedOut,
         truncated: r1.truncated || r2.truncated,
-        spawnError
+        spawnError,
+        ...(io ? { transcript } : {})
       })
     }
 
@@ -468,9 +508,28 @@ export function runProcess(
     })
 
     if (child.stdin) {
-      child.stdin.on('error', () => {}) // 程序提前退出时 EPIPE 无视
-      child.stdin.write(opts.stdin ?? '')
-      child.stdin.end()
+      const stdin = child.stdin
+      stdin.on('error', () => {}) // 程序提前退出时 EPIPE 无视
+      if (io) {
+        // 预填的输入先写进去，但管道不关：后面用户在输出框里继续敲。
+        // 预填框是单行：补上行尾换行，否则 Scanner 读 `40` 会一直等分隔符（管道不关就没有 EOF 帮它收尾）
+        if (opts.stdin) stdin.write(opts.stdin.endsWith('\n') ? opts.stdin : `${opts.stdin}\n`)
+        io.onStdin({
+          write(text: string) {
+            if (done || !stdin.writable) return
+            stdin.write(text)
+            // 回显进记录：结果里的输出是「提示 + 他敲的 + 程序回应」的完整过程
+            transcript += text
+            io.onOutput('stdout', text)
+          },
+          end() {
+            if (!done && stdin.writable) stdin.end()
+          }
+        })
+      } else {
+        stdin.write(opts.stdin ?? '')
+        stdin.end()
+      }
     }
   })
 }
@@ -481,7 +540,7 @@ export function runProcess(
 // 此处不再自留一份——曾经这里写着「C 语言」而界面上是「C」，同一个东西两种说法。
 
 /** 执行一次 编译+运行（临时目录用完即清） */
-export async function runCode(req: RunRequest, report: EnvReport, signal?: AbortSignal): Promise<RunResult> {
+export async function runCode(req: RunRequest, report: EnvReport, signal?: AbortSignal, io?: RunIo): Promise<RunResult> {
   const started = performance.now()
   // 编译过了、编译器却仍说了话（`-Wall` 的告警）——见下面赋值的注释。
   // 只在这一趟真的跑了「运行」阶段时才带出去：编译失败时 stderr 本身就是主角，
@@ -542,9 +601,14 @@ export async function runCode(req: RunRequest, report: EnvReport, signal?: Abort
   const dir = makeRunDir()
   try {
     writeFileSync(join(dir, plan.srcFile), req.code, 'utf8')
+    // Java 多文件（docs/43 J8）：其余文件一起写进去、一起编译；文件名入口处已校验，这里再挡一次路径
+    const extra = req.lang === 'java'
+      ? (req.files ?? []).filter((f) => isSafeJavaFileName(f.name) && f.name !== plan.srcFile)
+      : []
+    for (const f of extra) writeFileSync(join(dir, f.name), f.code, 'utf8')
 
     if (plan.compile) {
-      const c = await runProcess(plan.compile.exe, plan.compile.args, {
+      const c = await runProcess(plan.compile.exe, [...plan.compile.args, ...extra.map((f) => f.name)], {
         cwd: dir,
         signal,
         timeoutMs: COMPILE_TIMEOUT_MS, // 编译用独立宽限，不吃用户的运行超时
@@ -625,13 +689,19 @@ export async function runCode(req: RunRequest, report: EnvReport, signal?: Abort
     }
 
     // 必须解析成绝对路径：C/C++ 的产物是不带目录的 prog.exe，直接 spawn 会按 PATH 找而报 ENOENT
+    // 互动运行目前只开 Java（docs：用户要求先做 Java；C/C++ 的 stdout 接管道时全缓冲，提示要等程序结束才出来，
+    // 需要另加不缓冲的编译参数，留到下一步）
+    const interactiveIo = io && req.interactive === true && req.lang === 'java' ? io : undefined
     const r = await runProcess(resolveExe(plan.run.exe, dir), plan.run.args, {
       cwd: dir,
       signal,
       stdin: req.stdin,
-      timeoutMs: runTimeoutMs,
-      env: plan.env
+      timeoutMs: interactiveIo ? INTERACTIVE_TIMEOUT_MS : runTimeoutMs,
+      env: plan.env,
+      ...(interactiveIo ? { io: interactiveIo } : {})
     })
+    // 互动运行：输出是「程序输出 + 用户输入」交错的文字记录（已按流解码）
+    const runStdout = r.transcript ?? decodeOutput(r.stdout)
     if (r.spawnError) {
       return done({
         ok: false,
@@ -649,7 +719,7 @@ export async function runCode(req: RunRequest, report: EnvReport, signal?: Abort
       return done({
         ok: false,
         phase: 'run',
-        stdout: decodeOutput(r.stdout),
+        stdout: runStdout,
         stderr: decodeOutput(r.stderr),
         exitCode: r.exitCode,
         timedOut: false,
@@ -662,7 +732,7 @@ export async function runCode(req: RunRequest, report: EnvReport, signal?: Abort
       return done({
         ok: false,
         phase: 'run',
-        stdout: decodeOutput(r.stdout),
+        stdout: runStdout,
         stderr: decodeOutput(r.stderr),
         exitCode: r.exitCode,
         timedOut: true,
@@ -673,7 +743,7 @@ export async function runCode(req: RunRequest, report: EnvReport, signal?: Abort
     return done({
       ok: r.exitCode === 0,
       phase: 'run',
-      stdout: decodeOutput(r.stdout),
+      stdout: runStdout,
       stderr: decodeOutput(r.stderr),
       exitCode: r.exitCode,
       timedOut: false,
@@ -717,6 +787,6 @@ export function enqueueRunJob<T>(job: () => Promise<T>, signal?: AbortSignal): P
   return Promise.race([p, canceled]).finally(() => signal?.removeEventListener('abort', abort))
 }
 
-export function enqueueRun(req: RunRequest, report: EnvReport, signal?: AbortSignal): Promise<RunResult> {
-  return enqueueRunJob(() => runCode(req, report, signal), signal)
+export function enqueueRun(req: RunRequest, report: EnvReport, signal?: AbortSignal, io?: RunIo): Promise<RunResult> {
+  return enqueueRunJob(() => runCode(req, report, signal, io), signal)
 }

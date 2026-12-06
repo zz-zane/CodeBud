@@ -194,6 +194,10 @@ export function createMiaiApi(t: MiaiTransport) {
    */
   runCode: (req: RunRequest): Promise<RunResult> => t.invoke(IPC.runnerRun, req),
   cancelRun: (): Promise<boolean> => t.invoke(IPC.runnerCancel),
+  /** 互动运行时往程序 stdin 写一段；`'\u0004'` = 结束输入（EOF）。没有在跑的互动程序时返回 false */
+  runnerInput: (text: string): Promise<boolean> => t.invoke(IPC.runnerStdin, text),
+  onRunnerOutput: (cb: (chunk: { stream: 'stdout' | 'stderr'; text: string }) => void): (() => void) =>
+    t.on(IPC.runnerOutput, (chunk) => cb(chunk as { stream: 'stdout' | 'stderr'; text: string })),
 
   /** 让 AI 现场出题。回来的题**已经过校验、能直接判分**，坏数据在那边就丢掉了 */
   aiGenerateQuestions: (input: AiGenerateInput): Promise<AiResult<AiParseResult>> =>
@@ -276,6 +280,9 @@ export function createMiaiApi(t: MiaiTransport) {
       t.invoke(IPC.aiChatSend, payload),
     cancel: (sessionId: string): Promise<{ ok: boolean }> =>
       t.invoke(IPC.aiChatCancel, sessionId),
+    /** 附件抽文字（PDF / Word / 文本）；只在电脑端可用 */
+    readDocument: (name: string, bytes: Uint8Array): Promise<{ ok: true; text: string; truncated: boolean } | { ok: false; reason: string }> =>
+      t.invoke(IPC.aiReadDocument, name, bytes),
     onStream: (cb: (event: AiChatStreamEvent) => void): (() => void) =>
       t.on(IPC.aiChatStream, (event) => cb(event as AiChatStreamEvent)),
     onSessionsChanged: (cb: () => void): (() => void) =>

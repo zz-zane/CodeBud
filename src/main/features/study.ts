@@ -57,7 +57,7 @@ export const studyFeature: MainFeature = {
     }))
     handle(IPC.studySetTaskStatus, (_event, input: unknown) => studyResult(() => setStudyTaskStatus(studyStore, input)))
     handle(IPC.studyImportMaterials, () => studyAsyncResult(async () => {
-      const picked = await dialog.showOpenDialog({ title: STUDY_TEXT.IMPORT_TITLE, properties: ['openFile'], filters: [{ name: STUDY_TEXT.MATERIAL_FILTER, extensions: ['pdf', 'md', 'txt'] }] })
+      const picked = await dialog.showOpenDialog({ title: STUDY_TEXT.IMPORT_TITLE, properties: ['openFile'], filters: [{ name: STUDY_TEXT.MATERIAL_FILTER, extensions: ['pdf', 'docx', 'md', 'txt'] }] })
       if (picked.canceled || !picked.filePaths[0]) return []
       return [await importStudyMaterial(studyStore, picked.filePaths[0])]
     }))

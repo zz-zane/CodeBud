@@ -154,10 +154,18 @@ export const stageBadge = (stageLabel: string): string => `${stageLabel}阶段`
 
 /** 代码块下方的两个小按钮 */
 export const CODE_BLOCK = {
+  /** AI 改动卡片（docs/44 §3） */
+  EDIT_APPLY: '应用',
+  EDIT_REJECT: '不要',
+  EDIT_APPLIED: '已应用',
+  EDIT_REJECTED: '已忽略',
+  editCount: (n: number): string => `${n} 处改动`,
   /** 复制到剪贴板（markdown 代码块与四语言对比块共用同一个动作） */
   COPY: '复制',
   /** 送到练习场试跑（对比块专用） */
-  RUN: '运行试试'
+  RUN: '运行试试',
+  /** AI 回答里的代码块：放进「运行代码」页的代码框（docs/43 J3） */
+  INSERT: '放入代码框'
 } as const
 
 // ──────────────────────────────────────────────────────────── 动态演示（demo 块）
@@ -284,6 +292,13 @@ export const MODAL = {
  * 这样同一件事在多个入口触发时天然共用一条——不允许各写各的。
  */
 export const TOAST = {
+  /** AI 代码放进代码框（docs/43 J3）；带「撤销」 */
+  codeInserted: (lang: string): string => `已放入代码框（${lang}）`,
+  /** AI 改动卡片（docs/44 §3） */
+  editApplied: (file: string): string => `已应用到 ${file}`,
+  editNoFile: (file: string): string => `练习场里没有 ${file}，这处改动没法应用`,
+  EDIT_MISMATCH: '这处改动和当前代码对不上（代码可能已经改过），没有应用',
+  CODE_INSERT_UNDO: '撤销',
   /** 代码复制成功（知识点页的代码块 / 对比块的「复制」按钮共用） */
   CODE_COPIED: '代码已复制到剪贴板',
   /** 代码复制失败提示 */
@@ -1318,6 +1333,7 @@ export const LESSON = {
   STANDARD_STATUS_LEARNING: '学习中',
   INLINE_RUN_TITLE: '运行结果',
   INLINE_RUN_RUNNING: '正在运行中...',
+  INLINE_RUN_STOP: '停止',
   INLINE_RUN_CLOSE: '收起运行区',
   INLINE_RUN_DEBUG: '去练习场调试',
   INLINE_RUN_RERUN: '重新运行',
@@ -2528,11 +2544,41 @@ export const RUNNER_UI = {
   STDIN_PLACEHOLDER: '程序输入（可选）',
 
   OUTPUT_TITLE: '输出',
+  TERMINAL_TITLE: '终端',
 
   /** 还没点过运行 */
   IDLE: '点击「运行」执行代码',
   /** 正在跑（对应主进程编译/执行那段时间，可能有好几秒） */
   RUNNING_HINT: '正在执行代码…',
+  /** 互动运行（Java）：程序在跑，可以直接在输出框里输入 */
+  LIVE_HINT: '程序运行中：直接在上面输入，按 Enter 发送；可粘贴多行，逐行送入。Ctrl+Z 结束输入，点「停止」结束程序。',
+  LIVE_INPUT: '程序输入',
+  /** 输出区标题栏：跳回编辑器里的报错行（docs/43 J2） */
+  errorLine: (n: number): string => `第 ${n} 行`,
+  JUMP_ERROR_HINT: '跳到代码里出错的这一行',
+  /** 代码框底部状态栏（docs/43 J7） */
+  cursorPos: (line: number, col: number): string => `行 ${line}，列 ${col}`,
+  KEY_HINT: 'Ctrl+Enter 运行 · Shift+F5 停止',
+  KEYS_BTN: '快捷键',
+  AUTOSAVED: '已自动保存',
+  entryFile: (name: string): string => `入口：${name}`,
+  runEntry: (name: string): string => `运行 ${String(name).replace(/\.java$/, '')}`,
+  UNDO: '撤销',
+  fileRemoved: (name: string): string => `已删除 ${name}`,
+  KEYS: [
+    ['Ctrl+Enter / F5', '运行'],
+    ['Shift+F5', '停止运行'],
+    ['Ctrl+F / Ctrl+H', '查找 / 替换'],
+    ['F3 / Shift+F3', '下一个 / 上一个'],
+    ['Ctrl+D', '选中下一个相同的词'],
+    ['Ctrl+G', '跳到第几行'],
+    ['Shift+Alt+F', '整理缩进'],
+    ['Ctrl+/', '注释 / 取消注释'],
+    ['Alt+↑ / Alt+↓', '上下移动这一行'],
+    ['Shift+Alt+↓', '复制这一行'],
+    ['Tab / Shift+Tab', '缩进 / 取消缩进'],
+    ['Ctrl+Z / Ctrl+Shift+Z', '撤销 / 重做']
+  ] as [string, string][],
 
   /** 跑完没报错 */
   OK: '运行完成',
@@ -2953,7 +2999,26 @@ export const AI_ASSISTANT = {
   ATTACH_LIMIT: '最多添加 6 个附件',
   ATTACH_FAILED: '文件处理失败，请重新选择',
   ATTACH_TRUNCATED: '\n…（附件内容已截断）',
+  ATTACH_TRUNCATED_SHORT: '已截取前 6 万字',
+  ATTACH_ONLY_META: '仅文件信息',
+  attachCharCount: (n: number): string => `${Math.max(0, Number(n) || 0).toLocaleString('en-US')} 字`,
   ATTACH_REMOVE: (name: string): string => `移除 ${name}`,
+  PLUS_MENU_LABEL: '添加附件或教材',
+  MENU_UPLOAD_FILE: '上传文件 / 图片',
+  MENU_ATTACH_MATERIAL: '附上教材',
+  MENU_ATTACH_MATERIAL_EMPTY: '资料库暂无可用教材',
+  MENU_PASTE_HINT: '粘贴截图（Ctrl+V）',
+  MATERIAL_LIMIT: '最多附上 10 本教材',
+  MATERIAL_BACK: '返回',
+  materialChipLabel: (name: string): string => `教材：${name}`,
+  materialRemoveLabel: (name: string): string => `移除教材 ${name}`,
+  QUICK_ACTIONS_LABEL: '代码快捷操作',
+  QUICK_REVIEW: '审查这个文件',
+  QUICK_EXPLAIN_SELECTION: '解释选中的代码',
+  QUICK_FIX_ERROR: '修这个报错',
+  QUICK_REVIEW_PROMPT: '请审查当前文件，指出潜在问题并用 edit 格式给出建议改动。',
+  QUICK_EXPLAIN_SELECTION_PROMPT: '请解释选中的这段代码在做什么，以及关键细节。',
+  QUICK_FIX_ERROR_PROMPT: '请帮我修复这个报错，并用 edit 格式给出改动。',
   EFFORT: '思考程度',
   EFFORT_LOW: '低',
   EFFORT_MEDIUM: '中',
@@ -2994,6 +3059,11 @@ export const AI_ASSISTANT = {
   INPUT_PLACEHOLDER: '向 AI 助教提问',
   TAG_LESSON: '课程',
   TAG_CODE: '代码',
+  /** 练习场当前文件（docs/44 §3） */
+  TAG_FILE: '文件',
+  /** 编辑器选区标签（docs/44 §3） */
+  selectionLines: (a: number, b: number): string => (a === b ? `选中 第 ${a} 行` : `选中 第 ${a}–${b} 行`),
+  selectionHeader: (file: string, a: number, b: number): string => (a === b ? `${file} 第 ${a} 行：` : `${file} 第 ${a}–${b} 行：`),
   TAG_SELECTION: '选区',
   TAG_ERROR: '报错',
   CLEAR: '清空',
@@ -3666,4 +3736,230 @@ export const CET_WRONG = {
   EXPLANATION: '解析',
   summary: (right: number, total: number): string => `本轮 ${total} 题，答对 ${right} 题`,
   SAVE_FAILED: '重做结果没有保存成功，请稍后再试。'
+} as const
+
+// ──────────────────────────────────────────────────────────── 代码编辑器（J4–J6）
+
+/** 代码编辑器的补全提示与查找替换面板文案（J4/J5） */
+export const EDITOR_IDE = {
+  /** 补全项类型标签 */
+  BADGE: {
+    keyword: '关键字',
+    snippet: '片段',
+    method: '方法',
+    class: '类',
+    variable: '变量'
+  },
+  /** 当前文档扫描出的标识符说明 */
+  DOC_IDENT: '当前文件符号',
+  /** Java 常用代码片段说明 */
+  SNIPPET: {
+    main: '程序主方法入口',
+    sout: '打印并换行',
+    souf: '格式化输出',
+    fori: '计数 for 循环',
+    foreach: '增强 for 遍历',
+    if: '条件分支',
+    ifelse: '条件双分支',
+    while: '条件循环',
+    scanner: '创建输入流并自动导入 Scanner',
+    class: '公开类模板',
+    method: '静态方法模板'
+  },
+  /** Java 关键字说明 */
+  KEYWORD: {
+    public: '公开访问修饰符',
+    private: '私有访问修饰符',
+    protected: '受保护访问修饰符',
+    class: '定义类',
+    interface: '定义接口',
+    extends: '继承父类',
+    implements: '实现接口',
+    static: '静态修饰符',
+    final: '不可变修饰符',
+    void: '无返回值类型',
+    int: '32 位整数类型',
+    long: '64 位长整数类型',
+    double: '双精度浮点类型',
+    float: '单精度浮点类型',
+    boolean: '布尔类型',
+    char: '单个字符类型',
+    byte: '8 位字节类型',
+    short: '16 位短整数类型',
+    new: '创建对象实例',
+    return: '返回方法结果',
+    if: '条件判断',
+    else: '否则分支',
+    for: 'for 循环',
+    while: 'while 循环',
+    do: 'do-while 循环',
+    switch: '多分支选择',
+    case: 'switch 分支项',
+    default: '默认分支',
+    break: '跳出循环或 switch',
+    continue: '跳过本轮循环',
+    try: '异常捕获块',
+    catch: '处理捕获的异常',
+    finally: '总会执行的收尾块',
+    throw: '手动抛出异常',
+    throws: '声明方法可能抛出的异常',
+    import: '导入类或包',
+    package: '声明所属包',
+    this: '当前对象引用',
+    super: '父类引用',
+    true: '布尔真值',
+    false: '布尔假值',
+    null: '空引用',
+    instanceof: '判断对象类型'
+  },
+  /** Java 常用标准类说明 */
+  CLASS: {
+    String: '不可变字符串类',
+    System: '系统标准输入输出工具类',
+    Scanner: '控制台文本扫描读取器',
+    Math: '数学运算工具类',
+    Arrays: '数组排序与转换工具类',
+    ArrayList: '动态数组集合',
+    HashMap: '键值对哈希映射',
+    List: '有序列表接口',
+    Map: '键值对映射接口',
+    Integer: 'int 包装类',
+    Double: 'double 包装类',
+    Character: 'char 包装类',
+    StringBuilder: '可变字符串拼接器',
+    Collections: '集合排序与工具类',
+    Object: '所有类的根类',
+    Exception: '受检异常基类'
+  },
+  /** 常见 API 成员说明 */
+  MEMBER: {
+    // System
+    'System.out': '标准输出流',
+    'System.in': '标准输入流',
+    'System.err': '标准错误输出流',
+    'System.currentTimeMillis': '当前时间戳（毫秒）',
+    'System.exit': '终止当前程序',
+    // System.out
+    'out.println': '打印内容并换行',
+    'out.print': '打印内容不换行',
+    'out.printf': '按格式串打印',
+    // Scanner
+    'Scanner.nextInt': '读取下一个整数',
+    'Scanner.nextLine': '读取一整行文本',
+    'Scanner.next': '读取下一个空白分隔词',
+    'Scanner.nextDouble': '读取下一个浮点数',
+    'Scanner.nextLong': '读取下一个长整数',
+    'Scanner.hasNext': '是否还有下一个输入项',
+    'Scanner.hasNextInt': '下一个输入是否为整数',
+    'Scanner.hasNextLine': '是否还有下一行输入',
+    'Scanner.close': '关闭输入流',
+    // String
+    'String.length': '返回字符串长度',
+    'String.charAt': '获取指定下标字符',
+    'String.substring': '截取子字符串',
+    'String.equals': '比较内容是否相等',
+    'String.equalsIgnoreCase': '忽略大小写比较内容',
+    'String.indexOf': '查找子串首次出现位置',
+    'String.contains': '判断是否包含子串',
+    'String.toUpperCase': '转为大写',
+    'String.toLowerCase': '转为小写',
+    'String.trim': '去除首尾空白',
+    'String.split': '按分隔符拆分为数组',
+    'String.isEmpty': '判断长度是否为 0',
+    'String.replace': '替换指定字符或子串',
+    'String.startsWith': '判断是否以指定前缀开头',
+    'String.endsWith': '判断是否以指定后缀结尾',
+    // Math
+    'Math.max': '取较大值',
+    'Math.min': '取较小值',
+    'Math.abs': '取绝对值',
+    'Math.pow': '计算幂次方',
+    'Math.sqrt': '计算平方根',
+    'Math.random': '生成 [0, 1) 随机数',
+    'Math.round': '四舍五入取整',
+    'Math.floor': '向下取整',
+    'Math.ceil': '向上取整',
+    // Arrays
+    'Arrays.sort': '对数组原地升序排序',
+    'Arrays.toString': '把数组转为可读字符串',
+    'Arrays.fill': '用指定值填充数组',
+    'Arrays.asList': '把数组包装为列表',
+    'Arrays.copyOf': '复制数组并指定长度',
+    // ArrayList
+    'ArrayList.add': '在末尾添加元素',
+    'ArrayList.get': '按索引获取元素',
+    'ArrayList.set': '按索引替换元素',
+    'ArrayList.remove': '移除指定位置或元素',
+    'ArrayList.size': '返回元素个数',
+    'ArrayList.contains': '判断是否包含某元素',
+    'ArrayList.isEmpty': '判断列表是否为空',
+    'ArrayList.clear': '清空所有元素',
+    'ArrayList.indexOf': '查找元素首次出现位置',
+    // HashMap
+    'HashMap.put': '写入或更新键值对',
+    'HashMap.get': '按键获取对应的值',
+    'HashMap.getOrDefault': '按键取值，缺省返回默认值',
+    'HashMap.containsKey': '判断是否包含指定键',
+    'HashMap.containsValue': '判断是否包含指定值',
+    'HashMap.remove': '按指定键移除条目',
+    'HashMap.size': '返回键值对数量',
+    'HashMap.keySet': '返回所有键的集合',
+    'HashMap.values': '返回所有值的集合',
+    'HashMap.entrySet': '返回所有键值对集合',
+    'HashMap.isEmpty': '判断映射是否为空',
+    'HashMap.clear': '清空所有键值对'
+  },
+  /** 查找 / 替换 / 跳转行面板文案（与 @codemirror/search phrase 键一一对应） */
+  SEARCH: {
+    FIND: '查找',
+    REPLACE: '替换',
+    NEXT: '下一个',
+    PREVIOUS: '上一个',
+    ALL: '全选',
+    MATCH_CASE: '区分大小写',
+    BY_WORD: '整词',
+    REGEXP: '正则',
+    REPLACE_BTN: '替换',
+    REPLACE_ALL: '全部替换',
+    CLOSE: '关闭',
+    GOTO_LINE: '跳转到行',
+    GO: '跳转',
+    CURRENT_MATCH: '当前匹配',
+    ON_LINE: '位于第',
+    REPLACED_ONE: '已替换第 $ 行的匹配',
+    REPLACED_ALL: '已替换 $ 处匹配'
+  }
+} as const
+
+// ──────────────────────────────────────────────────────────── Java 多文件标签栏（docs/43 J8）
+
+/** Java 多文件分页栏与新建 / 重命名 / 删除确认文案 */
+export const JAVA_FILE_TABS = {
+  TABLIST_LABEL: 'Java 文件标签栏',
+  NEW_FILE: '+ 新建文件',
+  NEW_FILE_ARIA: '新建 Java 文件',
+  ENTRY_TITLE: '运行入口',
+  RENAME_HINT_TITLE: '双击重命名',
+  CREATE_INPUT_ARIA: '新建 Java 类名',
+  CREATE_PLACEHOLDER: 'ClassName',
+  renameInputAria: (name: string): string => `重命名 ${name}`,
+  createHint: (draft: string): string => {
+    const cls = String(draft ?? '').trim().replace(/\.java$/i, '') || 'ClassName'
+    return `Enter 创建，自动写好 public class ${cls} {}；Esc 取消`
+  },
+  RENAME_HINT: 'Enter 确认重命名；Esc 取消',
+  deleteAria: (name: string): string => `删除 ${name}`,
+  errorAria: (name: string, count: number): string => `${name} 有 ${count} 处报错`,
+  deleteTitle: (name: string): string => `删除 ${name}？`,
+  DELETE_BODY: '里面的代码会一起删掉，删除后可以按「撤销」恢复。',
+  DELETE_CANCEL: '取消',
+  DELETE_CONFIRM: '删除',
+  /** 与 shared/java-files.ts 的 JavaNameProblem 五种取值一一对应 */
+  PROBLEM: {
+    empty: '请输入类名',
+    invalid: '文件名要和类名一致，只能用字母、数字和下划线，且不能以数字开头',
+    keyword: '不能使用 Java 关键字作为类名',
+    duplicate: '已有同名文件，请换一个类名',
+    'too-many': '最多同时创建 20 个文件'
+  }
 } as const

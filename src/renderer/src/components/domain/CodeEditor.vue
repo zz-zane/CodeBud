@@ -8,9 +8,9 @@
  * （那边有单测守着），这里只干三件事：挂载、把用户敲的同步出去、把外面传的推进来。
  */
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { Compartment, EditorState } from '@codemirror/state'
+import { Compartment, EditorState, Prec } from '@codemirror/state'
 import type { Extension } from '@codemirror/state'
-import { EditorView } from '@codemirror/view'
+import { EditorView, keymap } from '@codemirror/view'
 import type { LangOfCode } from '../../../../shared/types'
 import { useZoomStore } from '../../stores/zoom'
 import {
@@ -20,6 +20,8 @@ import {
   miHighlightStyle,
   minimalChange
 } from '../../lib/editor-setup'
+import { errorMarksEffects, errorMarksExtension, onErrorLinesChange } from '../../lib/editor-errors'
+import type { ErrorMark } from '../../lib/run-diagnosis'
 
 const props = defineProps<{
   modelValue: string
@@ -28,9 +30,22 @@ const props = defineProps<{
   height?: string
   /** 锁住不让编辑。运行期间用它：既防止「跑的是旧代码、看到的是新代码」，也让编辑器变暗，运行状态一眼可见 */
   readonly?: boolean
+  /** 报错标记（docs/43 J2）：换一组新的时自动滚到第一处；空数组 = 清除 */
+  errorMarks?: readonly ErrorMark[]
 }>()
 
-const emit = defineEmits<{ 'update:modelValue': [v: string] }>()
+const emit = defineEmits<{
+  'update:modelValue': [v: string]
+  /** 光标位置（行、列，1 起），给状态栏（docs/43 J7） */
+  cursor: [line: number, col: number]
+  /** Ctrl+Enter / F5 运行、Shift+F5 停止（docs/43 J7）；由外面决定能不能跑 */
+  run: []
+  stop: []
+  /** 当前还在的报错行（标记跟着改动移动 / 被改掉后），给「第 N 行」按钮 */
+  errorLines: [lines: number[]]
+  /** 选中的代码（docs/44 §3：带给 AI 并注明行号）；没选中时 null */
+  selection: [sel: { fromLine: number; toLine: number; text: string } | null]
+}>()
 
 const host = ref<HTMLDivElement>()
 
@@ -151,7 +166,16 @@ function lineRect(n: number): { x: number; y: number; width: number; height: num
   }
 }
 
-defineExpose({ focus, clear, lineRect })
+/** 跳到第 n 行：光标放行首、滚到视野中间、拿焦点（输出区「第 N 行」按钮用） */
+function revealLine(n: number): void {
+  const v = view.value
+  if (!v || !Number.isInteger(n) || n < 1 || n > v.state.doc.lines) return
+  const pos = v.state.doc.line(n).from
+  v.dispatch({ selection: { anchor: pos }, effects: EditorView.scrollIntoView(pos, { y: 'center' }) })
+  v.focus()
+}
+
+defineExpose({ focus, clear, lineRect, revealLine })
 
 onMounted(() => {
   if (!host.value) return
@@ -171,10 +195,37 @@ onMounted(() => {
         langSlot.of(languageExtension(props.lang)),
         editableSlot.of(editableExtensions(props.readonly ?? false)),
         miEditorTheme(),
-        miHighlightStyle()
+        miHighlightStyle(),
+        errorMarksExtension(),
+        onErrorLinesChange((lines) => emit('errorLines', lines)),
+        // 运行快捷键要压过默认键表（默认 Mod-Enter 是「插空行」）
+        Prec.highest(keymap.of([
+          { key: 'Mod-Enter', run: () => { emit('run'); return true } },
+          { key: 'F5', run: () => { emit('run'); return true } },
+          { key: 'Shift-F5', run: () => { emit('stop'); return true } }
+        ])),
+        EditorView.updateListener.of((u) => {
+          if (!u.selectionSet && !u.docChanged) return
+          const head = u.state.selection.main.head
+          const line = u.state.doc.lineAt(head)
+          emit('cursor', line.number, head - line.from + 1)
+          const main = u.state.selection.main
+          emit('selection', main.empty ? null : {
+            fromLine: u.state.doc.lineAt(main.from).number,
+            toLine: u.state.doc.lineAt(main.to).number,
+            text: u.state.sliceDoc(main.from, main.to)
+          })
+        })
       ]
     })
   })
+  if (props.errorMarks?.length) view.value.dispatch({ effects: errorMarksEffects(view.value.state, props.errorMarks, true) })
+})
+
+// 新的一组报错标记（新结果 / 再次运行清空）
+watch(() => props.errorMarks, (marks) => {
+  const v = view.value
+  if (v) v.dispatch({ effects: errorMarksEffects(v.state, marks ?? [], true) })
 })
 
 // 外面改了内容（比如「载入示例代码」）→ 推进编辑器

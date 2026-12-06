@@ -236,3 +236,63 @@ export function diagnosisOf(input: DiagnosisInput): RunDiagnosisView | null {
     actual: clipForCard(result.stdout)
   }
 }
+
+// ---------------------------------------------------------------- 编辑器里的报错标记（docs/42 §2、docs/43 J2）
+
+/** 编辑器要标的一处报错：行（1 起）、可选列（1 起）、行尾摘要 */
+export interface ErrorMark {
+  /** 报错所在文件（Java 多文件时用来分标签，docs/43 J8）；认不出时缺省 */
+  file?: string
+  line: number
+  col?: number
+  message?: string
+}
+
+const MAX_MARKS = 10
+
+/** javac：`Main.java:25: error: cannot find symbol`，下一行是源码、再下一行 `^` 指列，之后可能有 `symbol: …` */
+function javacMarks(text: string): ErrorMark[] {
+  const lines = text.split(/\r?\n/)
+  const out: ErrorMark[] = []
+  for (let i = 0; i < lines.length && out.length < MAX_MARKS; i++) {
+    const m = /^([^\s:]+\.java):(\d+):\s*error:\s*(.*)$/.exec(lines[i])
+    if (!m) continue
+    const mark: ErrorMark = { file: m[1], line: Number(m[2]), message: m[3].trim() }
+    // 源码行 + `^` 行：`^` 的位置就是列（两行缩进一致）
+    const caret = lines[i + 2]
+    if (caret !== undefined && /^\s*\^\s*$/.test(caret)) mark.col = caret.indexOf('^') + 1
+    // 「找不到符号」后面那行 symbol 才是要紧的：`symbol:   method bubbleSort(int[])`
+    for (let j = i + 1; j < Math.min(lines.length, i + 6); j++) {
+      if (/^[^\s:]+\.java:\d+:/.test(lines[j])) break
+      const s = /^\s*symbol:\s*(.+)$/.exec(lines[j])
+      if (s) { mark.message = `${mark.message}：${s[1].trim().replace(/\s+/g, ' ')}`; break }
+    }
+    if (mark.line > 0 && !out.some((o) => o.line === mark.line && o.file === mark.file)) out.push(mark)
+  }
+  return out
+}
+
+/**
+ * Java 运行时异常：`Exception in thread "main" java.lang.ArithmeticException: / by zero`
+ * 后面 `\tat Main.main(Main.java:7)`。取**第一个落在用户代码里的栈帧**：
+ * JDK 自己的帧带模块前缀（`at java.base/java.lang.Integer.parseInt(Integer.java:661)`），跳过。
+ */
+function javaRuntimeMarks(text: string): ErrorMark[] {
+  const ex = /Exception in thread "[^"]*"\s+([\w.$]+)(?::\s*(.*))?/.exec(text)
+  const frame = /^\s*at\s+([^\s/(]+)\(([^():]+\.java):(\d+)\)/m.exec(text)
+  if (!frame) return []
+  const name = ex ? ex[1].split('.').pop() : undefined
+  const message = name ? (ex && ex[2] ? `${name}: ${ex[2].trim()}` : name) : undefined
+  return [{ file: frame[2], line: Number(frame[3]), ...(message ? { message } : {}) }]
+}
+
+/**
+ * 一次失败的运行该在编辑器里标哪几处。Java 精确到多处 + 列 + 摘要；
+ * 其他语言先沿用 `firstErrorLine` 的那一处（docs/43：先做 Java）。认不出返回空数组。
+ */
+export function errorMarksOf(lang: string, phase: 'compile' | 'run', text: string): ErrorMark[] {
+  if (!text) return []
+  if (lang === 'java') return phase === 'compile' ? javacMarks(text) : javaRuntimeMarks(text)
+  const line = firstErrorLine(text)
+  return line ? [{ line }] : []
+}

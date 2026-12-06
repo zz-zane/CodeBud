@@ -507,7 +507,9 @@ export const GALLERY = {
 
 export const AI_APP = {
   ERR_KEY_REQUIRED: '请先在「设置 - AI助手」中配置 API Key',
-  ERR_PROCESS_ABORTED: 'AI 进程异常中断'
+  ERR_PROCESS_ABORTED: 'AI 进程异常中断',
+  /** 带图片的请求被模型明确拒绝（docs/44 §1） */
+  ERR_IMAGES_REJECTED: '当前模型不接受图片，请在设置里换一个支持看图的模型，或去掉图片后重发'
 } as const
 
 // ---------------------------------------------------------------- 六级真题（主进程用）

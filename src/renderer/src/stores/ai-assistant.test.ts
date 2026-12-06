@@ -547,3 +547,63 @@ describe('phone and desktop chat synchronization', () => {
     desktop.$dispose()
   })
 })
+
+describe('docs/44 attached materials (pendingMaterialIds and send payload)', () => {
+  let sends: AiChatSendPayload[]
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    sends = []
+    vi.stubGlobal('window', {
+      miai: {
+        aiAssistant: {
+          getSessions: async () => [],
+          onStream: () => () => {},
+          saveSessions: async () => ({ ok: true }),
+          send: async (p: AiChatSendPayload) => { sends.push(p) },
+          cancel: async () => ({ ok: true })
+        }
+      }
+    })
+  })
+
+  it('tracks materials per session with deduplication, 10-item cap, send payload, and post-send clear', async () => {
+    const store = useAiAssistantStore()
+    await store.init()
+    const mainId = store.currentSessionId
+
+    for (let i = 1; i <= 10; i++) {
+      expect(store.addMaterial(`mat-${i}`)).toBe(true)
+    }
+    expect(store.addMaterial('mat-1')).toBe(false)
+    expect(store.addMaterial('mat-11')).toBe(false)
+    expect(store.pendingMaterialIds).toHaveLength(10)
+
+    store.newSession()
+    const otherId = store.currentSessionId
+    expect(store.pendingMaterialIds).toEqual([])
+    expect(store.addMaterial('mat-other')).toBe(true)
+
+    store.selectSession(mainId)
+    expect(store.pendingMaterialIds).toHaveLength(10)
+
+    store.deleteSession(otherId)
+    expect(store.pendingMaterialIds).toHaveLength(10)
+
+    for (let i = 3; i <= 10; i++) store.removeMaterial(`mat-${i}`)
+    expect(store.pendingMaterialIds).toEqual(['mat-1', 'mat-2'])
+
+    await store.sendMessage('explain with attached materials')
+    expect(sends).toHaveLength(1)
+    expect(sends[0].materialIds).toEqual(['mat-1', 'mat-2'])
+    expect(store.pendingMaterialIds).toEqual([])
+  })
+
+  it('omits materialIds from send payload when no material is selected', async () => {
+    const store = useAiAssistantStore()
+    await store.init()
+    await store.sendMessage('plain question')
+    expect(sends).toHaveLength(1)
+    expect(sends[0].materialIds).toBeUndefined()
+  })
+})

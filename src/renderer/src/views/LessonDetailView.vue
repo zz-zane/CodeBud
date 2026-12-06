@@ -29,6 +29,7 @@ import MiCard from '../components/base/MiCard.vue'
 import MiIcon from '../components/base/MiIcon.vue'
 import MiHint from '../components/base/MiHint.vue'
 import MiButton from '../components/base/MiButton.vue'
+import RunLiveInput from '../components/domain/RunLiveInput.vue'
 import MiTag from '../components/base/MiTag.vue'
 import MiEmpty from '../components/base/MiEmpty.vue'
 import MiDrawer from '../components/base/MiDrawer.vue'
@@ -725,7 +726,12 @@ onBeforeUnmount(() => {
             </div>
           </div>
           <div class="inline-runner-body">
-            <div v-if="runner.running" class="inline-runner-loading">
+            <!-- Java 在等键盘输入（Scanner(System.in)）：原地给输入处和停止（docs/43 J1，Codex 第三轮） -->
+            <template v-if="runner.running && runner.interactive">
+              <RunLiveInput class="inline-live" />
+              <MiButton size="sm" variant="secondary" icon="stop" data-action="inline-stop" @click="runner.cancel()">{{ LESSON.INLINE_RUN_STOP }}</MiButton>
+            </template>
+            <div v-else-if="runner.running" class="inline-runner-loading">
               <span class="loading-spin">⏳</span>
               <span>{{ LESSON.INLINE_RUN_RUNNING }}</span>
             </div>
@@ -855,6 +861,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.inline-live { max-height: 320px; overflow: auto; margin-bottom: var(--mi-sp-2); font-family: var(--mi-code); font-size: var(--mi-fs-label); }
 .lesson-page {
   /* 阅读列宽收到 736：一行约 40 个汉字，再宽眼睛回扫会找不到下一行开头 */
   max-width: var(--mi-reading-max);

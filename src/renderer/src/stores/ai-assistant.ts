@@ -1,4 +1,5 @@
 import { ensureMainSession, STUDY_MAIN_SESSION_ID } from '../../../shared/study-companion'
+import { attachmentsForSend } from '../lib/attachment-send'
 import { defineStore } from 'pinia'
 import { computed, onScopeDispose, ref } from 'vue'
 import { AI_ASSISTANT } from '../lib/copy'
@@ -36,6 +37,24 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
   const attachmentsBySession = new Map<string, AiDraftAttachment[]>()
   const pendingAttachments = ref<AiDraftAttachment[]>([])
   const isReadingAttachments = ref(false)
+
+  /** 附上教材（docs/44 §1.3）：按会话保存与清除，比照 pendingAttachments，最多 10 本 */
+  const MAX_PENDING_MATERIALS = 10
+  const materialsBySession = new Map<string, string[]>()
+  const pendingMaterialIds = ref<string[]>([])
+
+  function loadMaterialsOf(sessionId: string) {
+    pendingMaterialIds.value = sessionId ? [...(materialsBySession.get(sessionId) ?? [])] : []
+  }
+  function stashMaterialsOf(sessionId: string) {
+    if (!sessionId) return
+    if (pendingMaterialIds.value.length > 0) materialsBySession.set(sessionId, [...pendingMaterialIds.value])
+    else materialsBySession.delete(sessionId)
+  }
+  function disposeMaterialsOf(sessionId: string) {
+    materialsBySession.delete(sessionId)
+    if (sessionId === currentSessionId.value) pendingMaterialIds.value = []
+  }
 
   /** 把某个会话的附件列表读进当前显示的那份引用 */
   function loadAttachmentsOf(sessionId: string) {
@@ -266,8 +285,9 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
 
   function newSession() {
     void cancelStream()
-    // 先把当前会话的附件存回去，再换到新会话（新会话的草稿是空的）
+    // 先把当前会话的附件与教材存回去，再换到新会话（新会话的草稿是空的）
     stashAttachmentsOf(currentSessionId.value)
+    stashMaterialsOf(currentSessionId.value)
     const id = createClientId()
     const session: AiChatSession = {
       id,
@@ -279,6 +299,7 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
     sessions.value.unshift(session)
     currentSessionId.value = id
     pendingAttachments.value = []
+    pendingMaterialIds.value = []
     streamingText.value = ''
     isStreaming.value = false
     errorMessage.value = null
@@ -289,10 +310,12 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
   function selectSession(id: string) {
     if (id === currentSessionId.value) { activeTab.value = 'chat'; return }
     if (id !== currentSessionId.value) void cancelStream()
-    // 附件跟着会话走：存回旧的、取出新的。不 revoke —— 切回来还要用。
+    // 附件与教材跟着会话走：存回旧的、取出新的。不 revoke —— 切回来还要用。
     stashAttachmentsOf(currentSessionId.value)
+    stashMaterialsOf(currentSessionId.value)
     currentSessionId.value = id
     loadAttachmentsOf(id)
+    loadMaterialsOf(id)
     streamingText.value = ''
     isStreaming.value = false
     errorMessage.value = null
@@ -306,14 +329,16 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
     scrollMemory.delete(id)
     // 会话没了，它的附件预览也就没用了 —— 这里才是该 revoke 的地方
     disposeAttachmentsOf(id)
+    disposeMaterialsOf(id)
     const idx = sessions.value.findIndex((s) => s.id === id)
     if (idx !== -1) {
       sessions.value.splice(idx, 1)
       if (currentSessionId.value === id) {
         if (sessions.value.length > 0) {
           currentSessionId.value = sessions.value[0].id
-          // 换到了另一条会话：把它自己的附件草稿取出来，别留着已删会话的
+          // 换到了另一条会话：把它自己的附件与教材草稿取出来，别留着已删会话的
           loadAttachmentsOf(currentSessionId.value)
+          loadMaterialsOf(currentSessionId.value)
         } else {
           newSession()
         }
@@ -418,7 +443,10 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
 
   async function sendMessage(text: string, tags?: AiChatContextTag[], onAccepted?: () => void, retryAttachments?: AiChatAttachment[]) {
     const trimmed = text.trim()
-    const attachmentsSnapshot = (retryAttachments ?? pendingAttachments.value).map(({ id, name, size, kind, textContent }) => ({ id, name, size, kind, ...(textContent === undefined ? {} : { textContent }) }))
+    const attachmentsSnapshot = attachmentsForSend(retryAttachments ?? pendingAttachments.value)
+    const materialIdsSnapshot = retryAttachments ? [] : [...pendingMaterialIds.value]
+    // 图片内容只随这次发送走，聊天记录里只留文件信息（base64 会把会话文件撑得很大）
+    const savedAttachments = attachmentsSnapshot.map(({ image: _image, ...rest }) => rest)
     if ((!trimmed && !attachmentsSnapshot.length) || isStreaming.value || sendQueued || isReadingAttachments.value) return
     const tagsSnapshot = (tags ?? contextTags.value).map(tag => ({ ...tag }))
     const effortChoice = reasoningEffort.value
@@ -429,8 +457,11 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
     if (isStreaming.value || currentSessionId.value !== queuedSessionId) return
     const effortSnapshot = showEffortForModel(settings.config.ai.model) ? effortChoice : undefined
     onAccepted?.()
-    // 消息真的发出去了：草稿里的附件跟着消息走，清掉并释放预览
-    if (!retryAttachments) clearAttachments(attachmentsSnapshot.map(a => a.id))
+    // 消息真的发出去了：草稿里的附件与教材跟着消息走，清掉并释放预览
+    if (!retryAttachments) {
+      clearAttachments(attachmentsSnapshot.map(a => a.id))
+      if (materialIdsSnapshot.length) clearMaterials(materialIdsSnapshot)
+    }
 
     if (!currentSession.value) {
       newSession()
@@ -458,7 +489,7 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
       references,
       tutoringAction: actionSnapshot,
       reasoningEffort: effortSnapshot,
-      attachments: attachmentsSnapshot.length ? attachmentsSnapshot : undefined
+      attachments: savedAttachments.length ? savedAttachments : undefined
     }
 
     current.messages.push(userMsg)
@@ -472,7 +503,8 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
     errorMessage.value = null
 
     // 清理临时选区/报错标签，保留课程背景
-    contextTags.value = contextTags.value.filter((t) => t.type === 'lesson' || !tagsSnapshot.some(sent => sent.id === t.id))
+    // 课程背景和练习场当前文件（docs/44 §3）跟着页面走，发完不清
+    contextTags.value = contextTags.value.filter((t) => t.type === 'lesson' || t.type === 'file' || !tagsSnapshot.some(sent => sent.id === t.id))
 
     try {
       await saveSessions()
@@ -486,7 +518,8 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
           references,
           tutoringAction: userMsg.tutoringAction,
           reasoningEffort: userMsg.reasoningEffort,
-          attachments: userMsg.attachments
+          attachments: attachmentsSnapshot.length ? attachmentsSnapshot : undefined,
+          ...(materialIdsSnapshot.length ? { materialIds: materialIdsSnapshot } : {})
         })
         await pendingSend
       }
@@ -559,6 +592,30 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
     for (const id of [...attachmentsBySession.keys()]) disposeAttachmentsOf(id)
     for (const a of pendingAttachments.value) if (a.previewUrl) URL.revokeObjectURL(a.previewUrl)
     pendingAttachments.value = []
+    materialsBySession.clear()
+    pendingMaterialIds.value = []
+  }
+
+  /** 加一本待附上的教材（最多 10 本，去重） */
+  function addMaterial(id: string): boolean {
+    if (!id) return false
+    stashMaterialsOf(currentSessionId.value)
+    const cur = pendingMaterialIds.value
+    if (cur.includes(id) || cur.length >= MAX_PENDING_MATERIALS) return false
+    pendingMaterialIds.value = [...cur, id]
+    stashMaterialsOf(currentSessionId.value)
+    return true
+  }
+  /** 移除已选教材 */
+  function removeMaterial(id: string) {
+    pendingMaterialIds.value = pendingMaterialIds.value.filter((x) => x !== id)
+    stashMaterialsOf(currentSessionId.value)
+  }
+  /** 清空当前会话的已选教材 */
+  function clearMaterials(ids?: string[]) {
+    const sent = ids ? new Set(ids) : null
+    pendingMaterialIds.value = sent ? pendingMaterialIds.value.filter((x) => !sent.has(x)) : []
+    stashMaterialsOf(currentSessionId.value)
   }
 
   async function retryLastMessage() {
@@ -624,10 +681,14 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
     tutoringAction,
     reasoningEffort,
     pendingAttachments,
+    pendingMaterialIds,
     isReadingAttachments,
     addAttachment,
     removeAttachment,
     clearAttachments,
+    addMaterial,
+    removeMaterial,
+    clearMaterials,
     disposeAllAttachments,
     isStreaming,
     streamingText,
