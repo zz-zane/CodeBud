@@ -40,7 +40,7 @@ import { STUDY_MAIN_SESSION_ID, useStudyStore } from '../../stores/study'
 import { useContentStore } from '../../stores/content'
 import { useRunnerStore } from '../../stores/runner'
 import { autoInsertTarget, insertCodeToEditor } from '../../lib/insert-code'
-import { applyAiEdit, currentFileName, SINGLE_FILE_NAME } from '../../lib/apply-code-edit'
+import { applyAiEdit } from '../../lib/apply-code-edit'
 import { hunkLines, parseEditBody } from '../../../../shared/code-edits'
 import { isRemote } from '../../lib/asset-base'
 import { LANG_OF_CODE } from '../../../../shared/types'
@@ -115,7 +115,7 @@ let fileTagDismissed: string | null = null
 let fileTagTimer: ReturnType<typeof setTimeout> | undefined
 function syncFileTag(): void {
   const onPlayground = router.currentRoute.value.path === '/playground' && !isRemote()
-  const name = currentFileName()
+  const name = runner.activeFile
   const code = runner.code
   const existing = aiStore.contextTags.find((t) => t.type === 'file')
   if (existing && existing.title !== name && fileTagDismissed === existing.title) fileTagDismissed = null
@@ -127,13 +127,13 @@ function syncFileTag(): void {
   if (existing) aiStore.removeContextTag(existing.id)
   aiStore.addContextTag({ id: `file-${name}`, type: 'file', title: name, content: code, removable: true })
 }
-watch([() => router.currentRoute.value.path, () => runner.code, () => runner.lang, () => runner.activeJava], () => {
+watch([() => router.currentRoute.value.path, () => runner.code, () => runner.lang, () => runner.activeFile], () => {
   clearTimeout(fileTagTimer)
   fileTagTimer = setTimeout(syncFileTag, 300)
 }, { immediate: true })
 // 学员手动去掉文件标签：记住，别马上又加回来
 watch(() => aiStore.contextTags.some((t) => t.type === 'file'), (has, had) => {
-  if (had && !has && router.currentRoute.value.path === '/playground' && runner.code.trim()) fileTagDismissed = currentFileName()
+  if (had && !has && router.currentRoute.value.path === '/playground' && runner.code.trim()) fileTagDismissed = runner.activeFile
 })
 watch(isStreaming, (now, before) => {
   if (!before || now || isRemote()) return
@@ -209,12 +209,7 @@ function hydrateEditCardLines(): void {
   for (const card of cards) {
     const file = card.dataset.file ?? ''
     const raw = card.querySelector('.edit-raw')?.textContent ?? ''
-    const source =
-      runner.lang === 'java'
-        ? (runner.allJavaFiles.find((f) => f.name === file)?.code ?? '')
-        : file === SINGLE_FILE_NAME[runner.lang]
-          ? runner.code
-          : ''
+    const source = runner.files.find((f) => f.name === file)?.code ?? ''
     if (!source || !raw) continue
     const hunks = parseEditBody(raw)
     const lines = hunks.flatMap((h) => hunkLines(source, h))

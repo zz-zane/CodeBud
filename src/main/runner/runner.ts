@@ -12,7 +12,7 @@ import { dirname, isAbsolute, join } from 'path'
 import { performance } from 'perf_hooks'
 import { RUNNER } from '../../shared/copy'
 import type { EnvReport, LangOfCode, RunRequest, RunResult } from '../../shared/types'
-import { isSafeJavaFileName } from '../../shared/java-files'
+import { DEFAULT_FILE, isHeader, isSafeFileName } from '../../shared/project-files'
 
 // ---------------------------------------------------------------- 常量与纯函数（可单测）
 
@@ -139,30 +139,33 @@ export interface LangPlan {
   error?: string // 结构级错误（猫咪提示，进 RunResult.message）
 }
 
-/** 按语言生成 编译/运行 计划（纯函数） */
-export function planForLang(lang: LangOfCode, toolPath: string, code: string): LangPlan {
+/**
+ * 按语言生成 编译/运行 计划（纯函数）。
+ * `entry` = 练习场多文件时入口文件的名字（docs/45），报错里的文件名才对得上标签；Java 的名字由类名决定，不看它
+ */
+export function planForLang(lang: LangOfCode, toolPath: string, code: string, entry = DEFAULT_FILE[lang]): LangPlan {
   switch (lang) {
     case 'c':
       return {
-        srcFile: 'main.c',
+        srcFile: entry,
         // 双 UTF-8 开关防中文乱码；-Wall 顺手抓常见问题
         // -std=gnu11（2026-09-28 加）：不写方言，编译器就用自己的默认值 —— 而老编译器默认得很旧。
         // 朋友的 Dev-C++ 自带 TDM-GCC 4.9.2，默认 gnu89，于是 `for (int i = 0; …)` 直接报
         // 「'for' loop initial declarations are only allowed in C99 or C11 mode」。
         // 全库实测：不写 -std 时他那台机器上 253/585 道题编不过（本机新 gcc 0/585）；
         // 加上之后两边都 0/585。用 gnu11 而不是严格的 c11 —— 保住 GNU 扩展，改写面最小。
-        compile: { exe: toolPath, args: ['-finput-charset=UTF-8', '-fexec-charset=UTF-8', '-Wall', '-std=gnu11', '-o', 'prog.exe', 'main.c'] },
+        compile: { exe: toolPath, args: ['-finput-charset=UTF-8', '-fexec-charset=UTF-8', '-Wall', '-std=gnu11', '-o', 'prog.exe', entry] },
         run: { exe: 'prog.exe', args: [] }
       }
     case 'cpp':
       return {
-        srcFile: 'main.cpp',
+        srcFile: entry,
         // -std=gnu++14：同一个道理，老 g++ 默认 gnu++98 —— range-for(36) / unique_ptr(18) /
         // 花括号初始化(10) / stoi(8) 全都不认，实测 160/637 道编不过。
         // 加 gnu++14 后救回 144 道，**降级风险实测为 0**（本机新 gcc 0/637 → 0/637）。
         // 剩 8 道用的是 C++17 折叠表达式 `(args + ... + 0)`，4.9.2 压根没这个模式，再写 -std 也救不了
         // （课 cpp-stage3-13，已在 docs/18 §2.3 记档，不是这里能修的）。
-        compile: { exe: toolPath, args: ['-finput-charset=UTF-8', '-fexec-charset=UTF-8', '-Wall', '-std=gnu++14', '-o', 'prog.exe', 'main.cpp'] },
+        compile: { exe: toolPath, args: ['-finput-charset=UTF-8', '-fexec-charset=UTF-8', '-Wall', '-std=gnu++14', '-o', 'prog.exe', entry] },
         run: { exe: 'prog.exe', args: [] }
       }
     case 'java': {
@@ -206,12 +209,27 @@ export function planForLang(lang: LangOfCode, toolPath: string, code: string): L
     }
     case 'python':
       return {
-        srcFile: 'main.py',
-        run: { exe: toolPath, args: ['-X', 'utf8', 'main.py'] },
+        srcFile: entry,
+        run: { exe: toolPath, args: ['-X', 'utf8', entry] },
         env: { PYTHONUTF8: '1' }
       }
   }
 }
+
+/** 多文件（docs/43 J8、docs/45）：把入口之外的文件写进运行目录，返回要一起编译的源文件名（头文件只写不编） */
+export function writeCompanions(dir: string, req: RunRequest, srcFile: string): string[] {
+  const extra = (req.files ?? []).filter((f) => isSafeFileName(req.lang, f.name) && f.name !== srcFile)
+  for (const f of extra) writeFileSync(join(dir, f.name), f.code, 'utf8')
+  return extra.map((f) => f.name).filter((n) => !isHeader(n))
+}
+
+/**
+ * C / C++ 互动运行：stdout 接管道时是全缓冲，「请输入：」要等程序结束才出来。
+ * 单独编一个启动时关缓冲的源文件 —— 不用 `-include`：那会替学员把 stdio.h 也带进去，忘写 #include 就不报了。
+ * 文件名带连字符，学员建不出同名的
+ */
+const UNBUFFER_FILE = 'miai-io.c'
+const UNBUFFER_CODE = '#include <stdio.h>\n__attribute__((constructor)) static void miai_unbuffer(void) { setvbuf(stdout, NULL, _IONBF, 0); }\n'
 
 // ---------------------------------------------------------------- 进程执行
 
@@ -436,7 +454,17 @@ export function runProcess(
     const io = opts.io
     // 互动运行：输出边到边转给界面。按流各自解码（stream 模式不切坏跨块的汉字），
     // 用户敲的内容以**文字**插进记录 —— 混进原始字节会把正好跨块的汉字拆成乱码（Codex 2026-12-06 实测）
-    const decoders = { stdout: new TextDecoder('utf-8'), stderr: new TextDecoder('utf-8') }
+    const utf8 = (): TextDecoder => new TextDecoder('utf-8', { fatal: true })
+    const decoders = { stdout: utf8(), stderr: utf8() }
+    const decodeChunk = (stream: 'stdout' | 'stderr', c: Buffer): string => {
+      try {
+        return decoders[stream].decode(c, { stream: true })
+      } catch {
+        // 混进了非 UTF-8：system("pause") 这类系统命令的中文是 GBK。逐行各自解，别连累同一块里程序自己的 UTF-8
+        decoders[stream] = utf8()
+        return c.toString('latin1').split(/(?<=\n)/).map((l) => decodeOutput(Buffer.from(l, 'latin1'))).join('')
+      }
+    }
     let transcript = ''
     let runaway = false
     const onChunk = (stream: 'stdout' | 'stderr', col: ReturnType<typeof makeCollector>, c: Buffer): void => {
@@ -448,7 +476,7 @@ export function runProcess(
         if (child.pid !== undefined) killTree(child.pid)
         return
       }
-      const text = decoders[stream].decode(c, { stream: true })
+      const text = decodeChunk(stream, c)
       if (stream === 'stdout') transcript += text
       if (text) io.onOutput(stream, text)
     }
@@ -467,7 +495,6 @@ export function runProcess(
       for (const t of timers) clearTimeout(t)
       const r1 = out.result()
       const r2 = err.result()
-      if (io && !runaway) transcript += decoders.stdout.decode()
       resolve({
         stdout: r1.buf,
         stderr: r2.buf,
@@ -571,7 +598,7 @@ export async function runCode(req: RunRequest, report: EnvReport, signal?: Abort
     })
   }
 
-  const plan = planForLang(req.lang, tool.path, req.code)
+  const plan = planForLang(req.lang, tool.path, req.code, req.entry)
   if (plan.error) {
     return done({
       ok: false,
@@ -601,14 +628,15 @@ export async function runCode(req: RunRequest, report: EnvReport, signal?: Abort
   const dir = makeRunDir()
   try {
     writeFileSync(join(dir, plan.srcFile), req.code, 'utf8')
-    // Java 多文件（docs/43 J8）：其余文件一起写进去、一起编译；文件名入口处已校验，这里再挡一次路径
-    const extra = req.lang === 'java'
-      ? (req.files ?? []).filter((f) => isSafeJavaFileName(f.name) && f.name !== plan.srcFile)
-      : []
-    for (const f of extra) writeFileSync(join(dir, f.name), f.code, 'utf8')
+    const sources = writeCompanions(dir, req, plan.srcFile)
+    const interactiveIo = req.interactive === true ? io : undefined
+    if (interactiveIo && (req.lang === 'c' || req.lang === 'cpp')) {
+      writeFileSync(join(dir, UNBUFFER_FILE), UNBUFFER_CODE, 'utf8')
+      sources.push(UNBUFFER_FILE)
+    }
 
     if (plan.compile) {
-      const c = await runProcess(plan.compile.exe, [...plan.compile.args, ...extra.map((f) => f.name)], {
+      const c = await runProcess(plan.compile.exe, [...plan.compile.args, ...sources], {
         cwd: dir,
         signal,
         timeoutMs: COMPILE_TIMEOUT_MS, // 编译用独立宽限，不吃用户的运行超时
@@ -689,10 +717,9 @@ export async function runCode(req: RunRequest, report: EnvReport, signal?: Abort
     }
 
     // 必须解析成绝对路径：C/C++ 的产物是不带目录的 prog.exe，直接 spawn 会按 PATH 找而报 ENOENT
-    // 互动运行目前只开 Java（docs：用户要求先做 Java；C/C++ 的 stdout 接管道时全缓冲，提示要等程序结束才出来，
-    // 需要另加不缓冲的编译参数，留到下一步）
-    const interactiveIo = io && req.interactive === true && req.lang === 'java' ? io : undefined
-    const r = await runProcess(resolveExe(plan.run.exe, dir), plan.run.args, {
+    // Python 接管道时同样全缓冲，-u 关掉
+    const runArgs = interactiveIo && req.lang === 'python' ? ['-u', ...plan.run.args] : plan.run.args
+    const r = await runProcess(resolveExe(plan.run.exe, dir), runArgs, {
       cwd: dir,
       signal,
       stdin: req.stdin,

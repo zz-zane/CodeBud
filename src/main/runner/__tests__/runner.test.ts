@@ -1,4 +1,4 @@
-import { execSync, spawn } from 'child_process'
+import { execSync, spawn, spawnSync } from 'child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { isAbsolute, join } from 'path'
@@ -20,7 +20,7 @@ import {
   unescapeCompilerIdentifiers
 } from '../runner'
 import { buildCmdLine } from '../native'
-import { LANG_OF_CODE, type EnvReport } from '../../../shared/types'
+import { LANG_OF_CODE, type EnvReport, type RunRequest, type RunResult } from '../../../shared/types'
 
 describe('decodeOutput 三级回退', () => {
   it('合法 UTF-8 直接解码（含中文）', () => {
@@ -595,4 +595,48 @@ describe('runProcess 互动运行（io）：stdin 不关、输出实时转出、
     expect(r.timedOut).toBe(false)
     expect(forwarded).toBeLessThanOrEqual(MAX_OUTPUT_BYTES)
   }, 30000)
+})
+
+describe('C / C++ / Python 互动运行与多文件（docs/45，真编译器；没装的跳过）', () => {
+  const toolOf = (cmd: string): string | null => {
+    const r = spawnSync('where', [cmd], { encoding: 'utf8' })
+    const hit = r.status === 0 ? r.stdout.split(/\r?\n/).find((l) => /\.exe$/i.test(l) && !/WindowsApps/i.test(l)) : undefined
+    return hit ?? null
+  }
+  const tools = { c: toolOf('gcc'), cpp: toolOf('g++'), python: toolOf('python') }
+  const run = (lang: 'c' | 'cpp' | 'python', code: string, extra: Partial<RunRequest> = {}, reply = '21\n'): Promise<RunResult> => {
+    let handle: { write(t: string): void; end(): void } | null = null
+    let seen = ''
+    return runCode({ lang, code, interactive: true, ...extra }, { [lang]: { found: true, path: tools[lang] } } as unknown as EnvReport, undefined, {
+      // 看到提示才打字：提示被缓冲住的话这里永远不会回答
+      onOutput: (_s, t) => { const asked = seen.includes('？'); seen += t; if (!asked && seen.includes('？')) handle?.write(reply) },
+      onStdin: (h) => { handle = h }
+    })
+  }
+  const C = '#include <stdio.h>\nint main(void) { int n; printf("几？"); scanf("%d", &n); printf("两倍 %d\\n", n * 2); return 0; }\n'
+
+  it.skipIf(!tools.c)('C：提示先出来再等输入', async () => {
+    expect((await run('c', C)).stdout).toMatch(/^几？21\n两倍 42\r?\n$/)
+  }, 60000)
+  it.skipIf(!tools.cpp)('C++：cout 提示先出来再等 cin', async () => {
+    const r = await run('cpp', '#include <iostream>\nint main() { int n; std::cout << "几？"; std::cin >> n; std::cout << "两倍 " << n * 2 << std::endl; }\n')
+    expect(r.stdout).toMatch(/^几？21\n两倍 42\r?\n$/)
+  }, 60000)
+  it.skipIf(!tools.python)('Python：input 提示先出来；import 自己的模块', async () => {
+    const r = await run('python', 'from helper import double\nprint("两倍", double(int(input("几？"))))\n', { entry: 'app.py', files: [{ name: 'helper.py', code: 'def double(x):\n    return x * 2\n' }] })
+    expect(r.stdout).toMatch(/^几？21\n两倍 42\r?\n$/)
+  }, 60000)
+  it.skipIf(!tools.c)('C 多文件：.h + .c 一起编译；报错带入口文件名；忘写 #include <stdio.h> 照样报', async () => {
+    const files = [{ name: 'util.h', code: 'int twice(int);\n' }, { name: 'util.c', code: '#include "util.h"\nint twice(int x) { return x * 2; }\n' }]
+    const ok = await run('c', '#include <stdio.h>\n#include "util.h"\nint main(void) { printf("%d", twice(21)); return 0; }\n', { entry: 'app.c', files })
+    expect(ok).toMatchObject({ ok: true, stdout: '42' })
+    const bad = await run('c', 'int main(void) { printf("x"); return 0; }\n', { entry: 'app.c' })
+    expect(bad.stderr + (bad.compileWarnings ?? '')).toMatch(/app\.c:1:\d+: .*implicit declaration of function 'printf'|app\.c:1:\d+: .*printf/)
+  }, 60000)
+  it.skipIf(!tools.c)('system("pause") 的 GBK 中文不乱码，也不连累程序自己的输出', async () => {
+    const r = await run('c', '#include <stdio.h>\n#include <stdlib.h>\nint main(void) { printf("结果？\\n"); system("pause"); return 0; }\n', {}, '\n')
+    expect(r.stdout).toContain('结果？')
+    expect(r.stdout).not.toContain('�')
+    expect(r.stdout).toMatch(/请按任意键继续|Press any key/)
+  }, 60000)
 })

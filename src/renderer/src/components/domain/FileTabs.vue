@@ -1,16 +1,17 @@
 <script setup lang="ts">
 /**
- * Java 多文件标签栏（docs/43 §5 J8，对齐设计稿 32 / 33）。
+ * 练习场多文件标签栏（docs/43 §5 J8、docs/45，对齐设计稿 32 / 33）。
  *
  * 纯展示 + 事件组件，不碰 store、不碰 RunnerPanel：
  * - 分页切换（disabled 运行中依然允许切分页看代码）
- * - 新建文件：点「+ 新建文件」在标签栏内联输入类名 + `.java`，Enter 校验创建、Esc / 失焦取消
+ * - 新建文件：点「+ 新建文件」在标签栏内联输入名字，不写扩展名就补默认的，Enter 校验创建、Esc / 失焦取消
  * - 重命名：双击标签名原地变成输入框，校验时传 current 允许与自己同名
  * - 删除：点击 × 弹 MiModal 二次确认，点「删除」后才发 remove；只剩一个文件时不显示 ×
  */
 import { computed, nextTick, ref, watch } from 'vue'
-import { checkJavaClassName, type JavaFile, type JavaNameProblem } from '../../../../shared/java-files'
-import { JAVA_FILE_TABS } from '../../lib/copy'
+import { checkFileName, FILE_EXTS, fileNameOf, type FileNameProblem, type ProjectFile } from '../../../../shared/project-files'
+import type { LangOfCode } from '../../../../shared/types'
+import { FILE_TABS } from '../../lib/copy'
 import { tabNavTarget } from '../../lib/tab-nav'
 import MiButton from '../base/MiButton.vue'
 import MiModal from '../base/MiModal.vue'
@@ -21,7 +22,8 @@ type EditMode =
 
 const props = withDefaults(
   defineProps<{
-    files: JavaFile[]
+    lang: LangOfCode
+    files: ProjectFile[]
     active: string
     entry: string | null
     errorCounts: Record<string, number>
@@ -32,26 +34,28 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   select: [name: string]
-  create: [className: string]
-  rename: [oldName: string, newClassName: string]
+  create: [name: string]
+  rename: [oldName: string, newName: string]
   remove: [name: string]
 }>()
 
 const editing = ref<EditMode | null>(null)
 const draft = ref('')
-const problem = ref<JavaNameProblem | null>(null)
+const problem = ref<FileNameProblem | null>(null)
 const inputEl = ref<HTMLInputElement | null>(null)
 const tabBtns = ref<HTMLButtonElement[]>([])
 const pendingDelete = ref<string | null>(null)
 
 const existingNames = computed(() => props.files.map((f) => f.name))
 const canDelete = computed(() => props.files.length > 1)
-const errorMessage = computed(() => (problem.value ? JAVA_FILE_TABS.PROBLEM[problem.value] : ''))
+/** 输入框后面那截灰字：自己写了扩展名就不再补 */
+const draftExt = computed(() => (draft.value.includes('.') ? '' : FILE_EXTS[props.lang][0]))
+const errorMessage = computed(() => (problem.value ? FILE_TABS.PROBLEM[problem.value] : ''))
 const editHint = computed(() => {
   if (!editing.value) return ''
   return editing.value.kind === 'create'
-    ? JAVA_FILE_TABS.createHint(draft.value)
-    : JAVA_FILE_TABS.RENAME_HINT
+    ? FILE_TABS.createHint(props.lang, draft.value)
+    : FILE_TABS.RENAME_HINT
 })
 
 function setTabBtn(el: unknown, index: number): void {
@@ -93,7 +97,8 @@ function startCreate(): void {
 function startRename(name: string): void {
   if (props.disabled) return
   editing.value = { kind: 'rename', oldName: name }
-  draft.value = name.replace(/\.java$/i, '')
+  // 只有一种扩展名的语言不用显示它；C / C++ 留着，.c 和 .h 才分得清
+  draft.value = FILE_EXTS[props.lang].length === 1 ? name.slice(0, -FILE_EXTS[props.lang][0].length) : name
   problem.value = null
   focusInput(true)
 }
@@ -109,18 +114,18 @@ function submitEdit(): void {
     return
   }
   const current = mode.kind === 'rename' ? mode.oldName : undefined
-  const err = checkJavaClassName(draft.value, existingNames.value, current)
+  const err = checkFileName(props.lang, draft.value, existingNames.value, current)
   if (err) {
     problem.value = err
     focusInput(false)
     return
   }
-  const className = draft.value.trim().replace(/\.java$/i, '')
+  const name = fileNameOf(props.lang, draft.value)
   cancelEdit()
   if (mode.kind === 'create') {
-    emit('create', className)
-  } else if (`${className}.java` !== mode.oldName) {
-    emit('rename', mode.oldName, className)
+    emit('create', name)
+  } else if (name !== mode.oldName) {
+    emit('rename', mode.oldName, name)
   }
 }
 
@@ -187,7 +192,7 @@ watch(
 
 <template>
   <div class="java-file-tabs" :class="{ 'is-disabled': disabled }">
-    <div class="jft-bar" role="tablist" :aria-label="JAVA_FILE_TABS.TABLIST_LABEL">
+    <div class="jft-bar" role="tablist" :aria-label="FILE_TABS.TABLIST_LABEL">
       <template v-for="(file, i) in files" :key="file.name">
         <div
           v-if="editing?.kind === 'rename' && editing.oldName === file.name"
@@ -200,7 +205,7 @@ watch(
             type="text"
             class="jft-input"
             :class="{ 'is-error': problem !== null }"
-            :aria-label="JAVA_FILE_TABS.renameInputAria(file.name)"
+            :aria-label="FILE_TABS.renameInputAria(file.name)"
             :aria-invalid="problem !== null"
             spellcheck="false"
             autocomplete="off"
@@ -208,7 +213,7 @@ watch(
             @keydown="onEditKeydown"
             @blur="onEditBlur"
           />
-          <span class="jft-ext" aria-hidden="true">.java</span>
+          <span class="jft-ext" aria-hidden="true">{{ draftExt }}</span>
         </div>
 
         <div
@@ -222,7 +227,7 @@ watch(
             role="tab"
             class="jft-tab"
             :aria-selected="file.name === active"
-            :title="disabled ? file.name : JAVA_FILE_TABS.RENAME_HINT_TITLE"
+            :title="disabled ? file.name : FILE_TABS.RENAME_HINT_TITLE"
             @click="onSelect(file.name)"
             @dblclick="startRename(file.name)"
             @keydown="onTabKeydown($event, i)"
@@ -230,14 +235,14 @@ watch(
             <span
               v-if="entry === file.name"
               class="jft-entry"
-              :title="JAVA_FILE_TABS.ENTRY_TITLE"
+              :title="FILE_TABS.ENTRY_TITLE"
               aria-hidden="true"
             >▶</span>
             <span class="jft-name">{{ file.name }}</span>
             <span
               v-if="errorCountOf(file.name) > 0"
               class="jft-err-badge"
-              :aria-label="JAVA_FILE_TABS.errorAria(file.name, errorCountOf(file.name))"
+              :aria-label="FILE_TABS.errorAria(file.name, errorCountOf(file.name))"
             >{{ errorCountOf(file.name) }}</span>
           </button>
           <button
@@ -245,8 +250,8 @@ watch(
             type="button"
             class="jft-close"
             :disabled="disabled"
-            :aria-label="JAVA_FILE_TABS.deleteAria(file.name)"
-            :title="JAVA_FILE_TABS.deleteAria(file.name)"
+            :aria-label="FILE_TABS.deleteAria(file.name)"
+            :title="FILE_TABS.deleteAria(file.name)"
             @click="askDelete(file.name)"
           >×</button>
         </div>
@@ -259,8 +264,8 @@ watch(
           type="text"
           class="jft-input"
           :class="{ 'is-error': problem !== null }"
-          :placeholder="JAVA_FILE_TABS.CREATE_PLACEHOLDER"
-          :aria-label="JAVA_FILE_TABS.CREATE_INPUT_ARIA"
+          :placeholder="FILE_TABS.CREATE_PLACEHOLDER[lang]"
+          :aria-label="FILE_TABS.CREATE_INPUT_ARIA"
           :aria-invalid="problem !== null"
           spellcheck="false"
           autocomplete="off"
@@ -268,7 +273,7 @@ watch(
           @keydown="onEditKeydown"
           @blur="onEditBlur"
         />
-        <span class="jft-ext" aria-hidden="true">.java</span>
+        <span class="jft-ext" aria-hidden="true">{{ draftExt }}</span>
       </div>
 
       <button
@@ -276,10 +281,10 @@ watch(
         type="button"
         class="jft-add"
         :disabled="disabled"
-        :aria-label="JAVA_FILE_TABS.NEW_FILE_ARIA"
+        :aria-label="FILE_TABS.NEW_FILE_ARIA"
         @click="startCreate"
       >
-        {{ JAVA_FILE_TABS.NEW_FILE }}
+        {{ FILE_TABS.NEW_FILE }}
       </button>
     </div>
 
@@ -294,17 +299,17 @@ watch(
 
     <MiModal
       :visible="pendingDelete !== null"
-      :title="pendingDelete ? JAVA_FILE_TABS.deleteTitle(pendingDelete) : ''"
+      :title="pendingDelete ? FILE_TABS.deleteTitle(pendingDelete) : ''"
       :width="400"
       @update:visible="(v) => { if (!v) cancelDelete() }"
     >
-      <p class="jft-modal-body">{{ JAVA_FILE_TABS.DELETE_BODY }}</p>
+      <p class="jft-modal-body">{{ FILE_TABS.DELETE_BODY }}</p>
       <template #footer>
         <MiButton variant="secondary" @click="cancelDelete">
-          {{ JAVA_FILE_TABS.DELETE_CANCEL }}
+          {{ FILE_TABS.DELETE_CANCEL }}
         </MiButton>
         <MiButton variant="danger" @click="confirmDelete">
-          {{ JAVA_FILE_TABS.DELETE_CONFIRM }}
+          {{ FILE_TABS.DELETE_CONFIRM }}
         </MiButton>
       </template>
     </MiModal>

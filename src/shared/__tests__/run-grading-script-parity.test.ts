@@ -26,6 +26,7 @@
  * 「文件挪了 → 加载不到 → 静默跳过 → 全绿」正是项目铁律里骂的那件事
  * （静默跳过 = 把「没验过」伪装成「验过了」）。所以有一条专门的测试盯着加载结果。
  */
+import { planForLang } from '../../main/runner/runner'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -187,27 +188,16 @@ describe('Java 类名正则：应用和脚本抄的是同一个', () => {
  *
  * 不是假想：2026-09-28 实测，朋友的 Dev-C++（TDM-GCC 4.9.2）默认 gnu89/gnu++98，
  * 不写 `-std=` 时有 413 道题编不过（C 253 + C++ 160），而本机新 gcc 一道都不挂。
- *
- * ⚠️ runner.ts import 了 electron，在 node 环境的单测里加载不起来，
- * 所以这条只能「脚本侧拿真身、应用侧读文本」——两边都不是纯文本比对，
- * 至少脚本那边是真数组。
  */
 describe('编译参数：应用和脚本抄的是同一份', () => {
-  const runnerSrc = maskComments(readFileSync(join(root, 'src', 'main', 'runner', 'runner.ts'), 'utf8'))
-
-  /** 从 runner.ts 里抠出某个源文件对应的编译参数数组（含源文件名那一项） */
-  const 应用侧参数 = (srcFile: string): string[] => {
-    const m = new RegExp(`args: \\[([^\\]]*'${srcFile.replace('.', '\\.')}')\\]`).exec(runnerSrc)
-    if (!m) throw new Error(`runner.ts 里找不到 ${srcFile} 的编译参数 —— 正则或那行代码变了`)
-    return [...m[1].matchAll(/'([^']*)'/g)].map((x) => x[1])
-  }
+  const 应用侧参数 = (lang: 'c' | 'cpp'): string[] => planForLang(lang, 'gcc', '').compile!.args
 
   it('C：脚本的参数 == runner.ts 的参数（去掉开头的 exe）', () => {
     if (!script) throw new Error('脚本没加载成功')
     expect(
       script.LANGS.c.compile.slice(1),
       'C 的编译参数在 runner.ts 和 scripts/lib/run-code.mjs 之间漂了 —— 闸门会在开发机上全绿，而老编译器那台机器上一批题做不了'
-    ).toEqual(应用侧参数('main.c'))
+    ).toEqual(应用侧参数('c'))
   })
 
   it('C++：脚本的参数 == runner.ts 的参数（去掉开头的 exe）', () => {
@@ -215,15 +205,15 @@ describe('编译参数：应用和脚本抄的是同一份', () => {
     expect(
       script.LANGS.cpp.compile.slice(1),
       'C++ 的编译参数两边漂了 —— 同上'
-    ).toEqual(应用侧参数('main.cpp'))
+    ).toEqual(应用侧参数('cpp'))
   })
 
   it('两边都真的带着 -std（这条不许被"删掉就绿"）', () => {
     if (!script) throw new Error('脚本没加载成功')
     expect(script.LANGS.c.compile).toContain('-std=gnu11')
     expect(script.LANGS.cpp.compile).toContain('-std=gnu++14')
-    expect(应用侧参数('main.c')).toContain('-std=gnu11')
-    expect(应用侧参数('main.cpp')).toContain('-std=gnu++14')
+    expect(应用侧参数('c')).toContain('-std=gnu11')
+    expect(应用侧参数('cpp')).toContain('-std=gnu++14')
   })
 })
 

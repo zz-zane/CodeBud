@@ -336,6 +336,193 @@ describe('errorMarksOf：编辑器报错标记（docs/43 J2）', () => {
   })
   it('认不出就空；其他语言沿用 firstErrorLine', () => {
     expect(errorMarksOf('java', 'run', 'Killed')).toEqual([])
-    expect(errorMarksOf('c', 'compile', "main.c:7:5: error: 'x' undeclared")).toEqual([{ line: 7 }])
+    expect(errorMarksOf('csharp', 'compile', 'Program.cs(7,5): error CS1002: ; expected')).toEqual([{ line: 7 }])
   })
+  it('GCC 16：用户头文件、多个错误、Tab 展开不能反推，忽略 note / warning', () => {
+    const err = [
+      "In file included from main.c:1:",
+      "util.h:1:21: error: 'missing' undeclared here (not in a function)",
+      "    1 | static int answer = missing;",
+      "      |                     ^~~~~~~",
+      "main.c: In function 'main':",
+      "main.c:3:36: error: '\\U0000672a\\U000077e5' undeclared (first use in this function)",
+      "    3 |         const char *名字 = \"中文\"; 未知 = 1;",
+      "      |                                    ^~~~",
+      "main.c:3:36: note: each undeclared identifier is reported only once for each function it appears in",
+      "main.c:4:10: error: 'another' undeclared (first use in this function)",
+      "    4 |   return another;",
+      "      |          ^~~~~~~",
+      "main.c:3:21: warning: unused variable '\\U0000540d\\U00005b57' [-Wunused-variable]",
+      "    3 |         const char *名字 = \"中文\"; 未知 = 1;",
+      "      |                     ^~~~",
+      "util.h: At top level:",
+      "util.h:1:12: warning: 'answer' defined but not used [-Wunused-variable]",
+      "    1 | static int answer = missing;",
+      "      |            ^~~~~~"
+    ].join("\n")
+    expect(errorMarksOf('c', 'compile', err)).toEqual([
+      { file: 'util.h', line: 1, col: 21, message: "'missing' undeclared here (not in a function)" },
+      { file: 'main.c', line: 3, message: "'\\U0000672a\\U000077e5' undeclared (first use in this function)" },
+      { file: 'main.c', line: 4, col: 10, message: "'another' undeclared (first use in this function)" }
+    ])
+  })
+  it('G++ 16：CJK 显示列 23 换算为编辑器列 19，并保留头文件位置', () => {
+    const err = [
+      "In file included from main.cpp:1:",
+      "util.hpp: In function 'int read()':",
+      "util.hpp:1:28: error: 'missing' was not declared in this scope",
+      "    1 | inline int read() { return missing; }",
+      "      |                            ^~~~~~~",
+      "main.cpp: In function 'int main()':",
+      "main.cpp:3:23: error: '\\U0000672a\\U000077e5' was not declared in this scope",
+      "    3 |   auto 名字 = \"中文\"; 未知();",
+      "      |                       ^~~~",
+      "main.cpp:4:10: error: 'another' was not declared in this scope",
+      "    4 |   return another;",
+      "      |          ^~~~~~~"
+    ].join("\n")
+    expect(errorMarksOf('cpp', 'compile', err)).toEqual([
+      { file: 'util.hpp', line: 1, col: 28, message: "'missing' was not declared in this scope" },
+      { file: 'main.cpp', line: 3, col: 19, message: "'\\U0000672a\\U000077e5' was not declared in this scope" },
+      { file: 'main.cpp', line: 4, col: 10, message: "'another' was not declared in this scope" }
+    ])
+  })
+  it('GCC 16：有行号槽时，显示列 30 和显式字节列 34 都指向编辑器列 26', () => {
+    const display = [
+      "main.c: In function 'main':",
+      "main.c:2:30: error: '\\U0000672a\\U000077e5' undeclared (first use in this function)",
+      "    2 |   const char *名字 = \"中文\"; 未知 = 1;",
+      "      |                              ^~~~",
+      "main.c:2:30: note: each undeclared identifier is reported only once for each function it appears in"
+    ].join("\n")
+    const byte = [
+      "main.c: In function 'main':",
+      "main.c:2:34: error: '\\U0000672a\\U000077e5' undeclared (first use in this function)",
+      "    2 |   const char *名字 = \"中文\"; 未知 = 1;",
+      "      |                              ^~~~",
+      "main.c:2:34: note: each undeclared identifier is reported only once for each function it appears in"
+    ].join("\n")
+    for (const err of [display, byte]) expect(errorMarksOf('c', 'compile', err)[0]).toMatchObject({ file: 'main.c', line: 2, col: 26 })
+  })
+  it('GCC 16：忽略绝对系统头文件，同一文件同一行只标第一处', () => {
+    const err = [
+      "In file included from main.c:1:",
+      "D:/toolchain data/include/system-header.h:1:23: error: 'system_missing' undeclared here (not in a function)",
+      "    1 | static int built_in = system_missing;",
+      "      |                       ^~~~~~~~~~~~~~",
+      "main.c: In function 'main':",
+      "main.c:2:25: error: 'one' undeclared (first use in this function)",
+      "    2 | int main(void) { return one + two; }",
+      "      |                         ^~~",
+      "main.c:2:25: note: each undeclared identifier is reported only once for each function it appears in",
+      "main.c:2:31: error: 'two' undeclared (first use in this function)",
+      "    2 | int main(void) { return one + two; }",
+      "      |                               ^~~",
+      "D:/toolchain data/include/system-header.h: At top level:",
+      "D:/toolchain data/include/system-header.h:1:12: warning: 'built_in' defined but not used [-Wunused-variable]",
+      "    1 | static int built_in = system_missing;",
+      "      |            ^~~~~~~~"
+    ].join("\n")
+    expect(errorMarksOf('c', 'compile', err)).toEqual([
+      { file: 'main.c', line: 2, col: 25, message: "'one' undeclared (first use in this function)" }
+    ])
+  })
+  it('GCC 16：有源码位置的 fatal error 可标，链接和单独警告不标', () => {
+    const fatal = [
+      "main.c:1:10: fatal error: missing.h: No such file or directory",
+      "    1 | #include \"missing.h\"",
+      "      |          ^~~~~~~~~~~",
+      "compilation terminated."
+    ].join("\n")
+    expect(errorMarksOf('c', 'compile', fatal)).toEqual([
+      { file: 'main.c', line: 1, col: 10, message: 'missing.h: No such file or directory' }
+    ])
+    const warning = [
+      "main.c: In function 'main':",
+      "main.c:1:22: warning: unused variable 'unused' [-Wunused-variable]"
+    ].join("\n")
+    const linking = [
+      "D:/tools/toolchains/w64devkit/bin/ld.exe: D:\\qa\\temporary.o:main.c:(.text+0xe): undefined reference to `missing'",
+      "collect2.exe: error: ld returned 1 exit status"
+    ].join("\n")
+    expect(errorMarksOf('c', 'compile', warning)).toEqual([])
+    expect(errorMarksOf('c', 'compile', linking)).toEqual([])
+    const capped = Array.from({ length: 11 }, (_, i) => fatal.split('\n')[0].replace(':1:', ':' + (i + 1) + ':')).join('\r\n')
+    expect(errorMarksOf('c', 'compile', capped).map(mark => mark.line)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+  })
+  it('Python 3.12：取最后一个用户帧并跳过标准库和 frozen 帧', () => {
+    const json = [
+      "Traceback (most recent call last):",
+      "  File \"D:\\qa fixtures\\miai-run-ab12CD\\main.py\", line 5, in <module>",
+      "  File \"D:\\qa fixtures\\miai-run-ab12CD\\helper.py\", line 4, in parse",
+      "  File \"C:\\Python312\\Lib\\json\\__init__.py\", line 346, in loads",
+      "  File \"C:\\Python312\\Lib\\json\\decoder.py\", line 338, in decode",
+      "  File \"C:\\Python312\\Lib\\json\\decoder.py\", line 356, in raw_decode",
+      "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    ].join("\n")
+    const frozen = [
+      "Traceback (most recent call last):",
+      "  File \"D:\\qa fixtures\\miai-run-ab12CD\\main.py\", line 2, in <module>",
+      "  File \"C:\\Python312\\Lib\\importlib\\__init__.py\", line 90, in import_module",
+      "  File \"<frozen importlib._bootstrap>\", line 1387, in _gcd_import",
+      "  File \"<frozen importlib._bootstrap>\", line 1360, in _find_and_load",
+      "  File \"<frozen importlib._bootstrap>\", line 1324, in _find_and_load_unlocked",
+      "ModuleNotFoundError: No module named 'no_such_fixture'"
+    ].join("\n")
+    expect(errorMarksOf('python', 'run', json)).toEqual([
+      { file: 'helper.py', line: 4, message: 'json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)' }
+    ])
+    expect(errorMarksOf('python', 'run', frozen)).toEqual([
+      { file: 'main.py', line: 2, message: "ModuleNotFoundError: No module named 'no_such_fixture'" }
+    ])
+    expect(errorMarksOf('python', 'run', frozen.split('\n').slice(2).join('\n'))).toEqual([])
+  })
+  it('Python 3.12：连锁异常只读最后一段', () => {
+    const chained = [
+      "Traceback (most recent call last):",
+      "  File \"D:\\qa fixtures\\miai-run-ab12CD\\main.py\", line 3, in <module>",
+      "  File \"D:\\qa fixtures\\miai-run-ab12CD\\helper.py\", line 2, in parse",
+      "ValueError: 先前錯誤",
+      "",
+      "The above exception was the direct cause of the following exception:",
+      "",
+      "Traceback (most recent call last):",
+      "  File \"D:\\qa fixtures\\miai-run-ab12CD\\main.py\", line 5, in <module>",
+      "RuntimeError: 中文"
+    ].join("\n")
+    expect(errorMarksOf('python', 'run', chained)).toEqual([{ file: 'main.py', line: 5, message: 'RuntimeError: 中文' }])
+    expect(errorMarksOf('python', 'run', chained.replace(/^  File .*line 5,.*$/m, ''))).toEqual([])
+  })
+  it('Python 3.12：含中文和 emoji 的首行可靠换算，缩进被裁掉时只标行', () => {
+    const syntax = [
+      "Traceback (most recent call last):",
+      "  File \"D:\\qa fixtures\\miai-run-ab12CD\\main.py\", line 1, in <module>",
+      "    import helper",
+      "  File \"D:\\qa fixtures\\miai-run-ab12CD\\helper.py\", line 2",
+      "    名字 = \"中文\"; if True:",
+      "               ^^",
+      "SyntaxError: invalid syntax"
+    ].join("\n")
+    const indent = [
+      "  File \"D:\\qa fixtures\\miai-run-ab12CD\\main.py\", line 2",
+      "    print(\"中文\")",
+      "    ^^^^^",
+      "IndentationError: expected an indented block after function definition on line 1"
+    ].join("\n")
+    const first = [
+      "  File \"D:\\qa fixtures\\miai-run-ab12CD\\main.py\", line 1",
+      "    名字 = \"😀\"; )",
+      "              ^",
+      "SyntaxError: unmatched ')'"
+    ].join("\n")
+    expect(errorMarksOf('python', 'run', syntax)).toEqual([{ file: 'helper.py', line: 2, message: 'SyntaxError: invalid syntax' }])
+    expect(errorMarksOf('python', 'run', indent)).toEqual([{ file: 'main.py', line: 2, message: 'IndentationError: expected an indented block after function definition on line 1' }])
+    expect(errorMarksOf('python', 'run', first)).toEqual([{ file: 'main.py', line: 1, col: 12, message: "SyntaxError: unmatched ')'" }])
+  })
+})
+
+it('gcc 列：半角片假名占一格、全角占两格', () => {
+  const at = (code: string, pad: number) => errorMarksOf('c', 'compile', `main.c:1:9: error: x\n    1 | ${code}\n      | ${' '.repeat(pad)}^`)[0].col
+  expect(at('"ｱｲ" y', 5)).toBe(6)
+  expect(at('"アイ" y', 7)).toBe(6)
 })

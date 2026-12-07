@@ -8,7 +8,7 @@ import type { EnvReport } from '../../shared/types'
 import { RUNNER, EXPORT_MARKDOWN_PICK } from '../../shared/copy'
 import { refreshLangs, nativeEnv } from '../env/detect'
 import { enqueueRun, killAllLiveChildren, MAX_CODE_BYTES, MAX_STDIN_BYTES, type RunIo } from '../runner/runner'
-import { isSafeJavaFileName, MAX_JAVA_FILES } from '../../shared/java-files'
+import { isHeader, isSafeFileName, MAX_PROJECT_FILES } from '../../shared/project-files'
 import { enqueueNativeRun, nativeGateReason } from '../runner/native'
 import { exportCodeToFile, openInNativeIde } from '../runner/native-ide'
 import { detectIdes } from '../runner/detect-ide'
@@ -96,11 +96,14 @@ export const runnerFeature: MainFeature = {
       if (req.interactive !== undefined && typeof req.interactive !== 'boolean') {
         throw new Error('invalid run payload')
       }
+      if (req.entry !== undefined && (typeof req.entry !== 'string' || !isSafeFileName(req.lang, req.entry) || isHeader(req.entry))) {
+        throw new Error('invalid run payload')
+      }
       if (req.files !== undefined) {
-        if (!Array.isArray(req.files) || req.files.length > MAX_JAVA_FILES) throw new Error('invalid run payload')
+        if (!Array.isArray(req.files) || req.files.length > MAX_PROJECT_FILES) throw new Error('invalid run payload')
         let total = Buffer.byteLength(req.code, 'utf8')
         for (const f of req.files) {
-          if (!f || typeof f.name !== 'string' || typeof f.code !== 'string' || !isSafeJavaFileName(f.name)) throw new Error('invalid run payload')
+          if (!f || typeof f.name !== 'string' || typeof f.code !== 'string' || !isSafeFileName(req.lang, f.name)) throw new Error('invalid run payload')
           total += Buffer.byteLength(f.code, 'utf8')
         }
         if (total > MAX_CODE_BYTES) throw new Error('code too large')

@@ -38,7 +38,9 @@ import { java } from '@codemirror/lang-java'
 import { python } from '@codemirror/lang-python'
 import { LANG_OF_CODE } from '../../../shared/types'
 import type { LangOfCode } from '../../../shared/types'
+import { cppCompletionExtension } from './cpp-completions'
 import { javaCompletionExtension } from './java-completions'
+import { pythonCompletionExtension } from './python-completions'
 import { editorFormatKeymap, editorSearchExtension } from './editor-search'
 
 // ──────────────────────────────────────────────────────────── 语法
@@ -58,15 +60,16 @@ export const EDITOR_LANGS: readonly LangOfCode[] = LANG_OF_CODE
 /** 语言 → CodeMirror 语法扩展 */
 export function languageExtension(lang: LangOfCode): Extension {
   switch (lang) {
-    // 没有独立的 C 语法包（@codemirror/lang-cpp 只导出 cpp）。
-    // 不影响使用：C 是 C++ 的子集，关键字、注释、字符串的着色完全一致。
+    // 没有独立的 C 语法包（@codemirror/lang-cpp 只导出 cpp），但补全严格按 lang 区分，
+    // C 模式绝不混入 C++ 专属关键字、容器或片段。
     case 'c':
+      return [cpp(), cppCompletionExtension('c')]
     case 'cpp':
-      return cpp()
+      return [cpp(), cppCompletionExtension('cpp')]
     case 'java':
       return [java(), javaCompletionExtension()]
     case 'python':
-      return python()
+      return [python(), pythonCompletionExtension()]
     default: {
       // 穷尽性检查：LangOfCode 加了新语言而这里没跟上，编译期就会红。
       // 消息用英文——这是给开发者看的崩溃信息，不是面向用户的文案（同 main 进程惯例）。

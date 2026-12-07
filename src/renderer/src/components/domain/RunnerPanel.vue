@@ -34,9 +34,8 @@ import MiSelect from '../base/MiSelect.vue'
 import { toast } from '../base/toast'
 import CodeEditor from './CodeEditor.vue'
 import RunLiveInput from './RunLiveInput.vue'
-import JavaFileTabs from './JavaFileTabs.vue'
-import { currentFileName } from '../../lib/apply-code-edit'
-import { entryFileOf } from '../../../../shared/java-files'
+import FileTabs from './FileTabs.vue'
+import { entryFileOf } from '../../../../shared/project-files'
 import { errorMarksOf, type ErrorMark } from '../../lib/run-diagnosis'
 import IdePickerModal from './IdePickerModal.vue'
 import type { IdeCandidate, LangOfCode } from '../../../../shared/types'
@@ -367,22 +366,22 @@ const allErrorMarks = computed<ErrorMark[]>(() => {
   if (!r || r.ok || r.canceled || r.timedOut || r.envIssue) return []
   return errorMarksOf(runner.lang, r.phase, r.stderr)
 })
-// ---- Java 多文件（docs/43 J8）
-const multiJava = computed(() => runner.lang === 'java' && runner.javaFiles.length > 1)
+// ---- 多文件（docs/43 J8、docs/45）
+const multiFile = computed(() => runner.files.length > 1)
 /** 编辑器只标当前文件的；单文件时不按文件名过滤（类名和标签名可能不同） */
 const errorMarks = computed<ErrorMark[]>(() =>
-  multiJava.value ? allErrorMarks.value.filter((m) => !m.file || m.file === runner.activeJava) : allErrorMarks.value
+  multiFile.value ? allErrorMarks.value.filter((m) => !m.file || m.file === runner.activeFile) : allErrorMarks.value
 )
-const javaEntry = computed(() => entryFileOf(runner.allJavaFiles, runner.activeJava)?.name ?? null)
-const javaErrorCounts = computed<Record<string, number>>(() => {
+const entryName = computed(() => entryFileOf(runner.lang, runner.files, runner.activeFile)?.name ?? null)
+const errorCounts = computed<Record<string, number>>(() => {
   const out: Record<string, number> = {}
-  if (multiJava.value) for (const m of allErrorMarks.value) if (m.file) out[m.file] = (out[m.file] ?? 0) + 1
+  if (multiFile.value) for (const m of allErrorMarks.value) if (m.file) out[m.file] = (out[m.file] ?? 0) + 1
   return out
 })
 /** 「第 N 行」跳去哪：当前文件还有标记就去那；否则去别的文件的第一处（先切文件） */
 const jumpTarget = computed<{ file: string | null; line: number } | null>(() => {
   if (liveErrorLines.value.length) return { file: null, line: liveErrorLines.value[0] }
-  const other = multiJava.value ? allErrorMarks.value.find((m) => m.file && m.file !== runner.activeJava && runner.javaFiles.some((f) => f.name === m.file)) : undefined
+  const other = multiFile.value ? allErrorMarks.value.find((m) => m.file && m.file !== runner.activeFile && runner.files.some((f) => f.name === m.file)) : undefined
   return other ? { file: other.file ?? null, line: other.line } : null
 })
 /**
@@ -397,7 +396,7 @@ function onEditorSelection(sel: { fromLine: number; toLine: number; text: string
     const had = aiStore.contextTags.some((t) => t.id === SELECTION_TAG_ID)
     if (had) aiStore.removeContextTag(SELECTION_TAG_ID)
     if (remote || !sel || !sel.text.trim()) return
-    const file = currentFileName()
+    const file = runner.activeFile
     aiStore.addContextTag({
       id: SELECTION_TAG_ID,
       type: 'selection',
@@ -412,19 +411,19 @@ function jumpToError(): void {
   const t = jumpTarget.value
   if (!t) return
   if (t.file) {
-    runner.setActiveJava(t.file)
+    runner.setActiveFile(t.file)
     void nextTick(() => setTimeout(() => editor.value?.revealLine(t.line), 50))
   } else editor.value?.revealLine(t.line)
 }
 // 换文件：上一个文件的即时报错行作废（新文件挂载时若有标记会重新报上来）
-watch(() => runner.activeJava, () => {
+watch(() => [runner.lang, runner.activeFile], () => {
   liveErrorLines.value = []
   // 新文件的编辑器重新挂载，光标在开头；不重置的话状态栏会留着上个文件的行列
   cursor.value = { line: 1, col: 1 }
 })
-function removeJava(name: string): void {
-  const removed = runner.removeJavaFile(name)
-  if (removed) toast(RUNNER_UI.fileRemoved(name), 'success', 5000, { label: RUNNER_UI.UNDO, run: () => runner.restoreJavaFile(removed.file, removed.index) })
+function removeFile(name: string): void {
+  const undo = runner.removeFile(name)
+  if (undo) toast(RUNNER_UI.fileRemoved(name), 'success', 5000, { label: RUNNER_UI.UNDO, run: undo })
 }
 
 /**
@@ -433,7 +432,7 @@ function removeJava(name: string): void {
  */
 const outBodyEl = ref<HTMLElement>()
 
-// ---- 互动运行（Java）：终端组件在 RunLiveInput.vue；这里只管外层输出区跟着滚到底
+// ---- 互动运行：终端组件在 RunLiveInput.vue；这里只管外层输出区跟着滚到底
 const liveMode = computed(() => runner.running && runner.interactive)
 // 输出一长就跟着滚到底
 watch(() => runner.liveOutput, () => {
@@ -512,9 +511,9 @@ watch(
     <div class="toolbar">
       <div class="tb-row">
         <MiSelect v-model="langModel" :options="LANG_OPTIONS" :disabled="runner.running" :aria-label="RUNNER_UI.LANG_LABEL" />
-        <!-- Java 在终端里直接输入（docs/44 §2），不再要预填输入框；其他语言暂留 -->
+        <!-- 在终端里直接输入（docs/44 §2）；只有原生模式不能互动，才留着预填输入框 -->
         <MiInput
-          v-if="runner.lang !== 'java'"
+          v-if="settings.config.nativeRunEnabled && !remote"
           class="tb-stdin"
           v-model="runner.stdin"
           :placeholder="RUNNER_UI.STDIN_PLACEHOLDER"
@@ -549,26 +548,28 @@ watch(
           {{ RUNNER_UI.STOP }}
         </MiButton>
         <MiButton v-if="!remote" variant="primary" icon="play" :loading="runner.running" :disabled="!canRun" @click="runner.run({ project: true })">
-          {{ runner.running ? RUNNER_UI.RUNNING : multiJava && javaEntry ? RUNNER_UI.runEntry(javaEntry) : RUNNER_UI.RUN }}
+          {{ runner.running ? RUNNER_UI.RUNNING : multiFile && entryName ? RUNNER_UI.runEntry(entryName) : RUNNER_UI.RUN }}
         </MiButton>
         <span v-if="remote" class="remote-note">{{ REMOTE_GATE.DESKTOP_ONLY }}</span>
       </div>
     </div>
 
     <div class="code-area">
-      <div class="code-bar" :class="{ 'has-tabs': runner.lang === 'java' && !remote }">
-        <JavaFileTabs
-          v-if="runner.lang === 'java' && !remote"
+      <div class="code-bar" :class="{ 'has-tabs': !remote }">
+        <FileTabs
+          v-if="!remote"
+          :key="runner.lang"
           class="code-tabs"
-          :files="runner.allJavaFiles"
-          :active="runner.activeJava"
-          :entry="javaEntry"
-          :error-counts="javaErrorCounts"
+          :lang="runner.lang"
+          :files="runner.files"
+          :active="runner.activeFile"
+          :entry="entryName"
+          :error-counts="errorCounts"
           :disabled="runner.running"
-          @select="runner.setActiveJava"
-          @create="runner.addJavaFile"
-          @rename="runner.renameJavaFile"
-          @remove="removeJava"
+          @select="runner.setActiveFile"
+          @create="runner.addFile"
+          @rename="runner.renameFile"
+          @remove="removeFile"
         />
         <span v-else class="out-title">{{ RUNNER_UI.CODE_TITLE }}</span>
         <span v-if="runner.savedAt" class="code-saved">{{ RUNNER_UI.AUTOSAVED }}</span>
@@ -589,9 +590,9 @@ watch(
         </button>
       </div>
       <div ref="editorSlotEl" class="editor-slot">
-        <!-- Java 多文件：每个文件一个编辑器实例，撤销历史互不串（切文件后按 Ctrl+Z 不会改到别的文件） -->
+        <!-- 每个文件一个编辑器实例，撤销历史互不串（切文件后按 Ctrl+Z 不会改到别的文件） -->
         <CodeEditor
-          :key="runner.lang === 'java' ? `java:${runner.activeJava}` : 'single'"
+          :key="`${runner.lang}:${runner.activeFile}`"
           ref="editor"
           v-model="runner.code"
           :lang="runner.lang"
@@ -606,12 +607,12 @@ watch(
         />
       </div>
       <div class="status-bar" data-testid="editor-status">
-        <span v-if="runner.lang === 'java'">{{ runner.activeJava }}</span>
+        <span>{{ runner.activeFile }}</span>
         <span>{{ RUNNER_UI.cursorPos(cursor.line, cursor.col) }}</span>
         <span>{{ LANG_LABEL[runner.lang] }}</span>
         <span>UTF-8</span>
         <span class="status-spacer" />
-        <span v-if="multiJava && javaEntry" class="status-hint">{{ RUNNER_UI.entryFile(javaEntry) }}</span>
+        <span v-if="multiFile && entryName" class="status-hint">{{ RUNNER_UI.entryFile(entryName) }}</span>
         <span v-if="!remote" class="status-hint">{{ RUNNER_UI.KEY_HINT }}</span>
         <button v-if="!remote" type="button" class="status-keys" :aria-expanded="showKeys" data-action="show-keys" @click="showKeys = !showKeys">
           <MiIcon name="info" :size="12" />{{ RUNNER_UI.KEYS_BTN }}
@@ -624,7 +625,7 @@ watch(
 
     <div class="output" :class="view.tone">
       <div class="out-head">
-        <span class="out-title">{{ runner.lang === 'java' ? RUNNER_UI.TERMINAL_TITLE : RUNNER_UI.OUTPUT_TITLE }}</span>
+        <span class="out-title">{{ RUNNER_UI.TERMINAL_TITLE }}</span>
         <!-- 长解释（showMessage）不挤在这一行：这行是单行省略号截断的，
              整段解释塞进来会被切成半句话 -->
         <span v-if="view.statusText && !view.showMessage" class="out-status">
@@ -640,7 +641,7 @@ watch(
           :title="RUNNER_UI.JUMP_ERROR_HINT"
           @click="jumpToError"
         >
-          <MiIcon name="arrow-up" :size="12" />{{ multiJava ? `${jumpTarget.file ?? runner.activeJava} ` : '' }}{{ RUNNER_UI.errorLine(jumpTarget.line) }}
+          <MiIcon name="arrow-up" :size="12" />{{ multiFile ? `${jumpTarget.file ?? runner.activeFile} ` : '' }}{{ RUNNER_UI.errorLine(jumpTarget.line) }}
         </button>
         <!-- 只在真有东西可清的时候出现，免得是个点了没反应的死按钮 -->
         <button

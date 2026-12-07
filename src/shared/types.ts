@@ -1282,10 +1282,12 @@ export interface RunRequest {
    */
   interactive?: boolean
   /**
-   * Java 多文件（docs/43 J8）：除入口（`code`）之外的其余 `.java` 文件，一起写进运行目录、一起编译。
-   * 文件名只许 `类名.java`。其他语言忽略
+   * 练习场多文件（docs/43 J8、docs/45）：除入口（`code`）之外的其余文件，一起写进运行目录、一起编译。
+   * 文件名规则见 shared/project-files.ts
    */
   files?: { name: string; code: string }[]
+  /** 入口文件名（C / C++ / Python；缺省 main.*）。Java 由类名决定 */
+  entry?: string
 }
 
 export interface RunResult {

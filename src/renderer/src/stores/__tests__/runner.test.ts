@@ -217,17 +217,16 @@ describe('runner store', () => {
     expect(calls).toHaveLength(1)
   })
 
-  it('stdin 为空时不传（传空串和传 undefined 对某些程序行为不同）', async () => {
+  it('托管运行在终端里现敲：四门语言都是互动运行，不送预填输入', async () => {
     const calls = stubRunCode(async () => result())
     const s = useRunnerStore()
-    s.setCode('python', 'x = input()')
-
-    await s.run()
-    expect(calls[0].stdin).toBeUndefined()
-
-    s.stdin = '42'
-    await s.run()
-    expect(calls[1].stdin).toBe('42')
+    for (const l of ['c', 'cpp', 'java', 'python'] as const) {
+      s.setCode(l, 'x')
+      s.stdin = '42'
+      await s.run()
+      expect(calls.at(-1), l).toMatchObject({ lang: l, interactive: true })
+      expect(calls.at(-1)!.stdin, l).toBeUndefined()
+    }
   })
 
   it('载入新代码时，旧输出和旧输入一起清掉', async () => {
@@ -553,15 +552,37 @@ describe('换语言 setLang', () => {
   })
 })
 
+describe('多文件（docs/45）', () => {
+  it('C：头文件一起送、入口带名字；各语言各有一套文件；删除撤销切了语言也放回原处', async () => {
+    const calls = stubRunCode(async () => result())
+    const s = useRunnerStore()
+    s.setLang('c')
+    s.code = '#include "util.h"\nint main() { return f(); }'
+    s.addFile('util.h')
+    expect(s.code).toContain('#ifndef UTIL_H')
+    s.renameFile('main.c', 'app.c')
+    await s.run({ project: true })
+    expect(calls[0]).toMatchObject({ entry: 'app.c', files: [{ name: 'util.h' }] })
+    const undo = s.removeFile('util.h')
+    expect(s.activeFile).toBe('app.c')
+    s.setLang('python')
+    expect(s.files.map((f) => f.name)).toEqual(['main.py'])
+    undo!()
+    expect(s.files.map((f) => f.name)).toEqual(['main.py'])
+    s.setLang('c')
+    expect(s.files.map((f) => f.name)).toEqual(['app.c', 'util.h'])
+  })
+})
+
 describe('Java 多文件运行（docs/43 J8）', () => {
   it('练习场运行：入口文件当 code，其余文件是能过 IPC 的纯对象；课文等入口只跑当前一段', async () => {
     const calls = stubRunCode(async () => result())
     const s = useRunnerStore()
     s.setLang('java')
     s.code = 'public class Main { public static void main(String[] a) { new Student(); } }'
-    s.addJavaFile('Student')
+    s.addFile('Student.java')
     s.code = 'public class Student {}'
-    s.setActiveJava('Main.java')
+    s.setActiveFile('Main.java')
     await s.run({ project: true })
     expect(calls[0].code).toContain('class Main')
     expect(calls[0].files).toEqual([{ name: 'Student.java', code: 'public class Student {}' }])

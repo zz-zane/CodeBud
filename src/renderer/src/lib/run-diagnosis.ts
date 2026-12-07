@@ -241,7 +241,7 @@ export function diagnosisOf(input: DiagnosisInput): RunDiagnosisView | null {
 
 /** 编辑器要标的一处报错：行（1 起）、可选列（1 起）、行尾摘要 */
 export interface ErrorMark {
-  /** 报错所在文件（Java 多文件时用来分标签，docs/43 J8）；认不出时缺省 */
+  /** 报错所在文件的纯文件名，用来分标签；认不出时缺省 */
   file?: string
   line: number
   col?: number
@@ -249,6 +249,10 @@ export interface ErrorMark {
 }
 
 const MAX_MARKS = 10
+
+function addMark(out: ErrorMark[], mark: ErrorMark): void {
+  if (mark.line > 0 && !out.some((o) => o.line === mark.line && o.file === mark.file)) out.push(mark)
+}
 
 /** javac：`Main.java:25: error: cannot find symbol`，下一行是源码、再下一行 `^` 指列，之后可能有 `symbol: …` */
 function javacMarks(text: string): ErrorMark[] {
@@ -267,7 +271,7 @@ function javacMarks(text: string): ErrorMark[] {
       const s = /^\s*symbol:\s*(.+)$/.exec(lines[j])
       if (s) { mark.message = `${mark.message}：${s[1].trim().replace(/\s+/g, ' ')}`; break }
     }
-    if (mark.line > 0 && !out.some((o) => o.line === mark.line && o.file === mark.file)) out.push(mark)
+    addMark(out, mark)
   }
   return out
 }
@@ -286,13 +290,81 @@ function javaRuntimeMarks(text: string): ErrorMark[] {
   return [{ file: frame[2], line: Number(frame[3]), ...(message ? { message } : {}) }]
 }
 
-/**
- * 一次失败的运行该在编辑器里标哪几处。Java 精确到多处 + 列 + 摘要；
- * 其他语言先沿用 `firstErrorLine` 的那一处（docs/43：先做 Java）。认不出返回空数组。
- */
+const RUN_FILE = /(?:^|\/)miai-run-[^/]+\/[^/]+$/
+
+/** GCC 的列和 ^ 按终端显示宽度计算，CodeMirror 用 UTF-16 偏移。 */
+function gccColumn(reported: number, line: string, source?: string, marker?: string): number | undefined {
+  const numbered = /^\s*(\d+)\s*\| (.*)$/.exec(source ?? '')
+  const code = numbered && numbered[1] === line ? numbered[2] : undefined
+  if (code === undefined) {
+    // 旧式输出没有行号槽。只有纯 ASCII 原文时，字节列与字符列才一定相同。
+    return source?.startsWith(' ') && /[^\x20-\x7E]/.test(source) ? undefined : reported
+  }
+  const caret = /^\s*\| ([ ~]*)\^/.exec(marker ?? '')
+  if (!caret || code.startsWith('...')) return undefined
+  const target = caret[1].length
+  let display = 0
+  let offset = 0
+  for (const char of code) {
+    if (display === target) return offset + 1
+    // GCC 展开 Tab 后无法还原原始缩进。
+    if (char === ' ' && (display + 1) % 8 === 0 && code[offset - 1] === ' ') return undefined
+    // 半角片假名只占一格，要排在下面的 Katakana 之前
+    if (/^[\x20-\x7E\uff61-\uff9f]$/.test(char)) display++
+    else if (/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u3000-\u303f\uff01-\uff60]$/u.test(char)) display += 2
+    else return undefined
+    if (display > target) return undefined
+    offset += char.length
+  }
+  return display === target ? offset + 1 : undefined
+}
+
+function gccMarks(text: string): ErrorMark[] {
+  const lines = text.split(/\r?\n/)
+  const out: ErrorMark[] = []
+  for (let i = 0; i < lines.length && out.length < MAX_MARKS; i++) {
+    const match = /^(\S.*\.(?:c|cc|cpp|cxx|h|hh|hpp|hxx)):(\d+):(\d+):\s*(?:fatal )?error:\s*(.*)$/i.exec(lines[i])
+    if (!match) continue
+    const [, path, line, reported, message] = match
+    const normalized = path.replaceAll('\\', '/')
+    if (!RUN_FILE.test(normalized) && /(?:^|\/)(?:include(?:-fixed)?|lib\/gcc)\//i.test(normalized)) continue
+    const file = normalized.split('/').at(-1)
+    const col = Number(reported) > 0 ? gccColumn(Number(reported), line, lines[i + 1], lines[i + 2]) : undefined
+    addMark(out, { file, line: Number(line), ...(col === undefined ? {} : { col }), message: message.trim() })
+  }
+  return out
+}
+
+function pythonMarks(text: string): ErrorMark[] {
+  const section = text.split(/^\s*(?:During handling of the above exception, another exception occurred:|The above exception was the direct cause of the following exception:)\s*$/m).at(-1)
+  const lines = section?.trimEnd().split(/\r?\n/) ?? []
+  const message = lines.at(-1)?.trim()
+  if (!message) return []
+  for (let i = lines.length - 2; i >= 0; i--) {
+    const frame = /^  File "([^"]+)", line (\d+)(?:, in .+)?$/.exec(lines[i])
+    if (!frame) continue
+    const path = frame[1].replaceAll('\\', '/')
+    if (!/\.pyw?$/i.test(path) || !(RUN_FILE.test(path) || /^(?:\.\/)?[^/:<>]+$/.test(path))) continue
+    const line = Number(frame[2])
+    if (line < 1) continue
+    const mark: ErrorMark = { file: path.split('/').at(-1), line, message }
+    // Python 把源码去掉前导缩进。普通首行 SyntaxError 没有缩进，才可用 ^ 换算编辑器列。
+    if (line === 1 && message.startsWith('SyntaxError:') && lines[i + 1]?.startsWith('    ')) {
+      const caret = /^    ( *)\^+\s*$/.exec(lines[i + 2] ?? '')
+      const code = Array.from(lines[i + 1].slice(4))
+      if (caret && caret[1].length <= code.length) mark.col = code.slice(0, caret[1].length).join('').length + 1
+    }
+    return [mark]
+  }
+  return []
+}
+
+/** 一次失败的运行该在编辑器里标哪几处。认不出返回空数组。 */
 export function errorMarksOf(lang: string, phase: 'compile' | 'run', text: string): ErrorMark[] {
   if (!text) return []
   if (lang === 'java') return phase === 'compile' ? javacMarks(text) : javaRuntimeMarks(text)
+  if ((lang === 'c' || lang === 'cpp') && phase === 'compile') return gccMarks(text)
+  if (lang === 'python') return pythonMarks(text)
   const line = firstErrorLine(text)
   return line ? [{ line }] : []
 }

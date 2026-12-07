@@ -4,15 +4,15 @@ import { describe, expect, it } from 'vitest'
 import * as Vue from 'vue'
 import { compileScript, parse } from 'vue/compiler-sfc'
 import ts from 'typescript'
-import * as javaFiles from '../../../../shared/java-files'
+import * as projectFiles from '../../../../shared/project-files'
 import * as copyMod from '../copy'
 import * as tabNavMod from '../tab-nav'
 import { maskComments } from '../../../../shared/__tests__/mask-comments'
 
-const COMPONENT_PATH = join(__dirname, '..', '..', 'components', 'domain', 'JavaFileTabs.vue')
+const COMPONENT_PATH = join(__dirname, '..', '..', 'components', 'domain', 'FileTabs.vue')
 const rawSfc = readFileSync(COMPONENT_PATH, 'utf8')
 
-// ── 轻量内存 DOM + Vue createRenderer：在纯 Node Vitest 里真实挂载 JavaFileTabs.vue ──
+// ── 轻量内存 DOM + Vue createRenderer：在纯 Node Vitest 里真实挂载 FileTabs.vue ──
 
 class FakeNode {
   kind: 'element' | 'text' | 'comment'
@@ -161,11 +161,11 @@ const MiModalStub = Vue.defineComponent({
   }
 })
 
-/** 编译 JavaFileTabs.vue 为可在 Node 运行的 Vue 组件对象 */
-function loadJavaFileTabsComponent(): Vue.Component {
-  const { descriptor } = parse(rawSfc, { filename: 'JavaFileTabs.vue' })
+/** 编译 FileTabs.vue 为可在 Node 运行的 Vue 组件对象 */
+function loadFileTabsComponent(): Vue.Component {
+  const { descriptor } = parse(rawSfc, { filename: 'FileTabs.vue' })
   const compiled = compileScript(descriptor, {
-    id: 'java-file-tabs-test',
+    id: 'file-tabs-test',
     inlineTemplate: true
   })
   const transpiled = ts.transpileModule(compiled.content, {
@@ -178,12 +178,12 @@ function loadJavaFileTabsComponent(): Vue.Component {
   const mod = { exports: {} as Record<string, unknown> }
   const localRequire = (spec: string): unknown => {
     if (spec === 'vue') return Vue
-    if (spec.endsWith('shared/java-files')) return javaFiles
+    if (spec.endsWith('shared/project-files')) return projectFiles
     if (spec.endsWith('lib/copy')) return copyMod
     if (spec.endsWith('lib/tab-nav')) return tabNavMod
     if (spec.endsWith('MiButton.vue')) return MiButtonStub
     if (spec.endsWith('MiModal.vue')) return MiModalStub
-    throw new Error(`Unexpected import in JavaFileTabs.vue: ${spec}`)
+    throw new Error(`Unexpected import in FileTabs.vue: ${spec}`)
   }
   const fn = new Function(
     'require',
@@ -197,7 +197,7 @@ function loadJavaFileTabsComponent(): Vue.Component {
   return (mod.exports.default ?? mod.exports) as Vue.Component
 }
 
-const JavaFileTabs = loadJavaFileTabsComponent()
+const FileTabs = loadFileTabsComponent()
 
 // ── 树查询与事件驱动辅助 ──
 
@@ -230,7 +230,8 @@ function fire(n: FakeNode, ev: string, payload: Record<string, unknown> = {}): v
 }
 
 interface MountOptions {
-  files: javaFiles.JavaFile[]
+  lang?: 'c' | 'java'
+  files: projectFiles.ProjectFile[]
   active: string
   entry: string | null
   errorCounts?: Record<string, number>
@@ -255,7 +256,8 @@ function mountTabs(opts: MountOptions) {
   const container = makeNode('element', 'root')
   const app = renderer.createApp({
     render: () =>
-      Vue.h(JavaFileTabs, {
+      Vue.h(FileTabs, {
+        lang: opts.lang ?? 'java',
         files: state.files,
         active: state.active,
         entry: state.entry,
@@ -280,13 +282,13 @@ function mountTabs(opts: MountOptions) {
   }
 }
 
-const SAMPLE_FILES: javaFiles.JavaFile[] = [
+const SAMPLE_FILES: projectFiles.ProjectFile[] = [
   { name: 'Main.java', code: 'public class Main { public static void main(String[] args) {} }' },
   { name: 'Student.java', code: 'public class Student {}' },
   { name: 'Course.java', code: 'public class Course {}' }
 ]
 
-describe('JavaFileTabs 渲染与交互（真实挂载）', () => {
+describe('FileTabs 渲染与交互（真实挂载）', () => {
   it('展示分页列表、当前态、入口 ▶、报错红标与删除按钮', () => {
     const w = mountTabs({
       files: SAMPLE_FILES,
@@ -355,31 +357,31 @@ describe('JavaFileTabs 渲染与交互（真实挂载）', () => {
 
     // 1. 空值
     await trySubmit('   ')
-    expect(textOf(w.findByClass('jft-error-banner')!)).toBe(copyMod.JAVA_FILE_TABS.PROBLEM.empty)
+    expect(textOf(w.findByClass('jft-error-banner')!)).toBe(copyMod.FILE_TABS.PROBLEM.empty)
     expect(w.emitted.create).toEqual([])
 
     // 2. 非法字符 / 数字开头
     await trySubmit('123Bad')
-    expect(textOf(w.findByClass('jft-error-banner')!)).toBe(copyMod.JAVA_FILE_TABS.PROBLEM.invalid)
+    expect(textOf(w.findByClass('jft-error-banner')!)).toBe(copyMod.FILE_TABS.PROBLEM.invalid)
     expect(w.emitted.create).toEqual([])
 
     // 3. Java 关键字
     await trySubmit('class')
-    expect(textOf(w.findByClass('jft-error-banner')!)).toBe(copyMod.JAVA_FILE_TABS.PROBLEM.keyword)
+    expect(textOf(w.findByClass('jft-error-banner')!)).toBe(copyMod.FILE_TABS.PROBLEM.keyword)
     expect(w.emitted.create).toEqual([])
 
     // 4. 重名（大小写不敏感）
     await trySubmit('student')
-    expect(textOf(w.findByClass('jft-error-banner')!)).toBe(copyMod.JAVA_FILE_TABS.PROBLEM.duplicate)
+    expect(textOf(w.findByClass('jft-error-banner')!)).toBe(copyMod.FILE_TABS.PROBLEM.duplicate)
     expect(w.emitted.create).toEqual([])
 
     // 5. 合法类名（即使误带 .java 后缀也会规范成纯类名）
     await trySubmit('Teacher.java')
-    expect(w.emitted.create).toEqual(['Teacher'])
+    expect(w.emitted.create).toEqual(['Teacher.java'])
     expect(w.findByClass('jft-input')).toBeNull()
 
     // 6. 达上限 20 个文件时报错
-    w.state.files = Array.from({ length: javaFiles.MAX_JAVA_FILES }, (_, i) => ({
+    w.state.files = Array.from({ length: projectFiles.MAX_PROJECT_FILES }, (_, i) => ({
       name: `File${i}.java`,
       code: ''
     }))
@@ -387,8 +389,8 @@ describe('JavaFileTabs 渲染与交互（真实挂载）', () => {
     fire(w.findByClass('jft-add')!, 'click')
     await Vue.nextTick()
     await trySubmit('OneMore')
-    expect(textOf(w.findByClass('jft-error-banner')!)).toBe(copyMod.JAVA_FILE_TABS.PROBLEM['too-many'])
-    expect(w.emitted.create).toEqual(['Teacher'])
+    expect(textOf(w.findByClass('jft-error-banner')!)).toBe(copyMod.FILE_TABS.PROBLEM['too-many'])
+    expect(w.emitted.create).toEqual(['Teacher.java'])
 
     w.unmount()
   })
@@ -421,6 +423,23 @@ describe('JavaFileTabs 渲染与交互（真实挂载）', () => {
     w.unmount()
   })
 
+  it('C：不写扩展名补 .c，写了 .h 就用 .h 且不再显示灰字', async () => {
+    const w = mountTabs({ lang: 'c', files: [{ name: 'main.c', code: '' }], active: 'main.c', entry: null })
+    for (const [typed, ext, name] of [['util', '.c', 'util.c'], ['util.h', '', 'util.h']]) {
+      fire(w.findByClass('jft-add')!, 'click')
+      await Vue.nextTick()
+      const input = w.findByClass('jft-input')!
+      input.value = typed
+      fire(input, 'input', { target: input })
+      await Vue.nextTick()
+      expect(textOf(w.findByClass('jft-ext')!)).toBe(ext)
+      fire(input, 'keydown', { key: 'Enter', preventDefault() {} })
+      await Vue.nextTick()
+      expect(w.emitted.create.at(-1)).toBe(name)
+    }
+    w.unmount()
+  })
+
   it('双击分页改名：与自己同名不报错，与其他文件重名报错，新名触发 rename', async () => {
     const w = mountTabs({
       files: SAMPLE_FILES,
@@ -440,7 +459,7 @@ describe('JavaFileTabs 渲染与交互（真实挂载）', () => {
     fire(inp, 'input')
     fire(inp, 'keydown', { key: 'Enter' })
     await Vue.nextTick()
-    expect(textOf(w.findByClass('jft-error-banner')!)).toBe(copyMod.JAVA_FILE_TABS.PROBLEM.duplicate)
+    expect(textOf(w.findByClass('jft-error-banner')!)).toBe(copyMod.FILE_TABS.PROBLEM.duplicate)
     expect(w.emitted.rename).toEqual([])
 
     // 改回自己原名 Student → 通过且不发多余事件，直接退出编辑
@@ -459,7 +478,7 @@ describe('JavaFileTabs 渲染与交互（真实挂载）', () => {
     fire(inp2, 'input')
     fire(inp2, 'keydown', { key: 'Enter' })
     await Vue.nextTick()
-    expect(w.emitted.rename).toEqual([['Student.java', 'Learner']])
+    expect(w.emitted.rename).toEqual([['Student.java', 'Learner.java']])
     expect(w.findByClass('jft-input')).toBeNull()
     w.unmount()
   })
@@ -479,7 +498,7 @@ describe('JavaFileTabs 渲染与交互（真实挂载）', () => {
     const dialog = w.findByRole('dialog')[0]
     expect(dialog).toBeTruthy()
     expect(textOf(w.findByClass('mi-modal-title')!)).toBe('删除 Course.java？')
-    expect(textOf(w.findByClass('jft-modal-body')!)).toBe(copyMod.JAVA_FILE_TABS.DELETE_BODY)
+    expect(textOf(w.findByClass('jft-modal-body')!)).toBe(copyMod.FILE_TABS.DELETE_BODY)
     expect(w.emitted.remove).toEqual([])
 
     // 点「取消」关闭弹窗不发 remove
@@ -547,7 +566,7 @@ describe('JavaFileTabs 渲染与交互（真实挂载）', () => {
   })
 })
 
-describe('JavaFileTabs 源码与令牌契约', () => {
+describe('FileTabs 源码与令牌契约', () => {
   const src = maskComments(rawSfc)
 
   it('不写死色值，全部走 --mi-* 设计令牌', () => {

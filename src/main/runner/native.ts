@@ -57,6 +57,7 @@ import {
   makeRunDir,
   planForLang,
   runProcess,
+  writeCompanions,
   unescapeCompilerIdentifiers
 } from './runner'
 
@@ -327,7 +328,7 @@ export async function runCodeNative(
   }
   resolved = probe.path
 
-  const plan = planForLang(req.lang, command, req.code)
+  const plan = planForLang(req.lang, command, req.code, req.entry)
   if (plan.error) {
     return done({
       ok: false,
@@ -361,9 +362,10 @@ export async function runCodeNative(
   const dir = makeRunDir()
   try {
     writeFileSync(join(dir, plan.srcFile), req.code, 'utf8')
+    const sources = writeCompanions(dir, req, plan.srcFile)
 
     if (plan.compile) {
-      const line = buildCmdLine(plan.compile.exe, plan.compile.args)
+      const line = buildCmdLine(plan.compile.exe, [...plan.compile.args, ...sources])
       const c = await runProcess(shell, ['/d', '/v:off', '/s', '/c', line], {
         cwd: dir,
         signal,

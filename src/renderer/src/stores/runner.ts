@@ -13,8 +13,8 @@ import { followSample, findSampleOf } from '../../../shared/samples'
 import { codeFingerprint } from '../../../shared/code-hash'
 import type { LangOfCode, RunResult } from '../../../shared/types'
 import { decideNativeRun } from '../lib/native-confirm'
-import { PLAYGROUND_VERSION, readPlayground, writePlayground } from '../lib/playground-storage'
-import { entryFileOf, javaClassTemplate, type JavaFile } from '../../../shared/java-files'
+import { readPlayground, writePlayground, type Project, type Projects } from '../lib/playground-storage'
+import { companionFiles, entryFileOf, fileTemplate, isHeader, type ProjectFile } from '../../../shared/project-files'
 
 export const useRunnerStore = defineStore('runner', () => {
   const lang = ref<LangOfCode>('python')
@@ -32,80 +32,64 @@ export const useRunnerStore = defineStore('runner', () => {
    * 清空同样有代价：主人写了两行 C、手滑切到 Java、再切回来，代码没了。
    * 四种语言对零基础用户就是四个草稿本，各写各的才符合直觉。
    */
-  // 自动保存（docs/43 J8）：启动时读回上次的代码；Java 另有多文件
-  const saved = readPlayground()
-  const codes = ref<Record<LangOfCode, string>>(saved.codes)
+  // 自动保存 + 多文件（docs/43 J8、docs/45）：启动时读回上次的代码。
+  // **活动文件的内容以 codes 为准**（编辑器、示例、AI 放入等老路径都只认 codes），
+  // projects 里活动那一项的 code 只在切换 / 存盘时同步，其余文件存在这里
+  const projects = ref<Projects>(readPlayground())
+  const activeCode = (l: LangOfCode): string => projects.value[l].files.find((f) => f.name === projects.value[l].active)?.code ?? ''
+  const codes = ref<Record<LangOfCode, string>>({ c: activeCode('c'), cpp: activeCode('cpp'), java: activeCode('java'), python: activeCode('python') })
 
-  /**
-   * Java 多文件（docs/43 J8）。**活动文件的内容以 codes.java 为准**（编辑器、示例、AI 放入等老路径都只认 codes），
-   * javaFiles 里活动那一项的 code 只在切换 / 存盘时同步，其余文件存在这里。
-   */
-  const javaFiles = ref<JavaFile[]>(saved.javaFiles)
-  const activeJava = ref(saved.activeJava)
-  codes.value.java = javaFiles.value.find((f) => f.name === activeJava.value)?.code ?? codes.value.java
-  /** 全部 Java 文件（活动文件换成编辑器里的最新内容） */
-  const allJavaFiles = computed<JavaFile[]>(() =>
-    javaFiles.value.map((f) => (f.name === activeJava.value ? { name: f.name, code: codes.value.java } : f))
-  )
-  function syncActive(): void {
-    const f = javaFiles.value.find((x) => x.name === activeJava.value)
-    if (f) f.code = codes.value.java
+  /** 某门语言的全部文件（活动文件换成编辑器里的最新内容）；纯对象，能直接过 IPC */
+  const filesOf = (l: LangOfCode): ProjectFile[] =>
+    projects.value[l].files.map((f) => ({ name: f.name, code: f.name === projects.value[l].active ? codes.value[l] : f.code }))
+  /** 当前语言的全部文件与活动文件名 */
+  const files = computed(() => filesOf(lang.value))
+  const activeFile = computed(() => projects.value[lang.value].active)
+
+  function setFiles(l: LangOfCode, next: ProjectFile[], active: string): void {
+    projects.value[l] = { files: next, active }
+    codes.value[l] = activeCode(l)
   }
-  function setActiveJava(name: string): void {
-    const target = javaFiles.value.find((f) => f.name === name)
-    if (!target || name === activeJava.value) return
-    syncActive()
-    activeJava.value = name
-    codes.value.java = target.code
+  function setActiveFile(name: string): void {
+    if (files.value.some((f) => f.name === name)) setFiles(lang.value, files.value, name)
   }
-  function addJavaFile(cls: string): void {
-    syncActive()
-    javaFiles.value.push({ name: `${cls}.java`, code: javaClassTemplate(cls) })
-    setActiveJava(`${cls}.java`)
+  function addFile(name: string): void {
+    setFiles(lang.value, [...files.value, { name, code: fileTemplate(lang.value, name) }], name)
   }
-  /** 改名：文件名跟着类名走，代码里 `class 旧名` 也换成新名 */
-  function renameJavaFile(oldName: string, cls: string): void {
-    syncActive()
-    const f = javaFiles.value.find((x) => x.name === oldName)
-    if (!f) return
-    const oldCls = oldName.replace(/\.java$/, '')
-    // 这个文件里所有用到旧类名的地方一起换（类声明、构造方法、自身类型）；别的文件里引用它的不动，编译会指出来
-    f.code = f.code.replace(new RegExp(`\\b${oldCls}\\b`, 'g'), cls)
-    f.name = `${cls}.java`
-    if (activeJava.value === oldName) {
-      activeJava.value = f.name
-      codes.value.java = f.code
+  function renameFile(oldName: string, name: string): void {
+    const stem = (n: string): string => n.replace(/\.\w+$/, '')
+    const next = files.value.map((f) => (f.name !== oldName ? f : {
+      name,
+      // Java 文件名就是类名：这个文件里所有用到旧类名的地方一起换（类声明、构造方法、自身类型）；
+      // 别的文件里引用它的不动，编译会指出来
+      code: lang.value === 'java' ? f.code.replace(new RegExp(`\\b${stem(oldName)}\\b`, 'g'), stem(name)) : f.code
+    }))
+    setFiles(lang.value, next, activeFile.value === oldName ? name : activeFile.value)
+  }
+  /** 删除（只剩一个不删）；返回「撤销」函数 —— 撤销时可能已经切到别的语言，记住是哪门的 */
+  function removeFile(name: string): (() => void) | null {
+    const l = lang.value
+    const all = files.value
+    const index = all.findIndex((f) => f.name === name)
+    if (index < 0 || all.length <= 1) return null
+    const rest = all.filter((f) => f.name !== name)
+    setFiles(l, rest, activeFile.value === name ? rest[Math.min(index, rest.length - 1)].name : activeFile.value)
+    return () => {
+      const now = filesOf(l)
+      if (now.some((f) => f.name.toLowerCase() === name.toLowerCase())) return
+      now.splice(Math.min(index, now.length), 0, all[index])
+      setFiles(l, now, name)
     }
-  }
-  /** 删除（只剩一个不删）；返回删掉的文件和位置，给「撤销」用 */
-  function removeJavaFile(name: string): { file: JavaFile; index: number } | null {
-    if (javaFiles.value.length <= 1) return null
-    syncActive()
-    const index = javaFiles.value.findIndex((f) => f.name === name)
-    if (index < 0) return null
-    const [file] = javaFiles.value.splice(index, 1)
-    if (activeJava.value === name) {
-      const next = javaFiles.value[Math.min(index, javaFiles.value.length - 1)]
-      activeJava.value = next.name
-      codes.value.java = next.code
-    }
-    return { file: { ...file }, index }
-  }
-  function restoreJavaFile(file: JavaFile, index: number): void {
-    if (javaFiles.value.some((f) => f.name.toLowerCase() === file.name.toLowerCase())) return
-    syncActive()
-    javaFiles.value.splice(Math.min(index, javaFiles.value.length), 0, { ...file })
-    setActiveJava(file.name)
   }
 
   /** 最近一次自动保存成功的时间（界面显示「已自动保存」） */
   const savedAt = ref<number | null>(null)
   let saveTimer: ReturnType<typeof setTimeout> | undefined
-  watch([codes, javaFiles, activeJava], () => {
+  watch([codes, projects], () => {
     clearTimeout(saveTimer)
     saveTimer = setTimeout(() => {
-      const ok = writePlayground({ version: PLAYGROUND_VERSION, codes: { ...codes.value }, javaFiles: allJavaFiles.value, activeJava: activeJava.value })
-      if (ok) savedAt.value = Date.now()
+      const snapshot = (l: LangOfCode): Project => ({ files: filesOf(l), active: projects.value[l].active })
+      if (writePlayground({ c: snapshot('c'), cpp: snapshot('cpp'), java: snapshot('java'), python: snapshot('python') })) savedAt.value = Date.now()
     }, 500)
   }, { deep: true })
 
@@ -131,7 +115,7 @@ export const useRunnerStore = defineStore('runner', () => {
   const asking = ref(false)
   const lastResult = ref<RunResult | null>(null)
   /**
-   * 互动运行（目前只有 Java，`docs`：先做 Java）：这次是不是互动跑、跑的过程中已经收到的输出
+   * 互动运行（原生模式除外）：这次是不是互动跑、跑的过程中已经收到的输出
    * （含用户敲进去的内容）。跑完后看 lastResult —— 主进程那份 stdout 就是同一份完整记录。
    */
   const interactive = ref(false)
@@ -267,7 +251,7 @@ export const useRunnerStore = defineStore('runner', () => {
   }
 
   /**
-   * `project`：练习场按运行时为真 —— Java 有多个文件就一起编译、按入口规则跑（docs/43 J8）。
+   * `project`：练习场按运行时为真 —— 有多个文件就一起编译、按入口规则跑（docs/43 J8、docs/45）。
    * 课文内嵌运行、练习题等其他入口只跑当前这一段，不把练习场里别的文件卷进来
    */
   async function run(opts: { project?: boolean } = {}) {
@@ -298,7 +282,7 @@ export const useRunnerStore = defineStore('runner', () => {
     // 先清空：否则「上一次的输出」会一直挂在那儿，
     // 用户点了运行、看到有输出，会以为这次已经跑完了
     lastResult.value = null
-    interactive.value = lang.value === 'java' && !useNative
+    interactive.value = !useNative
     liveOutput.value = ''
     const offLive = interactive.value
       ? window.miai.onRunnerOutput(({ text }) => {
@@ -315,7 +299,7 @@ export const useRunnerStore = defineStore('runner', () => {
         lang: lang.value,
         ...runPayload(opts.project === true),
         // 空字符串当成「没有输入」——有些程序会等 stdin，传个空串和传 undefined 行为不同
-        // 互动运行（Java）在终端里现敲，不再偷偷塞预填输入（docs/44 §2）
+        // 互动运行在终端里现敲，不再偷偷塞预填输入（docs/44 §2）；只有原生模式还用预填框
         stdin: !interactive.value && stdin.value.length > 0 ? stdin.value : undefined,
         // 只有真的要原生时才带这个字段：`native: false` 也是一个明确的请求，
         // 而「不传」才是「我没提过这回事」。主进程按 `=== true` 判，两边一致。
@@ -345,19 +329,25 @@ export const useRunnerStore = defineStore('runner', () => {
     }
   }
 
+  /** 这次运行发什么：入口文件当 code，其余当 files */
+  function runPayload(project: boolean): { code: string; files?: ProjectFile[]; entry?: string } {
+    if (!project) return { code: code.value }
+    const l = lang.value
+    const all = files.value
+    const entry = entryFileOf(l, all, activeFile.value) ?? all.find((f) => f.name === activeFile.value) ?? all[0]
+    const rest = companionFiles(l, all, entry)
+    return {
+      code: entry.code,
+      ...(rest.length ? { files: rest } : {}),
+      // 全是头文件、没有 main 时不带名字：按默认 main.c 编，报「没有 main」而不是去编译一个 .h
+      ...(l === 'java' || isHeader(entry.name) ? {} : { entry: entry.name })
+    }
+  }
+
   /**
    * 撤销「放入代码框」（docs/43 J3）：那门语言的代码框放回原来的内容，语言切回原来那门。
    * 不走 setLang：这里是原样还原，不该触发「跟到同一条示例」那套换语言逻辑
    */
-  /** 这次运行发什么：Java 多文件时入口文件当 code，其余当 files */
-  function runPayload(project: boolean): { code: string; files?: JavaFile[] } {
-    if (!project || lang.value !== 'java' || javaFiles.value.length <= 1) return { code: code.value }
-    const all = allJavaFiles.value
-    const entry = entryFileOf(all, activeJava.value) ?? all.find((f) => f.name === activeJava.value) ?? all[0]
-    // 纯对象：javaFiles 里的项是响应式代理，直接传给 IPC 会 DataCloneError
-    return { code: entry.code, files: all.filter((f) => f !== entry).map((f) => ({ name: f.name, code: f.code })) }
-  }
-
   function undoInsert(l: LangOfCode, prevCode: string, prevLang: LangOfCode): void {
     codes.value[l] = prevCode
     lang.value = prevLang
@@ -379,14 +369,12 @@ export const useRunnerStore = defineStore('runner', () => {
     liveOutput,
     sendInput,
     undoInsert,
-    javaFiles,
-    activeJava,
-    allJavaFiles,
-    setActiveJava,
-    addJavaFile,
-    renameJavaFile,
-    removeJavaFile,
-    restoreJavaFile,
+    files,
+    activeFile,
+    setActiveFile,
+    addFile,
+    renameFile,
+    removeFile,
     savedAt,
     lastResult,
     runSeq,

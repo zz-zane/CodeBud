@@ -7,30 +7,24 @@
  *   Vitest 在纯 Node 环境下直接测试，不依赖 DOM。
  * - 所有中文说明与徽标文案统一从 copy.ts 的 EDITOR_IDE 读取。
  */
-import {
-  acceptCompletion,
-  autocompletion,
-  ifNotIn,
-  snippet,
-  snippetCompletion
-} from '@codemirror/autocomplete'
+import { ifNotIn, snippetCompletion } from '@codemirror/autocomplete'
 import type { Completion, CompletionContext, CompletionResult, CompletionSource } from '@codemirror/autocomplete'
-import { Prec } from '@codemirror/state'
 import type { Extension } from '@codemirror/state'
-import { keymap } from '@codemirror/view'
-import type { EditorView } from '@codemirror/view'
 import { EDITOR_IDE } from './copy'
+import {
+  badgeKindOf,
+  buildCompletionExtension,
+  extractIdentifiersFromClean,
+  makeHeaderSnippetApply,
+  stripCStyleCommentsAndStrings,
+  toDocIdentifierCompletions,
+  toMemberCompletion
+} from './completion-shared'
+import type { CompletionBadgeKind, MemberSpec } from './completion-shared'
 
 export type JavaKnownType = 'Scanner' | 'String' | 'ArrayList' | 'HashMap'
-export type JavaBadgeKind = keyof typeof EDITOR_IDE.BADGE
-
-interface MemberSpec {
-  label: string
-  template?: string
-  type: JavaBadgeKind
-  detail: string
-  boost?: number
-}
+export type JavaBadgeKind = CompletionBadgeKind
+export { badgeKindOf, stripCStyleCommentsAndStrings as stripCommentsAndStrings }
 
 const JAVA_KEYWORDS: readonly (keyof typeof EDITOR_IDE.KEYWORD)[] = [
   'public', 'private', 'protected', 'class', 'interface', 'extends', 'implements',
@@ -139,64 +133,27 @@ const MEMBER_SPECS: Record<'System' | 'System.out' | 'Math' | 'Arrays' | JavaKno
 
 const SCANNER_IMPORT_LINE = 'import java.util.Scanner;\n'
 const SCANNER_SNIPPET_BODY = 'Scanner ${sc} = new Scanner(System.in);${}'
-const applyScannerBody = snippet(SCANNER_SNIPPET_BODY)
-const applyScannerWithImportAtHead = snippet(`${SCANNER_IMPORT_LINE}${SCANNER_SNIPPET_BODY}`)
-
-/** 用等长空格抹去注释和字符串，避免正则扫描被注释/字面量误导 */
-export function stripCommentsAndStrings(doc: string): string {
-  return doc.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (m) =>
-    m.replace(/[^\n]/g, ' ')
-  )
-}
 
 /** 文档顶部是否缺少 java.util.Scanner 导入 */
 export function needsScannerImport(doc: string): boolean {
-  const clean = stripCommentsAndStrings(doc)
+  const clean = stripCStyleCommentsAndStrings(doc)
   return !/^\s*import\s+java\.util\.(?:Scanner|\*)\s*;/m.test(clean)
 }
 
 /** 计算 `import java.util.Scanner;\n` 应插入的偏移量（package 声明之后，否则文件首） */
 export function scannerImportInsertPos(doc: string): number {
-  const clean = stripCommentsAndStrings(doc)
+  const clean = stripCStyleCommentsAndStrings(doc)
   const pkg = /^[ \t]*package\s+[\w.]+[ \t]*;[ \t]*(?:\r?\n)?/m.exec(clean)
   return pkg ? pkg.index + pkg[0].length : 0
 }
 
 /** 展开 scanner 片段，并在顶部缺失时自动补全 import java.util.Scanner; */
-export function applyScannerSnippet(
-  view: EditorView,
-  completion: Completion,
-  from: number,
-  to: number
-): void {
-  const doc = view.state.doc.toString()
-  if (!needsScannerImport(doc)) {
-    applyScannerBody(view, completion, from, to)
-    return
-  }
-  const rawPos = scannerImportInsertPos(doc)
-  const importPos = rawPos <= from ? rawPos : 0
-  if (importPos === from) {
-    applyScannerWithImportAtHead(view, completion, from, to)
-    return
-  }
-  view.dispatch({
-    changes: { from: importPos, insert: SCANNER_IMPORT_LINE },
-    userEvent: 'input.complete'
-  })
-  const shift = SCANNER_IMPORT_LINE.length
-  applyScannerBody(view, completion, from + shift, to + shift)
-}
-
-function toMemberCompletion(spec: MemberSpec): Completion {
-  const base: Completion = {
-    label: spec.label,
-    type: spec.type,
-    detail: spec.detail,
-    boost: spec.boost
-  }
-  return spec.template ? snippetCompletion(spec.template, base) : base
-}
+export const applyScannerSnippet = makeHeaderSnippetApply({
+  headerLine: SCANNER_IMPORT_LINE,
+  needsHeader: needsScannerImport,
+  insertPos: scannerImportInsertPos,
+  bodyTemplate: SCANNER_SNIPPET_BODY
+})
 
 const MEMBER_COMPLETIONS: Record<keyof typeof MEMBER_SPECS, readonly Completion[]> = {
   System: MEMBER_SPECS.System.map(toMemberCompletion),
@@ -316,7 +273,7 @@ const DECL_TYPE_MAP: Record<string, JavaKnownType> = {
  * 跳过数组声明（如 `String[] args`），避免把数组当成单对象补全。
  */
 export function inferJavaVarTypes(doc: string): Map<string, JavaKnownType> {
-  const clean = stripCommentsAndStrings(doc)
+  const clean = stripCStyleCommentsAndStrings(doc)
   const map = new Map<string, JavaKnownType>()
   // 匹配 `Type var` 或 `Type<...> var`，排除 `Type[] var` 与方法调用 `new Type(...)`
   const re = /\b(Scanner|String|ArrayList|List|HashMap|Map)(?:\s*<[^;={}()]+>)?(?!\s*\[)\s+([A-Za-z_$][\w$]*)\b/g
@@ -332,18 +289,12 @@ export function inferJavaVarTypes(doc: string): Map<string, JavaKnownType> {
 
 /** 扫描当前文档中出现的标识符（去重，排除关键字、常见类名及正在输入的半截词） */
 export function extractDocIdentifiers(doc: string, excludeWord?: string): string[] {
-  const clean = stripCommentsAndStrings(doc)
-  const seen = new Set<string>()
-  const out: string[] = []
-  const re = /\b[A-Za-z_$][\w$]{1,}\b/g
-  let m: RegExpExecArray | null
-  while ((m = re.exec(clean)) !== null) {
-    const word = m[0]
-    if (word === excludeWord || STATIC_LABELS.has(word) || seen.has(word)) continue
-    seen.add(word)
-    out.push(word)
-  }
-  return out
+  return extractIdentifiersFromClean(
+    stripCStyleCommentsAndStrings(doc),
+    STATIC_LABELS,
+    excludeWord,
+    /\b[A-Za-z_$][\w$]{1,}\b/g
+  )
 }
 
 /** 纯函数版 Java 补全收集器，供 CompletionSource 与 Vitest 单测共用 */
@@ -379,13 +330,7 @@ export function collectJavaCompletions(
 
   const prefix = wordMatch ? wordMatch[1] : ''
   const from = pos - prefix.length
-  const docIdents = extractDocIdentifiers(doc, prefix)
-  const docOptions: Completion[] = docIdents.map((label) => ({
-    label,
-    type: 'variable',
-    detail: EDITOR_IDE.DOC_IDENT,
-    boost: -1
-  }))
+  const docOptions = toDocIdentifierCompletions(extractDocIdentifiers(doc, prefix))
 
   return {
     from,
@@ -400,36 +345,7 @@ export const javaCompletionSource: CompletionSource = ifNotIn(
   (context: CompletionContext) => collectJavaCompletions(context.state.doc.toString(), context.pos, context.explicit)
 )
 
-/** 把补全项 type 映射到中文类型标签 */
-export function badgeKindOf(type?: string): JavaBadgeKind {
-  if (type === 'keyword' || type === 'snippet' || type === 'method' || type === 'class' || type === 'variable') {
-    return type
-  }
-  return 'variable'
-}
-
 /** Java 补全扩展（只在 Java 模式下挂入） */
 export function javaCompletionExtension(): Extension {
-  return [
-    autocompletion({
-      override: [javaCompletionSource],
-      icons: false,
-      interactionDelay: 0,
-      activateOnTypingDelay: 40,
-      addToOptions: [
-        {
-          position: 20,
-          render(completion) {
-            const kind = badgeKindOf(completion.type)
-            const span = document.createElement('span')
-            span.className = `cm-mi-badge cm-mi-badge-${kind}`
-            span.textContent = EDITOR_IDE.BADGE[kind]
-            return span
-          }
-        }
-      ]
-    }),
-    // 补全弹层打开时 Tab 直接接受补全；弹层关闭时返回 false，交给 snippet 跳位或缩进
-    Prec.highest(keymap.of([{ key: 'Tab', run: acceptCompletion }]))
-  ]
+  return buildCompletionExtension(javaCompletionSource)
 }
