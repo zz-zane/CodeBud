@@ -362,9 +362,9 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
       (t) => t.id === tag.id || (t.type === tag.type && t.content === tag.content)
     )
     if (exists) return
-    // 最多 4 个；满了先挤掉最旧的非课程标签 —— 课程背景要一直保留（DESIGN §6.6）
+    // 最多 4 个；满了先挤掉最旧的其他标签 —— 课程背景（DESIGN §6.6）和练习场当前文件要一直保留
     if (contextTags.value.length >= 4) {
-      const victim = contextTags.value.findIndex((t) => t.type !== 'lesson')
+      const victim = contextTags.value.findIndex((t) => t.type !== 'lesson' && t.type !== 'file')
       contextTags.value.splice(victim === -1 ? 0 : victim, 1)
     }
     contextTags.value.push(tag)

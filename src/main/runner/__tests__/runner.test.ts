@@ -640,3 +640,25 @@ describe('C / C++ / Python 互动运行与多文件（docs/45，真编译器；�
     expect(r.stdout).toMatch(/请按任意键继续|Press any key/)
   }, 60000)
 })
+
+it('retains split GBK and a final incomplete byte across output events', async () => {
+  const script = "process.stdout.write(Buffer.from([0xd6]));setTimeout(()=>process.stdout.write(Buffer.from([0xd0,10])),120);setTimeout(()=>process.stdout.write(Buffer.from([0xe2])),250)"
+  const live: string[] = []
+  const r = await runProcess(process.execPath, ['-e', script], {
+    cwd: process.cwd(), timeoutMs: 5000, io: { onStdin() {}, onOutput: (_, t) => live.push(t) }
+  })
+  expect(r.transcript).toBe('中\nâ')
+  expect(live.join('')).toBe(r.transcript)
+})
+
+it('coalesces a fast burst and delivers every byte before completion', async () => {
+  const parts: string[] = []
+  const script = "let i=0;function write(){process.stdout.write('abc');if(++i<2000)setImmediate(write)}write()"
+  const started = performance.now()
+  const r = await runProcess(process.execPath, ['-e', script], {
+    cwd: process.cwd(), timeoutMs: 5000, io: { onStdin() {}, onOutput: (_, t) => parts.push(t) }
+  })
+  expect(parts.join('')).toBe('abc'.repeat(2000))
+  expect(r.transcript).toBe(parts.join(''))
+  expect(parts.length).toBeLessThan(3 + (performance.now() - started) / 12)
+})

@@ -11,7 +11,6 @@
  * ```
  */
 export interface EditHunk { search: string; replace: string }
-export interface FileEdit { file: string; hunks: EditHunk[] }
 
 export const EDIT_FENCE = 'edit:'
 const HUNK = /<<<<<<< 原\r?\n([\s\S]*?)\r?\n?=======\r?\n([\s\S]*?)\r?\n?>>>>>>> 改/g
@@ -21,16 +20,6 @@ export function parseEditBody(body: string): EditHunk[] {
   const hunks: EditHunk[] = []
   for (const m of body.matchAll(HUNK)) hunks.push({ search: m[1], replace: m[2] })
   return hunks
-}
-
-/** 从整条回答里找出全部改动（给测试和「全部应用」用；渲染时按围栏逐个解析） */
-export function parseEdits(markdown: string): FileEdit[] {
-  const out: FileEdit[] = []
-  for (const m of markdown.matchAll(/```edit:([^\s`]+)[^\n]*\n([\s\S]*?)```/g)) {
-    const hunks = parseEditBody(m[2])
-    if (hunks.length) out.push({ file: m[1], hunks })
-  }
-  return out
 }
 
 const rtrimLines = (s: string): string => s.split('\n').map((l) => l.replace(/[ \t]+$/, '')).join('\n')

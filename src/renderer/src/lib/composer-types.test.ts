@@ -37,6 +37,10 @@ describe('composer file preparation', () => {
     expect(text).not.toHaveBeenCalled()
     expect(image).toMatchObject({ kind: 'image', previewUrl: 'data:image/png;base64,AA==' })
     expect(image.textContent).toBeUndefined()
+    expect(image.image).toBeUndefined()
+    Reader.prototype.readAsDataURL = function (this: Reader) { this.result = 'data:image/jpeg;base64,UklGRgAA'; this.onload?.() }
+    const wrongExt = await prepareDraftAttachment({ name: 'wx.jpg', type: 'image/jpeg', size: 10, text } as unknown as File)
+    expect(wrongExt.image).toEqual({ mime: 'image/webp', data: 'UklGRgAA' })
     expect(big.textContent).toBeUndefined()
     expect(failed.textContent).toBeUndefined()
     vi.unstubAllGlobals()

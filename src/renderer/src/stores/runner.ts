@@ -51,7 +51,12 @@ export const useRunnerStore = defineStore('runner', () => {
     codes.value[l] = activeCode(l)
   }
   function setActiveFile(name: string): void {
-    if (files.value.some((f) => f.name === name)) setFiles(lang.value, files.value, name)
+    if (name !== activeFile.value && files.value.some((f) => f.name === name)) setFiles(lang.value, files.value, name)
+  }
+  /** 把某个文件的内容放回去（各种「撤销」用）：认语言和文件名，中途切了标签 / 语言也不会写错地方 */
+  function restoreFileCode(l: LangOfCode, name: string, src: string): void {
+    const all = filesOf(l)
+    if (all.some((f) => f.name === name)) setFiles(l, all.map((f) => (f.name === name ? { name, code: src } : f)), name)
   }
   function addFile(name: string): void {
     setFiles(lang.value, [...files.value, { name, code: fileTemplate(lang.value, name) }], name)
@@ -85,13 +90,18 @@ export const useRunnerStore = defineStore('runner', () => {
   /** 最近一次自动保存成功的时间（界面显示「已自动保存」） */
   const savedAt = ref<number | null>(null)
   let saveTimer: ReturnType<typeof setTimeout> | undefined
+  function save(): void {
+    clearTimeout(saveTimer)
+    saveTimer = undefined
+    const snapshot = (l: LangOfCode): Project => ({ files: filesOf(l), active: projects.value[l].active })
+    if (writePlayground({ c: snapshot('c'), cpp: snapshot('cpp'), java: snapshot('java'), python: snapshot('python') })) savedAt.value = Date.now()
+  }
   watch([codes, projects], () => {
     clearTimeout(saveTimer)
-    saveTimer = setTimeout(() => {
-      const snapshot = (l: LangOfCode): Project => ({ files: filesOf(l), active: projects.value[l].active })
-      if (writePlayground({ c: snapshot('c'), cpp: snapshot('cpp'), java: snapshot('java'), python: snapshot('python') })) savedAt.value = Date.now()
-    }, 500)
-  }, { deep: true })
+    saveTimer = setTimeout(save, 500)
+  }, { deep: true, flush: 'sync' })
+  // 敲完马上关软件：还没到 500ms 的那次也要存上
+  if (typeof window !== 'undefined') window.addEventListener?.('pagehide', () => { if (saveTimer) save() })
 
   /** 当前语言那一格。编辑器 v-model 绑的是它，读写自动落到当前语言的格子里 */
   const code = computed({
@@ -120,8 +130,24 @@ export const useRunnerStore = defineStore('runner', () => {
    */
   const interactive = ref(false)
   const liveOutput = ref('')
-  /** 界面上最多留这么多字，防止失控的打印把页面拖死（主进程那边另有 256KB 上限会直接停掉程序） */
-  const LIVE_MAX_CHARS = 200_000
+  /**
+   * 运行中只显示最近这么多字、最快 50ms 更新一次；跑完再给完整输出。
+   * 每来一块就把整份输出重排一遍是平方级的：Python 打 3 万行实测把界面卡死 30 秒
+   */
+  const LIVE_TAIL_CHARS = 20_000
+  const LIVE_FLUSH_MS = 50
+  let liveTail = ''
+  let liveTimer: ReturnType<typeof setTimeout> | undefined
+  function flushLive(): void {
+    liveTimer = undefined
+    if (liveOutput.value === liveTail) return
+    liveOutput.value = liveTail
+    liveTimer = setTimeout(flushLive, LIVE_FLUSH_MS)
+  }
+  function pushLive(text: string): void {
+    liveTail = (liveTail + text).slice(-LIVE_TAIL_CHARS)
+    if (!liveTimer) flushLive()
+  }
 
   /**
    * 这是第几次运行（从 0 数）。只做一件事：给输出区那条小鱼的**图池抽签**当种子。
@@ -141,13 +167,12 @@ export const useRunnerStore = defineStore('runner', () => {
    */
   const seedFps = ref<Record<LangOfCode, string | null>>({ c: null, cpp: null, java: null, python: null })
 
-  /**
-   * 最近一次运行时快照的 own 证据（**跑前**算好，见 run()）。
-   * 【为什么不在上报时现算】运行要几百毫秒到几秒，跑完再算会把"运行期间用户
-   * 又敲的字"算进这一趟 —— 奖要记在**跑的那份**头上，不是上报那一刻的屏上之物。
-   */
+  /** 当前语言全部文件的指纹：判断「编辑器里还是刚才跑的那份」，多文件时切标签不算改 */
+  const projectFp = (): string => codeFingerprint(files.value.map((f) => f.code).join('\n'))
+  /** 最近一次运行时的 projectFp（**跑前**算好：跑完再算会把运行期间敲的字算进去）；课文片段为 null */
   const lastRunFp = ref<string | null>(null)
-  const lastRunOwn = ref(false)
+  let settle = (): void => {}
+  let settled = Promise.resolve()
 
   /**
    * 编辑器里**此刻**这段代码是不是用户自己的（≠ 载入官方内容的原文）。
@@ -229,6 +254,15 @@ export const useRunnerStore = defineStore('runner', () => {
     }
   }
 
+  /** 停掉正在跑的程序，等它真的结束，结果也不留 */
+  async function stop(): Promise<void> {
+    if (running.value) {
+      void cancel()
+      await settled
+    }
+    lastResult.value = null
+  }
+
   function clearResult() {
     lastResult.value = null
   }
@@ -252,15 +286,19 @@ export const useRunnerStore = defineStore('runner', () => {
 
   /**
    * `project`：练习场按运行时为真 —— 有多个文件就一起编译、按入口规则跑（docs/43 J8、docs/45）。
-   * 课文内嵌运行、练习题等其他入口只跑当前这一段，不把练习场里别的文件卷进来
+   * `snippet`：课文内嵌运行 —— 只跑这一段，**不碰练习场里用户的代码**（以前是先塞进代码框再跑，
+   * 有了自动保存就等于把用户写的东西永久盖掉）。两者都不给：只跑编辑器里当前这一段
    */
-  async function run(opts: { project?: boolean } = {}) {
+  async function run(opts: { project?: boolean; snippet?: { lang: LangOfCode; code: string } } = {}) {
     // 手机浏览器没有本机编译器：直接返回，不去撞 403（入口已在界面上禁用）
     if (window.miai.isRemote) return
+    // 课文片段：练习场那边可能还有个程序在等输入，先停掉它，否则这里会接到别人的终端上
+    if (running.value && opts.snippet) await stop()
     // 连点两次不该排两个队：主进程是单任务队列，第二次只会白等
     if (running.value) return
+    const runLang = opts.snippet?.lang ?? lang.value
     // 空代码不浪费一次编译（界面那边按钮也会置灰，这里是第二道闸）
-    if (!code.value.trim()) return
+    if (!(opts.snippet?.code ?? code.value).trim()) return
     // 弹窗开着的时候再点一次运行：此时 running 还是 false（还没跑），
     // 少了这道闸，两次点击会各自 await 同一个答案、然后**各跑一遍**。
     // 界面上看不出来（第二次的结果直接盖掉第一次），但队列白排了一次。
@@ -278,26 +316,20 @@ export const useRunnerStore = defineStore('runner', () => {
     // running 变 true 的那一刻就已经是新的一张，否则会先闪一下旧图
     runSeq.value++
     running.value = true
+    settled = new Promise((resolve) => { settle = resolve })
     canceling.value = false
     // 先清空：否则「上一次的输出」会一直挂在那儿，
     // 用户点了运行、看到有输出，会以为这次已经跑完了
     lastResult.value = null
     interactive.value = !useNative
-    liveOutput.value = ''
-    const offLive = interactive.value
-      ? window.miai.onRunnerOutput(({ text }) => {
-          if (liveOutput.value.length < LIVE_MAX_CHARS) liveOutput.value += text
-        })
-      : null
+    liveTail = liveOutput.value = ''
+    const offLive = interactive.value ? window.miai.onRunnerOutput(({ text }) => pushLive(text)) : null
 
     try {
-      // own 证据快照（2026-10-06）：和这次 runCode 读的是**同一刻**的 code.value ——
-      // 奖记在"跑的那份"头上；跑完再算会把运行期间用户敲的字错算进来
-      lastRunFp.value = codeFingerprint(code.value)
-      lastRunOwn.value = lastRunFp.value !== seedFps.value[lang.value]
+      lastRunFp.value = opts.snippet ? null : projectFp()
       const res = await window.miai.runCode({
-        lang: lang.value,
-        ...runPayload(opts.project === true),
+        lang: runLang,
+        ...(opts.snippet ? { code: opts.snippet.code } : runPayload(opts.project === true)),
         // 空字符串当成「没有输入」——有些程序会等 stdin，传个空串和传 undefined 行为不同
         // 互动运行在终端里现敲，不再偷偷塞预填输入（docs/44 §2）；只有原生模式还用预填框
         stdin: !interactive.value && stdin.value.length > 0 ? stdin.value : undefined,
@@ -326,6 +358,7 @@ export const useRunnerStore = defineStore('runner', () => {
       running.value = false
       canceling.value = false
       offLive?.()
+      settle()
     }
   }
 
@@ -348,8 +381,8 @@ export const useRunnerStore = defineStore('runner', () => {
    * 撤销「放入代码框」（docs/43 J3）：那门语言的代码框放回原来的内容，语言切回原来那门。
    * 不走 setLang：这里是原样还原，不该触发「跟到同一条示例」那套换语言逻辑
    */
-  function undoInsert(l: LangOfCode, prevCode: string, prevLang: LangOfCode): void {
-    codes.value[l] = prevCode
+  function undoInsert(l: LangOfCode, file: string, prevCode: string, prevLang: LangOfCode): void {
+    restoreFileCode(l, file, prevCode)
     lang.value = prevLang
   }
 
@@ -375,11 +408,14 @@ export const useRunnerStore = defineStore('runner', () => {
     addFile,
     renameFile,
     removeFile,
+    restoreFileCode,
+    activeFileOf: (l: LangOfCode): string => projects.value[l].active,
+    projectFp,
+    stop,
     savedAt,
     lastResult,
     runSeq,
     lastRunFp,
-    lastRunOwn,
     currentOwn,
     setCode,
     setLang,

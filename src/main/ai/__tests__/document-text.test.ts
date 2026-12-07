@@ -31,6 +31,21 @@ describe('附件 / 教材抽文字（docs/44 §1）', () => {
     expect(zipEntry(zip, 'word/document.xml')?.toString()).toBe(xml)
     expect(docxText(zip)).toBe('第一段 a < b\n甲\t乙')
   })
+  it('decodes numeric entities once inside table cells', () => {
+    const xml = '<w:tbl><w:tc><w:p>&#65;&#x1F600;</w:p></w:tc><w:tc><w:p>&amp;#66;</w:p></w:tc></w:tbl>'
+    expect(docxText(makeZip({ 'word/document.xml': xml }))).toBe('A😀\n&#66;')
+  })
+
+  it('rejects a broken local header', () => {
+    const zip = makeZip({ 'word/document.xml': '<w:p>text</w:p>' })
+    zip.writeUInt32LE(0, 0)
+    expect(() => docxText(zip)).toThrow()
+  })
+
+  it('rejects a damaged PDF with a valid signature', async () => {
+    await expect(extractDocumentText('bad.pdf', Buffer.from('%PDF-1.7\n'))).rejects.toThrow()
+  })
+
   it('不是 docx / 二进制：报格式不支持；普通文本照读', async () => {
     expect(() => docxText(makeZip({ 'a.txt': 'x' }))).toThrow()
     await expect(extractDocumentText('a.bin', new Uint8Array([0xff, 0xfe, 0x00, 0x81]))).rejects.toThrow()

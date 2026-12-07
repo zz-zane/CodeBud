@@ -766,4 +766,13 @@ describe('applyWrongClear：隔天再答对才移出（docs/41 §1）', () => {
     expect(needsRewrite).toBe(true)
     expect(file.entries.map((e) => e.firstCorrectAt)).toEqual([undefined, DAY1, undefined])
   })
+  it('同步读回：先答对后又答错，或无效日期，不能沿用旧的待复查记录', () => {
+    for (const firstCorrectAt of [DAY1, 'invalid']) {
+      const { file } = normalizeWrongbook({ version: 2, entries: [
+        stored('common-01:q1', { firstCorrectAt, lastWrongAt: DAY1_LATE })
+      ] })
+      expect(file.entries[0].firstCorrectAt).toBeUndefined()
+      expect(applyWrongClear(file.entries, ['common-01:q1'], DAY2_EARLY).pending).toEqual(['common-01:q1'])
+    }
+  })
 })

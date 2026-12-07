@@ -3,15 +3,24 @@ export const MAX_ATTACHMENT_TEXT = 60_000
 const MAX_TOTAL_TEXT = 120_000
 /** 图片 base64 上限（约 5MB 原图） */
 const MAX_IMAGE_BASE64 = 7 * 1024 * 1024
-const IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp']
+function matchesImageHeader(mime: unknown, data: string): boolean {
+  const head = Buffer.from(data.slice(0, 16), 'base64')
+  switch (mime) {
+    case 'image/png': return head.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
+    case 'image/jpeg': return head.subarray(0, 3).toString('hex') === 'ffd8ff'
+    case 'image/gif': return /^GIF8[79]a/.test(head.toString('latin1'))
+    case 'image/webp': return head.toString('latin1', 0, 4) === 'RIFF' && head.toString('latin1', 8, 12) === 'WEBP'
+    default: return false
+  }
+}
 
 function validImage(image: unknown): boolean {
   if (image === undefined) return true
   if (!image || typeof image !== 'object' || Array.isArray(image)) return false
   const { mime, data } = image as Record<string, unknown>
   return Object.keys(image).every((key) => key === 'mime' || key === 'data') &&
-    typeof mime === 'string' && IMAGE_MIMES.includes(mime) &&
-    typeof data === 'string' && data.length > 0 && data.length <= MAX_IMAGE_BASE64 && /^[A-Za-z0-9+/]+={0,2}$/.test(data)
+    typeof data === 'string' && data.length > 0 && data.length <= MAX_IMAGE_BASE64 && data.length % 4 === 0 &&
+    /^[A-Za-z0-9+/]+={0,2}$/.test(data) && matchesImageHeader(mime, data)
 }
 
 export function validChatExtras(effort: unknown, attachments: unknown): boolean {
@@ -19,7 +28,7 @@ export function validChatExtras(effort: unknown, attachments: unknown): boolean 
   if (attachments === undefined) return true
   if (!Array.isArray(attachments) || attachments.length > 6) return false
   let total = 0
-  return attachments.every((value: unknown) => {
+  return [...attachments].every((value: unknown) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return false
     const file = value as Record<string, unknown>
     if (typeof file.textContent === 'string') total += file.textContent.length

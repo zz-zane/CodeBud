@@ -446,13 +446,12 @@ export class NativeHarness {
       if (isTimedOut) {
         return { ok: false, reason: 'timeout', detail: `Request timed out after ${timeoutMs}ms` }
       }
-      if (err?.imagesRejected) return { ok: false, reason: IMAGES_REJECTED, detail: String(err.message || '') }
       const status = typeof err?.status === 'number' ? err.status : 0
       const rawMsg = String(err?.message || 'Unknown error')
       const safeMsg = cfg.apiKey ? rawMsg.split(cfg.apiKey).join('[REDACTED]') : rawMsg
       return {
         ok: false,
-        reason: classifyFailure(status, safeMsg),
+        reason: err?.imagesRejected ? IMAGES_REJECTED : classifyFailure(status, safeMsg),
         detail: safeMsg
       }
     } finally {
@@ -534,7 +533,9 @@ export class NativeHarness {
       const error: any = new Error(`Upstream HTTP ${response.status}: ${errPreview}`)
       error.status = response.status
       // 带图被拒（400/415/422 且报错提到图片 / 内容格式）：单独标出来，别和普通服务器错误混在一起
-      if (messages.some((m) => m.images?.length) && [400, 415, 422].includes(response.status) && /image|vision|multimodal|content|variant|unsupported/i.test(errPreview)) {
+      if (messages.some((m) => m.images?.length) && [400, 415, 422].includes(response.status) &&
+          /\b(?:images?|image_url|vision|multimodal)\b/i.test(errPreview) &&
+          /unsupported|not support|does not accept|not allowed|only supports? text|unknown variant|invalid (?:content type|message type)/i.test(errPreview)) {
         error.imagesRejected = true
       }
       throw error

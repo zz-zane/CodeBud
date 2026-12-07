@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useContentStore } from '../stores/content'
 import { useProgressStore } from '../stores/progress'
 import { useRunnerStore } from '../stores/runner'
+import { tryInPlayground } from '../lib/insert-code'
 import { useAiAssistantStore } from '../stores/ai-assistant'
 import { useMemoStore } from '../stores/memo'
 import { validateDomSelection, saveLessonAnnotation } from '../lib/lesson-annotation'
@@ -17,7 +18,6 @@ import { LANG_OF_CODE, type LangOfCode } from '../../../shared/types'
 import { LANG_LABEL, STAGE_LABEL } from '../lib/labels'
 import {
   firstRunnableBlock,
-  hasRunnableEntry,
   renderMarkdown,
   collectCompare,
   splitSlots,
@@ -399,7 +399,7 @@ const inlineRunMount = ref<HTMLElement | null>(null)
 
 const inlineView = computed(() =>
   runView(runner.lastResult, runner.running, {
-    lang: runner.lang,
+    lang: activeRunBlock.value?.lang ?? runner.lang,
     errorLib: content.bundle.errorLib
   })
 )
@@ -415,9 +415,8 @@ function openInlineRun(lang: LangOfCode, code: string, blockEl: HTMLElement) {
   inlineRunMount.value = anchor
   activeRunBlock.value = { lang, code, blockEl }
 
-  runner.setCode(lang, code)
   revealInlineRun()
-  void runner.run().finally(revealInlineRun)
+  void runner.run({ snippet: { lang, code } }).finally(revealInlineRun)
 }
 
 /** 运行区展开在代码块下方，课文底部的悬浮操作栏会把它盖住：展开后和跑完后都把它捲到操作栏上方 */
@@ -434,24 +433,21 @@ function closeInlineRun() {
     inlineRunMount.value.remove()
     inlineRunMount.value = null
   }
+  // 卡片关了，这段程序和它的结果也不留：不然会出现在练习场的输出区里
+  if (activeRunBlock.value) void runner.stop()
   activeRunBlock.value = null
 }
 
 function rerunInline() {
   if (activeRunBlock.value && !runner.running) {
-    runner.setCode(activeRunBlock.value.lang, activeRunBlock.value.code)
-    void runner.run().finally(revealInlineRun)
+    void runner.run({ snippet: activeRunBlock.value }).finally(revealInlineRun)
   }
 }
 
 function sendToPlayground(lang: string, code: string) {
   const allowed = LANG_OF_CODE.find((item) => item === lang)
   if (!allowed || !code.trim()) return
-  runner.setCode(allowed, code)
-  const autoRun = hasRunnableEntry(allowed, code) && !runner.running
-  toast(autoRun ? TOAST.CODE_AUTO_RUN : TOAST.CODE_SENT_TO_PLAYGROUND, 'success')
-  const q = lesson.value ? { fromLesson: lesson.value.id } : undefined
-  void router.push({ path: '/playground', query: q }).then(() => { if (autoRun) void runner.run() })
+  tryInPlayground(allowed, code, router, lesson.value?.id)
 }
 
 /**

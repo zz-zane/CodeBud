@@ -145,6 +145,16 @@ describe('每种失败认得出自己的原因', () => {
     expect(!r.ok && r.reason).toBe(reason)
   })
 
+  it('网关在报错里回显密钥：往外传的详情里没有它', async () => {
+    const seen: string[] = []
+    const r = await ask(deps((_url, init) => {
+      seen.push(new Headers(init?.headers).get('authorization')!.replace('Bearer ', ''))
+      return Promise.resolve(errorResponse(401, `invalid key ${seen[0]}`))
+    }))
+    expect(JSON.stringify(r)).toContain('[REDACTED]')
+    expect(JSON.stringify(r)).not.toContain(seen[0])
+  })
+
   it('**401 和 402 必须分开** —— 一个要改 Key，一个要充值', async () => {
     const a = await ask(deps(() => Promise.resolve(errorResponse(401, 'bad key'))))
     const b = await ask(deps(() => Promise.resolve(errorResponse(402, 'no money'))))

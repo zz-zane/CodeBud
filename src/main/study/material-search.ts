@@ -42,17 +42,23 @@ export function queryTerms(query: string): string[] {
   return [...terms]
 }
 
-function score(passage: string, terms: string[]): number {
+function score(passage: string, terms: string[], minHits: number): number {
   const lower = passage.toLowerCase()
+  let distinct = 0
   let s = 0
   for (const t of terms) {
     let n = 0
     for (let i = lower.indexOf(t); i >= 0 && n < 5; i = lower.indexOf(t, i + t.length)) n++
     // 命中的词越多越好；同一个词重复出现边际递减
-    if (n) s += 1 + Math.log2(n)
+    if (n) {
+      distinct++
+      s += 1 + Math.log2(n)
+    }
   }
-  return s
+  return distinct >= minHits ? s : 0
 }
+
+const passagesByBook = new WeakMap<{ text: string }, { source: string; passages: string[] }>()
 
 /**
  * 挑最相关的 `limit` 段。`minHits`：至少命中这么多个不同的词才算相关（自动检索时防止乱塞无关段落；
@@ -68,9 +74,14 @@ export function searchPassages(
   if (!terms.length) return []
   const hits: { p: MaterialPassage; s: number }[] = []
   for (const m of materials) {
-    splitPassages(m.text).forEach((text, i) => {
-      const s = score(text, terms)
-      if (s >= minHits) hits.push({ p: { materialId: m.id, name: m.name, part: i + 1, text }, s })
+    let cached = passagesByBook.get(m)
+    if (!cached || cached.source !== m.text) {
+      cached = { source: m.text, passages: splitPassages(m.text) }
+      passagesByBook.set(m, cached)
+    }
+    cached.passages.forEach((text, i) => {
+      const s = score(text, terms, minHits)
+      if (s > 0) hits.push({ p: { materialId: m.id, name: m.name, part: i + 1, text }, s })
     })
   }
   return hits.sort((a, b) => b.s - a.s).slice(0, limit).map((h) => h.p)

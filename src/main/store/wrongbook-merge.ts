@@ -261,7 +261,12 @@ function cleanEntry(raw: unknown): WrongBookEntry | null {
   const clearedAt = str(raw.clearedAt)
   if (clearedAt) entry.clearedAt = clearedAt
   const firstCorrectAt = str(raw.firstCorrectAt)
-  if (firstCorrectAt && !entry.cleared) entry.firstCorrectAt = firstCorrectAt
+  if (firstCorrectAt && !entry.cleared) {
+    const correctTime = Date.parse(firstCorrectAt)
+    if (Number.isFinite(correctTime) && !(correctTime < Date.parse(entry.lastWrongAt))) {
+      entry.firstCorrectAt = firstCorrectAt
+    }
+  }
   const source = str(raw.source)
   if (source) entry.source = source
   // removed / hole 只在 **true** 时才写回字段：缺席 = 没有。

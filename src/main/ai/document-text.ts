@@ -34,17 +34,20 @@ export function zipEntry(buf: Buffer, name: string): Buffer | null {
   }
   if (eocd < 0) return null
   const count = buf.readUInt16LE(eocd + 10)
-  let p = buf.readUInt32LE(eocd + 16)
+  const central = buf.readUInt32LE(eocd + 16)
+  let p = central
   for (let n = 0; n < count && p + 46 <= buf.length; n++) {
     if (buf.readUInt32LE(p) !== 0x02014b50) return null
     const method = buf.readUInt16LE(p + 10)
     const size = buf.readUInt32LE(p + 20)
     const nameLen = buf.readUInt16LE(p + 28)
     const skip = nameLen + buf.readUInt16LE(p + 30) + buf.readUInt16LE(p + 32)
+    if (p + 46 + skip > eocd) return null
     if (buf.toString('utf8', p + 46, p + 46 + nameLen) === name) {
       const local = buf.readUInt32LE(p + 42)
-      if (local + 30 > buf.length) return null
+      if (local + 30 > central || buf.readUInt32LE(local) !== 0x04034b50 || buf.readUInt16LE(local + 8) !== method) return null
       const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28)
+      if (start + size > central || (method === 0 && size > MAX_INFLATED)) return null
       const data = buf.subarray(start, start + size)
       if (method === 0) return Buffer.from(data)
       if (method === 8) return inflateRawSync(data, { maxOutputLength: MAX_INFLATED })
@@ -55,6 +58,8 @@ export function zipEntry(buf: Buffer, name: string): Buffer | null {
   return null
 }
 
+const XML_ENTITIES: Record<string, string> = { lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' }
+
 export function docxText(buf: Buffer): string {
   const xml = zipEntry(buf, 'word/document.xml')
   if (!xml) throw new Error(STUDY_TEXT.MATERIAL_FORMAT_UNSUPPORTED)
@@ -62,7 +67,11 @@ export function docxText(buf: Buffer): string {
     .replace(/<w:tab\b[^>]*\/>/g, '\t')
     .replace(/<w:br\b[^>]*\/>|<\/w:p>/g, '\n')
     .replace(/<[^>]+>/g, '')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
+    .replace(/&(lt|gt|quot|apos|amp|#\d+|#x[\da-fA-F]+);/g, (entity, key: string) => {
+      if (!key.startsWith('#')) return XML_ENTITIES[key]
+      const code = key.startsWith('#x') ? parseInt(key.slice(2), 16) : Number(key.slice(1))
+      return code <= 0x10ffff ? String.fromCodePoint(code) : entity
+    })
     .replace(/\n{3,}/g, '\n\n')
     .trim()
 }

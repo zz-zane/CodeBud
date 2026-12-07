@@ -42,26 +42,26 @@ function powershellExe(): string {
 function start(): Promise<boolean> {
   if (process.platform !== 'win32' || noVoice) return Promise.resolve(false)
   if (ready) return ready
+  let child: ChildProcess
+  try {
+    const encoded = Buffer.from(SCRIPT, 'utf16le').toString('base64')
+    child = spawn(powershellExe(), ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], {
+      windowsHide: true,
+      stdio: ['pipe', 'pipe', 'ignore']
+    })
+  } catch {
+    return Promise.resolve(false)
+  }
+  proc = child
   ready = new Promise<boolean>((resolve) => {
     let settled = false
-    let child: ChildProcess
-    try {
-      const encoded = Buffer.from(SCRIPT, 'utf16le').toString('base64')
-      child = spawn(powershellExe(), ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], {
-        windowsHide: true,
-        stdio: ['pipe', 'pipe', 'ignore']
-      })
-    } catch {
-      ready = null
-      resolve(false)
-      return
-    }
     const finish = (ok: boolean, permanent = false): void => {
       if (settled) return
       settled = true
       clearTimeout(timer)
-      if (ok) proc = child
-      else {
+      if (proc !== child) { resolve(false); return }
+      if (!ok) {
+        proc = null
         if (permanent) noVoice = true
         ready = null
         child.kill()
@@ -76,10 +76,13 @@ function start(): Promise<boolean> {
       if (proc === child) { proc = null; ready = null }
       finish(false)
     })
+    let greeting = ''
     child.stdout?.setEncoding('utf8')
     child.stdout?.on('data', (chunk: string) => {
-      if (chunk.includes('READY')) finish(true)
-      else if (chunk.includes('NOVOICE')) finish(false, true)
+      if (settled) return
+      greeting += chunk
+      if (greeting.trim() === 'READY') finish(true)
+      else if (greeting.trim() === 'NOVOICE') finish(false, true)
     })
   })
   return ready
@@ -101,7 +104,9 @@ export const speechFeature: MainFeature = {
     handle(IPC.speechStop, () => send(''))
   },
   dispose() {
-    proc?.kill()
+    const child = proc
     proc = null
+    ready = null
+    child?.kill()
   }
 }

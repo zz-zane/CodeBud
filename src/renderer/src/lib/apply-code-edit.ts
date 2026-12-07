@@ -22,16 +22,11 @@ export function applyAiEdit(file: string, hunks: readonly EditHunk[], router: Ro
     return 'mismatch'
   }
   const lang = runner.lang
-  runner.setActiveFile(file)
-  runner.code = r.code
+  runner.restoreFileCode(lang, file, r.code)
   if (router.currentRoute.value.path !== '/playground') void router.push('/playground')
   toast(TOAST.editApplied(file), 'success', 6000, {
     label: TOAST.CODE_INSERT_UNDO,
-    run: () => {
-      if (runner.lang !== lang || !runner.files.some((f) => f.name === file)) return
-      runner.setActiveFile(file)
-      runner.code = source
-    }
+    run: () => runner.restoreFileCode(lang, file, source)
   })
   return 'applied'
 }

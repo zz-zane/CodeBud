@@ -23,7 +23,6 @@ import {
 import type { CompletionBadgeKind, MemberSpec } from './completion-shared'
 
 export type JavaKnownType = 'Scanner' | 'String' | 'ArrayList' | 'HashMap'
-export type JavaBadgeKind = CompletionBadgeKind
 export { badgeKindOf, stripCStyleCommentsAndStrings as stripCommentsAndStrings }
 
 const JAVA_KEYWORDS: readonly (keyof typeof EDITOR_IDE.KEYWORD)[] = [

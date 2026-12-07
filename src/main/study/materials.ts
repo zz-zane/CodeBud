@@ -38,18 +38,34 @@ export function readStudyMaterial(store: StudyStore, value: unknown): { text: st
   return { text: readFileSync(join(store.directory, 'study-materials', id, 'content.txt'), 'utf8') }
 }
 
-const textCache = new Map<string, string>()
-/** 已就绪教材的全文（读过就缓存；教材文件导入后不再变）。ids 给了就只取这些 */
-export function readyMaterialTexts(store: StudyStore, ids?: readonly string[]): Array<{ id: string; name: string; text: string }> {
-  const out: Array<{ id: string; name: string; text: string }> = []
-  for (const m of store.read().materials) {
-    if (m.status !== 'ready' || (ids && !ids.includes(m.id))) continue
-    let text = textCache.get(m.id)
-    if (text === undefined) {
-      try { text = readFileSync(join(store.directory, 'study-materials', m.id, 'content.txt'), 'utf8') } catch { continue }
-      textCache.set(m.id, text)
-    }
-    out.push({ id: m.id, name: m.name, text })
+type MaterialText = { id: string; name: string; text: string }
+type CachedMaterial = { mtimeMs: number; size: number; book: MaterialText }
+// 每个 StudyStore 最多保留八本教材，文件被删除或替换时重新读取。
+const textCaches = new WeakMap<StudyStore, Map<string, CachedMaterial>>()
+
+export function readyMaterialTexts(store: StudyStore, ids?: readonly string[]): MaterialText[] {
+  const ready = store.read().materials.filter(m => m.status === 'ready')
+  const cache = textCaches.get(store) ?? new Map<string, CachedMaterial>()
+  textCaches.set(store, cache)
+  for (const id of cache.keys()) {
+    if (!ready.some(m => m.id === id)) cache.delete(id)
+  }
+
+  const out: MaterialText[] = []
+  for (const m of ready) {
+    if (ids && !ids.includes(m.id)) continue
+    const path = join(store.directory, 'study-materials', m.id, 'content.txt')
+    try {
+      const { size, mtimeMs } = statSync(path)
+      let entry = cache.get(m.id)
+      if (!entry || entry.size !== size || entry.mtimeMs !== mtimeMs || entry.book.name !== m.name) {
+        entry = { size, mtimeMs, book: { id: m.id, name: m.name, text: readFileSync(path, 'utf8') } }
+      }
+      cache.delete(m.id)
+      cache.set(m.id, entry)
+      if (cache.size > 8) cache.delete(cache.keys().next().value!)
+      out.push(entry.book)
+    } catch { cache.delete(m.id) }
   }
   return out
 }

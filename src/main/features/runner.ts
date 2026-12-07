@@ -45,19 +45,14 @@ function parseCodePayload(input: unknown): { lang: LangOfCode; code: string; own
   return { lang, code, own: rawOwn === true }
 }
 
+const activeRuns = new Set<AbortController>()
+
 export const runnerFeature: MainFeature = {
   name: 'runner',
   register(ctx) {
     const { readConfig, commitEnvReport } = ctx
-    /** 所有排队中 / 运行中的任务：停止要停掉全部，不能只停最后一个请求 */
-    const activeRuns = new Set<AbortController>()
-    /** 正在跑的互动程序的 stdin（同一时刻只有一个：运行是单任务队列） */
-    let liveStdin: { write(text: string): void; end(): void } | null = null
-    /**
-     * 互动运行已发起、但程序还没启动（还在编译）时用户就敲了 Enter：先排着，程序一启动按顺序送进去，
-     * 不丢（Codex 2026-12-06 实测：编译期间送的第一行会丢）。上限同 stdin 总量
-     */
-    let pendingRun = false
+    let inputOwner: AbortController | undefined
+    let liveStdin: Parameters<RunIo['onStdin']>[0] = null
     let queued: string[] = []
     let queuedBytes = 0
     const deliver = (h: { write(text: string): void; end(): void }, text: string): void => {
@@ -108,12 +103,6 @@ export const runnerFeature: MainFeature = {
         }
         if (total > MAX_CODE_BYTES) throw new Error('code too large')
       }
-      // 从这一刻起用户就可能在输出框敲字（界面一按运行就给了输入处）：开始收排队
-      if (req.interactive === true) {
-        pendingRun = true
-        queued = []
-        queuedBytes = 0
-      }
       if (Buffer.byteLength(req.code, 'utf8') > MAX_CODE_BYTES) throw new Error('code too large')
       if (req.stdin != null && Buffer.byteLength(req.stdin, 'utf8') > MAX_STDIN_BYTES) {
         throw new Error('stdin too large')
@@ -123,6 +112,14 @@ export const runnerFeature: MainFeature = {
 
       const gate = nativeGateReason(cfg.nativeRunEnabled === true, req.native)
       if (gate !== null) throw new Error(gate)
+
+      // 从这一刻起用户就可能在输出框敲字（界面一按运行就给了输入处）：开始收排队
+      if (req.interactive === true && !req.native) {
+        inputOwner = controller
+        liveStdin = null
+        queued = []
+        queuedBytes = 0
+      }
 
       // 缓存里报「没找到」的那门当场复核（只查它一个，跑代码用不到别的语言）。
       // 复核设置上限（2500ms）：正常机器耗时 <500ms，2.5s 留足 5 倍余量。超时直接按未找到返回，
@@ -193,9 +190,10 @@ export const runnerFeature: MainFeature = {
         const sender = _e?.sender
         io = {
           onOutput(stream, text) {
-            if (sender && !sender.isDestroyed()) sender.send(IPC.runnerOutput, { stream, text })
+            if (!controller.signal.aborted && sender && !sender.isDestroyed()) sender.send(IPC.runnerOutput, { stream, text })
           },
           onStdin(h) {
+            if (inputOwner !== controller || controller.signal.aborted) return
             liveStdin = h
             if (h) for (const t of queued.splice(0)) deliver(h, t)
             queuedBytes = 0
@@ -208,8 +206,8 @@ export const runnerFeature: MainFeature = {
         throw error
       } finally {
         activeRuns.delete(controller)
-        if (req?.interactive === true) {
-          pendingRun = false
+        if (inputOwner === controller) {
+          inputOwner = undefined
           liveStdin = null
           queued = []
           queuedBytes = 0
@@ -222,13 +220,14 @@ export const runnerFeature: MainFeature = {
         throw new Error('invalid stdin payload')
       }
       // Ctrl+Z / Ctrl+D 那一下（'\u0004'）：结束输入，读到文件末尾的程序（while (sc.hasNext())）才能退出循环
+      if (!inputOwner || inputOwner.signal.aborted || !text.length) return false
       if (liveStdin) {
         deliver(liveStdin, text)
         return true
       }
       // 还在编译 / 检测环境：排队，程序启动后送进去
       const size = Buffer.byteLength(text, 'utf8')
-      if (!pendingRun || queuedBytes + size > MAX_STDIN_BYTES) return false
+      if (queuedBytes + size > MAX_STDIN_BYTES) return false
       queued.push(text)
       queuedBytes += size
       return true
@@ -359,6 +358,7 @@ export const runnerFeature: MainFeature = {
   // 退出前收割还在跑的编译/运行子进程：超时杀树靠主进程定时器，而主人跑着
   // 死循环程序直接点 X 时定时器随进程消亡 —— 不收割就是孤儿进程继续烧 CPU
   dispose() {
+    for (const run of activeRuns) run.abort()
     killAllLiveChildren()
   }
 }

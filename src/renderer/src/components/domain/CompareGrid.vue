@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useRunnerStore } from '../../stores/runner'
+import { tryInPlayground } from '../../lib/insert-code'
 import { toast } from '../base/toast'
 import { isRemote } from '../../lib/asset-base'
 import { LANG_LABEL } from '../../lib/labels'
 import { CODE_BLOCK, COMPARE, TOAST } from '../../lib/copy'
-import { hasRunnableEntry, type CompareBlock } from '../../lib/md'
-import type { LangOfCode } from '../../../../shared/types'
+import { type CompareBlock } from '../../lib/md'
 
 // M3-02：四语言对比网格（compare 块渲染组件，列头带 复制/运行试试）
 // P1-6：入门课里默认折叠，标成「拓展」
@@ -26,7 +25,6 @@ function toggleCollapse() {
   collapsed.value = !collapsed.value
 }
 
-const runner = useRunnerStore()
 const remote = isRemote() // 手机上不显示运行入口（docs/29 §3.5）
 const router = useRouter()
 const copiedKey = ref<string | null>(null)
@@ -77,10 +75,7 @@ async function copyCode(text: string, key?: string) {
  */
 function runTry(lang: string, code: string) {
   if (lang !== 'c' && lang !== 'cpp' && lang !== 'java' && lang !== 'python') return
-  runner.setCode(lang as LangOfCode, code)
-  const autoRun = hasRunnableEntry(lang as LangOfCode, code) && !runner.running
-  toast(autoRun ? TOAST.CODE_AUTO_RUN : TOAST.CODE_SENT_TO_PLAYGROUND, 'success')
-  void router.push('/playground').then(() => { if (autoRun) void runner.run() })
+  tryInPlayground(lang, code, router)
 }
 </script>
 

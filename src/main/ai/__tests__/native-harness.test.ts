@@ -435,4 +435,19 @@ describe('图片随消息发送（docs/44 §1）', () => {
       expect(res).toMatchObject({ ok: false, reason: 'images-rejected' })
     })
   })
+
+  it.each(['unsupported reasoning effort', 'image processing quota exceeded', 'unknown variant image_url'])('classifies and redacts a 400 response: %s', async (message) => {
+    await withServer((_body, res) => {
+      res.writeHead(400)
+      res.end(message + ' test-secret')
+    }, async (port) => {
+      const harness = new NativeHarness({ getConfig: () => ({ protocol: 'openai', baseUrl: `http://127.0.0.1:${port}`, apiKey: 'test-secret', model: 'm', systemPrompt: '' }) })
+      const result = await harness.runTurn({ sessionId: 's', prompt: 'read', images: [image] })
+      expect(result.ok).toBe(false)
+      if (!result.ok) {
+        expect(result.reason === 'images-rejected').toBe(message.includes('image_url'))
+        expect(result.detail).not.toContain('test-secret')
+      }
+    })
+  })
 })

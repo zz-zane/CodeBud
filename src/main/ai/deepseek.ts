@@ -177,7 +177,8 @@ async function postChat(
       signal: ac.signal
     })
 
-    const raw = await res.text()
+    // 有的网关会在报错里回显密钥：去掉再往外传
+    const raw = (await res.text()).split(apiKey).join('[REDACTED]')
 
     if (!res.ok) {
       // 状态码分开，是因为用户的下一步动作完全不同：

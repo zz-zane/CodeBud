@@ -38,7 +38,8 @@ export const REASONING_EFFORT_LABELS: Record<ReasoningEffort, { label: string; h
 
 export const REASONING_EFFORT_ORDER: ReasoningEffort[] = ['low', 'medium', 'high', 'xhigh']
 
-const IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp']
+/** 按内容认图片格式：扩展名常是错的（微信存的 .jpg 可能是 webp），主进程和模型都会核对 */
+const IMAGE_HEADS: readonly [head: string, mime: string][] = [['iVBORw0KGgo', 'image/png'], ['/9j/', 'image/jpeg'], ['R0lGOD', 'image/gif'], ['UklGR', 'image/webp']]
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 const MAX_DOCUMENT_BYTES = 25 * 1024 * 1024
 /** 浏览器里直接读的纯文本上限（手机端、或主进程读不了时的退路） */
@@ -65,8 +66,9 @@ export async function prepareDraftAttachment(file: File): Promise<AiDraftAttachm
   if (image && file.size <= MAX_IMAGE_BYTES) {
     try {
       previewUrl = await readDataUrl(file)
-      const m = /^data:([^;]+);base64,(.*)$/.exec(previewUrl)
-      if (m && IMAGE_MIMES.includes(m[1])) imageData = { mime: m[1], data: m[2] }
+      const data = previewUrl.slice(previewUrl.indexOf(',') + 1)
+      const mime = IMAGE_HEADS.find(([head]) => data.startsWith(head))?.[1]
+      if (mime) imageData = { mime, data }
     } catch { /* 无法读取时保留文件信息 */ }
   }
   const readDocument = typeof window === 'undefined' || isRemote() ? undefined : window.miai?.aiAssistant?.readDocument
@@ -88,15 +90,6 @@ export async function prepareDraftAttachment(file: File): Promise<AiDraftAttachm
     ...(imageData ? { image: imageData } : {}),
     previewUrl
   }
-}
-
-/** 把字节数格式化成人看的大小 */
-export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B'
-  const units = ['B', 'KB', 'MB', 'GB']
-  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)))
-  const value = bytes / 1024 ** i
-  return `${value >= 10 || i === 0 ? Math.round(value) : value.toFixed(1)} ${units[i]}`
 }
 
 export type AttachmentIconKind = 'image' | 'word' | 'pdf' | 'text'

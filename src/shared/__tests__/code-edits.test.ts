@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { applyEdits, hunkLines, parseEdits } from '../code-edits'
+import { applyEdits, hunkLines, parseEditBody } from '../code-edits'
 
 const CODE = 'public class Main {\n    static void bubbleSot(int[] arr) {\n        int n = arr.length;\n    }\n}\n'
 const ANSWER = '改一下：\n```edit:Main.java\n<<<<<<< 原\n    static void bubbleSot(int[] arr) {\n=======\n    static void bubbleSort(int[] arr) {\n>>>>>>> 改\n```\n'
+const edit = { hunks: parseEditBody(ANSWER) }
 
 describe('AI 改代码（docs/44 §3）', () => {
-  it('解析出文件和改动', () => {
-    expect(parseEdits(ANSWER)).toEqual([{ file: 'Main.java', hunks: [{ search: '    static void bubbleSot(int[] arr) {', replace: '    static void bubbleSort(int[] arr) {' }] }])
+  it('解析出改动', () => {
+    expect(edit.hunks).toEqual([{ search: '    static void bubbleSot(int[] arr) {', replace: '    static void bubbleSort(int[] arr) {' }])
   })
   it('应用：逐字匹配；行尾空白不同也能对上；返回改动的第一行', () => {
-    const [edit] = parseEdits(ANSWER)
     const r = applyEdits(CODE, edit.hunks)
     expect(r).toMatchObject({ ok: true, firstLine: 2 })
     if (r.ok) expect(r.code).toContain('bubbleSort(int[] arr)')
@@ -22,7 +22,6 @@ describe('AI 改代码（docs/44 §3）', () => {
     expect(applyEdits('', [{ search: '', replace: 'class A {}' }])).toMatchObject({ ok: true, code: 'class A {}' })
   })
   it('卡片行：标原文行号', () => {
-    const [edit] = parseEdits(ANSWER)
     expect(hunkLines(CODE, edit.hunks[0])).toEqual([
       { kind: 'del', no: 2, text: '    static void bubbleSot(int[] arr) {' },
       { kind: 'add', no: 2, text: '    static void bubbleSort(int[] arr) {' }

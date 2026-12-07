@@ -1,9 +1,9 @@
 import { tmpdir } from 'node:os'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, truncateSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { StudyStore } from '../store'
-import { exportStudyVault, generateStudyPlan, importStudyMaterial, readStudyMaterial, setStudyTaskStatus, confirmStudyPlan, discardStudyPlan } from '../materials'
+import { exportStudyVault, generateStudyPlan, importStudyMaterial, readyMaterialTexts, readStudyMaterial, setStudyTaskStatus, confirmStudyPlan, discardStudyPlan } from '../materials'
 import { studyContext } from '../../../shared/study-companion'
 
 const root = resolve(tmpdir(), 'root-tests')
@@ -33,6 +33,24 @@ function makePdf(): Buffer {
 }
 
 describe('materials, plans and knowledge', () => {
+  it('does not serve a cached book after the backing file is removed', async () => {
+    const file = join(dir, 'book.txt')
+    writeFileSync(file, 'temporary text')
+    const material = await importStudyMaterial(store, file)
+    expect(readyMaterialTexts(store)).toHaveLength(1)
+    rmSync(join(store.directory, 'study-materials', material.id, 'content.txt'))
+    expect(readyMaterialTexts(store)).toEqual([])
+  })
+
+  it('rejects source files above 25 MiB and extracted text above two million characters', async () => {
+    const file = join(dir, 'large.txt')
+    writeFileSync(file, 'a'.repeat(2_000_001))
+    await expect(importStudyMaterial(store, file)).rejects.toThrow()
+    truncateSync(file, 25 * 1024 * 1024 + 1)
+    await expect(importStudyMaterial(store, file)).rejects.toThrow()
+    expect(store.read().materials).toEqual([])
+  })
+
   it('extracts an actual PDF locally and retains its original bytes', async () => {
     const file = join(dir, 'book.pdf')
     const bytes = makePdf()

@@ -6,9 +6,9 @@ import { assertSupportedVersion } from '../../shared/data-version'
 import type { MainFeature } from '../context'
 
 /**
- * 「今天」页每日待办（today-todos.json，v1）。渲染层是唯一写方，整份读整份存；
+ * 「今天」页每日待办（today-todos.json，v1）。渲染层是唯一写方：先重读最新的再改再整份存；
  * 这里只做读口 / 写口归一化（坏条目丢掉、同一步骤只留一条），所以桌面和手机同时加同一步骤也不会重复。
- * shortcut: 后写的覆盖先写的（无版本戳），桌面与手机同时改同一天的待办可能丢一次改动；要并发编辑时改成 memo 那套 StampedDoc。
+ * shortcut: 无版本戳，两端在同一瞬间（读到存之间的几毫秒）都改才可能丢一次；要彻底杜绝时改成 memo 那套 StampedDoc。
  */
 export const todosFeature: MainFeature = {
   name: 'todos',

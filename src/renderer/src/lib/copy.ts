@@ -2531,9 +2531,6 @@ export const PANEL = {
  * 这里的界面文案，渲染层也不该自己编错误话。
  */
 export const RUNNER_UI = {
-  /** 页面大标题与侧栏入口共用一个说法，别写成两个 */
-  TITLE: '运行代码',
-
   LANG_LABEL: '语言',
   RUN: '运行',
   RUNNING: '运行中…',
@@ -2603,7 +2600,6 @@ export const RUNNER_UI = {
   /** 用时。毫秒 → 秒，小于 1 秒也保留两位小数，别显示成 0 秒 */
   duration: (ms: number): string => `用时 ${(ms / 1000).toFixed(2)} 秒`,
   /** 退出码。零基础用户看不懂，只在非 0 时附在角落 */
-  exitCode: (n: number): string => `退出码 ${n}`,
 
   /** 环境没装时，引导去哪 */
   GO_SETTINGS: '查看环境设置',
@@ -2992,10 +2988,6 @@ export const AI_ASSISTANT = {
   GUIDE_FEYNMAN_LABEL: '费曼复述检验',
   GUIDE_VISUALIZE_PROMPT: '请用算法步进卡片与流程图可视化演示：',
   GUIDE_VISUALIZE_LABEL: '算法过程图解',
-  ATTACH: '添加图片或文件',
-  ATTACH_INFO: '文本会发送并保存在会话历史；图片和过大文件仅发送文件名及大小。',
-  ATTACH_TEXT: '文本将发送并保存',
-  ATTACH_METADATA: '仅发送文件信息',
   ATTACH_LIMIT: '最多添加 6 个附件',
   ATTACH_FAILED: '文件处理失败，请重新选择',
   ATTACH_TRUNCATED: '\n…（附件内容已截断）',
@@ -3019,7 +3011,6 @@ export const AI_ASSISTANT = {
   QUICK_REVIEW_PROMPT: '请审查当前文件，指出潜在问题并用 edit 格式给出建议改动。',
   QUICK_EXPLAIN_SELECTION_PROMPT: '请解释选中的这段代码在做什么，以及关键细节。',
   QUICK_FIX_ERROR_PROMPT: '请帮我修复这个报错，并用 edit 格式给出改动。',
-  EFFORT: '思考程度',
   EFFORT_LOW: '低',
   EFFORT_MEDIUM: '中',
   EFFORT_HIGH: '高',

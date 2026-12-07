@@ -299,7 +299,8 @@ export function createRemoteServer(deps: RemoteServerDeps): RemoteServer {
     const set = streams.get(device.id) ?? new Set<ServerResponse>()
     set.add(res)
     streams.set(device.id, set)
-    const beat = setInterval(() => res.write(': hb\n\n'), HEARTBEAT_MS)
+    // 长连接也跟着令牌过期：只在建立时认一次的话，到期后还能一直收到变更
+    const beat = setInterval(() => (authenticate(req)?.id === device.id ? res.write(': hb\n\n') : res.end()), HEARTBEAT_MS)
     req.on('close', () => {
       clearInterval(beat)
       set.delete(res)

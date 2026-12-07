@@ -5,6 +5,11 @@ describe('教材检索（docs/44 §1.3）', () => {
   it('检索词：中文两字词 + 英文单词', () => {
     expect(queryTerms('数组 ArrayList 怎么用')).toEqual(['arraylist', '数组', '怎么', '么用'])
   })
+  it('requires distinct terms for automatic retrieval', () => {
+    const book = { id: 'x', name: 'x', text: '数组数组数组' }
+    expect(searchPassages([book], '数组 变量', 4)).toEqual([])
+    expect(searchPassages([book], '数组', 4, 1)).toHaveLength(1)
+  })
   it('切段：按空行合并到约 800 字，超长硬切', () => {
     expect(splitPassages('a\n\nb')).toEqual(['a\n\nb'])
     expect(splitPassages('x'.repeat(1700)).map((p) => p.length)).toEqual([800, 800, 100])

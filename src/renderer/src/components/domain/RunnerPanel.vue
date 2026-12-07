@@ -17,7 +17,6 @@ import MiIcon from '../base/MiIcon.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAiAssistantStore } from '../../stores/ai-assistant'
-import { codeFingerprint } from '../../../../shared/code-hash'
 import { useRunnerStore } from '../../stores/runner'
 import { useContentStore } from '../../stores/content'
 import { useSettingsStore } from '../../stores/settings'
@@ -319,7 +318,7 @@ const canAskAi = computed(() => {
   const r = result.value
   if (!r || r.ok || runner.running || !runner.lastRunFp) return false
   if (!view.value.errorCard && !view.value.showStderr) return false
-  return codeFingerprint(runner.code) === runner.lastRunFp
+  return runner.projectFp() === runner.lastRunFp
 })
 /** 错误库文案里的 **强调** / `代码` 记号，进标签前去掉 */
 function plain(text: string | undefined): string {
@@ -331,7 +330,7 @@ function askAiAboutFailure() {
   const payload = {
     fp: runner.lastRunFp!,
     langLabel: LANG_LABEL[runner.lang],
-    code: runner.code,
+    code: runner.files.find((f) => f.name === allErrorMarks.value[0]?.file)?.code ?? runner.code,
     errorTitle: plain(card?.title),
     errorText: view.value.showStderr ? view.value.stderr : plain(card?.explain),
     lessonId: route.name === 'lesson' && route.params.id ? String(route.params.id) : null
@@ -418,8 +417,14 @@ function jumpToError(): void {
 // 换文件：上一个文件的即时报错行作废（新文件挂载时若有标记会重新报上来）
 watch(() => [runner.lang, runner.activeFile], () => {
   liveErrorLines.value = []
+  onEditorSelection(null)
   // 新文件的编辑器重新挂载，光标在开头；不重置的话状态栏会留着上个文件的行列
   cursor.value = { line: 1, col: 1 }
+})
+// 离开练习场：选区是这里编辑器里的，别带着去问别的页面的事
+onBeforeUnmount(() => {
+  clearTimeout(selTimer)
+  aiStore.removeContextTag(SELECTION_TAG_ID)
 })
 function removeFile(name: string): void {
   const undo = runner.removeFile(name)

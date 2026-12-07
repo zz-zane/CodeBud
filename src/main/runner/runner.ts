@@ -5,7 +5,8 @@
  * 单任务队列（一次只跑一个程序，后到排队）。
  * 工具路径由检测报告（EnvReport）注入，安装后无需重启应用即可用。
  */
-import { spawn, type ChildProcess } from 'child_process'
+import { isUtf8 } from 'node:buffer'
+import { spawn, spawnSync, type ChildProcess } from 'child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { dirname, isAbsolute, join } from 'path'
@@ -52,6 +53,56 @@ export function decodeOutput(buf: Buffer): string {
     }
   }
   return buf.toString('latin1')
+}
+
+/** 一行内 UTF-8 优先，遇到非法序列才换 GBK；跨管道块保留尚不完整的字符。 */
+function makeOutputDecoder() {
+  let tail = Buffer.alloc(0)
+  let gbk = false
+  function part(bytes: Buffer, lineEnded: boolean): string {
+    if (!gbk) {
+      if (isUtf8(bytes)) return TEXT_DECODERS.utf8.decode(bytes)
+      if (!lineEnded) {
+        // 最多 3 字节可能属于下一块才结束的 UTF-8 字符。
+        let lead = bytes.length - 1
+        while (lead > 0 && bytes.length - lead < 4 && (bytes[lead] & 0xc0) === 0x80) lead--
+        const byte = bytes[lead]
+        const width = byte >= 0xf0 && byte <= 0xf4 ? 4 : byte >= 0xe0 && byte <= 0xef ? 3 : byte >= 0xc2 && byte <= 0xdf ? 2 : 0
+        if (width > bytes.length - lead && isUtf8(bytes.subarray(0, lead))) {
+          tail = Buffer.from(bytes.subarray(lead))
+          return TEXT_DECODERS.utf8.decode(bytes.subarray(0, lead))
+        }
+      }
+      gbk = true
+    }
+    if (!lineEnded) {
+      for (let i = 0; i < bytes.length; i++) {
+        if (bytes[i] < 0x81 || bytes[i] > 0xfe) continue
+        if (++i === bytes.length) {
+          tail = Buffer.from(bytes.subarray(-1))
+          bytes = bytes.subarray(0, -1)
+        }
+      }
+    }
+    try { return TEXT_DECODERS.gbk.decode(bytes) }
+    catch { return bytes.toString('latin1') }
+  }
+  return {
+    push(chunk: Buffer): string {
+      const bytes = tail.length ? Buffer.concat([tail, chunk]) : chunk
+      tail = Buffer.alloc(0)
+      if (!gbk && isUtf8(bytes)) return TEXT_DECODERS.utf8.decode(bytes)
+      let text = ''
+      let start = 0
+      for (let end = bytes.indexOf(10); end >= 0; end = bytes.indexOf(10, start)) {
+        text += part(bytes.subarray(start, end + 1), true)
+        gbk = false
+        start = end + 1
+      }
+      return text + part(bytes.subarray(start), false)
+    },
+    end: () => decodeOutput(tail)
+  }
 }
 
 /**
@@ -407,13 +458,15 @@ const liveChildren = new Set<ChildProcess>()
  * 【为什么必须有】runProcess 的超时杀树靠主进程里的定时器；主人运行一个
  * 死循环的学生程序后直接点 X 关应用，定时器随进程一起消亡 —— taskkill
  * 永远等不到，程序变成孤儿继续烧 CPU（「关窗不留后台进程」的核查缺口，
- * 2026-10-06）。主进程 'before-quit' 时调用；taskkill 是独立进程，
- * 应用退出后照常完成收割。
+ * 2026-10-06）。主进程 'before-quit' 时调用。
+ *
+ * **必须等 taskkill 做完**：Node 起的子进程都在「父进程退出就一起杀」的 Job 里，异步起的 taskkill 会被
+ * 一起带走，而孙进程不在 Job 里 —— 原生模式（cmd → 学生程序）的死循环就此活下来（Codex 2026-12-07 实测）。
  */
 export function killAllLiveChildren(): void {
-  for (const child of liveChildren) {
-    if (child.pid !== undefined) killTree(child.pid)
-  }
+  const pids = [...liveChildren].flatMap((c) => (c.pid === undefined ? [] : [c.pid]))
+  if (process.platform !== 'win32') return pids.forEach((pid) => killTree(pid))
+  if (pids.length) spawnSync('taskkill', ['/T', '/F', ...pids.flatMap((pid) => ['/pid', String(pid)])], { windowsHide: true, stdio: 'ignore', timeout: 3000 })
 }
 
 /**
@@ -454,15 +507,27 @@ export function runProcess(
     const io = opts.io
     // 互动运行：输出边到边转给界面。按流各自解码（stream 模式不切坏跨块的汉字），
     // 用户敲的内容以**文字**插进记录 —— 混进原始字节会把正好跨块的汉字拆成乱码（Codex 2026-12-06 实测）
-    const utf8 = (): TextDecoder => new TextDecoder('utf-8', { fatal: true })
-    const decoders = { stdout: utf8(), stderr: utf8() }
-    const decodeChunk = (stream: 'stdout' | 'stderr', c: Buffer): string => {
-      try {
-        return decoders[stream].decode(c, { stream: true })
-      } catch {
-        // 混进了非 UTF-8：system("pause") 这类系统命令的中文是 GBK。逐行各自解，别连累同一块里程序自己的 UTF-8
-        decoders[stream] = utf8()
-        return c.toString('latin1').split(/(?<=\n)/).map((l) => decodeOutput(Buffer.from(l, 'latin1'))).join('')
+    const decoders = { stdout: makeOutputDecoder(), stderr: makeOutputDecoder() }
+    let batchTimer: NodeJS.Timeout | undefined
+    let buffered: { stream: 'stdout' | 'stderr'; text: string }[] = []
+    const flush = (): void => {
+      clearTimeout(batchTimer)
+      batchTimer = undefined
+      const batch = buffered
+      buffered = []
+      for (const { stream, text } of batch) io?.onOutput(stream, text)
+    }
+    const publish = (stream: 'stdout' | 'stderr', text: string): void => {
+      if (!text) return
+      if (stream === 'stdout') transcript += text
+      if (!batchTimer) {
+        // 空闲后的第一个提示立即到，接下来 16ms 的同流输出合并转发。
+        batchTimer = setTimeout(flush, 16)
+        io?.onOutput(stream, text)
+      } else {
+        const last = buffered.at(-1)
+        if (last?.stream === stream) last.text += text
+        else buffered.push({ stream, text })
       }
     }
     let transcript = ''
@@ -476,9 +541,7 @@ export function runProcess(
         if (child.pid !== undefined) killTree(child.pid)
         return
       }
-      const text = decodeChunk(stream, c)
-      if (stream === 'stdout') transcript += text
-      if (text) io.onOutput(stream, text)
+      publish(stream, decoders[stream].push(c))
     }
     child.stdout.on('data', (c: Buffer) => onChunk('stdout', out, c))
     child.stderr.on('data', (c: Buffer) => onChunk('stderr', err, c))
@@ -490,6 +553,11 @@ export function runProcess(
     const finish = (exitCode: number | null): void => {
       if (done) return
       done = true
+      if (io) {
+        publish('stdout', decoders.stdout.end())
+        publish('stderr', decoders.stderr.end())
+        flush()
+      }
       io?.onStdin(null)
       opts.signal?.removeEventListener('abort', abort)
       for (const t of timers) clearTimeout(t)
@@ -546,8 +614,7 @@ export function runProcess(
             if (done || !stdin.writable) return
             stdin.write(text)
             // 回显进记录：结果里的输出是「提示 + 他敲的 + 程序回应」的完整过程
-            transcript += text
-            io.onOutput('stdout', text)
+            publish('stdout', text)
           },
           end() {
             if (!done && stdin.writable) stdin.end()

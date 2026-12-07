@@ -12,7 +12,13 @@ export function createVideoStore(dir: string) {
   const preserved = new Set<string>()
 
   function read(): { videos: StoredVideo[]; rejected: RejectedVideo[]; readOnly: boolean } {
-    if (!existsSync(file)) return { videos: [], rejected: [], readOnly: false }
+    // 主文件不见了、备份读得通：先恢复，别当成空库（再存一次就把备份也盖掉了）
+    if (!existsSync(file)) {
+      try {
+        JSON.parse(readFileSync(file + '.bak', 'utf8'))
+        copyFileSync(file + '.bak', file)
+      } catch { return { videos: [], rejected: [], readOnly: false } }
+    }
     let data: { version?: unknown; videos?: unknown }
     let unknownVersion = false
     try {

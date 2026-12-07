@@ -10,7 +10,7 @@ describe('AI request attachment and effort validation', () => {
   })
   it('rejects malformed values, paths, oversized text and excess attachments', () => {
     for (const effort of ['max', '', null, {}, 2]) expect(validChatExtras(effort, undefined)).toBe(false)
-    for (const attachments of [null, {}, [null], Array(7).fill(file), [{ ...file, id: '' }], [{ ...file, name: '../secret' }], [{ ...file, name: 'a\nb' }], [{ ...file, size: -1 }], [{ ...file, size: 1.5 }], [{ ...file, kind: 'binary' }], [{ ...file, textContent: 'x'.repeat(60101) }], [{ ...file, path: 'secret' }]]) {
+    for (const attachments of [null, {}, [null], Array(1), Array(7).fill(file), [{ ...file, id: '' }], [{ ...file, name: '../secret' }], [{ ...file, name: 'a\nb' }], [{ ...file, size: -1 }], [{ ...file, size: 1.5 }], [{ ...file, kind: 'binary' }], [{ ...file, textContent: 'x'.repeat(60101) }], [{ ...file, path: 'secret' }]]) {
       expect(validChatExtras('medium', attachments)).toBe(false)
     }
   })
@@ -19,6 +19,9 @@ describe('AI request attachment and effort validation', () => {
 describe('图片附件（docs/44 §1）', () => {
   const img = { id: 'i', name: 'shot.png', size: 10, kind: 'image' as const }
   it('收合法图片，拒绝非图片类型 / 非 base64 / 挂在文件上的图片 / 多余字段', () => {
+    for (const data of ['A', 'A=', 'AA===', 'AAA==', 'dGV4dA==']) {
+      expect(validChatExtras(undefined, [{ ...img, image: { mime: 'image/png', data } }])).toBe(false)
+    }
     expect(validChatExtras(undefined, [{ ...img, image: { mime: 'image/png', data: 'iVBORw0KGgo=' } }])).toBe(true)
     expect(validChatExtras(undefined, [{ ...img, image: { mime: 'text/html', data: 'AA==' } }])).toBe(false)
     expect(validChatExtras(undefined, [{ ...img, image: { mime: 'image/png', data: '<script>' } }])).toBe(false)

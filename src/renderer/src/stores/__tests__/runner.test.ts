@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { RUNNER } from '../../../../shared/copy'
 import { sampleByKey } from '../../../../shared/samples'
@@ -549,6 +549,35 @@ describe('换语言 setLang', () => {
 
     expect(s.code).toBe('int main() { return 0; }')
     expect(s.lastResult, '切到自己不该顺手清结果').not.toBeNull()
+  })
+})
+
+describe('课文片段与撤销不碰用户的代码', () => {
+  it('课文内嵌运行：只送片段，练习场代码和语言都不动；先停掉还在等输入的程序', async () => {
+    const pending: ((r: RunResult) => void)[] = []
+    const calls = stubRunCode(() => new Promise((resolve) => pending.push(resolve)))
+    ;(window.miai as unknown as { cancelRun: () => Promise<boolean> }).cancelRun = async () => { pending[0](result({ ok: false, canceled: true })); return true }
+    const s = useRunnerStore()
+    s.setLang('java')
+    s.code = 'class Mine {}'
+    const first = s.run({ project: true })
+    await vi.waitFor(() => expect(calls.length).toBe(1))
+    const second = s.run({ snippet: { lang: 'python', code: 'print(1)' } })
+    await vi.waitFor(() => expect(calls.length).toBe(2))
+    pending[1](result())
+    await Promise.all([first, second])
+    expect(calls[1]).toMatchObject({ lang: 'python', code: 'print(1)' })
+    expect([s.lang, s.code]).toEqual(['java', 'class Mine {}'])
+  })
+  it('放入代码框后切了标签再撤销：放回原来那个文件，不覆盖别的', () => {
+    const s = useRunnerStore()
+    s.setLang('c')
+    s.code = 'OLD'
+    s.setCode('c', 'NEW')
+    s.addFile('util.c')
+    s.code = 'UTIL'
+    s.undoInsert('c', 'main.c', 'OLD', 'c')
+    expect(Object.fromEntries(s.files.map((f) => [f.name, f.code]))).toEqual({ 'main.c': 'OLD', 'util.c': 'UTIL' })
   })
 })
 

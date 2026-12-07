@@ -18,6 +18,17 @@ describe('video store', () => {
     expect(store.list()).toHaveLength(60)
     expect(store.list()[0].id).toBe('1')
   })
+  it('主文件不见了：从读得通的备份恢复；备份也坏就当空库', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'video-store-test-')); dirs.push(dir)
+    const file = join(dir, 'videos.json')
+    const store = createVideoStore(dir)
+    for (const id of ['1', '2']) store.add({ ...example, source: 'ai', id, createdAt: Number(id) } as ExplainerVideo)
+    rmSync(file)
+    expect(store.list().map((v) => v.id)).toEqual(['1'])
+    rmSync(file)
+    writeFileSync(file + '.bak', '{bad')
+    expect(store.list()).toEqual([])
+  })
   it('skips only structurally invalid entries and preserves them when writing', () => {
     const dir = mkdtempSync(join(tmpdir(), 'video-store-test-')); dirs.push(dir)
     const file = join(dir, 'videos.json')

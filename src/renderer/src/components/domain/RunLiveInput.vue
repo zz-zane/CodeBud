@@ -7,7 +7,6 @@ import { nextTick, onMounted, ref, watch } from 'vue'
 import { useRunnerStore } from '../../stores/runner'
 import { RUNNER_UI } from '../../lib/copy'
 
-const props = defineProps<{ /** 挂载后自动拿焦点（默认是） */ autofocus?: boolean }>()
 const runner = useRunnerStore()
 const root = ref<HTMLElement>()
 const input = ref<HTMLInputElement>()
@@ -43,20 +42,18 @@ function onKey(e: KeyboardEvent): void {
     return
   }
   // Ctrl+Z（Windows 控制台习惯）/ Ctrl+D：结束输入
-  if (e.ctrlKey && (e.key === 'z' || e.key === 'd')) {
+  if (e.ctrlKey && /^[zd]$/i.test(e.key)) {
     e.preventDefault()
     if (line.value) send()
     runner.sendInput('\u0004')
   }
 }
 
-onMounted(() => { if (props.autofocus !== false) void nextTick(() => input.value?.focus({ preventScroll: true })) })
+onMounted(() => void nextTick(() => input.value?.focus({ preventScroll: true })))
 // 自己是滚动容器时（课文卡里限了高度）跟着滚到底；练习场由外层输出区负责滚
 watch(() => runner.liveOutput, () => {
   void nextTick(() => { const el = root.value; if (el && el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight })
 })
-
-defineExpose({ focus: () => input.value?.focus() })
 </script>
 
 <template>

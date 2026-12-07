@@ -22,9 +22,9 @@ import { AI_ASSISTANT, CODE_BLOCK, TOAST, VIDEO_UI } from '../../lib/copy'
 import { useVideoStore } from '../../stores/video'
 import { VIDEO_GENERATION_TEXT as VT } from '../../../../shared/video-copy'
 import { toast } from '../base/toast'
-import { AI_APP, LANG_DISPLAY } from '../../../../shared/copy'
-import { codeFingerprint } from '../../../../shared/code-hash'
-import type { TutoringAction } from '../../../../shared/types'
+import { AI_APP } from '../../../../shared/copy'
+import { errorMarksOf } from '../../lib/run-diagnosis'
+import type { AiChatContextTag, TutoringAction } from '../../../../shared/types'
 import AiRichMessage from './AiRichMessage.vue'
 import MiPopMenu from '../base/MiPopMenu.vue'
 import AiThinkingDraft from './AiThinkingDraft.vue'
@@ -118,7 +118,7 @@ function syncFileTag(): void {
   const name = runner.activeFile
   const code = runner.code
   const existing = aiStore.contextTags.find((t) => t.type === 'file')
-  if (existing && existing.title !== name && fileTagDismissed === existing.title) fileTagDismissed = null
+  if (fileTagDismissed !== name) fileTagDismissed = null
   if (!onPlayground || !code.trim() || fileTagDismissed === name) {
     if (existing) aiStore.removeContextTag(existing.id)
     return
@@ -131,6 +131,7 @@ watch([() => router.currentRoute.value.path, () => runner.code, () => runner.lan
   clearTimeout(fileTagTimer)
   fileTagTimer = setTimeout(syncFileTag, 300)
 }, { immediate: true })
+onBeforeUnmount(() => clearTimeout(fileTagTimer))
 // 学员手动去掉文件标签：记住，别马上又加回来
 watch(() => aiStore.contextTags.some((t) => t.type === 'file'), (has, had) => {
   if (had && !has && router.currentRoute.value.path === '/playground' && runner.code.trim()) fileTagDismissed = runner.activeFile
@@ -190,14 +191,14 @@ function onQuickExplainSelection(): void {
 function onQuickFixError(): void {
   if (!quickActions.value.canFixError || !runner.lastResult) return
   const r = runner.lastResult
-  const errText = (r.stderr || r.message || r.stdout || '').trim()
-  aiStore.attachRunFailure({
-    fp: runner.lastRunFp || codeFingerprint(runner.code),
-    langLabel: LANG_DISPLAY[runner.lang],
-    code: runner.code,
-    errorText: errText || AI_ASSISTANT.ERROR_TAG_TITLE
-  })
-  void aiStore.sendMessage(AI_ASSISTANT.QUICK_FIX_ERROR_PROMPT)
+  // 多文件：报错在别的文件里就先切过去，AI 要看到、要改的是那一个
+  const file = errorMarksOf(runner.lang, r.phase, r.stderr)[0]?.file
+  if (file) runner.setActiveFile(file)
+  syncFileTag()
+  // 代码由「文件」标签整份带上，不再另附一份；选区这次不带，否则提示词只剩选中的几行
+  const error: AiChatContextTag = { id: 'run-error-quick', type: 'error', title: AI_ASSISTANT.ERROR_TAG_TITLE, content: (r.stderr || r.message || r.stdout || '').trim().slice(0, 2000) }
+  const tags = aiStore.contextTags.filter((t) => t.type === 'lesson' || t.type === 'file')
+  void aiStore.sendMessage(AI_ASSISTANT.QUICK_FIX_ERROR_PROMPT, [...tags, error])
   void nextTick(toBottom)
 }
 

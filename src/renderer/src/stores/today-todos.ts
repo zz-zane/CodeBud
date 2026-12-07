@@ -1,5 +1,5 @@
 /**
- * 「今天」页每日待办（today-todos.json）。渲染层是唯一写方：改动先改内存再整份存，主进程归一化后回传。
+ * 「今天」页每日待办（today-todos.json）。渲染层是唯一写方：改动先改内存，再套到盘上最新的那份存回去，主进程归一化后回传。
  * 带来源的待办和任务组步骤双向同步完成状态（在这里勾 → 步骤标完成；步骤在任务页完成 → 这里显示已完成）。
  */
 import { computed, ref, shallowRef } from 'vue'
@@ -32,18 +32,23 @@ export const useTodayTodosStore = defineStore('today-todos', () => {
 
   /** 每次提交的序号：只有最后一次提交的回包能写回界面，晚到的旧回包不许把新加的待办盖掉 */
   let commitSeq = 0
-  async function commit(next: TodoFile): Promise<void> {
+  let queue: Promise<void> = Promise.resolve()
+  /** `change` 会跑两次（先改界面，再改盘上最新的那份）：手机离线一阵再改，不能拿旧列表盖掉电脑上新加的 */
+  function commit(change: (f: TodoFile) => TodoFile): Promise<void> {
     const seq = ++commitSeq
     const prev = file.value
-    file.value = next
-    try {
-      const saved = await window.miai.todos.save(toIpc(next))
-      if (seq === commitSeq) file.value = saved
-    } catch (err) {
-      console.error('[todos] save failed', err)
-      if (seq === commitSeq) file.value = prev
-      toast(TODO_COPY.SAVE_FAILED, 'error')
-    }
+    file.value = change(prev)
+    queue = queue.then(async () => {
+      try {
+        const saved = await window.miai.todos.save(toIpc(change(await window.miai.todos.get())))
+        if (seq === commitSeq) file.value = saved
+      } catch (err) {
+        console.error('[todos] save failed', err)
+        if (seq === commitSeq) file.value = prev
+        toast(TODO_COPY.SAVE_FAILED, 'error')
+      }
+    })
+    return queue
   }
 
   const view = computed(() => todoView(file.value, today.value))
@@ -59,41 +64,45 @@ export const useTodayTodosStore = defineStore('today-todos', () => {
     return t ? t.status === 'done' : !!item.doneAt
   }
 
-  const add = (title: string, day = today.value): Promise<void> =>
-    commit(addTodo(file.value, { id: crypto.randomUUID(), title, day, now: new Date().toISOString() }))
+  function add(title: string, day = today.value): Promise<void> {
+    const item = { id: crypto.randomUUID(), title, day, now: new Date().toISOString() }
+    return commit((f) => addTodo(f, item))
+  }
 
   async function toggle(item: TodoItem): Promise<void> {
     const done = !isDone(item)
-    await commit(patchTodo(file.value, item.id, { doneAt: done ? new Date().toISOString() : null }))
+    const doneAt = done ? new Date().toISOString() : null
+    await commit((f) => patchTodo(f, item.id, { doneAt }))
     const s = item.source
     if (s && taskOf(item)) await study.setTaskStatus(s.planId, s.taskId, done ? 'done' : 'todo')
   }
 
-  const rename = (item: TodoItem, title: string): Promise<void> => commit(patchTodo(file.value, item.id, { title }))
-  const moveToToday = (item: TodoItem): Promise<void> => commit(patchTodo(file.value, item.id, { day: today.value }))
-  const moveToTomorrow = (item: TodoItem): Promise<void> => commit(patchTodo(file.value, item.id, { day: shiftDateKey(today.value, 1) ?? today.value }))
+  const rename = (item: TodoItem, title: string): Promise<void> => commit((f) => patchTodo(f, item.id, { title }))
+  const moveToToday = (item: TodoItem): Promise<void> => commit((f) => patchTodo(f, item.id, { day: today.value }))
+  const moveToTomorrow = (item: TodoItem): Promise<void> => commit((f) => patchTodo(f, item.id, { day: shiftDateKey(today.value, 1) ?? today.value }))
   /** 在界面上的未完成列表里和上 / 下一条换位置（已完成的固定排在后面，不参与） */
   function move(item: TodoItem, dir: -1 | 1): Promise<void> {
     const open = view.value.today.filter((i) => !isDone(i))
     const other = open[open.findIndex((i) => i.id === item.id) + dir]
-    return other ? commit(swapTodos(file.value, item.id, other.id)) : Promise.resolve()
+    return other ? commit((f) => swapTodos(f, item.id, other.id)) : Promise.resolve()
   }
-  const remove = (item: TodoItem): Promise<void> => commit(removeTodo(file.value, item.id, today.value))
+  const remove = (item: TodoItem): Promise<void> => commit((f) => removeTodo(f, item.id, today.value))
 
-  function withSuggestion(f: TodoFile, s: TodoSuggestion): TodoFile {
-    return addTodo(f, { id: crypto.randomUUID(), title: s.taskTitle, day: today.value, now: new Date().toISOString(), source: { planId: s.planId, taskId: s.taskId, planTitle: s.planTitle } })
+  function addSuggestions(list: readonly TodoSuggestion[]): Promise<void> {
+    const items = list.map((s) => ({ id: crypto.randomUUID(), title: s.taskTitle, day: today.value, now: new Date().toISOString(), source: { planId: s.planId, taskId: s.taskId, planTitle: s.planTitle } }))
+    return commit((f) => items.reduce(addTodo, f))
   }
-  const accept = (s: TodoSuggestion): Promise<void> => commit(withSuggestion(file.value, s))
-  const skip = (s: TodoSuggestion): Promise<void> => commit(skipSuggestion(file.value, s, today.value))
+  const accept = (s: TodoSuggestion): Promise<void> => addSuggestions([s])
+  const skip = (s: TodoSuggestion): Promise<void> => commit((f) => skipSuggestion(f, s, today.value))
 
   /** 自动加入：「自动加入」模式的任务组里排在今天的步骤；没有要加的就不写盘 */
   async function runAuto(): Promise<void> {
     const adds = autoAdds(file.value, study.plans, today.value)
-    if (adds.length) await commit(adds.reduce(withSuggestion, file.value))
+    if (adds.length) await addSuggestions(adds)
   }
 
   const scheduleOf = (planId: string): PlanSchedule | undefined => file.value.schedules.find((s) => s.planId === planId)
-  const setSchedule = (s: PlanSchedule): Promise<void> => commit(setScheduleIn(file.value, s))
+  const setSchedule = (s: PlanSchedule): Promise<void> => commit((f) => setScheduleIn(f, s))
 
   return { file, loaded, load, view, suggestions, isDone, add, toggle, rename, moveToToday, moveToTomorrow, move, remove, accept, skip, runAuto, scheduleOf, setSchedule }
 })
