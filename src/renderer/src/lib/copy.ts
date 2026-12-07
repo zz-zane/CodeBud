@@ -23,11 +23,9 @@
  * 界面短文案句数太少，统计密度没有意义，故不适用。
  */
 
-import { APP_NAME, langName } from '../../../shared/copy'
+import { langName } from '../../../shared/copy'
 import type {
-  AiFailReason,
   Difficulty,
-  Lang,
   LangOfCode,
   QuestionType
 } from '../../../shared/types'
@@ -318,6 +316,8 @@ export const TOAST = {
 
   /** 本地 IDE 联动（2026-10-01）：两个按钮各自的成功回执 */
   IDE_OPENED: '代码已经在你的本地 IDE 里打开啦',
+  IDE_OPENED_ADD_SOURCES: (lang: LangOfCode): string =>
+    `代码已经在你的本地 IDE 里打开啦；需要在 IDE 里把其他 ${lang === 'cpp' ? '.cpp' : '.c'} 文件加入项目才能一起编译`,
   /**
    * v9：该语言没配程序、**现检现荐直接选中**之后的回执。
    * 必须**点名挑了谁** —— 用户下次想找/想换它，名字是唯一的线索
@@ -325,7 +325,10 @@ export const TOAST = {
    */
   IDE_OPENED_RECOMMENDED: (name: string, lang: LangOfCode): string =>
     `帮你挑了 ${name} 来打开${langName(lang)}代码，以后都先用它，想换去设置页改。`,
+  IDE_OPENED_RECOMMENDED_ADD_SOURCES: (name: string, lang: LangOfCode): string =>
+    `帮你挑了 ${name} 来打开${langName(lang)}代码，以后都先用它，想换去设置页改；需要在 IDE 里把其他 ${lang === 'cpp' ? '.cpp' : '.c'} 文件加入项目才能一起编译`,
   EXPORT_COPIED: '代码已导出，路径已复制到剪贴板',
+  EXPORT_DIR_COPIED: '多文件项目已导出，文件夹路径已复制到剪贴板',
   /** 切语言提示：告知用户每门语言草稿独立保存 */
   LANG_SWITCH_DRAFT_HINT: '每门语言草稿分开存，切回来还在',
 
@@ -2109,6 +2112,10 @@ export const SETTINGS = {
   AI_TEST_TESTING: '正在测试连接...',
   AI_CLEAR_KEY_BTN: '清除 Key',
   LABEL_ZOOM: '正文与代码缩放',
+  LABEL_THEME: '主题',
+  THEME: { light: '浅色', dark: '深色', system: '跟随系统' },
+  THEME_TO_DARK: '换成深色',
+  THEME_TO_LIGHT: '换成浅色',
   PHONE_TABS_LABEL: '手机底栏',
   PHONE_TABS_HINT: '手机浏览器底部显示的 5 个入口，其余入口在左上角菜单里。',
   phoneTabsCount: (n: number, max: number): string =>
@@ -2137,7 +2144,6 @@ export const SETTINGS = {
   FAV_WRONG_TO_BOOK_HINT:
     '关闭后，在收藏页练习中答错的题不会记入错题本（其他练习不受影响）。',
   LABEL_RUN_TIMEOUT: '代码运行超时（秒）',
-  SOUND_HINT: '点击、切换课程、学完一课的提示音。打字和滚动不触发提示音。',
   /**
    * 原生编译环境开关（3.0）。**默认关**。
    *
@@ -2255,6 +2261,7 @@ const SOURCE_LABELS: Record<string, string> = {
 
 export const PRACTICE = {
   DIAGNOSE_BTN: 'AI 诊错',
+  showMore: (n: number): string => `显示更多（还有 ${n} 条）`,
 
   /** 题数选择（5 / 10 / 15 / 20 题） */
   questionCount: (n: number): string => `${n} 题`,
@@ -2531,6 +2538,9 @@ export const PANEL = {
  * 这里的界面文案，渲染层也不该自己编错误话。
  */
 export const RUNNER_UI = {
+  /** 报错卡片里的常犯错误提醒（docs/47） */
+  mistakeRepeat: (n: number, name: string): string => `这是第 ${n} 次「${name}」`,
+  MISTAKE_HISTORY: '看以前的写法',
   LANG_LABEL: '语言',
   RUN: '运行',
   RUNNING: '运行中…',
@@ -2704,6 +2714,7 @@ export const RUNNER_UI = {
     `导出没能完成${detail ? `（系统说：${detail}）` : ''}。再试一次？`,
   /** 导出成功了但剪贴板没写进去 —— 把路径亮出来让用户手抄（总比说一句"复制失败"强） */
   EXPORTED_PATH: (path: string): string => `代码已经导出到：${path}（路径没复制成功，手动抄一下）`,
+  EXPORTED_DIR_PATH: (path: string): string => `多文件项目已导出到文件夹：${path}（路径没复制成功，手动抄一下）`,
 
   IDE_DETECT_FAILED: '检测的时候出了点岔子，再点一次试试；不行就去设置页手动选。',
   /**
@@ -3042,9 +3053,7 @@ export const AI_ASSISTANT = {
   SUGGESTION_PITFALLS_PROMPT: '初学者在学这个知识点时，最容易踩哪些坑？',
   SUGGESTION_PITFALLS_LABEL: '常见问题与注意事项',
   THINKING: '思考中...',
-  COPY: '复制',
   RETRY: '重试',
-  STOP: '停止',
   STOP_GENERATING: '停止生成',
   SEND: '发送',
   INPUT_PLACEHOLDER: '向 AI 助教提问',
@@ -3052,12 +3061,19 @@ export const AI_ASSISTANT = {
   TAG_CODE: '代码',
   /** 练习场当前文件（docs/44 §3） */
   TAG_FILE: '文件',
+  ADD_FILE: '＋ 文件',
+  ADD_FILE_HINT: '把练习场里的其他文件也带给 AI',
+  ADD_ALL_FILES: '全部文件',
+  /** 常犯错误（docs/47）：问到复习时自动带上 */
+  mistakesTag: (n: number): string => `常犯错误 ${n} 种`,
+  REVIEW_INTENT: /复习|複習|復習|常犯|薄弱|弱点|弱點|我.{0,6}[错錯]/,
+  practiseMistakes: (names: string): string => `针对我常犯的「${names}」出 3 道小题。一次只出一道，等我回答后再讲解，然后出下一道。`,
+  askAboutMistake: (name: string, n: number): string => `「${name}」这个错误我犯了 ${n} 次。讲讲为什么会错，怎样才能记住。`,
   /** 编辑器选区标签（docs/44 §3） */
   selectionLines: (a: number, b: number): string => (a === b ? `选中 第 ${a} 行` : `选中 第 ${a}–${b} 行`),
   selectionHeader: (file: string, a: number, b: number): string => (a === b ? `${file} 第 ${a} 行：` : `${file} 第 ${a}–${b} 行：`),
   TAG_SELECTION: '选区',
   TAG_ERROR: '报错',
-  CLEAR: '清空',
   MENU_CODE_BLOCK: '代码块',
   MENU_TEXT_SELECTION: '正文选区',
   MENU_EXPLAIN: 'AI 解释',
@@ -3401,7 +3417,6 @@ export const CET6 = {
   vocabQueueCounts: (f: number, l: number, r: number): string[] => [`新 ${f}`, `重学 ${l}`, `复习 ${r}`],
   VOCAB_UNDO: '撤回',
   VOCAB_UNDO_CONFLICT: '这张卡刚在另一台设备上背过，没有撤回。',
-  VOCAB_MASTER_SHORT: '已掌握',
   VOCAB_REVIEW_DONE: '这一轮背完了',
   VOCAB_STAT: { count: '本轮词数', rate: '认识率', time: '用时', streak: '连续学习' },
   vocabDuration: (sec: number): string => (sec < 60 ? `${sec} 秒` : `${Math.floor(sec / 60)} 分 ${sec % 60} 秒`),
@@ -3416,6 +3431,7 @@ export const CET6 = {
   vocabPlanMinutes: (m: number): string => `约 ${m} 分钟`,
   vocabPlanSummary: (review: number, fresh: number): string => `今日 ${review} 复习 · ${fresh} 新词`,
   VOCAB_PLAN_MORE: '计划',
+  vocabShowMore: (n: number): string => `显示更多（还有 ${n} 条）`,
   VOCAB_START_SHORT: '开始背词',
   VOCAB_FORECAST: '未来 7 天到期',
   vocabForecastDay: (i: number): string => (i === 0 ? '今天' : i === 1 ? '明天' : `${i} 天后`),
@@ -3692,6 +3708,7 @@ export function cetCopy(level: import('../../../shared/cet6').CetLevel) {
 
 export const CET_WRONG = {
   TITLE: '错题集',
+  showMore: (n: number): string => `显示更多（还有 ${n} 条）`,
   BACK: '四六级真题',
   entry: (n: number): string => (n > 0 ? `错题 ${n}` : '错题集'),
   drillN: (n: number): string => `连续重做 ${n} 题`,
@@ -3733,22 +3750,13 @@ export const CET_WRONG = {
 
 /** 代码编辑器的补全提示与查找替换面板文案（J4/J5） */
 export const EDITOR_IDE = {
-  /** 补全项类型标签 */
-  BADGE: {
-    keyword: '关键字',
-    snippet: '片段',
-    method: '方法',
-    function: '函数',
-    class: '类',
-    variable: '变量'
-  },
   /** 当前文档扫描出的标识符说明 */
-  DOC_IDENT: '当前文件符号',
+  DOC_IDENT: '你写过的名字',
   /** Java 常用代码片段说明 */
   SNIPPET: {
     main: '程序主方法入口',
-    sout: '打印并换行',
-    souf: '格式化输出',
+    sout: 'System.out.println()',
+    souf: 'System.out.printf()',
     fori: '计数 for 循环',
     foreach: '增强 for 遍历',
     if: '条件分支',
@@ -4268,4 +4276,47 @@ export const FILE_TABS = {
     duplicate: '已有同名文件，请换一个名字',
     'too-many': '最多同时创建 20 个文件'
   }
+} as const
+
+// ──────────────────────────────────────────────────────────── 常犯错误（docs/47 §1）
+
+/** 常犯错误页、单条错因行及复习页入口文案 */
+export const MISTAKES = {
+  TITLE: '常犯错误',
+  BACK_REVIEW: '← 复习',
+  ALL: '全部',
+  TIMES_UNIT: '次',
+  TODAY: '今天',
+  YESTERDAY: '昨天',
+  monthDay: (m: number, d: number): string => `${m} 月 ${d} 日`,
+  practiseTop: (n: number): string => `练最常犯的 ${n} 个`,
+  doneToggle: (n: number): string => `已改掉 ${n} 种`,
+  allCount: (n: number): string => `全部 ${n} 种`,
+  PRACTISE_SIMILAR: '出 3 道同类题',
+  ASK_AI: '问 AI',
+  MARK_DONE: '我已经改掉了',
+  RESTORE_DONE: '放回来',
+  MARKED_DONE_TOAST: '已标为改掉，可在「已改掉」里放回来',
+  RESTORED_TOAST: '已放回常犯错误',
+  SAVE_FAILED_TOAST: '保存失败，请稍后再试',
+  EMPTY_DESC: '运行代码时报的错会自动记在这里，同一种错误只算一条。',
+  GO_CODE: '去写代码',
+  EMPTY_KIND: '这一类还没有常犯错误',
+  EMPTY_DONE: '还没有标为改掉的错误',
+  footerLimit: (samples: number, items: number): string =>
+    `每种错误只留最近 ${samples} 次的写法，最多 ${items} 种，都存在这台电脑上。`,
+  pendingCount: (n: number): string => `还有 ${n} 条没归类`,
+  SORT_NOW: '现在整理',
+  SORTING: '整理中…',
+  AUTO_SORT: 'AI 自动整理',
+  sortedSummary: (dateLabel: string, count: number): string =>
+    `${String(dateLabel)}归类了 ${count} 种新错误`,
+  sortOk: (count: number): string => (count > 0 ? `已归类 ${count} 种错误` : '整理完成'),
+  SORT_EMPTY: '没有需要整理的记录',
+  SORT_NO_KEY: '还没配置 AI，请先在设置里填好 API Key',
+  SORT_OPEN_SETTINGS: '去设置',
+  SORT_NETWORK: '整理失败，请检查网络或 AI 配置后再试',
+  SORT_BAD_RESPONSE: 'AI 返回的格式无法识别，请稍后再试',
+  FILTER_ARIA: '按错误类别筛选',
+  CODE_CONTEXT_ARIA: '出错代码上下文'
 } as const

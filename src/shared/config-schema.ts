@@ -23,6 +23,7 @@ import {
   DEFAULT_APP_CONFIG,
   LANG_OF_CODE,
   emptyIdePaths,
+  themeChoiceOf,
   type AppConfig,
   type ConfigSavePayload,
   type LangOfCode,
@@ -534,6 +535,15 @@ export const CONFIG_FIELDS: { [K in ConfigFieldKey]: ConfigField<K> } = {
             ? incoming.reviewStrategy
             : current.reviewStrategy
       }
+    }
+  },
+  theme: {
+    read: (raw) => themeChoiceOf(raw),
+    expose: (v) => themeChoiceOf(v),
+    merge(incoming, current) {
+      if (incoming === undefined) return current
+      if (incoming !== 'light' && incoming !== 'dark' && incoming !== 'system') throw new Error('invalid config payload')
+      return incoming
     }
   },
   phoneTabs: {

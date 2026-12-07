@@ -6,13 +6,16 @@
  * 超时杀进程树、解码输出。渲染层只负责「把代码递出去、把结果摆出来」。
  * 这是 Electron 的安全边界——渲染层跑不了系统命令，也不该跑。
  */
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, toRaw, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { failedRun } from '../../../shared/run-grading'
 import { followSample, findSampleOf } from '../../../shared/samples'
 import { codeFingerprint } from '../../../shared/code-hash'
 import type { LangOfCode, RunResult } from '../../../shared/types'
 import { decideNativeRun } from '../lib/native-confirm'
+import { recordRun } from '../lib/mistake-recorder'
+import type { Mistake } from '../../../shared/mistakes'
+import { useContentStore } from './content'
 import { readPlayground, writePlayground, type Project, type Projects } from '../lib/playground-storage'
 import { companionFiles, entryFileOf, fileTemplate, isHeader, type ProjectFile } from '../../../shared/project-files'
 
@@ -124,6 +127,9 @@ export const useRunnerStore = defineStore('runner', () => {
    */
   const asking = ref(false)
   const lastResult = ref<RunResult | null>(null)
+  /** 这次报的错是哪一种常犯错误（docs/47）；换了结果就清 */
+  const lastMistake = shallowRef<Mistake | null>(null)
+  watch(lastResult, () => { lastMistake.value = null }, { flush: 'sync' })
   /**
    * 互动运行（原生模式除外）：这次是不是互动跑、跑的过程中已经收到的输出
    * （含用户敲进去的内容）。跑完后看 lastResult —— 主进程那份 stdout 就是同一份完整记录。
@@ -149,39 +155,12 @@ export const useRunnerStore = defineStore('runner', () => {
     if (!liveTimer) flushLive()
   }
 
-  /**
-   * 这是第几次运行（从 0 数）。只做一件事：给输出区那条小鱼的**图池抽签**当种子。
-   *
-   * 【为什么不能在图池那边调 Math.random()】
-   * 输出区每次重渲染都会重新求值一次随机数，于是同一轮运行里图会不停换 ——
-   * 用户看到的不是「每跑一次换一张」，是**图在抖**。
-   * 计数器每轮只加一次：跑一次换一张，同一轮里纹丝不动。
-   */
-  const runSeq = ref(0)
-
-  /**
-   * 每门语言「载入时那份官方内容（示例/课文/题目骨架）的指纹」。它就是 own
-   * 判定的基准（2026-10-06 大白饭经济）：跑/导出时拿当前代码的指纹一比 ——
-   * 相等 = 一字未改的官方代码（不发奖），不等 = 用户动过（自己的作品）。
-   * null = 这一格从没载过官方内容（从零自己敲的 = 当然是自己的）。
-   */
-  const seedFps = ref<Record<LangOfCode, string | null>>({ c: null, cpp: null, java: null, python: null })
-
   /** 当前语言全部文件的指纹：判断「编辑器里还是刚才跑的那份」，多文件时切标签不算改 */
   const projectFp = (): string => codeFingerprint(files.value.map((f) => f.code).join('\n'))
   /** 最近一次运行时的 projectFp（**跑前**算好：跑完再算会把运行期间敲的字算进去）；课文片段为 null */
   const lastRunFp = ref<string | null>(null)
   let settle = (): void => {}
   let settled = Promise.resolve()
-
-  /**
-   * 编辑器里**此刻**这段代码是不是用户自己的（≠ 载入官方内容的原文）。
-   * 「本地 IDE 打开 / 导出」带上它（own）：官方示例导出去不挂编译观察、
-   * 跑它不发奖；用户改过一个字符指纹就变，判定自动翻面。
-   */
-  const currentOwn = computed(
-    () => codeFingerprint(codes.value[lang.value]) !== seedFps.value[lang.value]
-  )
 
   /**
    * 从别处载入一段代码：课文对比块的「运行试试」、练习场的示例按钮都走这里。
@@ -195,9 +174,6 @@ export const useRunnerStore = defineStore('runner', () => {
   function setCode(l: LangOfCode, src: string) {
     lang.value = l
     codes.value[l] = src
-    // 三个调用点（练习场示例按钮 / 课文对比块 / 对比网格）载入的都是官方内容
-    // → 记下这一份的指纹当 own 基准（一字不改地跑它 = 不算用户作品）
-    seedFps.value[l] = codeFingerprint(src)
     stdin.value = ''
     lastResult.value = null
   }
@@ -227,8 +203,6 @@ export const useRunnerStore = defineStore('runner', () => {
     const targetIsFree = target.trim() === '' || findSampleOf(next, target) !== undefined
     if (follow && targetIsFree) {
       codes.value[next] = follow.code
-      // 跟过去的也是一条**一字未改**的官方示例 → 新格子同样记基准
-      seedFps.value[next] = codeFingerprint(follow.code)
       stdin.value = follow.stdin
     } else {
       // 没跟随就把输入框清掉：留着上一门语言填的输入、配着另一段代码，
@@ -241,8 +215,6 @@ export const useRunnerStore = defineStore('runner', () => {
     // 「Python 的输出」是 Java 跑出来的
     lastResult.value = null
   }
-
-  /** 清掉上一次的结果。换了语言或载入了新代码时调用，避免旧输出被当成本次结果 */
 
   async function cancel() {
     if (!running.value || canceling.value) return
@@ -263,6 +235,7 @@ export const useRunnerStore = defineStore('runner', () => {
     lastResult.value = null
   }
 
+  /** 清掉上一次的结果。换了语言或载入了新代码时调用，避免旧输出被当成本次结果 */
   function clearResult() {
     lastResult.value = null
   }
@@ -312,9 +285,6 @@ export const useRunnerStore = defineStore('runner', () => {
     const useNative = await decideNativeRunGuarded()
     if (useNative === null) return
 
-    // 先加计数再置 running：小鱼的图池靠它换张，而「运行中」那张要在
-    // running 变 true 的那一刻就已经是新的一张，否则会先闪一下旧图
-    runSeq.value++
     running.value = true
     settled = new Promise((resolve) => { settle = resolve })
     canceling.value = false
@@ -327,6 +297,7 @@ export const useRunnerStore = defineStore('runner', () => {
 
     try {
       lastRunFp.value = opts.snippet ? null : projectFp()
+      const sent = files.value
       const res = await window.miai.runCode({
         lang: runLang,
         ...(opts.snippet ? { code: opts.snippet.code } : runPayload(opts.project === true)),
@@ -339,6 +310,7 @@ export const useRunnerStore = defineStore('runner', () => {
         ...(interactive.value ? { interactive: true } : {})
       })
       lastResult.value = res
+      if (opts.project) void noteMistake(runLang, res, sent)
     } catch (e) {
       // 主进程抛错只有两种：入参不合法、代码/输入超过 200KB（被挡在门外）。
       // 渲染层分辨不出是哪种，统一兜成一条文案——总比界面什么都不显示、
@@ -360,6 +332,11 @@ export const useRunnerStore = defineStore('runner', () => {
       offLive?.()
       settle()
     }
+  }
+
+  async function noteMistake(l: LangOfCode, res: RunResult, sent: readonly ProjectFile[]): Promise<void> {
+    const m = await recordRun(`playground:${l}`, l, res, sent, useContentStore().bundle.errorLib)
+    if (toRaw(lastResult.value) === res) lastMistake.value = m
   }
 
   /** 这次运行发什么：入口文件当 code，其余当 files */
@@ -410,13 +387,13 @@ export const useRunnerStore = defineStore('runner', () => {
     removeFile,
     restoreFileCode,
     activeFileOf: (l: LangOfCode): string => projects.value[l].active,
+    filesOf,
     projectFp,
     stop,
     savedAt,
     lastResult,
-    runSeq,
+    lastMistake,
     lastRunFp,
-    currentOwn,
     setCode,
     setLang,
     clearResult,

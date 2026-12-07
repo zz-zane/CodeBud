@@ -6,6 +6,7 @@ import { useMemoStore } from '../stores/memo'
 import { useQuizStore } from '../stores/quiz'
 import { usePracticeStore } from '../stores/practice'
 import { useTodayTodosStore } from '../stores/today-todos'
+import { useMistakesStore } from '../stores/mistakes'
 import { useCetStore } from '../stores/cet6'
 import { useCet6VocabStore } from '../stores/cet6-vocab'
 import { useStudyStore } from '../stores/study'
@@ -13,7 +14,7 @@ import { useStudyStore } from '../stores/study'
 /** pinia 的 store id（cet6 / cet4 的 id 就是等级名） */
 const STORE_ID: Record<SyncDoc, string> = {
   profile: 'progress', favorites: 'favorites', memo: 'memo', wrongbook: 'quiz', practice: 'practice',
-  todos: 'today-todos', cet6: 'cet6', cet4: 'cet4', vocab: 'cet6-vocab', study: 'study'
+  todos: 'today-todos', mistakes: 'mistakes', cet6: 'cet6', cet4: 'cet4', vocab: 'cet6-vocab', study: 'study'
 }
 
 /**
@@ -31,6 +32,7 @@ export function reloadSyncDoc(doc: SyncDoc): void {
     case 'wrongbook': void useQuizStore().loadWrongbook(); break
     case 'practice': void usePracticeStore().load(); break
     case 'todos': void useTodayTodosStore().load(); break
+    case 'mistakes': void useMistakesStore().load(); break
     case 'cet6':
     case 'cet4': void useCetStore(doc).reloadExternal(); break
     case 'vocab': void useCet6VocabStore().load(); break

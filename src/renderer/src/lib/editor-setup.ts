@@ -435,7 +435,7 @@ export const miEditorThemeSpec = {
     backgroundColor: 'color-mix(in srgb, var(--mi-blue-deep) 14%, transparent)',
     borderRadius: '2px'
   },
-  // ── Java 补全弹层（J4，走 --mi-* 令牌，对齐设计稿 31）──
+  // ── 补全弹层（docs/47 §2，设计稿 39）──
   '.cm-tooltip': {
     border: '1px solid var(--mi-border)',
     backgroundColor: 'var(--mi-bg)',
@@ -443,10 +443,12 @@ export const miEditorThemeSpec = {
     boxShadow: 'var(--mi-shadow-lg)',
     overflow: 'hidden'
   },
+  // 左移到选项的字正好在正在输入的字下面（实测值；改内距时要重量）
+  '.cm-tooltip.cm-tooltip-autocomplete': { marginLeft: '-7px' },
   '.cm-tooltip.cm-tooltip-autocomplete > ul': {
     fontFamily: 'var(--mi-code)',
-    fontSize: '12px',
-    minWidth: '280px',
+    fontSize: '13px',
+    minWidth: '260px',
     maxWidth: '420px',
     maxHeight: '240px',
     padding: '4px'
@@ -456,68 +458,43 @@ export const miEditorThemeSpec = {
     alignItems: 'center',
     gap: '8px',
     padding: '5px 8px',
-    borderRadius: 'var(--mi-radius-sm)',
+    borderRadius: '4px',
     color: 'var(--mi-text)',
     lineHeight: '1.4'
   },
   '.cm-tooltip-autocomplete > ul > li[aria-selected]': {
-    backgroundColor: 'color-mix(in srgb, var(--mi-blue-deep) 12%, var(--mi-bg))',
+    backgroundColor: 'var(--mi-blue-light)',
     color: 'var(--mi-text)'
   },
-  '.cm-completionLabel': {
-    fontWeight: '500',
-    flexShrink: '0'
-  },
-  '.cm-completionMatchedText': {
-    textDecoration: 'none',
-    color: 'var(--mi-blue-deep)',
-    fontWeight: '700'
-  },
+  '.cm-completionLabel': { flexShrink: '0' },
+  '.cm-completionMatchedText': { textDecoration: 'none', fontWeight: '700' },
+  // 方法带括号；展开成一段代码的片段带省略号（和同名关键字区分）
+  '.mi-opt-method .cm-completionLabel::after': { content: '"()"' },
+  '.mi-opt-snippet:not(.mi-opt-code) .cm-completionLabel::after': { content: '" …"', color: 'var(--mi-text-3)' },
   '.cm-completionDetail': {
     marginLeft: 'auto',
-    paddingLeft: '12px',
+    paddingLeft: '24px',
     fontFamily: 'var(--mi-font-family)',
     fontStyle: 'normal',
-    fontSize: '11px',
+    fontSize: '12px',
     color: 'var(--mi-text-3)',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap'
   },
-  '.cm-mi-badge': {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '1px 6px',
+  '.mi-opt-code .cm-completionDetail': { fontFamily: 'var(--mi-code)' },
+  '.cm-mi-tab': {
+    display: 'none',
+    padding: '0 5px',
+    border: '1px solid var(--mi-border)',
     borderRadius: '4px',
+    backgroundColor: 'var(--mi-bg)',
+    color: 'var(--mi-text-2)',
     fontFamily: 'var(--mi-font-family)',
-    fontSize: '10px',
-    fontWeight: '600',
-    lineHeight: '1.4',
-    flexShrink: '0',
-    backgroundColor: 'var(--mi-blue-light)',
-    color: 'var(--mi-text-2)'
+    fontSize: '11px',
+    flexShrink: '0'
   },
-  '.cm-mi-badge-snippet': {
-    backgroundColor: 'color-mix(in srgb, var(--mi-blue-deep) 14%, transparent)',
-    color: 'var(--mi-blue-deep)'
-  },
-  '.cm-mi-badge-method': {
-    backgroundColor: 'color-mix(in srgb, var(--mi-cat-blue) 14%, transparent)',
-    color: 'var(--mi-cat-blue)'
-  },
-  '.cm-mi-badge-keyword': {
-    backgroundColor: 'color-mix(in srgb, var(--mi-purple) 24%, transparent)',
-    color: 'var(--mi-purple-ink)'
-  },
-  '.cm-mi-badge-class': {
-    backgroundColor: 'var(--mi-success-fill)',
-    color: 'var(--mi-success-deep)'
-  },
-  '.cm-mi-badge-variable': {
-    backgroundColor: 'var(--mi-warn-fill)',
-    color: 'var(--mi-warn-deep)'
-  },
+  'li[aria-selected] .cm-mi-tab': { display: 'inline' },
   '.cm-snippetField': {
     backgroundColor: 'color-mix(in srgb, var(--mi-blue-deep) 16%, transparent)',
     borderRadius: '2px'
@@ -582,10 +559,20 @@ export const MI_TOKEN_COLORS: readonly { tag: string; color: string }[] = [
 const colorOf = (name: string): string => {
   const hit = MI_TOKEN_COLORS.find((c) => c.tag === name)
   if (!hit) throw new Error(`unknown token color: ${name}`)
-  return hit.color
+  // 深色时由 dark.css 的 --mi-syn-* 接管
+  return `var(--mi-syn-${name}, ${hit.color})`
 }
 
-export const miHighlightStyle = (): Extension =>
+/** 补全选项的字用它插入后的语法色（docs/47 §2） */
+const completionColors = EditorView.theme({
+  '.mi-opt-keyword .cm-completionLabel': { color: colorOf('keyword') },
+  '.mi-opt-method .cm-completionLabel': { color: colorOf('function') },
+  '.mi-opt-class .cm-completionLabel': { color: colorOf('typeName') },
+  '.mi-opt-variable .cm-completionLabel': { color: colorOf('variableName') }
+})
+
+export const miHighlightStyle = (): Extension => [
+  completionColors,
   syntaxHighlighting(
     HighlightStyle.define([
       { tag: tags.keyword, color: colorOf('keyword') },
@@ -604,3 +591,4 @@ export const miHighlightStyle = (): Extension =>
       { tag: tags.meta, color: colorOf('meta') }
     ])
   )
+]

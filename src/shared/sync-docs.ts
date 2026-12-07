@@ -5,7 +5,7 @@ import { IPC } from './ipc-channels'
  * 一端写成功后，主进程把这份数据的名字推给**另一端**（电脑写 → 推给手机；手机写 → 推给电脑和其它手机），
  * 收到的一端重读这一份。只推名字、不推内容：内容照旧走各自的读口，脱敏与校验都不用另写。
  */
-export type SyncDoc = 'profile' | 'wrongbook' | 'favorites' | 'memo' | 'todos' | 'practice' | 'cet6' | 'cet4' | 'vocab' | 'study'
+export type SyncDoc = 'profile' | 'wrongbook' | 'favorites' | 'memo' | 'todos' | 'mistakes' | 'practice' | 'cet6' | 'cet4' | 'vocab' | 'study'
 
 const WRITES: Record<SyncDoc, readonly (keyof typeof IPC)[]> = {
   profile: ['profileSave', 'checkinSubmit'],
@@ -13,6 +13,7 @@ const WRITES: Record<SyncDoc, readonly (keyof typeof IPC)[]> = {
   favorites: ['favoritesSave'],
   memo: ['memoSave'],
   todos: ['todosSave'],
+  mistakes: ['mistakesApply', 'mistakesSort'],
   practice: ['practiceRecord'],
   cet6: ['cet6SaveRecord', 'cet6ResetRecord', 'cet6SetLastMode', 'cet6GradeSubjective'],
   cet4: ['cet4SaveRecord', 'cet4ResetRecord', 'cet4SetLastMode', 'cet4GradeSubjective'],

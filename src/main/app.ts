@@ -2,7 +2,7 @@ import { app, shell, BrowserWindow, dialog } from 'electron'
 import { join } from 'path'
 import { mkdirSync, unlinkSync, writeFileSync } from 'fs'
 import { STORAGE_PREFLIGHT, APP_NAME } from '../shared/copy'
-import { TITLE_SYMBOL_COLOR, WINDOW_BG } from '../shared/theme'
+import { nativeColors } from './native-theme'
 import { registerSchemePrivileges } from './file-protocol'
 import { decideNavigation, isExternalUrlAllowed } from './window-guards'
 import { isHtmlPreviewUrl } from './study/html-preview'
@@ -139,19 +139,20 @@ const ctx: MainContext = createMainContext({
  */
 function createWindow(): BrowserWindow {
   /*
-   * 原生层底色（浅色，见 shared/theme.ts）。
+   * 原生层底色（跟着主题，见 native-theme.ts）。
    *
    * 窗口是 `show: false` + `ready-to-show` 才显形的，启动那一瞬间本来就看不见白屏。
    * 真正会露出来的是**拖窗口大小的时候**：新露出的那条区域在 Chromium 补上内容之前，
    * 由原生层直接刷这个底色 —— 不设就是默认白，和界面底色（#f9f9f7）差一档，拖快了会闪。
    */
+  const colors = nativeColors()
   const mainWindow = new BrowserWindow({
     width: 1200,
     height: 780,
     minWidth: 1000,
     minHeight: 700,
     show: false,
-    backgroundColor: WINDOW_BG,
+    backgroundColor: colors.backgroundColor,
     autoHideMenuBar: true,
     title: APP_NAME,
     icon: join(app.getAppPath(), 'resources/icon.png'),
@@ -162,12 +163,12 @@ function createWindow(): BrowserWindow {
      * 在原生层先于网页发生，网页任何东西都盖不住、也拦不了它 ——
      * 这正是「透明顶条绝不能拦按钮点击」这条底线的机械保障。
      * 顶条长什么样由渲染层的 TopBar.vue 决定（玻璃底 + 拖拽区）。
-     * 按钮符号色取 shared/theme.ts 的浅色值。
+     * 按钮符号色跟着主题（native-theme.ts）。
      */
     titleBarStyle: 'hidden',
     titleBarOverlay: {
       color: '#00000000', // 透明：顶端那条底由网页画，系统别刷自己的色
-      symbolColor: TITLE_SYMBOL_COLOR
+      symbolColor: colors.symbolColor
     },
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

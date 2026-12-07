@@ -30,9 +30,25 @@ import {
   defaultEncodingOf,
   encodingOfProduct,
   ideNameOf,
+  isSingleFileCompilerIde,
+  openModeOfIde,
   type IdeEncoding
 } from '../../shared/ide-profiles'
+import { hasMain, isHeader, isSafeFileName, type ProjectFile } from '../../shared/project-files'
 import { makeRunDir, planForLang } from './runner'
+
+export interface IdeProjectOptions {
+  entry?: string
+  files?: readonly ProjectFile[]
+}
+
+export interface WrittenCodeProject {
+  dir: string
+  file: string
+  multiFile: boolean
+  /** C / C++ 参与同一项目编译的源文件数（不含头文件，也不含另一个自带 main 的源文件） */
+  compiledSources: number
+}
 
 /**
  * 我们真正依赖的 ChildProcess 能力子集（只为测试打桩定义，不是 ChildProcess 的替代）。
@@ -125,14 +141,43 @@ function encodingForIdePath(lang: LangOfCode, exePath: string): IdeEncoding {
 export function writeCodeToFile(
   lang: LangOfCode,
   code: string,
-  encoding: IdeEncoding
-): { dir: string; file: string } | null {
-  const plan = planForLang(lang, '', code)
-  if (plan.error) return null
+  encoding: IdeEncoding,
+  project?: IdeProjectOptions
+): WrittenCodeProject | null {
+  let srcFile: string
+  if (project?.entry !== undefined) {
+    if (!isSafeFileName(lang, project.entry)) return null
+    srcFile = project.entry
+  } else {
+    const plan = planForLang(lang, '', code)
+    if (plan.error) return null
+    srcFile = plan.srcFile
+  }
+
+  const extra = project?.files ?? []
+  for (const f of extra) {
+    if (!isSafeFileName(lang, f.name)) return null
+  }
+
   const dir = makeRunDir()
-  const file = join(dir, plan.srcFile)
+  const file = join(dir, srcFile)
   writeFileSync(file, encodeCode(code, encoding))
-  return { dir, file }
+
+  const seen = new Set<string>([srcFile.toLowerCase()])
+  const writtenCompanions: ProjectFile[] = []
+  for (const f of extra) {
+    const key = f.name.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    writeFileSync(join(dir, f.name), encodeCode(f.code, encoding))
+    writtenCompanions.push(f)
+  }
+
+  const compiledSources =
+    (isHeader(srcFile) ? 0 : 1) +
+    writtenCompanions.filter((f) => !isHeader(f.name) && !hasMain(lang, f.code)).length
+
+  return { dir, file, multiFile: writtenCompanions.length > 0, compiledSources }
 }
 
 /**
@@ -146,7 +191,8 @@ export function writeCodeToFile(
 export async function openInNativeIde(
   lang: LangOfCode,
   code: string,
-  deps: IdeDeps
+  deps: IdeDeps,
+  project?: IdeProjectOptions
 ): Promise<IdeOpenResult> {
   try {
     // 配置每次现读：用户在设置页改完路径，下一次点击就该走新路径，不吃快照。
@@ -155,15 +201,23 @@ export async function openInNativeIde(
     if (exe === '') return { ok: false, reason: 'unconfigured' }
     if (!existsSync(exe)) return { ok: false, reason: 'missing', detail: exe }
 
-    const written = writeCodeToFile(lang, code, encodingForIdePath(lang, exe))
+    const written = writeCodeToFile(lang, code, encodingForIdePath(lang, exe), project)
     if (!written) return { ok: false, reason: 'failed', detail: 'cannot derive source file name' }
+
+    const mode = written.multiFile ? openModeOfIde(exe) : 'entry'
+    const args =
+      mode === 'folder-and-entry'
+        ? [written.dir, written.file]
+        : mode === 'folder'
+          ? [written.dir]
+          : [written.file]
 
     const doSpawn = deps.spawn ?? realSpawn
     // 数组参数**直传、不经 shell**：路径里的空格与中文天然安全（不需要
     // native.ts 那套 cmd 转义 —— 那条路是给「借 cmd 跑编译器」用的）。
     // detached + stdio:'ignore'：IDE 与应用的 stdin/stdout 无关、窗口自己活；
     // windowsHide 防止弹出一个多余的控制台窗。
-    const child = doSpawn(exe, [written.file], {
+    const child = doSpawn(exe, args, {
       detached: true,
       stdio: 'ignore',
       windowsHide: true,
@@ -196,14 +250,16 @@ export async function openInNativeIde(
     // 放在 'spawn' 之后 —— 还没起来就 unref 不影响正确性（unref 只关乎事件循环计数），
     // 但放在这里读起来是「确实起来了，才放手」。
     child.unref()
-    return { ok: true, path: written.file }
+    const needsProjectAdd =
+      (lang === 'c' || lang === 'cpp') && isSingleFileCompilerIde(exe) && written.compiledSources >= 2
+    return needsProjectAdd ? { ok: true, path: written.file, needsProjectAdd: true } : { ok: true, path: written.file }
   } catch (err) {
     return { ok: false, reason: 'failed', detail: err instanceof Error ? err.message : String(err) }
   }
 }
 
 /**
- * 把代码导出成一个临时文件，返回文件路径。**只写盘，不碰剪贴板** ——
+ * 把代码导出成一个临时文件（多文件项目导出到同一临时目录），返回文件或目录路径。**只写盘，不碰剪贴板** ——
  * 复制路径那一步由渲染层做（`navigator.clipboard`，见 CompareGrid.vue 的现成先例），
  * 主进程不掺和剪贴板。
  *
@@ -212,12 +268,17 @@ export async function openInNativeIde(
  * 留下「打开显示对了、导出还是旧编码」的半修状态 —— 那正是这次要根治的
  * 那类乱码，只是换了个入口。
  */
-export function exportCodeToFile(lang: LangOfCode, code: string, deps: IdeDeps): ExportCodeResult {
+export function exportCodeToFile(
+  lang: LangOfCode,
+  code: string,
+  deps: IdeDeps,
+  project?: IdeProjectOptions
+): ExportCodeResult {
   try {
     const ide = deps.readConfig().nativeIdePaths[lang]
-    const written = writeCodeToFile(lang, code, encodingForIdePath(lang, ide))
+    const written = writeCodeToFile(lang, code, encodingForIdePath(lang, ide), project)
     if (!written) return { ok: false, reason: 'failed', detail: 'cannot derive source file name' }
-    return { ok: true, path: written.file }
+    return written.multiFile ? { ok: true, path: written.dir, isDir: true } : { ok: true, path: written.file }
   } catch (err) {
     return { ok: false, reason: 'failed', detail: err instanceof Error ? err.message : String(err) }
   }

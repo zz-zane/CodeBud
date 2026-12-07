@@ -1,12 +1,12 @@
-import { readFileSync } from 'fs'
+import { readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
 import { describe, expect, it } from 'vitest'
-import { TITLE_SYMBOL_COLOR, WINDOW_BG } from '../theme'
+import { TITLE_SYMBOL_COLOR, TITLE_SYMBOL_COLOR_DARK, WINDOW_BG, WINDOW_BG_DARK } from '../theme'
 
 /**
  * 原生层颜色的闸门：**把 `theme.ts` 里两个常量钉在 CSS 上**
  * （窗口底色 WINDOW_BG ← cds-adapter.css 的 `--mi-shell-canvas`；
- * 顶栏按钮符号色 TITLE_SYMBOL_COLOR ← tokens.css 的 `--mi-text`）。应用只有浅色。
+ * 顶栏按钮符号色 TITLE_SYMBOL_COLOR ← tokens.css 的 `--mi-text`）。
  *
  * 【为什么需要它】
  * `BrowserWindow.backgroundColor` 是原生层的东西，而主进程**读不到 CSS 变量**，
@@ -47,10 +47,30 @@ describe('顶栏按钮符号色与主文字色一致（2026-10-05 顶条玻璃�
   })
 })
 
-describe('应用只有浅色：CSS 里不再有任何暗色入口（2026-11-13）', () => {
-  it('tokens.css / cds-adapter.css 不含 data-theme / data-mode / color-scheme: dark', () => {
-    for (const css of [TOKENS, ADAPTER]) {
-      expect(css).not.toMatch(/data-theme|data-mode|color-scheme:\s*dark/)
+describe('深色主题（docs/48）', () => {
+  const DARK = readFileSync(join(STYLES, 'dark.css'), 'utf8')
+  it('原生层的两个深色值等于 dark.css', () => {
+    expect(DARK).toContain(`--mi-shell-canvas: ${WINDOW_BG_DARK};`)
+    expect(DARK).toContain(`--cds-text-primary: ${TITLE_SYMBOL_COLOR_DARK};`)
+  })
+
+  it('深色只换令牌，不给单个组件打补丁', () => {
+    for (const f of readdirSync(STYLES).filter((x) => x.endsWith('.css'))) {
+      const css = readFileSync(join(STYLES, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+      expect(css.match(/\[data-mode[^{]*/g)?.map((x) => x.trim()) ?? [], f).toEqual(f === 'dark.css' ? [`[data-mode='dark']`] : [])
     }
+  })
+
+  it('三档文字、状态色、语法色压在每一种底上都读得清', () => {
+    const v = (name: string): string => new RegExp(`${name}: (#[0-9a-f]{6});`).exec(DARK)![1]
+    const lum = (h: string): number => {
+      const [r, g, b] = [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const ratio = (a: string, b: string): number => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05) }
+    const grounds = ['--mi-shell-sidebar', '--mi-shell-canvas', '--cds-surface-0', '--cds-surface-2', '--cds-surface-3', '--cds-surface-popover'].map(v)
+    const inks = ['--cds-text-primary', '--cds-text-secondary', '--mi-text-3', '--mi-blue-ink', '--mi-blue-deep', '--mi-success-deep', '--mi-error-deep', '--mi-warn-deep', '--mi-purple-ink', '--mi-cat-blue', ...[...DARK.matchAll(/(--mi-syn-\w+):/g)].map((m) => m[1])]
+    for (const ink of inks) for (const g of grounds) expect(ratio(v(ink), g), `${ink} on ${g}`).toBeGreaterThanOrEqual(4.5)
+    expect(ratio(v('--mi-btn-primary-text'), v('--mi-blue-deep'))).toBeGreaterThanOrEqual(4.5)
   })
 })

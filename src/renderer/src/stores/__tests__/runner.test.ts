@@ -46,6 +46,7 @@ function result(over: Partial<RunResult> = {}): RunResult {
 function publicConfig(over: Partial<PublicAppConfig> = {}): PublicAppConfig {
   return {
     version: CURRENT_CONFIG_VERSION,
+    theme: 'light',
     reviewEnabled: true,
     runTimeoutSec: 10,
     soundEnabled: true,
@@ -248,31 +249,9 @@ describe('runner store', () => {
     expect(s.stdin, '上一段要输入不代表这一段要').toBe('')
   })
 
-  /**
-   * runSeq 是输出区那条小鱼的图池种子（M5-05）。
-   *
-   * 【为什么必须每跑一次才加一】
-   * 图池要的效果是「跑一次换一张」。要是改成在渲染时取随机数，
-   * 输出区每次重渲染都会换一张 —— 用户看到的不是轮换，是**图在抖**。
-   * 计数器把「换图」这件事钉在「点了运行」这个动作上，和重渲染彻底脱钩。
-   */
-  it('每跑一次，runSeq 加一（小鱼的图池靠它换张）', async () => {
-    stubRunCode(async () => result())
-    const s = useRunnerStore()
-    s.setCode('python', 'print(1)')
-
-    const before = s.runSeq
-    await s.run()
-    expect(s.runSeq, '跑完没加，图池就永远是同一张').toBe(before + 1)
-    await s.run()
-    expect(s.runSeq).toBe(before + 2)
-  })
-
-  it('没跑起来的两条路都不加 runSeq（空代码、连点第二次）', async () => {
-    // 白加一次的后果：用户点了运行却没跑（比如代码是空的），图却换了一张，
-    // 看起来像「这次跑成功了」。计数必须和「真的跑了一次」严格一一对应。
+  it('空代码、运行中再点一次：都不发请求', async () => {
     let release: (() => void) | null = null
-    stubRunCode(
+    const calls = stubRunCode(
       () =>
         new Promise<RunResult>((res) => {
           release = () => res(result())
@@ -281,15 +260,14 @@ describe('runner store', () => {
     const s = useRunnerStore()
     s.setCode('python', '')
 
-    const before = s.runSeq
     await s.run()
-    expect(s.runSeq, '空代码不该计数').toBe(before)
+    expect(calls, '空代码不该跑').toHaveLength(0)
 
     s.code = 'print(1)'
     const first = s.run() // 故意不 await：让它停在运行中
     await waitRunning(s)
     await s.run() // 连点第二次，应当直接返回
-    expect(s.runSeq, '连点第二次不该计数').toBe(before + 1)
+    expect(calls, '连点第二次不该再跑').toHaveLength(1)
 
     release!()
     await first
@@ -384,7 +362,6 @@ describe('原生模式：开关与弹窗', () => {
     const s = useRunnerStore()
     s.setCode('python', 'print(1)')
     s.lastResult = result({ stdout: '上一次的输出' })
-    const seqBefore = s.runSeq
 
     const p = s.run()
     for (let i = 0; i < 100 && !nativeAskVisible.value; i++) await Promise.resolve()
@@ -393,18 +370,16 @@ describe('原生模式：开关与弹窗', () => {
 
     expect(calls, '关了窗还发请求 —— 用户明明说了「这趟不跑」').toHaveLength(0)
     expect(s.lastResult?.stdout, '不跑的一趟不该动上一次的输出').toBe('上一次的输出')
-    expect(s.runSeq, '没跑就不该换图（换图 = 看起来像跑过了）').toBe(seqBefore)
     expect(s.running, 'running 必须复位，否则按钮永久卡死').toBe(false)
   })
 
   it('★ 弹窗开着时连点运行：**只问一次、只跑一遍**', async () => {
     // `asking` 那面旗守的就是这一幕。少了它，两次点击会各自 await 同一个答案，
     // 然后**各跑一遍** —— 界面上看不出来（第二次的结果盖掉第一次），
-    // 但队列白排了一次，runSeq 也会多加一个（图池多换一张）。
+    // 但队列白排了一次。
     const calls = stubRunCode(async () => result(), { nativeRunEnabled: true })
     const s = useRunnerStore()
     s.setCode('python', 'print(1)')
-    const seqBefore = s.runSeq
 
     const first = s.run()
     for (let i = 0; i < 100 && !nativeAskVisible.value; i++) await Promise.resolve()
@@ -413,7 +388,6 @@ describe('原生模式：开关与弹窗', () => {
     await Promise.all([first, second])
 
     expect(calls, '两次点击跑了两个请求').toHaveLength(1)
-    expect(s.runSeq, '只跑了一遍，图却换了两张').toBe(seqBefore + 1)
   })
 
   it('前提自检：`askNativeRun` 与本文件复位用的是同一个模块实例', () => {

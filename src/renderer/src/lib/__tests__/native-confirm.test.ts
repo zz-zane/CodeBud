@@ -33,6 +33,7 @@ import { DEFAULT_LAYOUT } from '../../../../shared/layout'
 function publicConfig(over: Partial<PublicAppConfig> = {}): PublicAppConfig {
   return {
     version: CURRENT_CONFIG_VERSION,
+    theme: 'light',
     reviewEnabled: true,
     runTimeoutSec: 10,
     soundEnabled: true,

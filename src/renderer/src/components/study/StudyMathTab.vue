@@ -93,7 +93,7 @@ async function handleRun(): Promise<void> {
 .math-results-col { gap: var(--mi-sp-3); overflow-y: auto; }
 .math-results-col .pg-empty { flex: 1; }
 .stdout-box { margin: 0; padding: var(--mi-sp-3); border-radius: var(--radius-lg, 8px); background: var(--mi-code-bg); color: var(--mi-text); font-family: var(--cds-font-mono, ui-monospace, Consolas, monospace); font-size: var(--mi-fs-caption); line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
-.plot-img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-lg, 8px); background: #fff; }
+.plot-img { display: block; max-width: 100%; height: auto; border: 1px solid var(--mi-border); border-radius: var(--radius-lg, 8px); background: #fff; }
 .mini-spinner { width: 12px; height: 12px; border: 2px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 860px) { .study-math-pane { height: auto; } .math-split-layout { grid-template-columns: 1fr; } .math-code-area { min-height: 240px; } }

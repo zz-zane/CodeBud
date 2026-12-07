@@ -73,8 +73,9 @@ export interface BuildAssistantPromptParams {
 }
 
 const MAX_SELECTED_TEXT_LEN = 2000
-/** 练习场文件整份给 AI（要能逐字引用原文给改动） */
+/** 练习场文件整份给 AI（要能逐字引用原文给改动）；附了多个文件时合计不超过下面那个数 */
 const MAX_FILE_TEXT_LEN = 30000
+const MAX_FILES_TEXT_LEN = 60000
 /** 有文件标签时告诉 AI 怎么给改动（docs/44 §3，格式见 shared/code-edits.ts） */
 const EDIT_PROTOCOL = '【修改代码的格式】需要改学员的文件时，不要整段重写，只给改动，每个文件一个代码块，块头写 edit:文件名，块内每处改动按下面格式写；「原」里的几行必须与文件中的内容逐字一致（含缩进），且在文件里只出现一次；可以写多处改动。学员会逐个确认后才应用。\n```edit:Main.java\n<<<<<<< 原\n（原来的几行）\n=======\n（改成的几行）\n>>>>>>> 改\n```'
 const MAX_ERROR_TEXT_LEN = 1000
@@ -95,6 +96,7 @@ export function buildAssistantPrompt(params: BuildAssistantPromptParams): string
 
   // 附带的可见标签（如错误、自定义选区）
   if (params.tags && params.tags.length > 0) {
+    let filesLeft = MAX_FILES_TEXT_LEN
     for (const tag of params.tags) {
       if (tag.type === 'selection' && tag.content) {
         // 练习场选区（带文件标签时）可能是一大段代码，放宽到和整份文件一样
@@ -107,10 +109,15 @@ export function buildAssistantPrompt(params: BuildAssistantPromptParams): string
       } else if (tag.type === 'code' && tag.content) {
         contextLines.push(`- 代码片段：\n\`\`\`\n${tag.content.slice(0, MAX_SELECTED_TEXT_LEN)}\n\`\`\``)
       } else if (tag.type === 'file') {
-        // 选中了一段再问：只给选中部分（docs/44 §3.1，Codex 第一轮）；文件名留着，AI 仍按 edit 格式改这一段
-        contextLines.push(params.tags.some((t) => t.type === 'selection' && t.content)
-          ? `- 学员当前文件 ${escapeContext(tag.title)}（学员只选中了下面那一段，请只针对选中部分回答和修改）`
-          : `- 学员当前文件 ${escapeContext(tag.title)}：\n\`\`\`\n${tag.content.slice(0, MAX_FILE_TEXT_LEN)}\n\`\`\``)
+        // 选中了一段再问：那个文件只给选中部分（docs/44 §3.1，Codex 第一轮；选区开头写着文件名）；
+        // 文件名留着，AI 仍按 edit 格式改这一段。学员另外附上的文件照给
+        if (params.tags.some((t) => t.type === 'selection' && t.content.startsWith(`${tag.title} `))) {
+          contextLines.push(`- 学员当前文件 ${escapeContext(tag.title)}（学员只选中了下面那一段，请只针对选中部分回答和修改）`)
+          continue
+        }
+        const text = tag.content.slice(0, Math.min(MAX_FILE_TEXT_LEN, filesLeft))
+        filesLeft -= text.length
+        contextLines.push(`- 学员的文件 ${escapeContext(tag.title)}${text.length < tag.content.length ? '（过长，只给出开头）' : ''}：\n\`\`\`\n${text}\n\`\`\``)
       } else if (tag.type === 'memory' && tag.content) {
         contextLines.push(`<learner_memory title="${escapeContext(tag.title)}">\n${escapeContext(tag.content.slice(0, MAX_SELECTED_TEXT_LEN))}\n</learner_memory>`)
       }

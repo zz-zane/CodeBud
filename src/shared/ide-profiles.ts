@@ -181,3 +181,28 @@ export function encodingOfProduct(product: string | undefined): IdeEncoding | un
 export function defaultEncodingOf(lang: LangOfCode): IdeEncoding {
   return lang === 'c' || lang === 'cpp' ? 'gbk' : 'utf8'
 }
+
+/** 多文件项目用本地 IDE 打开时的传参策略（单文件一律只传入口文件） */
+export type IdeOpenMode = 'folder-and-entry' | 'folder' | 'entry'
+
+/**
+ * 多文件项目按目标 IDE 选传参方式：
+ * - VS Code / VSCodium / Cursor：传 `[目录, 入口文件]`，打开整个工作区并聚焦入口；
+ * - IntelliJ IDEA：传 `[目录]`，按项目打开；
+ * - 其余 IDE：照旧传 `[入口文件]`（同目录的头文件、Java 类、Python 模块都找得到）。
+ */
+export function openModeOfIde(exePath: string): IdeOpenMode {
+  const product = ideNameOf(exePath)
+  if (product === 'Visual Studio Code' || product === 'VSCodium' || product === 'Cursor') {
+    return 'folder-and-entry'
+  }
+  if (product === 'IntelliJ IDEA') return 'folder'
+  return 'entry'
+}
+
+const SINGLE_FILE_C_IDE_EXES = new Set(['devcpp.exe', 'codeblocks.exe'])
+
+/** Dev-C++ / Code::Blocks 这类默认只编译当前单文件的 IDE（多 .c / .cpp 时需提醒加入项目） */
+export function isSingleFileCompilerIde(exePath: string): boolean {
+  return SINGLE_FILE_C_IDE_EXES.has(fileNameOf(exePath).toLowerCase())
+}

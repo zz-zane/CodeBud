@@ -128,6 +128,12 @@ describe('ai-rich-blocks parser and compiler', () => {
     expect(lrSvg).toContain('Node1')
   })
 
+  it('时序图的虚线箭头不把 - 算进参与者名字', () => {
+    const svg = compileMermaidToSvg('sequenceDiagram\nA->>B: hi\nB-->>A: ok\nmy-app-->>A: x')
+    expect(svg).not.toMatch(/>(A|B|my-app)-</)
+    expect(svg).toContain('>my-app<')
+  })
+
   it('compiles sequenceDiagram into SVG', () => {
     const seqCode = [
       'sequenceDiagram',
@@ -396,5 +402,32 @@ describe('互动示意 widget', () => {
     const segs = parseAiRichBlocks('## 一、原理\n说明\n```widget\n<svg viewBox="0 0')
     expect(segs.map((s) => s.type)).toEqual(['markdown', 'widget-pending'])
     expect(segs[0].type === 'markdown' && segs[0].content).toBe('## 一、原理\n说明\n')
+  })
+})
+
+describe('深色主题 SVG 令牌与 sanitizeSvg 白名单（docs/48）', () => {
+  it('sanitizeSvg 放行 fill / stroke / stop-color 上的 var(--mi-...)，拦截非 --mi- 或带回退注入的 var()', () => {
+    const raw = [
+      '<svg viewBox="0 0 100 40">',
+      '  <rect fill="var(--mi-diag-node-bg)" stroke="var(--mi-diag-node-border)" width="40" height="20" />',
+      '  <rect fill="var(--other-token)" stroke="var(--mi-x, url(http://evil.example))" width="var(--mi-w)" />',
+      '</svg>'
+    ].join('\n')
+    const clean = sanitizeSvg(raw)
+    expect(clean).toContain('fill="var(--mi-diag-node-bg)"')
+    expect(clean).toContain('stroke="var(--mi-diag-node-border)"')
+    expect(clean).not.toContain('--other-token')
+    expect(clean).not.toContain('evil.example')
+    expect(clean).not.toContain('width="var(--mi-w)"')
+  })
+
+  it('流程图 / 时序图 / 思维导图输出全部使用 --mi-diag-* 令牌且经 sanitizeSvg 保留完整', () => {
+    const flow = sanitizeSvg(compileMermaidToSvg('flowchart TD\nA[开始] -->|是| B{判断}\nB --> C(结束)'))
+    const seq = sanitizeSvg(compileMermaidToSvg('sequenceDiagram\nA->>B: hello'))
+    const mind = sanitizeSvg(compileMermaidToSvg('mindmap\nroot((主题))\n  分支1'))
+    for (const s of [flow, seq, mind]) {
+      expect(s).toContain('var(--mi-diag-')
+      expect(s).not.toMatch(/#[0-9a-f]{3,6}/i)
+    }
   })
 })

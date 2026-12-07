@@ -107,8 +107,8 @@ function nextCard(): void {
 .flash-cards-deck {
   margin: var(--mi-sp-4) 0;
   padding: var(--mi-sp-4);
-  background: var(--mi-bg-card, #ffffff);
-  border: 1px solid var(--mi-border, #e5e7eb);
+  background: var(--mi-card);
+  border: 1px solid var(--mi-border);
   border-radius: 12px;
   box-sizing: border-box;
 }
@@ -129,12 +129,12 @@ function nextCard(): void {
 .deck-title {
   font-weight: 500;
   font-size: var(--mi-fs-body);
-  color: var(--mi-text-title, #1f2937);
+  color: var(--mi-text);
 }
 
 .deck-counter {
   font-size: var(--mi-fs-caption);
-  color: var(--mi-text-sub, #6b7280);
+  color: var(--mi-text-2);
 }
 
 .card-scene {
@@ -154,7 +154,7 @@ function nextCard(): void {
 }
 
 .flip-card:focus-visible {
-  box-shadow: 0 0 0 2px var(--mi-blue, #3b82f6);
+  box-shadow: 0 0 0 2px var(--mi-blue);
 }
 
 .flip-card.flipped {
@@ -170,8 +170,8 @@ function nextCard(): void {
   box-sizing: border-box;
   padding: var(--mi-sp-4);
   border-radius: 8px;
-  border: 1px dashed var(--mi-border, #d1d5db);
-  background: var(--mi-bg-page, #f9fafb);
+  border: 1px dashed var(--mi-border);
+  background: var(--mi-zebra);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   display: flex;
@@ -181,8 +181,8 @@ function nextCard(): void {
 
 .card-back {
   transform: rotateY(180deg);
-  background: var(--mi-blue-light, #eff6ff);
-  border-color: var(--mi-blue, #3b82f6);
+  background: var(--mi-blue-light);
+  border-color: var(--mi-blue);
 }
 
 .face-badge-row {
@@ -199,13 +199,13 @@ function nextCard(): void {
 }
 
 .front-tag {
-  background: var(--mi-border, #e5e7eb);
-  color: var(--mi-text-sub, #4b5563);
+  background: var(--mi-border);
+  color: var(--mi-text-2);
 }
 
 .back-tag {
-  background: var(--mi-blue, #3b82f6);
-  color: #ffffff;
+  background: var(--mi-blue-deep);
+  color: var(--mi-btn-primary-text);
 }
 
 .card-content {
@@ -217,18 +217,18 @@ function nextCard(): void {
   margin: 0;
   font-size: var(--mi-fs-body);
   line-height: 1.6;
-  color: var(--mi-text-title, #111827);
+  color: var(--mi-text);
   font-weight: 500;
 }
 
 .back-text {
-  color: var(--mi-blue-dark, #1e40af);
+  color: var(--mi-blue-ink);
 }
 
 .card-hint {
   margin: var(--mi-sp-2) 0 0;
   font-size: var(--mi-fs-caption);
-  color: var(--mi-text-sub, #6b7280);
+  color: var(--mi-text-2);
 }
 
 .deck-controls {
@@ -238,6 +238,6 @@ function nextCard(): void {
   gap: var(--mi-sp-2);
   margin-top: var(--mi-sp-3);
   padding-top: var(--mi-sp-2);
-  border-top: 1px solid var(--mi-border, #f3f4f6);
+  border-top: 1px solid var(--mi-border);
 }
 </style>

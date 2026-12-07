@@ -298,6 +298,7 @@ describe('/rpc', () => {
     handlers.set(IPC.cet6GetState, () => ({ records: {}, media: { root: 'D:\\audio', ok: true }, lastMode: 'practice' }))
     handlers.set(IPC.cet4GetState, () => ({ records: {}, media: { root: 'D:\\audio', ok: true }, lastMode: 'practice' }))
     handlers.set(IPC.configGet, () => ({
+      theme: 'dark',
       nativeIdePaths: { c: 'C:\\ide\\c.exe', cpp: '', java: '', python: '' },
       envCache: { at: 'x', report: { c: { found: true, path: 'C:\\gcc.exe', version: '1' } } }
     }))
@@ -308,7 +309,16 @@ describe('/rpc', () => {
     expect(all).not.toMatch(/[A-Z]:\\/)
     expect(JSON.parse(await call(IPC.cet6GetState)).data.media).toEqual({ root: null, ok: true })
     expect(JSON.parse(await call(IPC.cet4GetState)).data.media).toEqual({ root: null, ok: true })
-    expect(JSON.parse(await call(IPC.configGet)).data.envCache.report.c).toEqual({ found: true, version: '1' })
+    const remoteCfg = JSON.parse(await call(IPC.configGet)).data
+    expect(remoteCfg.envCache.report.c).toEqual({ found: true, version: '1' })
+    expect(remoteCfg.theme).toBe('dark')
+  })
+
+  it('配对页依系统深浅色切换（color-scheme:light dark + prefers-color-scheme:dark）', async () => {
+    const html = await (await fetch(base + '/')).text()
+    expect(html).toContain('color-scheme:light dark')
+    expect(html).toContain('@media (prefers-color-scheme:dark)')
+    expect(html).toContain('#1c1c1b')
   })
 
   it('白名单外通道：有效令牌也 403，handler 不会被调用', async () => {

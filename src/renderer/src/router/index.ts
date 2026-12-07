@@ -35,6 +35,7 @@ const router = createRouter({
     { path: '/favorites', name: 'favorites', component: () => import('../views/FavoritesView.vue') },
     { path: '/memo', name: 'memo', component: () => import('../views/MemoView.vue') },
     { path: '/review', name: 'review', component: () => import('../views/ReviewView.vue') },
+    { path: '/review/mistakes', name: 'review-mistakes', component: () => import('../views/MistakesView.vue') },
     { path: '/overview', name: 'overview', component: () => import('../views/OverviewView.vue') },
     { path: '/settings', name: 'settings', component: () => import('../views/SettingsView.vue') }
   ]

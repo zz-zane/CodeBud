@@ -32,6 +32,7 @@ import { DEFAULT_LAYOUT, SIDEBAR_MAX_SIZE } from '../../../../shared/layout'
 function publicConfig(over: Partial<PublicAppConfig> = {}): PublicAppConfig {
   return {
     version: CURRENT_CONFIG_VERSION,
+    theme: 'light',
     reviewEnabled: true,
     runTimeoutSec: 10,
     soundEnabled: true,

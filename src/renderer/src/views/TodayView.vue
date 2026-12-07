@@ -25,6 +25,7 @@ import { ALGO_COURSE, APP_SIDEBAR, TODAY } from '../lib/copy'
 import { STUDY_COPY } from '../lib/study-copy'
 import { parseDateKey, shiftDateKey } from '../../../shared/dates'
 import { answerTally, CET_LEVELS, type Cet6Exam } from '../../../shared/cet6'
+import { submittedExamKey } from '../../../shared/cet6-wrong'
 import { buildProviderList, currentProvider } from '../../../shared/provider-list'
 import {
   estimateMinutes,
@@ -143,7 +144,7 @@ const cetPapers = CET_LEVELS.map((level) => {
 
 // ── 四六级主卡片（docs/40 §3）：一节课没学、但在做四六级（或问卷选了四六级）时，主卡片推四六级 ──
 const cetWrongStores = CET_LEVELS.map((level) => ({ level, wrong: useCetWrongStore(level) }))
-watch(() => cetPapers.map((c) => Object.keys(c.store.records).length).join(), () => { for (const w of cetWrongStores) void w.wrong.ensureExams() })
+watch(() => cetPapers.map((c) => submittedExamKey(c.store.records)).join('|'), () => { for (const w of cetWrongStores) void w.wrong.ensureExams() })
 const cetHero = computed<{ title: string; caption: string; btn: string; to: RouteLocationRaw; rowKey?: string } | null>(() => {
   if (!progress.loaded || progress.learnedSet.size > 0) return null
   for (const { level, paper, total } of cetPapers) {

@@ -415,3 +415,277 @@ describe('exportCodeToFile：只写盘，成败都是值', () => {
     expect(r).toEqual({ ok: false, reason: 'failed', detail: 'cannot derive source file name' })
   })
 })
+
+// ──────────────────────────────────────────────────────────── 多文件项目打开与导出（TASK-48）
+
+describe('多文件项目：统一目录写盘、编码一致与非法文件名拒绝', () => {
+  it('C 多文件全部写入同一新目录，并统一按目标 IDE 编码（Dev-C++ 全部 GBK / VS Code 全部 UTF-8）', async () => {
+    const mainCode = '#include "util.h"\nint main(void) { /* 主文件中文 */ return add(1, 2); }\n'
+    const headerCode = '/* 头文件中文 */\nint add(int a, int b);\n'
+    const utilCode = '#include "util.h"\nint add(int a, int b) { /* 实现中文 */ return a + b; }\n'
+    const extraMainCode = 'int main(void) { /* 另一个入口 */ return 0; }\n'
+    const project = {
+      entry: 'main.c',
+      files: [
+        { name: 'util.h', code: headerCode },
+        { name: 'util.c', code: utilCode },
+        { name: 'alt.c', code: extraMainCode }
+      ]
+    }
+
+    // Dev-C++ → 所有文件均按 GBK 落盘，且另一个带 main 的 alt.c 也被完整写出
+    const devFake = fakeSpawn('spawn')
+    const devRes = await openInNativeIde(
+      'c',
+      mainCode,
+      { readConfig: () => configWithIde('c', fakeExe('devcpp.exe')), spawn: devFake.spawnImpl },
+      project
+    )
+    expect(devRes.ok).toBe(true)
+    if (!devRes.ok) return
+    const devDir = join(devRes.path, '..')
+    createdDirs.push(devDir)
+    for (const [name, content] of [
+      ['main.c', mainCode],
+      ['util.h', headerCode],
+      ['util.c', utilCode],
+      ['alt.c', extraMainCode]
+    ] as const) {
+      const raw = readFileSync(join(devDir, name))
+      expect(raw.equals(Buffer.from(content, 'utf8')), `${name} 应以 GBK 写盘`).toBe(false)
+      expect(iconv.decode(raw, 'gbk')).toBe(content)
+    }
+
+    // VS Code → 所有文件均按 UTF-8 落盘
+    const vscFake = fakeSpawn('spawn')
+    const vscRes = await openInNativeIde(
+      'c',
+      mainCode,
+      { readConfig: () => configWithIde('c', fakeExe('Code.exe')), spawn: vscFake.spawnImpl },
+      project
+    )
+    expect(vscRes.ok).toBe(true)
+    if (!vscRes.ok) return
+    const vscDir = join(vscRes.path, '..')
+    createdDirs.push(vscDir)
+    expect(vscDir).not.toBe(devDir)
+    for (const [name, content] of [
+      ['main.c', mainCode],
+      ['util.h', headerCode],
+      ['util.c', utilCode],
+      ['alt.c', extraMainCode]
+    ] as const) {
+      expect(readFileSync(join(vscDir, name), 'utf8')).toBe(content)
+    }
+  })
+
+  it('多文件启动参数：VS Code / VSCodium / Cursor 传 [目录, 入口]，IDEA 传 [目录]，其余传 [入口]；单文件行为不变', async () => {
+    const pyProject = { entry: 'main.py', files: [{ name: 'helper.py', code: 'x = 1\n' }] }
+    const javaProject = {
+      entry: 'Main.java',
+      files: [{ name: 'Helper.java', code: 'public class Helper {}\n' }]
+    }
+
+    // VS Code / VSCodium / Cursor：多文件传 [dir, entryFile]
+    for (const exeName of ['Code.exe', 'VSCodium.exe', 'Cursor.exe']) {
+      const fake = fakeSpawn('spawn')
+      const r = await openInNativeIde(
+        'python',
+        'import helper\n',
+        { readConfig: () => configWithIde('python', fakeExe(exeName)), spawn: fake.spawnImpl },
+        pyProject
+      )
+      expect(r.ok, exeName).toBe(true)
+      if (!r.ok) continue
+      const dir = join(r.path, '..')
+      createdDirs.push(dir)
+      expect(fake.calls[0].args, exeName).toEqual([dir, join(dir, 'main.py')])
+    }
+
+    // 单文件 VS Code 仍只传 [file]（单文件行为完全不变）
+    {
+      const fake = fakeSpawn('spawn')
+      const r = await openInNativeIde('python', 'print(1)\n', {
+        readConfig: () => configWithIde('python', fakeExe('Code.exe')),
+        spawn: fake.spawnImpl
+      })
+      expect(r.ok).toBe(true)
+      if (r.ok) {
+        createdDirs.push(join(r.path, '..'))
+        expect(fake.calls[0].args).toEqual([r.path])
+      }
+    }
+
+    // IntelliJ IDEA：多文件传 [dir]，单文件仍只传 [file]
+    {
+      const fake = fakeSpawn('spawn')
+      const r = await openInNativeIde(
+        'java',
+        'public class Main {}\n',
+        { readConfig: () => configWithIde('java', fakeExe('idea64.exe')), spawn: fake.spawnImpl },
+        javaProject
+      )
+      expect(r.ok).toBe(true)
+      if (r.ok) {
+        const dir = join(r.path, '..')
+        createdDirs.push(dir)
+        expect(fake.calls[0].args).toEqual([dir])
+      }
+    }
+    {
+      const fake = fakeSpawn('spawn')
+      const r = await openInNativeIde('java', 'public class Main {}\n', {
+        readConfig: () => configWithIde('java', fakeExe('idea64.exe')),
+        spawn: fake.spawnImpl
+      })
+      expect(r.ok).toBe(true)
+      if (r.ok) {
+        createdDirs.push(join(r.path, '..'))
+        expect(fake.calls[0].args).toEqual([r.path])
+      }
+    }
+
+    // PyCharm / Dev-C++ / Code::Blocks：多文件照旧只传 [entryFile]
+    for (const [lang, exeName, code, proj] of [
+      ['python', 'pycharm64.exe', 'import helper\n', pyProject],
+      ['c', 'devcpp.exe', 'int main(void){return 0;}\n', { entry: 'main.c', files: [{ name: 'util.h', code: 'int f(void);' }] }],
+      ['cpp', 'codeblocks.exe', 'int main(){return 0;}\n', { entry: 'main.cpp', files: [{ name: 'util.hpp', code: 'int f();' }] }]
+    ] as const) {
+      const fake = fakeSpawn('spawn')
+      const r = await openInNativeIde(
+        lang,
+        code,
+        { readConfig: () => configWithIde(lang, fakeExe(exeName)), spawn: fake.spawnImpl },
+        proj
+      )
+      expect(r.ok, exeName).toBe(true)
+      if (!r.ok) continue
+      createdDirs.push(join(r.path, '..'))
+      expect(fake.calls[0].args, exeName).toEqual([r.path])
+    }
+  })
+
+  it('Dev-C++ / Code::Blocks 多源文件提示：仅在有非 main 辅助 .c/.cpp 时置 needsProjectAdd，不计头文件与另一 main 文件', async () => {
+    const mainC = '#include "util.h"\nint main(void) { return 0; }\n'
+    const headerH = 'int helper(void);\n'
+    const helperC = 'int helper(void) { return 42; }\n'
+    const altMainC = 'int main(void) { return 1; }\n'
+
+    // 1. 仅 main.c + util.h → 不需要提示
+    {
+      const fake = fakeSpawn('spawn')
+      const r = await openInNativeIde(
+        'c',
+        mainC,
+        { readConfig: () => configWithIde('c', fakeExe('devcpp.exe')), spawn: fake.spawnImpl },
+        { entry: 'main.c', files: [{ name: 'util.h', code: headerH }] }
+      )
+      expect(r.ok).toBe(true)
+      if (r.ok) {
+        createdDirs.push(join(r.path, '..'))
+        expect(r.needsProjectAdd).toBeUndefined()
+      }
+    }
+
+    // 2. main.c + 另一个带 main 的 alt.c → alt.c 照常写出，但不算进「其他源文件」提示
+    {
+      const fake = fakeSpawn('spawn')
+      const r = await openInNativeIde(
+        'c',
+        mainC,
+        { readConfig: () => configWithIde('c', fakeExe('devcpp.exe')), spawn: fake.spawnImpl },
+        { entry: 'main.c', files: [{ name: 'alt.c', code: altMainC }] }
+      )
+      expect(r.ok).toBe(true)
+      if (r.ok) {
+        const dir = join(r.path, '..')
+        createdDirs.push(dir)
+        expect(existsSync(join(dir, 'alt.c'))).toBe(true)
+        expect(r.needsProjectAdd).toBeUndefined()
+      }
+    }
+
+    // 3. main.c + util.c（非 main 辅助源文件）→ Dev-C++ 与 Code::Blocks 均置 needsProjectAdd: true
+    for (const exeName of ['devcpp.exe', 'codeblocks.exe']) {
+      const fake = fakeSpawn('spawn')
+      const r = await openInNativeIde(
+        'c',
+        mainC,
+        { readConfig: () => configWithIde('c', fakeExe(exeName)), spawn: fake.spawnImpl },
+        { entry: 'main.c', files: [{ name: 'util.h', code: headerH }, { name: 'util.c', code: helperC }] }
+      )
+      expect(r.ok, exeName).toBe(true)
+      if (r.ok) {
+        createdDirs.push(join(r.path, '..'))
+        expect(r.needsProjectAdd, exeName).toBe(true)
+      }
+    }
+
+    // 4. 同样的多源文件项目用 VS Code 打开 → 不提示 needsProjectAdd
+    {
+      const fake = fakeSpawn('spawn')
+      const r = await openInNativeIde(
+        'cpp',
+        'int main() { return 0; }\n',
+        { readConfig: () => configWithIde('cpp', fakeExe('Code.exe')), spawn: fake.spawnImpl },
+        { entry: 'main.cpp', files: [{ name: 'util.cpp', code: 'int f() { return 1; }\n' }] }
+      )
+      expect(r.ok).toBe(true)
+      if (r.ok) {
+        createdDirs.push(join(r.path, '..'))
+        expect(r.needsProjectAdd).toBeUndefined()
+      }
+    }
+  })
+
+  it('exportCodeToFile：多文件返回文件夹路径与 isDir:true，单文件仍返回文件路径', () => {
+    const multi = exportCodeToFile(
+      'cpp',
+      '#include "util.hpp"\nint main() { /* 中文 */ return 0; }\n',
+      { readConfig: () => configWithIde('cpp', fakeExe('Code.exe')) },
+      {
+        entry: 'main.cpp',
+        files: [
+          { name: 'util.hpp', code: '/* 头文件 */ int f();\n' },
+          { name: 'util.cpp', code: 'int f() { return 1; }\n' }
+        ]
+      }
+    )
+    expect(multi.ok).toBe(true)
+    if (!multi.ok) return
+    createdDirs.push(multi.path)
+    expect(multi.isDir).toBe(true)
+    expect(readFileSync(join(multi.path, 'main.cpp'), 'utf8')).toContain('/* 中文 */')
+    expect(readFileSync(join(multi.path, 'util.hpp'), 'utf8')).toContain('/* 头文件 */')
+    expect(existsSync(join(multi.path, 'util.cpp'))).toBe(true)
+
+    const single = exportCodeToFile('cpp', 'int main() { return 0; }\n', {
+      readConfig: () => configWithIde('cpp', fakeExe('Code.exe'))
+    })
+    expect(single.ok).toBe(true)
+    if (!single.ok) return
+    createdDirs.push(join(single.path, '..'))
+    expect(single.isDir).toBeUndefined()
+    expect(single.path.endsWith('main.cpp')).toBe(true)
+  })
+
+  it('底层写盘兜底：非法入口名或非法伴随文件名一律拒绝，不创建目录也不 spawn', async () => {
+    for (const badProject of [
+      { entry: '../escape.c', files: [{ name: 'util.h', code: '' }] },
+      { entry: 'main.c', files: [{ name: '../escape.h', code: '' }] },
+      { entry: 'main.c', files: [{ name: 'wrong.py', code: '' }] },
+      { entry: 'main.c', files: [{ name: 'CON.c', code: '' }] }
+    ]) {
+      expect(writeCodeToFile('c', 'int main(){}', 'utf8', badProject)).toBeNull()
+      const fake = fakeSpawn('spawn')
+      const r = await openInNativeIde(
+        'c',
+        'int main(){}',
+        { readConfig: () => configWithIde('c', fakeExe('Code.exe')), spawn: fake.spawnImpl },
+        badProject
+      )
+      expect(r.ok).toBe(false)
+      expect(fake.calls).toHaveLength(0)
+    }
+  })
+})

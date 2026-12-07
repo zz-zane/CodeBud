@@ -16,6 +16,7 @@ import { gradeQuestion, isAnswered } from '../../../shared/quiz-grading'
 import { initialCodeOf, isRunGraded, verdictFromRun } from '../../../shared/run-grading'
 import { isAiKey, questionKey } from '../../../shared/question-key'
 import { toIpc } from '../lib/ipc-safe'
+import { recordRightOutput, recordWrongOutput } from '../lib/mistake-recorder'
 import { setQuizActive } from '../lib/quiz-gate'
 import { useSettingsStore } from './settings'
 import { usePracticeStore } from './practice'
@@ -540,7 +541,10 @@ export const useQuizStore = defineStore('quiz', () => {
      */
     const firstSubmitOfThisRun = !s.checked[s.index]
     s.checked[s.index] = true
-    if (!verdict && firstSubmitOfThisRun) s.wrongCounts[s.index]++
+    if (!verdict && firstSubmitOfThisRun) {
+      s.wrongCounts[s.index]++
+      void recordWrongOutput(`quiz-out:${s.sessionId}:${s.index}`, q.lang, String(s.answers[s.index] ?? ''), q.expectedOutput, s.runResults[s.index]?.stdout ?? '')
+    } else if (verdict) void recordRightOutput(`quiz-out:${s.sessionId}:${s.index}`, String(s.answers[s.index] ?? ''))
     /*
      * 桌宠联动：只认"这一轮运行的头一次提交"。真跑题型的 `submitRun()` 会被
      * 同一份结果重复调用（理由见上面 firstSubmitOfThisRun 的长注释），
@@ -1046,77 +1050,6 @@ export const useQuizStore = defineStore('quiz', () => {
     }
   }
 
-  /**
-   * 把本局**裁到只剩当前这一题为止**（当前题保留，后面全部切掉）。
-   *
-   * 【谁在用】每日挑战。2026-10-10 主人令：挑战改「答对继续、答错立即停止」——
-   * 答错的那一题就是本局最后一题，后面抽出来但还没做的题不该再出现在卷子里
-   * （否则进度行还在数整池几千道、结果页会拿没做过的题当分母，
-   * 全是在虚报他根本没做的题）。挑战 store 在判出错误的同一下一刀。
-   *
-   * 【为什么是「切数组」而不是「另设一个已结束标志」】
-   * `next()` 走到最后一题会自动 `finish()`，「最后一题」这个位置就是现成的
-   * 收工信号：切完长度等于 index+1，按钮文案自动变「看结果」，结果页、
-   * 回顾页、错题本记账全都只看得见做过的那几题 —— 不用给每条路径
-   * 各加一个「但是挑战答错了」的分支（那种分支迟早漏掉一处）。
-   *
-   * 【七组平行数组必须一起切】它们按下标一一对应（`questions[i]` 配
-   * `keys[i]`/`answers[i]`/`checked[i]`/`runResults[i]`/`wrongCounts[i]`/`autoRevealed[i]`），
-   * 只切一半会让下标错位 —— 下一题的判定读到上一题的运行结果，且不报错。
-   *
-   * 【去重集不受影响】`wrongSent`/`clearSent` 按 key、`petRightSent`/`petWrongSent`
-   * 按下标记账，切的全是尾部未占用的格子，已有记录一个不动。
-   *
-   * 【幂等】已经收工（`finishedAt` 有值）或本来就只剩当前题时不做事 ——
-   * 重复调用（比如 watcher 因索引移动再触发一次）没有副作用。
-   */
-  function truncateAfterCurrent() {
-    const s = session.value
-    if (!s || s.finishedAt) return
-    const n = s.index + 1
-    if (s.questions.length <= n) return
-    s.questions.splice(n)
-    s.keys.splice(n)
-    s.answers.splice(n)
-    s.checked.splice(n)
-    s.runResults.splice(n)
-    s.wrongCounts.splice(n)
-    s.runFails.splice(n)
-    s.autoRevealed.splice(n)
-  }
-
-  /**
-   * 给**当前这一局**追加一批题（每日挑战「答对继续、题目耗尽」的无缝补题）。
-   *
-   * 【七组平行数组必须一起长】它们按下标一一对应（`questions[i]` 配
-   * `keys[i]`/`answers[i]`/`checked[i]`/`runResults[i]`/`wrongCounts[i]`/`autoRevealed[i]`）。
-   * 只 push 题目、忘了扩后面的数组，下一题一进来就会读到 `undefined`：
-   * 判分说「没答过」、运行结果对不上号，而且**不会抛错**。
-   *
-   * 【为什么返回布尔】调用方（挑战 store）要据此决定「盘上要不要跟着存一份」。
-   * 会话已经收工 / 被换掉时返回 false —— 迟到的 AI 结果不该往一局已经结束的
-   * 卷子里塞题，那会让结果页的分母凭空变大。
-   *
-   * 【只在挑战用】其它模式（课后练习、错题、复习）的题数是产品定死的，
-   * 追加会改变它们的计分与「整卷作答」判据。
-   */
-  function appendQuestions(questions: Question[], keys: string[]): boolean {
-    const s = session.value
-    if (!s || s.finishedAt) return false
-    if (questions.length === 0) return false
-    // 长度不一致 = 键和题会错位，而错位的记账不报错。宁可这批不要
-    if (keys.length !== questions.length) return false
-    s.questions.push(...questions)
-    s.keys.push(...keys)
-    s.answers.push(...questions.map((q) => (isRunGraded(q) ? initialCodeOf(q) : null)))
-    s.checked.push(...questions.map(() => false))
-    s.runResults.push(...questions.map(() => null))
-    s.wrongCounts.push(...questions.map(() => 0))
-    s.runFails.push(...questions.map(() => 0))
-    s.autoRevealed.push(...questions.map(() => false))
-    return true
-  }
-
   return {
     session,
     wrongbook,
@@ -1139,8 +1072,6 @@ export const useQuizStore = defineStore('quiz', () => {
     finish,
     restart,
     close,
-    truncateAfterCurrent,
-    appendQuestions,
     correctCount,
     loadWrongbook,
     patchWrongbook

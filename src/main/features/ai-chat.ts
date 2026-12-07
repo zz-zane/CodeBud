@@ -16,6 +16,7 @@ import { lessonMastery } from '../../shared/mastery'
 import { MAX_ATTACHMENT_TEXT, validChatExtras } from '../ai/chat-request'
 import { extractDocumentText } from '../ai/document-text'
 import { IMAGES_REJECTED } from '../ai/native-harness'
+import { MAX_PROJECT_FILES } from '../../shared/project-files'
 import { materialPrompt, searchPassages } from '../study/material-search'
 import { readyMaterialTexts } from '../study/materials'
 
@@ -84,7 +85,7 @@ export const aiChatFeature: MainFeature = {
     handle(IPC.aiChatSend, async (event, payload: AiChatSendPayload) => {
       const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
       if (!payload || !validChatExtras(payload.reasoningEffort, payload.attachments)) throw new Error('Invalid chat extras')
-      if ((payload.sessionId !== STUDY_MAIN_SESSION_ID && !uuid.test(payload.sessionId)) || !uuid.test(payload.turnId) || !uuid.test(payload.cliSessionId) || typeof payload.isResume !== 'boolean' || typeof payload.userMessage !== 'string' || (!payload.userMessage.trim() && !payload.attachments?.length) || payload.userMessage.length > 100000 || (payload.contextTags !== undefined && (!Array.isArray(payload.contextTags) || payload.contextTags.length > 4 || payload.contextTags.some(t => !t || typeof t.content !== 'string' || t.content.length > 100000 || typeof t.title !== 'string' || !['lesson','code','error','selection','memory','file'].includes(t.type))))) throw new Error('Invalid chat request')
+      if ((payload.sessionId !== STUDY_MAIN_SESSION_ID && !uuid.test(payload.sessionId)) || !uuid.test(payload.turnId) || !uuid.test(payload.cliSessionId) || typeof payload.isResume !== 'boolean' || typeof payload.userMessage !== 'string' || (!payload.userMessage.trim() && !payload.attachments?.length) || payload.userMessage.length > 100000 || (payload.contextTags !== undefined && (!Array.isArray(payload.contextTags) || payload.contextTags.length > 4 + MAX_PROJECT_FILES || payload.contextTags.some(t => !t || typeof t.content !== 'string' || t.content.length > 100000 || typeof t.title !== 'string' || !['lesson','code','error','selection','memory','file'].includes(t.type))))) throw new Error('Invalid chat request')
       if ((payload.tutoringAction !== undefined && !['direct', 'hint', 'approach', 'explain', 'diagnose', 'feynman', 'visualize', 'solve'].includes(payload.tutoringAction)) || (payload.references !== undefined && (!Array.isArray(payload.references) || payload.references.length > 3 || payload.references.some(r => !r || typeof r.lessonId !== 'string' || r.lessonId.length > 100 || typeof r.title !== 'string' || r.title.length > 200 || typeof r.excerpt !== 'string' || !r.excerpt || r.excerpt.length > 200)))) throw new Error('Invalid tutoring context')
       if (payload.materialIds !== undefined && (!Array.isArray(payload.materialIds) || payload.materialIds.length > 10 || !payload.materialIds.every((id) => typeof id === 'string' && uuid.test(id)))) throw new Error('Invalid material ids')
       if (activeChatControllers.has(payload.sessionId)) throw new Error('A turn is already active for this session')

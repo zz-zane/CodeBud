@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router'
 import { tryInPlayground } from '../../lib/insert-code'
 import { toast } from '../base/toast'
 import { isRemote } from '../../lib/asset-base'
-import { LANG_LABEL } from '../../lib/labels'
 import { CODE_BLOCK, COMPARE, TOAST } from '../../lib/copy'
 import { type CompareBlock } from '../../lib/md'
 
@@ -13,10 +12,9 @@ import { type CompareBlock } from '../../lib/md'
 const props = withDefaults(
   defineProps<{
     blocks: CompareBlock[]
-    readOnly?: boolean
     defaultCollapsed?: boolean
   }>(),
-  { readOnly: false, defaultCollapsed: false }
+  { defaultCollapsed: false }
 )
 
 const collapsed = ref(props.defaultCollapsed)
@@ -115,7 +113,7 @@ function runTry(lang: string, code: string) {
               <svg v-if="copiedKey !== `${bi}-${lang}`" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
               <svg v-else viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </button>
-            <button v-if="!props.readOnly && !remote" type="button" class="compare-run-btn" @click="runTry(lang, b.code[lang])">{{ CODE_BLOCK.RUN }}</button>
+            <button v-if="!remote" type="button" class="compare-run-btn" @click="runTry(lang, b.code[lang])">{{ CODE_BLOCK.RUN }}</button>
           </div>
         </div>
         <pre>{{ b.code[lang] }}</pre>

@@ -8,7 +8,6 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useSettingsStore } from '../stores/settings'
 import { useUpdateStore } from '../stores/update'
 import { useZoomStore } from '../stores/zoom'
-import { useAiAssistantStore } from '../stores/ai-assistant'
 import { SETTINGS } from '../lib/copy'
 import { UPDATE_SHARED } from '../../../shared/copy'
 import { STUDY_COPY } from '../lib/study-copy'
@@ -43,7 +42,8 @@ const settings = useSettingsStore()
 // ---- 手机底栏（docs/41 §3）：选满 5 个才保存；顺序跟侧栏一致。只在电脑上改（手机连不了 config:save）
 const remote = isRemote()
 const tabDraft = ref<string[]>([...settings.config.phoneTabs])
-watch(() => settings.config.phoneTabs, (v) => { tabDraft.value = [...v] })
+// 只在已保存列表内容真正变化时同步，避免环境检测等后台配置广播把正在勾选的 4/5 草稿冲回旧值
+watch(() => settings.config.phoneTabs.join(','), () => { tabDraft.value = [...settings.config.phoneTabs] })
 const navLabel = (key: string): string => NAV_ITEMS.find((i) => i.key === key)?.label ?? key
 function togglePhoneTab(key: string): void {
   const has = tabDraft.value.includes(key)
@@ -58,7 +58,6 @@ function resetPhoneTabs(): void {
 }
 const update = useUpdateStore()
 const zoom = useZoomStore()
-const aiStore = useAiAssistantStore()
 
 const RELEASES_URL = 'https://github.com/zz-zane/CodeBud/releases'
 const autoUpdateOn = computed(() => settings.config.update?.auto !== false)
@@ -319,6 +318,27 @@ onMounted(() => {
   <div class="settings-view">
     <!-- 1. 外观配置 -->
     <div v-if="props.card === 'appearance'" class="settings-panel">
+      <div v-if="!remote" class="card">
+        <div class="row">
+          <div class="row-info">
+            <span class="row-label">{{ SETTINGS.LABEL_THEME }}</span>
+          </div>
+          <div class="seg-group" role="group" :aria-label="SETTINGS.LABEL_THEME">
+            <button
+              v-for="(label, key) in SETTINGS.THEME"
+              :key="key"
+              type="button"
+              class="seg-btn"
+              :class="{ active: settings.config.theme === key }"
+              :aria-pressed="settings.config.theme === key"
+              :data-setting="`theme-${key}`"
+              @click="settings.update({ theme: key })"
+            >
+              {{ label }}
+            </button>
+          </div>
+        </div>
+      </div>
       <div class="card">
         <div class="row column">
           <div class="row-info">
@@ -1034,7 +1054,7 @@ onMounted(() => {
 }
 .env-status-badge.is-missing {
   background: color-mix(in srgb, var(--mi-text-3) 15%, transparent);
-  color: var(--mi-text-3);
+  color: var(--mi-text-2);
 }
 .env-details {
   font-size: var(--mi-fs-caption);

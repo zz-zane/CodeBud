@@ -18,13 +18,13 @@ import { useQuizStore } from '../stores/quiz'
 import { prepareMarkdownExportFiles } from '../lib/markdown-export'
 import { toast } from '../components/base/toast'
 import { MEMO_KIND_ALL, memoSummary, searchMemo, type MemoKindFilter } from '../lib/memo-search'
-import { ALGO_COURSE, EMPTY, MEMO, TITLE, MARKDOWN_EXPORT } from '../lib/copy'
+import { EMPTY, MEMO, TITLE, MARKDOWN_EXPORT } from '../lib/copy'
 import { isRemote } from '../lib/asset-base'
 
 // 手机浏览器里没有「导出 Markdown」（系统对话框通道不在远程白名单里）
 const remote = isRemote()
 import { lessonNoteTitle } from '../lib/course-navigation'
-import { utf8Bytes, type MemoKind } from '../../../shared/types'
+import { utf8Bytes } from '../../../shared/types'
 import MiIcon from '../components/base/MiIcon.vue'
 import MiButton from '../components/base/MiButton.vue'
 import MiEmpty from '../components/base/MiEmpty.vue'

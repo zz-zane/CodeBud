@@ -198,6 +198,10 @@ function isSafeAttrValue(attrName: string, val: string): boolean {
   } else if (/url\(/i.test(val)) {
     return false
   }
+  if (/var\(/i.test(decoded)) {
+    if (!['fill', 'stroke', 'stop-color'].includes(attrName)) return false
+    return /^\s*var\(\s*--mi-[a-z0-9-]+\s*\)\s*$/.test(val)
+  }
   return true
 }
 
@@ -517,7 +521,7 @@ function compileFlowchart(lines: string[], isLR: boolean, hash = 'm0'): string {
   let svg = '<svg viewBox="0 0 ' + totalW + ' ' + totalH + '" width="100%" xmlns="http://www.w3.org/2000/svg">\n'
   svg += '  <defs>\n'
   svg += '    <marker id="mm-arrow-' + hash + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">\n'
-  svg += '      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#64748b" />\n'
+  svg += '      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--mi-diag-arrow)" />\n'
   svg += '    </marker>\n'
   svg += '  </defs>\n'
 
@@ -543,14 +547,14 @@ function compileFlowchart(lines: string[], isLR: boolean, hash = 'm0'): string {
       pathD = 'M ' + sx + ' ' + sy + ' C ' + sx + ' ' + my + ', ' + ex + ' ' + my + ', ' + ex + ' ' + ey
     }
 
-    svg += '  <path d="' + pathD + '" fill="none" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#mm-arrow-' + hash + ')" />\n'
+    svg += '  <path d="' + pathD + '" fill="none" stroke="var(--mi-diag-line)" stroke-width="1.8" marker-end="url(#mm-arrow-' + hash + ')" />\n'
 
     if (e.label) {
       const mx = (sx + ex) / 2
       const my = (sy + ey) / 2
       const lw = Math.min(80, e.label.length * 10 + 14)
-      svg += '  <rect x="' + (mx - lw / 2) + '" y="' + (my - 10) + '" width="' + lw + '" height="18" rx="4" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" />\n'
-      svg += '  <text x="' + mx + '" y="' + (my + 3) + '" text-anchor="middle" font-size="11" font-family="system-ui, sans-serif" fill="#64748b">' + escapeXml(e.label) + '</text>\n'
+      svg += '  <rect x="' + (mx - lw / 2) + '" y="' + (my - 10) + '" width="' + lw + '" height="18" rx="4" fill="var(--mi-diag-node-bg)" stroke="var(--mi-diag-edge-border)" stroke-width="1" />\n'
+      svg += '  <text x="' + mx + '" y="' + (my + 3) + '" text-anchor="middle" font-size="11" font-family="system-ui, sans-serif" fill="var(--mi-diag-arrow)">' + escapeXml(e.label) + '</text>\n'
     }
   })
 
@@ -561,11 +565,11 @@ function compileFlowchart(lines: string[], isLR: boolean, hash = 'm0'): string {
 
     if (node.shape === 'diamond') {
       const pts = (x + w / 2) + ',' + y + ' ' + (x + w) + ',' + (y + h / 2) + ' ' + (x + w / 2) + ',' + (y + h) + ' ' + x + ',' + (y + h / 2)
-      svg += '  <polygon points="' + pts + '" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6" />\n'
+      svg += '  <polygon points="' + pts + '" fill="var(--mi-diag-diamond-bg)" stroke="var(--mi-diag-diamond-border)" stroke-width="1.6" />\n'
     } else if (node.shape === 'round') {
-      svg += '  <rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (h / 2) + '" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6" />\n'
+      svg += '  <rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (h / 2) + '" fill="var(--mi-diag-round-bg)" stroke="var(--mi-diag-round-border)" stroke-width="1.6" />\n'
     } else {
-      svg += '  <rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.6" />\n'
+      svg += '  <rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="var(--mi-diag-node-bg)" stroke="var(--mi-diag-node-border)" stroke-width="1.6" />\n'
     }
 
     // 标签里的换行（来自 <br/>）逐行渲染：单行保持原基线，多行围绕节点中心上下排布
@@ -573,7 +577,7 @@ function compileFlowchart(lines: string[], isLR: boolean, hash = 'm0'): string {
     const showLines = lines.length ? lines : [node.label]
     const lineH = 15
     const firstY = y + h / 2 + 4 - ((showLines.length - 1) * lineH) / 2
-    svg += '  <text x="' + (x + w / 2) + '" y="' + firstY + '" text-anchor="middle" font-size="12" font-weight="500" font-family="system-ui, sans-serif" fill="#1e293b">' +
+    svg += '  <text x="' + (x + w / 2) + '" y="' + firstY + '" text-anchor="middle" font-size="12" font-weight="500" font-family="system-ui, sans-serif" fill="var(--mi-diag-ink)">' +
       showLines.map((l, i) => '<tspan x="' + (x + w / 2) + '" y="' + (firstY + i * lineH) + '">' + escapeXml(l) + '</tspan>').join('') +
       '</text>\n'
   })
@@ -593,7 +597,7 @@ function compileSequence(lines: string[], hash = 'm0'): string {
       continue
     }
 
-    const msgMatch = line.match(/^([a-zA-Z0-9_\u4e00-\u9fa5-]+)\s*(->>|-->>|->|-->)\s*([a-zA-Z0-9_\u4e00-\u9fa5-]+)\s*:\s*(.*)$/)
+    const msgMatch = line.match(/^([a-zA-Z0-9_\u4e00-\u9fa5-]+?)\s*(-->>|->>|-->|->)\s*([a-zA-Z0-9_\u4e00-\u9fa5-]+)\s*:\s*(.*)$/)
     if (msgMatch) {
       const from = msgMatch[1]
       const to = msgMatch[3]
@@ -619,12 +623,12 @@ function compileSequence(lines: string[], hash = 'm0'): string {
   let svg = '<svg viewBox="0 0 ' + totalW + ' ' + totalH + '" width="100%" xmlns="http://www.w3.org/2000/svg">\n'
   svg += '  <defs>\n'
   svg += '    <marker id="mm-arrow-' + hash + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">\n'
-  svg += '      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#3b82f6" />\n'
+  svg += '      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--mi-diag-node-border)" />\n'
   svg += '    </marker>\n'
   svg += '  </defs>\n'
 
   xMap.forEach((x) => {
-    svg += '  <line x1="' + x + '" y1="40" x2="' + x + '" y2="' + (totalH - 40) + '" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4" />\n'
+    svg += '  <line x1="' + x + '" y1="40" x2="' + x + '" y2="' + (totalH - 40) + '" stroke="var(--mi-diag-lifeline)" stroke-width="1.5" stroke-dasharray="4,4" />\n'
   })
 
   pList.forEach(([id, label]) => {
@@ -632,19 +636,19 @@ function compileSequence(lines: string[], hash = 'm0'): string {
     const boxW = 110
     const boxH = 32
     // Top box
-    svg += '  <rect x="' + (x - boxW / 2) + '" y="12" width="' + boxW + '" height="' + boxH + '" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" />\n'
-    svg += '  <text x="' + x + '" y="32" text-anchor="middle" font-size="12" font-weight="500" font-family="system-ui, sans-serif" fill="#1e293b">' + escapeXml(label) + '</text>\n'
+    svg += '  <rect x="' + (x - boxW / 2) + '" y="12" width="' + boxW + '" height="' + boxH + '" rx="6" fill="var(--mi-diag-round-bg)" stroke="var(--mi-diag-node-border)" stroke-width="1.5" />\n'
+    svg += '  <text x="' + x + '" y="32" text-anchor="middle" font-size="12" font-weight="500" font-family="system-ui, sans-serif" fill="var(--mi-diag-ink)">' + escapeXml(label) + '</text>\n'
     // Bottom box
-    svg += '  <rect x="' + (x - boxW / 2) + '" y="' + (totalH - 44) + '" width="' + boxW + '" height="' + boxH + '" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" />\n'
-    svg += '  <text x="' + x + '" y="' + (totalH - 24) + '" text-anchor="middle" font-size="12" font-weight="500" font-family="system-ui, sans-serif" fill="#1e293b">' + escapeXml(label) + '</text>\n'
+    svg += '  <rect x="' + (x - boxW / 2) + '" y="' + (totalH - 44) + '" width="' + boxW + '" height="' + boxH + '" rx="6" fill="var(--mi-diag-round-bg)" stroke="var(--mi-diag-node-border)" stroke-width="1.5" />\n'
+    svg += '  <text x="' + x + '" y="' + (totalH - 24) + '" text-anchor="middle" font-size="12" font-weight="500" font-family="system-ui, sans-serif" fill="var(--mi-diag-ink)">' + escapeXml(label) + '</text>\n'
   })
 
   messages.forEach((msg, idx) => {
     const x1 = xMap.get(msg.from) || 40
     const x2 = xMap.get(msg.to) || 40
     const y = 70 + idx * 44
-    svg += '  <line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#mm-arrow-' + hash + ')" />\n'
-    svg += '  <text x="' + ((x1 + x2) / 2) + '" y="' + (y - 6) + '" text-anchor="middle" font-size="12" font-family="system-ui, sans-serif" fill="#334155">' + escapeXml(msg.text) + '</text>\n'
+    svg += '  <line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke="var(--mi-diag-node-border)" stroke-width="1.6" marker-end="url(#mm-arrow-' + hash + ')" />\n'
+    svg += '  <text x="' + ((x1 + x2) / 2) + '" y="' + (y - 6) + '" text-anchor="middle" font-size="12" font-family="system-ui, sans-serif" fill="var(--mi-diag-ink-2)">' + escapeXml(msg.text) + '</text>\n'
   })
 
   svg += '</svg>'
@@ -687,12 +691,12 @@ function compileMindmap(rawCode: string): string {
     const y = 30 + idx * (nodeH + gapY)
 
     if (level === 0) {
-      svg += '  <rect x="' + x + '" y="' + y + '" width="' + nodeW + '" height="' + nodeH + '" rx="17" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />\n'
-      svg += '  <text x="' + (x + nodeW / 2) + '" y="' + (y + 21) + '" text-anchor="middle" font-size="12" font-weight="bold" font-family="system-ui, sans-serif" fill="#1e3a8a">' + escapeXml(item.text) + '</text>\n'
+      svg += '  <rect x="' + x + '" y="' + y + '" width="' + nodeW + '" height="' + nodeH + '" rx="17" fill="var(--mi-diag-root-bg)" stroke="var(--mi-diag-round-border)" stroke-width="2" />\n'
+      svg += '  <text x="' + (x + nodeW / 2) + '" y="' + (y + 21) + '" text-anchor="middle" font-size="12" font-weight="bold" font-family="system-ui, sans-serif" fill="var(--mi-diag-root-ink)">' + escapeXml(item.text) + '</text>\n'
     } else {
-      svg += '  <path d="M ' + (x - gapX) + ' ' + (y - 10) + ' C ' + (x - gapX / 2) + ' ' + (y - 10) + ', ' + (x - gapX / 2) + ' ' + (y + nodeH / 2) + ', ' + x + ' ' + (y + nodeH / 2) + '" fill="none" stroke="#93c5fd" stroke-width="1.8" />\n'
-      svg += '  <rect x="' + x + '" y="' + y + '" width="' + nodeW + '" height="' + nodeH + '" rx="8" fill="#ffffff" stroke="#60a5fa" stroke-width="1.5" />\n'
-      svg += '  <text x="' + (x + nodeW / 2) + '" y="' + (y + 21) + '" text-anchor="middle" font-size="11" font-weight="500" font-family="system-ui, sans-serif" fill="#1e293b">' + escapeXml(item.text) + '</text>\n'
+      svg += '  <path d="M ' + (x - gapX) + ' ' + (y - 10) + ' C ' + (x - gapX / 2) + ' ' + (y - 10) + ', ' + (x - gapX / 2) + ' ' + (y + nodeH / 2) + ', ' + x + ' ' + (y + nodeH / 2) + '" fill="none" stroke="var(--mi-diag-branch)" stroke-width="1.8" />\n'
+      svg += '  <rect x="' + x + '" y="' + y + '" width="' + nodeW + '" height="' + nodeH + '" rx="8" fill="var(--mi-diag-node-bg)" stroke="var(--mi-diag-leaf-border)" stroke-width="1.5" />\n'
+      svg += '  <text x="' + (x + nodeW / 2) + '" y="' + (y + 21) + '" text-anchor="middle" font-size="11" font-weight="500" font-family="system-ui, sans-serif" fill="var(--mi-diag-ink)">' + escapeXml(item.text) + '</text>\n'
     }
   })
 

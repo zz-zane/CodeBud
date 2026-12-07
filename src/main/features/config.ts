@@ -2,6 +2,7 @@ import { handle } from '../ipc'
 import { IPC } from '../../shared/ipc-channels'
 import { mergeConfigPayload } from '../store/config-merge'
 import { detectAll } from '../env/detect'
+import { applyNativeTheme } from '../native-theme'
 import type { ConfigSavePayload, PublicAppConfig } from '../../shared/types'
 import type { MainFeature } from '../context'
 import { assertSupportedVersion } from '../../shared/data-version'
@@ -36,6 +37,7 @@ export const configFeature: MainFeature = {
         persistedLegacyKey = ''
       }
       configStore.write({ ...saved, ai: { ...saved.ai, apiKey: persistedLegacyKey } })
+      applyNativeTheme(saved.theme)
       broadcastPublicConfig()
     })
 

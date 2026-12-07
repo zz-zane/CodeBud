@@ -48,7 +48,7 @@ export function navGroupOf(path: string): string | null {
   if (path === '/today') return 'today'
   if (path === '/courses' || path.startsWith('/lesson/')) return 'courses'
   if (path === '/practice' || path === '/playground') return 'practice'
-  if (path === '/review') return 'review'
+  if (path === '/review' || path.startsWith('/review/')) return 'review'
   if (path === '/cet6/vocab') return 'vocab'
   if (path === '/cet' || /^\/cet[46](\/|$)/.test(path)) return 'cet'
   if (path === '/study') return 'study'

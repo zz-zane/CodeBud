@@ -30,16 +30,16 @@
  *   · 没跑通过就不能交（`canSubmit`），逼他先看见自己的代码到底跑出了什么
  *   · 改了代码上一次的结果就作废（`answerCurrent` 清的），提交按钮跟着灰下去
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { RunGradedQuestion, RunResult } from '../../../../../shared/types'
 import { failedRun, initialCodeOf } from '../../../../../shared/run-grading'
-import { codeFingerprint } from '../../../../../shared/code-hash'
 import { ERROR_UI, RUNNER_UI, QUIZ, REMOTE_GATE } from '../../../lib/copy'
 import { isRemote } from '../../../lib/asset-base'
 import { toast } from '../../base/toast'
 import MiModal from '../../base/MiModal.vue'
 import { shouldRestoreFocus } from '../../../lib/editor-setup'
 import { decideNativeRun } from '../../../lib/native-confirm'
+import { recordRun } from '../../../lib/mistake-recorder'
 import { diagnosisOf } from '../../../lib/run-diagnosis'
 import { runView } from '../../../lib/run-result-view'
 import { useContentStore } from '../../../stores/content'
@@ -157,30 +157,6 @@ const editor = ref<{
   focus: () => void
   clear: () => void
 } | null>(null)
-
-/** 输出区正文（桌宠的兜底落脚点）：报错行不在视口里 / 认不出行号时站它上沿 */
-const outBodyEl = ref<HTMLElement>()
-
-/** 视口矩形小工具：拿不到元素（还没渲染）就 null */
-
-
-/**
- * 代码编辑区的外框 —— 桌宠让位对象的登记元素（跟随鼠标的「绝不遮挡代码」，
- * 机制与坑都在 `lib/pet-work-rect.ts`）。
- *
- * 【为什么量这一格，而不是整个 `.quiz-run`】让位规则的对象是「用户正在打字的
- * 代码」—— 对齐练习场 RunnerPanel 的 `editorSlotEl`，量的都得是紧紧裹住
- * CodeEditor 的那一格。圈上整个 `.quiz-run` 的话，输出框、按钮排、诊断卡
- * （鱼压在那些地方根本不碍事）也会被算进让位范围，鱼会被推得离光标老远 ——
- * 让位过头和不让位一样是「这鱼坏了」。
- *
- * 【为什么要包一层自己的 div，而不是量 CodeEditor 的根节点】
- * `.mi-code-editor` 是 CodeEditor 的内部实现（类名哪天改了，这里会**静默**
- * 量错一块）；包一层自己的元素，只依赖本模板里明写的东西。
- */
-const editorSlotEl = ref<HTMLElement>()
-
-// 让位上报已清理
 
 /** 参考解对比卡开着没有。纯粹是这个组件的界面状态，不往 store 走 */
 const revealOpen = ref(false)
@@ -333,12 +309,6 @@ async function run() {
     // 这里返回前不用打点任何状态，`finally` 会把 busy 放掉。
     const useNative = await decideNativeRun()
     if (useNative === null) return
-    // own 证据快照（2026-10-06）：跑前算好 —— 跑完再算会把"运行期间学员又敲的字"
-    // 算进这一趟。题目初始代码（codefix 的坏代码 / codewrite 的骨架）原样跑 →
-    // own=false（官方骨架不算作品，不发奖）；改过哪怕一个字符 → own=true。
-    // 指纹一并带上：主进程凭它去重（同一段代码只发一次奖励）
-    const fp = codeFingerprint(props.userAnswer)
-    const seed = codeFingerprint(initialCode.value)
     // stdin 是**题目给的**，不是学员填的 —— 这套题型考的是写代码，
     // 不是"猜程序要什么输入"。所以没有输入框，直接透传 `question.stdin`。
     const result = await window.miai.runCode({
@@ -348,14 +318,12 @@ async function run() {
       ...(useNative ? { native: true } : {})
     })
     emit('run', result, at, token)
-
+    void recordRun(`quiz:${token}:${at}`, props.question.lang, result, [{ name: '', code: props.userAnswer }], content.bundle.errorLib)
   } catch (e) {
     // 主进程抛错只有两种：入参不合法、代码/输入超过 200KB。不兜的话
     // `runResults[i]` 一格都不动，学员点了按钮看到的是**什么都没发生**。
     console.error('[quiz] run request failed:', e)
     emit('run', failedRun(), at, token)
-    // 这条**不上报**给桌宠：它不是学员代码的错（判据在 pet-bridge 里也有一道，
-    // 这里少走一次 IPC；两处都不冤枉他才算数）
   } finally {
     busy.value = false
   }
@@ -394,12 +362,8 @@ watch(
       v-model 会直接改写 prop（`userAnswer`），而它属于会话 store。
       写入必须走 emit → 父组件 → `quiz.answerCurrent()` —— 那一步同时负责
       **作废上一次的运行结果**，绕过去就会出现"用旧代码的输出判新代码的生死"。
-
-      外面包的一层 div 是桌宠让位对象的登记点（为什么是这一格、为什么不是
-      整个 .quiz-run，见脚本段 `editorSlotEl` 的注释）。它不加任何样式，
-      只是把 CodeEditor 圈起来 —— 量出来的矩形紧贴编辑框。
     -->
-    <div ref="editorSlotEl" class="quiz-editor-slot">
+    <div class="quiz-editor-slot">
       <CodeEditor
         ref="editor"
         :model-value="userAnswer"
@@ -485,7 +449,7 @@ watch(
         </span>
       </div>
 
-      <div ref="outBodyEl" class="out-body">
+      <div class="out-body">
         <!-- 还没跑过 -->
         <div v-if="view.phase === 'idle'" class="hint">
           <div class="hint-main">{{ QUIZ.RUN_IDLE }}</div>

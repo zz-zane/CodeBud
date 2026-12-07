@@ -23,14 +23,21 @@ export function renderPairPage(): string {
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(REMOTE_PAGE.TITLE)}</title>
 <style>
-html{color-scheme:light}
+html{color-scheme:light dark}
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:16px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#fbfbf9;color:#1f2328}
 main{width:min(92vw,360px);padding:24px}
 h1{font-size:20px;margin:0 0 8px}p{margin:0 0 16px;color:#57606a}
-input{box-sizing:border-box;width:100%;padding:12px;font-size:24px;letter-spacing:.4em;text-align:center;border:1px solid #d0d7de;border-radius:8px}
+input{box-sizing:border-box;width:100%;padding:12px;font-size:24px;letter-spacing:.4em;text-align:center;border:1px solid #d0d7de;border-radius:8px;background:#ffffff;color:#1f2328}
 button{margin-top:12px;width:100%;padding:12px;font-size:16px;border:0;border-radius:8px;background:#1f2328;color:#fff}
 button:disabled{opacity:.6}
 #msg{min-height:1.6em;margin-top:12px;color:#cf222e}
+@media (prefers-color-scheme:dark){
+body{background:#1c1c1b;color:#e7e6e1}
+p{color:#b4b3a8}
+input{background:#232322;color:#e7e6e1;border-color:#454442}
+button{background:#df8161;color:#1c1c1b}
+#msg{color:#f4989a}
+}
 </style></head>
 <body><main>
 <h1>${esc(REMOTE_PAGE.TITLE)}</h1>

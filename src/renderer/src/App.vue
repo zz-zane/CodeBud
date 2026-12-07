@@ -27,7 +27,7 @@ import { weakLessonsByMastery } from '../../shared/mastery'
 import { isRemote } from './lib/asset-base'
 import { useAppHistory } from './lib/app-history'
 import { sidebarModeOf } from '../../shared/layout'
-import { AI_ASSISTANT, APP_SIDEBAR, LAYOUT, PAGE_NAV, PHONE, TODAY } from './lib/copy'
+import { AI_ASSISTANT, APP_SIDEBAR, LAYOUT, PAGE_NAV, PHONE, TODAY, CET_WRONG, MISTAKES } from './lib/copy'
 import { STUDY_COPY } from './lib/study-copy'
 import { installKeyboardInset, type KbWindow } from './lib/keyboard-inset'
 import { installPhoneFocus } from './lib/phone-focus'
@@ -130,9 +130,12 @@ const PHONE_TITLES: Record<string, string> = {
   'cet4-exam': APP_SIDEBAR.NAV_CET4,
   'cet6-vocab': PHONE.TITLE_CET6_VOCAB,
   'cet6-exam': APP_SIDEBAR.NAV_CET6,
+  'cet6-wrong': CET_WRONG.TITLE,
+  'cet4-wrong': CET_WRONG.TITLE,
   favorites: PHONE.TITLE_FAVORITES,
   memo: PHONE.TITLE_MEMO,
   review: APP_SIDEBAR.NAV_REVIEW,
+  'review-mistakes': MISTAKES.TITLE,
   overview: APP_SIDEBAR.NAV_OVERVIEW,
   settings: APP_SIDEBAR.NAV_SETTINGS
 }

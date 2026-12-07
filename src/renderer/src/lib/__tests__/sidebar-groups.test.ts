@@ -79,7 +79,7 @@ describe('Lite 架构 · 侧栏主导航契约（ROOT-PLAN-v1）', () => {
   })
 
   it('AI 会话区：主聊天 / 新建用 .nav-icon 图标列；悬停底色只挂整行；焦点环画在内侧（不被滚动容器裁成黑竖线）', () => {
-    expect(sidebar).not.toContain('<MiIcon')
+    expect(sidebar.split('class="sidebar-footer"')[0]).not.toContain('<MiIcon')
     expect(sidebar).not.toContain('ai-new-plus')
     expect(sidebar).not.toMatch(/\.ai-sidebar-item:hover\s*\{/)
     expect(sidebar).toContain('v-auto-animate class="ai-sidebar-scroll"')

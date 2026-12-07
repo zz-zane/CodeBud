@@ -65,7 +65,7 @@ describe('docs/45 C / C++ 补全：语言严格分流', () => {
     }
     for (const item of C_SNIPPET_COMPLETIONS) {
       expect(item.detail).toMatch(/[\u4e00-\u9fff]/)
-      expect(EDITOR_IDE.BADGE[badgeKindOf(item.type)]).toBe('片段')
+      expect(badgeKindOf(item.type)).toBe('snippet')
     }
 
     const doc = 'int myTotal = 0;\npr'
@@ -102,7 +102,7 @@ describe('docs/45 C / C++ 补全：语言严格分流', () => {
     }
     for (const item of CPP_SNIPPET_COMPLETIONS) {
       expect(item.detail).toMatch(/[\u4e00-\u9fff]/)
-      expect(EDITOR_IDE.BADGE[badgeKindOf(item.type)]).toBe('片段')
+      expect(badgeKindOf(item.type)).toBe('snippet')
     }
 
     const doc = 'int score = 1;\nco'

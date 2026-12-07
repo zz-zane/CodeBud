@@ -159,12 +159,12 @@ const safeSrcDoc = computed(() => {
 .interactive-sandbox {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--mi-border, #e1e4e8);
+  border: 1px solid var(--mi-border);
   border-radius: 12px;
-  background: var(--mi-card, #ffffff);
+  background: var(--mi-card);
   overflow: hidden;
   margin: var(--mi-sp-3) 0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--mi-shadow);
 }
 
 .sandbox-header {
@@ -172,8 +172,8 @@ const safeSrcDoc = computed(() => {
   align-items: center;
   justify-content: space-between;
   padding: var(--mi-sp-2) var(--mi-sp-4);
-  background: var(--cds-surface-2, #f6f8fa);
-  border-bottom: 1px solid var(--mi-border, #e1e4e8);
+  background: var(--cds-surface-2);
+  border-bottom: 1px solid var(--mi-border);
   user-select: none;
 }
 
@@ -187,14 +187,14 @@ const safeSrcDoc = computed(() => {
 .sandbox-shield-icon {
   width: 16px;
   height: 16px;
-  color: var(--mi-green, #1a7f37);
+  color: var(--mi-success-deep);
   flex-shrink: 0;
 }
 
 .sandbox-title {
   font-size: var(--mi-fs-label);
   font-weight: 500;
-  color: var(--mi-text, #24292f);
+  color: var(--mi-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -206,8 +206,8 @@ const safeSrcDoc = computed(() => {
   padding: 1px var(--mi-sp-2);
   font-size: var(--mi-fs-caption);
   border-radius: 10px;
-  background: var(--mi-blue-light, #ddf4ff);
-  color: var(--mi-blue-deep, #0969da);
+  background: var(--mi-blue-light);
+  color: var(--mi-blue-deep);
   font-weight: 400;
 }
 
@@ -227,14 +227,14 @@ const safeSrcDoc = computed(() => {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--mi-text-2, #57606a);
+  color: var(--mi-text-2);
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .sandbox-btn:hover {
-  background: var(--cds-fill-ghost-hover, rgba(0, 0, 0, 0.06));
-  color: var(--mi-text, #24292f);
+  background: var(--cds-fill-ghost-hover);
+  color: var(--mi-text);
 }
 
 .action-icon {
@@ -245,8 +245,8 @@ const safeSrcDoc = computed(() => {
 .sandbox-body {
   width: 100%;
   position: relative;
-  background: #ffffff;
-  transition: height 0.2s ease;
+  background: var(--mi-card);
+  transition: height var(--mi-dur) var(--mi-ease);
 }
 
 .sandbox-iframe {
@@ -254,6 +254,7 @@ const safeSrcDoc = computed(() => {
   height: 100%;
   border: none;
   display: block;
+  background: #ffffff;
 }
 .sandbox-placeholder { display: grid; place-content: center; height: 100%; gap: var(--mi-sp-3); color: var(--mi-text); }
 .sandbox-open { padding: var(--mi-sp-3) var(--mi-sp-4); border: 1px solid var(--mi-border); border-radius: 8px; background: var(--mi-card); color: var(--mi-text); cursor: pointer; }

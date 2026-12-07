@@ -6,6 +6,7 @@ import { AI_ASSISTANT } from '../lib/copy'
 import { findCourseReferences } from '../lib/tutoring-search'
 import { useContentStore } from './content'
 import { useRunnerStore } from './runner'
+import { LANG_OF_CODE } from '../../../shared/types'
 import { useSettingsStore } from './settings'
 import { showEffortForModel } from '../lib/composer-types'
 import { createClientId } from '../lib/client-id'
@@ -26,6 +27,8 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
   const sessions = ref<AiChatSession[]>([])
   const currentSessionId = ref<string>('')
   const contextTags = ref<AiChatContextTag[]>([])
+  /** 练习场里学员用「＋ 文件」另外附上的文件名（当前文件自动带，不在这里） */
+  const extraFiles = ref<string[]>([])
   const tutoringAction = ref<TutoringAction>('direct')
   const reasoningEffort = ref<ReasoningEffort>('medium')
   /*
@@ -101,6 +104,8 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
   let pendingSend: Promise<void> = Promise.resolve()
   let cancelBarrier: Promise<void> = Promise.resolve()
   let sendQueued = false
+  /** 最近一次发出去的图片和教材（聊天记录里不存）：失败后「重试」要原样再带上 */
+  let lastSent: { messageId: string; attachments: AiChatAttachment[]; materialIds: string[] } | null = null
   let streamListenerCleanup: (() => void) | null = null
   let sessionsListenerCleanup: (() => void) | null = null
   let syncPromise: Promise<void> | null = null
@@ -362,12 +367,20 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
       (t) => t.id === tag.id || (t.type === tag.type && t.content === tag.content)
     )
     if (exists) return
-    // 最多 4 个；满了先挤掉最旧的其他标签 —— 课程背景（DESIGN §6.6）和练习场当前文件要一直保留
-    if (contextTags.value.length >= 4) {
+    // 最多 4 个（练习场文件另算）；满了先挤掉最旧的其他标签 —— 课程背景要一直保留（DESIGN §6.6）
+    if (contextTags.value.filter((t) => t.type !== 'file').length >= 4) {
       const victim = contextTags.value.findIndex((t) => t.type !== 'lesson' && t.type !== 'file')
       contextTags.value.splice(victim === -1 ? 0 : victim, 1)
     }
     contextTags.value.push(tag)
+  }
+
+  /** 换成这一组练习场文件标签（没变化就不动，免得每次停顿都重画） */
+  function setFileTags(files: readonly { name: string; code: string }[]): void {
+    const next = files.map((f): AiChatContextTag => ({ id: `file-${f.name}`, type: 'file', title: f.name, content: f.code, removable: true }))
+    const now = contextTags.value.filter((t) => t.type === 'file')
+    if (now.length === next.length && now.every((t, i) => t.title === next[i].title && t.content === next[i].content)) return
+    contextTags.value = [...contextTags.value.filter((t) => t.type !== 'file'), ...next]
   }
 
   /**
@@ -441,10 +454,10 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
     contextTags.value = []
   }
 
-  async function sendMessage(text: string, tags?: AiChatContextTag[], onAccepted?: () => void, retryAttachments?: AiChatAttachment[]) {
+  async function sendMessage(text: string, tags?: AiChatContextTag[], onAccepted?: () => void, retry?: { attachments: AiChatAttachment[]; materialIds: string[] }) {
     const trimmed = text.trim()
-    const attachmentsSnapshot = attachmentsForSend(retryAttachments ?? pendingAttachments.value)
-    const materialIdsSnapshot = retryAttachments ? [] : [...pendingMaterialIds.value]
+    const attachmentsSnapshot = attachmentsForSend(retry?.attachments ?? pendingAttachments.value)
+    const materialIdsSnapshot = [...(retry?.materialIds ?? pendingMaterialIds.value)]
     // 图片内容只随这次发送走，聊天记录里只留文件信息（base64 会把会话文件撑得很大）
     const savedAttachments = attachmentsSnapshot.map(({ image: _image, ...rest }) => rest)
     if ((!trimmed && !attachmentsSnapshot.length) || isStreaming.value || sendQueued || isReadingAttachments.value) return
@@ -458,7 +471,7 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
     const effortSnapshot = showEffortForModel(settings.config.ai.model) ? effortChoice : undefined
     onAccepted?.()
     // 消息真的发出去了：草稿里的附件与教材跟着消息走，清掉并释放预览
-    if (!retryAttachments) {
+    if (!retry) {
       clearAttachments(attachmentsSnapshot.map(a => a.id))
       if (materialIdsSnapshot.length) clearMaterials(materialIdsSnapshot)
     }
@@ -485,7 +498,8 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
       role: 'user',
       content: trimmed,
       createdAt: Date.now(),
-      contextTags: tagsSnapshot.length > 0 ? tagsSnapshot : undefined,
+      // 文件内容只随这次发送走，聊天记录里留文件名（多文件每问一次就存一整份，会话文件会越滚越大）
+      contextTags: tagsSnapshot.length > 0 ? tagsSnapshot.map((t) => (t.type === 'file' ? { ...t, content: '' } : t)) : undefined,
       references,
       tutoringAction: actionSnapshot,
       reasoningEffort: effortSnapshot,
@@ -493,6 +507,7 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
     }
 
     current.messages.push(userMsg)
+    lastSent = { messageId: userMsg.id, attachments: attachmentsSnapshot, materialIds: materialIdsSnapshot }
     current.updatedAt = Date.now()
 
     const turn = { id: createClientId(), sessionId: current.id }
@@ -624,11 +639,14 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
     for (let i = msgs.length - 1; i >= 0; i--) {
       if (msgs[i].role === 'user') {
         const lastUser = msgs[i]
-        // 恢复它的 tags
-        contextTags.value = (lastUser.contextTags ?? []).map(tag => ({ ...tag }))
+        // 记录里的文件标签只有名字：内容取练习场里现在的（人不在练习场页、切了语言也取得到）
+        const files = [runner.lang, ...LANG_OF_CODE].flatMap(runner.filesOf)
+        const tags = (lastUser.contextTags ?? [])
+          .map((t) => (t.type === 'file' ? { ...t, content: files.find((f) => f.name === t.title)?.code ?? '' } : { ...t }))
+          .filter((t) => t.type !== 'file' || t.content.trim())
         tutoringAction.value = lastUser.tutoringAction ?? 'direct'
         reasoningEffort.value = lastUser.reasoningEffort ?? 'medium'
-        await sendMessage(lastUser.content, undefined, undefined, lastUser.attachments ?? [])
+        await sendMessage(lastUser.content, tags, undefined, lastSent?.messageId === lastUser.id ? lastSent : { attachments: lastUser.attachments ?? [], materialIds: [] })
         break
       }
     }
@@ -678,6 +696,8 @@ export const useAiAssistantStore = defineStore('aiAssistant', () => {
     currentSession,
     currentMessages,
     contextTags,
+    extraFiles,
+    setFileTags,
     tutoringAction,
     reasoningEffort,
     pendingAttachments,

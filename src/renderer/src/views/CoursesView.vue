@@ -268,7 +268,7 @@ h1 {
   padding: var(--mi-sp-2) var(--mi-sp-4);
   border-radius: var(--mi-radius-sm);
   background: var(--mi-blue-deep);
-  color: #fff;
+  color: var(--mi-btn-primary-text);
   font-size: var(--mi-fs-label);
   text-decoration: none;
   font-weight: 500;

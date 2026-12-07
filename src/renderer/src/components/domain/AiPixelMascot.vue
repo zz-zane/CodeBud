@@ -146,27 +146,27 @@ defineExpose({
       <g class="layer-body" transform="translate(8, 0)">
         <g class="body-pose">
         <path
-          fill="#85b28a"
+          fill="var(--mi-mascot-outline)"
           d="M9 0h1v2h1v1h2V2h1v2h-1v1h-1v2h1v1h2v1h-3v1h-1v3h-1v-2H9v2H6v-2H5v2H2v-3H1V9H0V5h1V4h1V3h6V1h1Z"
         />
         <path
-          fill="#fff8b1"
+          fill="var(--mi-mascot-body)"
           d="M9 2h1v2h2v1h-1v1h-1v1h1v1h1v1h-2v1H8v2H7v-2H4v2H3v-2H2V9H1V5h1V4h7Z"
         />
 
         <!-- 待机正常眼睛 -->
-        <g class="layer-eyes-normal" fill="#85b28a">
+        <g class="layer-eyes-normal" fill="var(--mi-mascot-outline)">
           <rect x="3" y="5" width="1" height="3" />
           <rect x="7" y="5" width="1" height="3" />
         </g>
 
-        <g class="layer-eyes-entry-blink" fill="#85b28a">
+        <g class="layer-eyes-entry-blink" fill="var(--mi-mascot-outline)">
           <rect x="3" y="6" width="2" height="1" />
           <rect x="7" y="6" width="2" height="1" />
         </g>
 
         <!-- 敲击专注眼睛（下移一格看向电脑） -->
-        <g class="layer-eyes-typing" fill="#85b28a">
+        <g class="layer-eyes-typing" fill="var(--mi-mascot-outline)">
           <rect x="2" y="6" width="1" height="2" />
           <rect x="6" y="6" width="1" height="2" />
         </g>
@@ -176,28 +176,28 @@ defineExpose({
       <!-- 道具在主体前方取出，键盘右缘与身体相接，待机时收回。 -->
       <g class="laptop-prop">
         <g class="layer-laptop-closed">
-          <rect x="3" y="12" width="6" height="1" fill="#8e9698" />
-          <rect x="3" y="11" width="6" height="1" fill="#b8bdbd" />
+          <rect x="3" y="12" width="6" height="1" fill="var(--mi-mascot-prop-dark)" />
+          <rect x="3" y="11" width="6" height="1" fill="var(--mi-mascot-prop-light)" />
         </g>
         <g class="layer-laptop-half">
-          <path d="M1 10h2v1h2v1h4v1H4v-1H2v-1H1Z" fill="#8e9698" />
-          <rect x="5" y="11" width="4" height="1" fill="#b8bdbd" />
+          <path d="M1 10h2v1h2v1h4v1H4v-1H2v-1H1Z" fill="var(--mi-mascot-prop-dark)" />
+          <rect x="5" y="11" width="4" height="1" fill="var(--mi-mascot-prop-light)" />
         </g>
         <g class="layer-laptop-open">
-          <path d="M1 8h1v1h1v1h1v1h1v1h4v1H4v-1H3v-1H2v-1H1Z" fill="#8e9698" />
-          <path d="M1 8h1v1h1v1H2V9H1Z" fill="#b8bdbd" />
-          <rect x="5" y="11" width="4" height="1" fill="#a7afb0" />
+          <path d="M1 8h1v1h1v1h1v1h1v1h4v1H4v-1H3v-1H2v-1H1Z" fill="var(--mi-mascot-prop-dark)" />
+          <path d="M1 8h1v1h1v1H2V9H1Z" fill="var(--mi-mascot-prop-light)" />
+          <rect x="5" y="11" width="4" height="1" fill="var(--mi-mascot-prop-mid)" />
         </g>
       </g>
-      <g class="layer-hands-reach" fill="#85b28a">
+      <g class="layer-hands-reach" fill="var(--mi-mascot-outline)">
         <rect x="8" y="9" width="3" height="1" />
         <rect x="7" y="10" width="2" height="1" />
       </g>
-      <g class="layer-hands-tap-a" fill="#85b28a">
+      <g class="layer-hands-tap-a" fill="var(--mi-mascot-outline)">
         <rect x="6" y="11" width="3" height="1" />
         <rect x="8" y="10" width="2" height="1" />
       </g>
-      <g class="layer-hands-tap-b" fill="#85b28a">
+      <g class="layer-hands-tap-b" fill="var(--mi-mascot-outline)">
         <rect x="6" y="10" width="3" height="1" />
         <rect x="8" y="11" width="2" height="1" />
       </g>

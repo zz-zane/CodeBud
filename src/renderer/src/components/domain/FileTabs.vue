@@ -421,7 +421,7 @@ watch(
   border: none;
   border-radius: var(--mi-radius-sm);
   background: transparent;
-  color: var(--mi-text-3);
+  color: var(--mi-text-2);
   font-size: var(--mi-fs-body);
   font-weight: 400;
   line-height: 1;

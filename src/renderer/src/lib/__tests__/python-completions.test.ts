@@ -21,7 +21,7 @@ describe('docs/45 Python 补全：片段、关键字、内置函数与方法', (
     }
     for (const item of PYTHON_SNIPPET_COMPLETIONS) {
       expect(item.detail).toMatch(/[\u4e00-\u9fff]/)
-      expect(EDITOR_IDE.BADGE[badgeKindOf(item.type)]).toBe('片段')
+      expect(badgeKindOf(item.type)).toBe('snippet')
     }
   })
 

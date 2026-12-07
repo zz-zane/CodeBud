@@ -118,8 +118,10 @@ describe('J4 Java 补全：片段、关键字与常见 API 成员', () => {
       expect(labels, `缺少片段 ${req}`).toContain(req)
     }
     for (const item of JAVA_SNIPPET_COMPLETIONS) {
-      expect(item.detail).toMatch(/[\u4e00-\u9fff]/)
-      expect(EDITOR_IDE.BADGE[badgeKindOf(item.type)]).toBe('片段')
+      // sout / souf 是缩写：右边写展开结果（docs/47 §2），其余用中文说明
+      if (item.label.startsWith('sou')) expect(item.detail).toContain('System.out.')
+      else expect(item.detail).toMatch(/[\u4e00-\u9fff]/)
+      expect(badgeKindOf(item.type)).toBe('snippet')
     }
   })
 

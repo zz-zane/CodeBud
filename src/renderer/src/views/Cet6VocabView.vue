@@ -66,22 +66,35 @@ const examOptions = computed(() => {
   return [{ label: CET6.VOCAB_EXAM_ALL, value: '' }, ...ids.map((id) => ({ label: examLabel(id), value: id }))]
 })
 
+const LIST_STEP = 80
+const visibleLimit = ref(LIST_STEP)
+const entryById = computed(() => new Map(vocab.entries.map((e) => [e.id, e])))
+const searchMeta = computed(() => {
+  const map = new Map<string, { hay: string; key: string }>()
+  for (const e of vocab.entries) {
+    map.set(e.id, { hay: `${e.text}\n${glossText(e)}\n${e.context}`.toLowerCase(), key: vocabKey(e.text) })
+  }
+  return map
+})
+
 const shown = computed(() => {
   const q = query.value.trim().toLowerCase()
+  const idx = searchMeta.value
   return vocab.entries.filter((e) => {
     if (filter.value === 'due' && !isDueReview(e)) return false
     if (filter.value === 'word' && e.kind !== 'word') return false
     if (filter.value === 'sentence' && e.kind !== 'sentence') return false
     if (filter.value === 'mastered' && !e.mastered) return false
     if (exam.value && e.source?.examId !== exam.value) return false
-    return !q || e.text.toLowerCase().includes(q) || glossText(e).toLowerCase().includes(q) || e.context.toLowerCase().includes(q)
+    return !q || (idx.get(e.id)?.hay.includes(q) ?? false)
   })
 })
+watch([filter, exam, query], () => { visibleLimit.value = LIST_STEP })
 
-/** 按加入日分组（条目本来就按加入时间倒序） */
+/** 按加入日分组（条目本来就按加入时间倒序）；大词本分批渲染，避免一次挂数千行卡住界面 */
 const groups = computed(() => {
   const out: Array<{ label: string; items: Cet6VocabEntry[] }> = []
-  for (const e of shown.value) {
+  for (const e of shown.value.slice(0, visibleLimit.value)) {
     const label = relativeDayLabel(e.addedAt, today.value)
     const last = out[out.length - 1]
     if (last && last.label === label) last.items.push(e)
@@ -203,7 +216,11 @@ const searchWord = computed(() => {
 /** 本子里有词包含输入（还在输入前半截）：不自动查 AI，按 Enter 才查 */
 const partialHit = computed(() => {
   const k = vocabKey(searchWord.value)
-  return !!k && vocab.entries.some((e) => vocabKey(e.text).includes(k) && vocabKey(e.text) !== k)
+  if (!k) return false
+  for (const meta of searchMeta.value.values()) {
+    if (meta.key.includes(k) && meta.key !== k) return true
+  }
+  return false
 })
 
 watch(query, () => {
@@ -242,6 +259,8 @@ async function askAi(word: string): Promise<void> {
 async function locate(id: string): Promise<void> {
   filter.value = 'all'
   exam.value = ''
+  const idx = shown.value.findIndex((e) => e.id === id)
+  if (idx >= visibleLimit.value) visibleLimit.value = idx + LIST_STEP
   open.value = id
   await nextTick()
   document.querySelector(`[data-entry="${id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
@@ -281,7 +300,7 @@ const pos = ref(0)
 const flipped = ref(false)
 const repeats = new Map<string, number>()
 const reviewing = computed(() => route.query.review === '1')
-const card = computed(() => vocab.entries.find((e) => e.id === queue.value[pos.value]) ?? null)
+const card = computed(() => entryById.value.get(queue.value[pos.value]) ?? null)
 
 // ---- 出题方向 + 发音（docs/41 §2）：偏好存本机，和列表的显示方式同一做法
 const DIR_KEY = 'miai.cet6-vocab.direction'
@@ -343,8 +362,9 @@ function moreRound(): void {
 /** 剩余队列里各状态的数量（顶栏 新 · 重学 · 复习） */
 const counts = computed(() => {
   let f = 0, l = 0, r = 0
+  const map = entryById.value
   for (const id of new Set(queue.value.slice(pos.value))) {
-    const s = vocab.entries.find((e) => e.id === id)?.review?.state
+    const s = map.get(id)?.review?.state
     if (s === undefined) f++
     else if (s === 1 || s === 3) l++
     else r++
@@ -694,6 +714,9 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); stopSpeaki
         </div>
       </div>
     </section>
+    <MiButton v-if="shown.length > visibleLimit" variant="secondary" class="cv-more" data-action="show-more" @click="visibleLimit += LIST_STEP">
+      {{ CET6.vocabShowMore(shown.length - visibleLimit) }}
+    </MiButton>
     </div>
   </div>
 </template>
@@ -705,6 +728,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); stopSpeaki
 
 /* 分组：日期小标题 + 行 */
 .cv-groups { display: flex; flex-direction: column; gap: 20px; }
+.cv-more { align-self: center; }
 .cv-group-label { margin: 0 0 var(--mi-sp-1); font-size: var(--mi-fs-caption); font-weight: 500; color: var(--mi-text-3); }
 .cv-item { border-bottom: 1px solid var(--mi-border); }
 .cv-item:last-child { border-bottom: 0; }

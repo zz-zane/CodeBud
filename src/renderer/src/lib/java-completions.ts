@@ -20,7 +20,7 @@ import {
   toDocIdentifierCompletions,
   toMemberCompletion
 } from './completion-shared'
-import type { CompletionBadgeKind, MemberSpec } from './completion-shared'
+import type { MemberSpec } from './completion-shared'
 
 export type JavaKnownType = 'Scanner' | 'String' | 'ArrayList' | 'HashMap'
 export { badgeKindOf, stripCStyleCommentsAndStrings as stripCommentsAndStrings }
@@ -240,7 +240,7 @@ const KEYWORD_COMPLETIONS: readonly Completion[] = JAVA_KEYWORDS.map((kw) => ({
   label: kw,
   type: 'keyword',
   detail: EDITOR_IDE.KEYWORD[kw],
-  boost: 0
+  boost: kw === 'import' ? 1 : 0 // 比 implements 常用
 }))
 
 const CLASS_COMPLETIONS: readonly Completion[] = JAVA_CLASSES.map((cls) => ({

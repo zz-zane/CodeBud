@@ -5,6 +5,7 @@ import type { Router } from 'vue-router'
 import { useRunnerStore } from '../stores/runner'
 import { toast } from '../components/base/toast'
 import { TOAST } from './copy'
+import { recordAiEdit } from './mistake-recorder'
 import { applyEdits, type EditHunk } from '../../../shared/code-edits'
 
 export type ApplyEditOutcome = 'applied' | 'no-file' | 'mismatch'
@@ -23,6 +24,7 @@ export function applyAiEdit(file: string, hunks: readonly EditHunk[], router: Ro
   }
   const lang = runner.lang
   runner.restoreFileCode(lang, file, r.code)
+  recordAiEdit(lang, source, r.code)
   if (router.currentRoute.value.path !== '/playground') void router.push('/playground')
   toast(TOAST.editApplied(file), 'success', 6000, {
     label: TOAST.CODE_INSERT_UNDO,

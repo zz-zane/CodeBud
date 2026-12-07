@@ -136,6 +136,7 @@ watch(
 /* 退场更快且脱离文档流，剩下的提示条靠 .toast-move 平滑补位，而不是瞬间跳格 */
 .toast-leave-active {
   position: absolute;
+  width: max-content; /* 脱离文档流后容器宽度归零，不写会被挤成竖条闪一下 */
   pointer-events: none;
   transition:
     opacity var(--mi-dur-fast) var(--mi-ease-in),

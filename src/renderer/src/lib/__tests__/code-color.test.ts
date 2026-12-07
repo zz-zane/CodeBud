@@ -130,7 +130,7 @@ function hljsColors(css: string): Set<string> {
       .filter(Boolean)
     if (!selectors.some((s) => /\.hljs-/.test(s))) continue
     // 前面不许紧跟 `-` 或字母，免得把 border-color / background-color 也算进来
-    for (const c of m[2].matchAll(/(?:^|[;\s])color:\s*(#[0-9a-fA-F]{6})/g)) out.add(c[1].toLowerCase())
+    for (const c of m[2].matchAll(/(?:^|[;\s])color:\s*(?:var\(--mi-syn-\w+, )?(#[0-9a-fA-F]{6})/g)) out.add(c[1].toLowerCase())
   }
   return out
 }

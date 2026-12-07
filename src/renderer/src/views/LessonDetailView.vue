@@ -43,7 +43,7 @@ import FlashCardsDeck from '../components/domain/FlashCardsDeck.vue'
 import PretestCard from '../components/domain/PretestCard.vue'
 import MiModal from '../components/base/MiModal.vue'
 import { toast } from '../components/base/toast'
-import { ACTION, AI_ASSISTANT, EMPTY, LESSON, TOAST, ALGO_COURSE, ANNOTATION, PHONE, VIDEO_UI } from '../lib/copy'
+import { ACTION, AI_ASSISTANT, EMPTY, LESSON, TOAST, ALGO_COURSE, ANNOTATION, PHONE } from '../lib/copy'
 
 // M3-02：知识点详情页（元信息 + markdown 正文 + compare 对比区 + 底部操作栏）
 const route = useRoute()

@@ -175,7 +175,7 @@ const asks = computed(() =>
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.88);
+  background: color-mix(in srgb, var(--mi-bg) 88%, transparent);
   border: 1px solid var(--mi-border);
   color: var(--mi-blue-deep);
   box-shadow: var(--mi-shadow-lg);

@@ -450,7 +450,7 @@ function renderEditCard(file: string, content: string): string | null {
   )
 }
 
-md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+md.renderer.rules.fence = (tokens, idx, _options, env) => {
   const token = tokens[idx]
   const lang = (token.info || '').trim().split(/\s+/)[0]
 

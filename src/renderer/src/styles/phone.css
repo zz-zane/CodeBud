@@ -114,7 +114,7 @@
     position: fixed;
     inset: 0;
     z-index: 90;
-    background: color-mix(in srgb, var(--mi-text) 40%, transparent);
+    background: color-mix(in srgb, var(--mi-overlay) 45%, transparent);
   }
   :root:root .sidebar-wrapper.is-phone {
     position: fixed;
@@ -124,7 +124,7 @@
     z-index: 95;
     width: min(84vw, 320px);
     height: 100dvh;
-    background: var(--mi-canvas);
+    background: var(--mi-shell-sidebar, var(--mi-canvas));
     transform: translateX(-104%);
     visibility: hidden;
     transition:

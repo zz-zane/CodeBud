@@ -24,7 +24,12 @@ import type { MainFeature } from '../context'
  * 【为什么不顺手把 runner:run 也改成用它】那条是 3.0 起就稳定运行的路径，
  * 还多验 native / stdin 两个字段 —— 为了「消一处重复」去动它，不值。
  */
-function parseCodePayload(input: unknown): { lang: LangOfCode; code: string; own: boolean } {
+export function parseCodePayload(input: unknown): {
+  lang: LangOfCode
+  code: string
+  entry?: string
+  files?: { name: string; code: string }[]
+} {
   if (
     !input ||
     typeof input !== 'object' ||
@@ -35,14 +40,43 @@ function parseCodePayload(input: unknown): { lang: LangOfCode; code: string; own
     throw new Error('invalid code payload')
   }
   const { lang, code } = input as { lang: LangOfCode; code: string }
-  if (Buffer.byteLength(code, 'utf8') > MAX_CODE_BYTES) throw new Error('code too large')
-  // own（2026-10-06）：渲染层在**发起这次导出时**做的「这段是用户自己写的」
-  // 一次性判定（种子比对，见 runner store 的 seedFp）。老调用方不带 = 按 false
-  // 收（保守：宁可漏发奖，不把官方示例代码记成用户作品）；带了但不是布尔 =
-  // 调用方坏了，如实抛（同其它字段的形状纪律）。
-  const rawOwn = (input as { own?: unknown }).own
-  if (rawOwn !== undefined && typeof rawOwn !== 'boolean') throw new Error('invalid code payload')
-  return { lang, code, own: rawOwn === true }
+
+  const rawEntry = (input as { entry?: unknown }).entry
+  if (rawEntry !== undefined && (typeof rawEntry !== 'string' || !isSafeFileName(lang, rawEntry))) {
+    throw new Error('invalid code payload')
+  }
+
+  let total = Buffer.byteLength(code, 'utf8')
+  const rawFiles = (input as { files?: unknown }).files
+  let files: { name: string; code: string }[] | undefined
+  if (rawFiles !== undefined) {
+    if (!Array.isArray(rawFiles) || rawFiles.length > MAX_PROJECT_FILES) {
+      throw new Error('invalid code payload')
+    }
+    files = []
+    for (const f of rawFiles) {
+      if (
+        !f ||
+        typeof f !== 'object' ||
+        typeof (f as { name?: unknown }).name !== 'string' ||
+        typeof (f as { code?: unknown }).code !== 'string' ||
+        !isSafeFileName(lang, (f as { name: string }).name)
+      ) {
+        throw new Error('invalid code payload')
+      }
+      const item = f as { name: string; code: string }
+      total += Buffer.byteLength(item.code, 'utf8')
+      files.push({ name: item.name, code: item.code })
+    }
+  }
+  if (total > MAX_CODE_BYTES) throw new Error('code too large')
+
+  return {
+    lang,
+    code,
+    ...(rawEntry !== undefined ? { entry: rawEntry } : {}),
+    ...(files !== undefined ? { files } : {})
+  }
 }
 
 const activeRuns = new Set<AbortController>()
@@ -334,16 +368,16 @@ export const runnerFeature: MainFeature = {
     )
 
     handle(IPC.runnerOpenIde, async (_e, input: unknown): Promise<IdeOpenResult> => {
-      const { lang, code } = parseCodePayload(input)
+      const { lang, code, entry, files } = parseCodePayload(input)
       // deps 只给 readConfig：exe 的来源必须是那个带迁移的唯一读口（不是配置快照）
-      return openInNativeIde(lang, code, { readConfig: () => readConfig(false) })
+      return openInNativeIde(lang, code, { readConfig: () => readConfig(false) }, { entry, files })
     })
 
     handle(IPC.runnerExportCode, (_e, input: unknown): ExportCodeResult => {
-      const { lang, code } = parseCodePayload(input)
+      const { lang, code, entry, files } = parseCodePayload(input)
       // deps 只给 readConfig：导出编码跟随该语言配好的 IDE（v9 起），
       // 来源同样必须是那个带迁移的唯一读口（不是配置快照）。
-      return exportCodeToFile(lang, code, { readConfig: () => readConfig(false) })
+      return exportCodeToFile(lang, code, { readConfig: () => readConfig(false) }, { entry, files })
     })
 
     // 自动探测本机装了哪些 IDE（设置页 / 练习场「🔍 自动检测」）。

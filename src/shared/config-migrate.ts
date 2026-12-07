@@ -83,6 +83,10 @@ export const CONFIG_MIGRATIONS: Record<number, (file: Record<string, unknown>) =
   // v25 → v26：加 `phoneTabs`（手机底栏五项，docs/41 §3）；缺字段 / 坏值补默认五项，其余字段不动。
   25: (file) => {
     file.phoneTabs = normalizePhoneTabs(file.phoneTabs)
+  },
+  // v26 → v27：加 `theme`（docs/48）；老用户一律先保持浅色，其余字段不动。
+  26: (file) => {
+    file.theme = 'light'
   }
 }
 

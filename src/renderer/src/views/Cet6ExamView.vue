@@ -772,7 +772,6 @@ function stripClass(q: Cet6Question): Record<string, boolean> {
 .cet6-divider:hover { background: var(--mi-border-control); }
 .cet6-warn { color: var(--mi-error-deep); }
 .cet6-score { font-size: var(--mi-fs-title); font-weight: 500; margin: 0 0 var(--mi-sp-2); }
-.cet6-note { font-size: var(--mi-fs-caption); color: var(--mi-text-3); }
 
 @media (max-width: 1000px) {
   .cet6-body:not(.full) { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }

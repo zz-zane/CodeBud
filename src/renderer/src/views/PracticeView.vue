@@ -273,26 +273,24 @@ function wrongDate(e: WrongBookEntry): string {
   return localDateKeyOf(e.lastWrongAt) ?? ''
 }
 
-/** 这条能不能单独重做：题找得到、而且不是挑战题（见 redoAll 的注释） */
-function canRedo(e: WrongBookEntry): boolean {
-  const q = resolveWrongQuestion(e, findBuiltIn)
-  return q !== null && !isChallenge(q)
-}
+const WRONG_STEP = 60
+const wrongLimit = ref(WRONG_STEP)
+watch(filter, () => { wrongLimit.value = WRONG_STEP })
 
-/**
- * canRedo 为假的两义拆开（V2-18）：挑战题（题在、只是不能单题重做）
- * vs 坏条目（题都找不到了）。
- *
- * 【为什么要拆】模板里原来只有「能重做 → 按钮；不能 → 什么都不摆」。
- * 坏条目的题干自己会显示「题目已被移走喵」，可挑战题那一行看起来和
- * 邻居一模一样、只是凭空少一颗按钮 —— 用户只能当成 bug 或怀疑按钮被吞了。
- * 拆开之后挑战题那行给一句说明并点名「延展练习」（那条路真的能走：
- * 同课/同标签的非挑战题，见 shared/extend-paper.ts 的过滤）。
- */
-function isChallengeEntry(e: WrongBookEntry): boolean {
-  const q = resolveWrongQuestion(e, findBuiltIn)
-  return q !== null && isChallenge(q)
-}
+/** 当前视窗内要画的错题行：每条只解析一次题目与课名（原模板单行反复查 6 次），大错题本分批挂载 */
+const visibleWrongRows = computed(() =>
+  visibleEntries.value.slice(0, wrongLimit.value).map((entry) => {
+    const info = entryInfo(entry)
+    const q = info.question
+    return {
+      entry,
+      info,
+      canRedo: q !== null && !isChallenge(q),
+      isChallenge: q !== null && isChallenge(q),
+      date: wrongDate(entry)
+    }
+  })
+)
 
 /**
  * 单条重做：只把这一道题放进会话，模式仍是 wrong（**答对即从错题本毕业**）。
@@ -544,20 +542,20 @@ watch(
         </MiButton>
       </div>
 
-      <div v-if="visibleEntries.length > 0" class="wrong-list pg-rows" v-auto-animate>
-        <div v-for="e in visibleEntries" :key="e.key" class="wrong-item pg-row">
+      <div v-if="visibleEntries.length > 0" class="wrong-list pg-rows">
+        <div v-for="{ entry: e, info, canRedo: redoOk, isChallenge: ch, date } in visibleWrongRows" :key="e.key" class="wrong-item pg-row">
           <div class="pg-row-main">
             <div class="wrong-stem">
               <span v-if="e.hole" class="wrong-flag" role="img" :title="PRACTICE.HOLE_FLAG_TITLE" :aria-label="PRACTICE.HOLE_FLAG_TITLE"><MiIcon name="flag" :size="13" filled /></span>
-              <MiRichText :text="entryInfo(e).stem" />
+              <MiRichText :text="info.stem" />
             </div>
             <div class="pg-meta">
-              <span class="pg-meta-item"><MiIcon name="book" :size="12" />{{ entryInfo(e).lessonTitle }}</span>
-              <span v-if="entryInfo(e).ai" class="pg-meta-item" :title="PRACTICE.AI_ENTRY_TAG"><MiIcon name="sparkles" :size="12" />AI</span>
+              <span class="pg-meta-item"><MiIcon name="book" :size="12" />{{ info.lessonTitle }}</span>
+              <span v-if="info.ai" class="pg-meta-item" :title="PRACTICE.AI_ENTRY_TAG"><MiIcon name="sparkles" :size="12" />AI</span>
               <span v-if="e.source">{{ PRACTICE.sourceLabel(e.source) }}</span>
               <span>{{ PRACTICE.wrongTimes(e.wrongCount) }}</span>
               <span v-if="e.firstCorrectAt" class="wrong-pending" :class="{ due: dueKeys.has(e.key) }" :title="PRACTICE.PENDING_HINT">{{ dueKeys.has(e.key) ? PRACTICE.PENDING_DUE : PRACTICE.PENDING_WAIT }}</span>
-              <span>{{ wrongDate(e) }}</span>
+              <span>{{ date }}</span>
             </div>
           </div>
           <div class="pg-row-actions reveal wrong-actions">
@@ -566,15 +564,18 @@ watch(
               <button type="button" class="icon-btn" :class="{ active: e.hole }" :title="e.hole ? PRACTICE.ACTION_HOLE_OFF : PRACTICE.ACTION_HOLE_ON" :aria-label="e.hole ? PRACTICE.ACTION_HOLE_OFF : PRACTICE.ACTION_HOLE_ON" :aria-pressed="!!e.hole" @click="toggleHole(e)"><MiIcon name="flag" /></button>
               <button type="button" class="icon-btn" :title="PRACTICE.EXTEND_BTN" :aria-label="PRACTICE.EXTEND_BTN" @click="openExtend(e)"><MiIcon name="layers" /></button>
               <button type="button" class="icon-btn" :title="PRACTICE.DIAGNOSE_BTN" :aria-label="PRACTICE.DIAGNOSE_BTN" @click="diagnoseWrong(e)"><MiIcon name="sparkles" /></button>
-              <FavoriteStar :q-key="e.key" :question="entryInfo(e).question" source="wrong" />
+              <FavoriteStar :q-key="e.key" :question="info.question" source="wrong" />
               <button type="button" class="icon-btn danger" :title="PRACTICE.ACTION_REMOVE" :aria-label="PRACTICE.ACTION_REMOVE" @click="removeOne(e)"><MiIcon name="trash" /></button>
             </template>
           </div>
           <template v-if="filter !== 'removed'">
-            <MiButton v-if="canRedo(e)" size="sm" variant="secondary" icon="repeat" @click="redoOne(e)">{{ PRACTICE.RETRY_ONE }}</MiButton>
-            <span v-else-if="isChallengeEntry(e)" class="icon-btn no-redo" role="img" :title="PRACTICE.NO_REDO_CHALLENGE" :aria-label="PRACTICE.NO_REDO_CHALLENGE"><MiIcon name="info" /></span>
+            <MiButton v-if="redoOk" size="sm" variant="secondary" icon="repeat" @click="redoOne(e)">{{ PRACTICE.RETRY_ONE }}</MiButton>
+            <span v-else-if="ch" class="icon-btn no-redo" role="img" :title="PRACTICE.NO_REDO_CHALLENGE" :aria-label="PRACTICE.NO_REDO_CHALLENGE"><MiIcon name="info" /></span>
           </template>
         </div>
+        <MiButton v-if="visibleEntries.length > wrongLimit" variant="secondary" class="wrong-more" data-action="show-more" @click="wrongLimit += WRONG_STEP">
+          {{ PRACTICE.showMore(visibleEntries.length - wrongLimit) }}
+        </MiButton>
       </div>
       <!-- 读档没过之前不画空态：错题本镜像初值是空数组，否则会闪一句假话 -->
       <MiEmpty v-else-if="quiz.wrongbookLoaded" v-bind="emptyState" />
@@ -633,6 +634,7 @@ watch(
 .row-title { font-size: var(--mi-fs-body); font-weight: 500; color: var(--mi-text); }
 .practice-list .pg-row { padding-block: var(--mi-sp-4); flex-wrap: wrap; }
 .wrongbook { display: flex; flex-direction: column; gap: var(--mi-sp-3); }
+.wrong-more { align-self: center; margin-top: var(--mi-sp-3); }
 .wrong-note { margin-left: var(--mi-sp-2); font-size: var(--mi-fs-caption); color: var(--mi-text-3); cursor: help; }
 .wrong-stem { display: flex; gap: var(--mi-sp-2); font-size: var(--mi-fs-body); line-height: 1.55; color: var(--mi-text); min-width: 0; word-break: break-word; }
 .wrong-flag { flex-shrink: 0; margin-top: var(--mi-sp-1); color: var(--mi-error-deep); }

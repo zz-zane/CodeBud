@@ -732,14 +732,15 @@ describe('v20 → v21：pet / wallpaper / splash 三块被丢弃，其余原样'
   it('一路升到当前版本、三个键消失，其余字段（含 ai.apiKey）逐项不变（v22 多 remote，v23 丢 theme，v24 多 learning）', () => {
     const raw = v20File()
     const out = migrateConfig(raw) as unknown as Record<string, unknown>
-    expect(out.version).toBe(26)
-    expect(CURRENT_CONFIG_VERSION).toBe(26)
+    expect(out.version).toBe(27)
+    expect(CURRENT_CONFIG_VERSION).toBe(27)
     for (const k of ['pet', 'wallpaper', 'splash']) expect(k in out, k).toBe(false)
 
     const { pet: _p, wallpaper: _w, splash: _s, theme: _t, version: _v, ...kept } = raw
     expect(out).toEqual({
       ...kept,
-      version: 26,
+      version: 27,
+      theme: 'light',
       remote: { enabled: false, port: 17600 },
       learning: { explainMode: 'text', reviewStrategy: 'standard' },
       update: { auto: true },
@@ -826,15 +827,16 @@ describe('v22 → v23：theme 被丢弃，其余字段（含 ai.apiKey）原样'
     return { ...rest, version: 22, theme: 'dark', remote: { enabled: true, port: 20000 } }
   }
 
-  it('theme 键消失、升到当前版本，其余字段逐项不变', () => {
+  it('老的 theme 不沿用（v27 从浅色重新开始）、升到当前版本，其余字段逐项不变', () => {
     const raw = v22File()
     const out = migrateConfig(raw) as unknown as Record<string, unknown>
-    expect(out.version).toBe(26)
-    expect('theme' in out).toBe(false)
+    expect(out.version).toBe(27)
+    expect(out.theme).toBe('light')
     const { theme: _t, version: _v, ...kept } = raw
     expect(out).toEqual({
       ...kept,
-      version: 26,
+      version: 27,
+      theme: 'light',
       learning: { explainMode: 'text', reviewStrategy: 'standard' },
       update: { auto: true },
       phoneTabs: ["today", "courses", "practice", "review", "ai"]
@@ -855,9 +857,9 @@ describe('v22 → v23：theme 被丢弃，其余字段（含 ai.apiKey）原样'
     expect(migrateConfig(structuredClone(once))).toEqual(once)
   })
 
-  it('已经是 v23 的文件里残留 theme：不跑步骤，注册表也不认它（照样不出现）', () => {
+  it('已经是 v23 的文件里残留 theme：同样从浅色开始', () => {
     const out = migrateConfig({ ...v22File(), version: 23 }) as unknown as Record<string, unknown>
-    expect('theme' in out).toBe(false)
+    expect(out.theme).toBe('light')
   })
 })
 
@@ -872,7 +874,7 @@ describe('v23 → v24：learning 缺字段补默认（text / standard），其�
   it('老 v23 文件读进来字段齐全、数据不丢（含 ai.apiKey）', () => {
     const raw = v23File()
     const out = migrateConfig(raw)
-    expect(out.version).toBe(26)
+    expect(out.version).toBe(27)
     expect(out.learning).toEqual({ explainMode: 'text', reviewStrategy: 'standard' })
     expect(out.update).toEqual({ auto: true })
     expect(out.ai.apiKey).toBe('sk-0123456789abcdef0123456789abcdef')
@@ -926,7 +928,7 @@ describe('v24 → v25：update 缺字段补默认（auto: true），其余原样
   it('老 v24 文件读进来 update.auto 默认为 true，其余字段与 ai.apiKey 不丢', () => {
     const raw = v24File()
     const out = migrateConfig(raw)
-    expect(out.version).toBe(26)
+    expect(out.version).toBe(27)
     expect(out.update).toEqual({ auto: true })
     expect(out.learning).toEqual({ explainMode: 'video', reviewStrategy: 'sprint' })
     expect(out.ai.apiKey).toBe('sk-0123456789abcdef0123456789abcdef')
@@ -970,7 +972,7 @@ describe('v25 → v26：phoneTabs 缺字段补默认五项，其余原样保留�
 
   it('老 v25 文件读进来 phoneTabs 是默认五项，ai.apiKey 等不丢', () => {
     const out = migrateConfig({ version: 25, update: { auto: false }, runTimeoutSec: 33, ai: { apiKey: 'sk-keep' } })
-    expect(out.version).toBe(26)
+    expect(out.version).toBe(27)
     expect(out.phoneTabs).toEqual(DEFAULT_TABS)
     expect(out.update).toEqual({ auto: false })
     expect(out.ai.apiKey).toBe('sk-keep')

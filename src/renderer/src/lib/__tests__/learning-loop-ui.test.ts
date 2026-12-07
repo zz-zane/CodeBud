@@ -71,4 +71,23 @@ describe('学习闭环 UI 接线契约（docs/33 乙线）', () => {
     expect(memory).toContain('STUDY_COPY.MEMORY.REF_NONE')
     expect(memory).toContain('/lesson/${lessonId}')
   })
+
+  it('QuizOverlay 样式全部位于 style 标签内，且跨局重置 autoLearned', () => {
+    const overlay = readView('components/domain/quiz/QuizOverlay.vue')
+    const afterCloseStyle = overlay.slice(overlay.lastIndexOf('</style>') + '</style>'.length).trim()
+    expect(afterCloseStyle).toBe('')
+    expect(overlay).toContain('autoLearned.value = false')
+  })
+
+  it('CetWrongView 与 TodayView 监听已交卷集合而非记录总键数', () => {
+    const wrong = readView('views/CetWrongView.vue')
+    const today = readView('views/TodayView.vue')
+    expect(wrong).toContain('submittedExamKey')
+    expect(today).toContain('submittedExamKey')
+  })
+
+  it('SettingsView 手机底栏草稿仅在已存列表内容变化时同步，不被无关配置广播冲掉', () => {
+    const settings = readView('views/SettingsView.vue')
+    expect(settings).toContain("settings.config.phoneTabs.join(',')")
+  })
 })

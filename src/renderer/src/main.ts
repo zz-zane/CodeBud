@@ -10,6 +10,7 @@ import { installSettingsDialogGuard } from './lib/settings-dialog-route'
 import { startDayClock } from './lib/day-clock'
 import { installRemoteMiai } from './remote/install'
 import { durationMs } from './lib/motion-duration'
+import { installTheme, paintLastTheme } from './lib/theme'
 import './styles/tokens.css'
 import './styles/motion.css'
 import './styles/range-overlay.css'
@@ -18,6 +19,9 @@ import './styles/vendor/open-claude-ui/cds-pure.css'
 import './styles/cds-adapter.css'
 import './styles/page.css'
 import './styles/phone.css'
+import './styles/dark.css'
+
+paintLastTheme()
 
 function motionTokenMs(name: string, fallback: number): number {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(name)
@@ -45,6 +49,7 @@ try {
   // 读取配置失败就用默认值继续
 }
 
+installTheme(() => settings.config.theme)
 window.miai.onConfigExternal((cfg) => settings.applyExternalConfig(cfg))
 void useUpdateStore(pinia).init()
 

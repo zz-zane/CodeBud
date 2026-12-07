@@ -289,39 +289,39 @@
   font-weight: 500;
 }
 
-/* ══ 浅色语法色 ══ */
+/* ══ 语法色：括号里是浅色值，深色由 dark.css 的 --mi-syn-* 接管 ══ */
 
 /* 关键字：int / if / for / class / def / import ...，以及 HTML 标签名 */
 .hljs-keyword,
 .hljs-doctag,
 .hljs-selector-tag,
 .hljs-name {
-  color: #8b47b5;
+  color: var(--mi-syn-keyword, #8b47b5);
 }
 /* 字符串 */
 .hljs-string,
 .hljs-regexp,
 .hljs-addition {
-  color: #257b54;
+  color: var(--mi-syn-string, #257b54);
 }
 /* 数字，以及 true / false / null / None 这类字面量 */
 .hljs-number,
 .hljs-literal,
 .hljs-symbol,
 .hljs-bullet {
-  color: #9a6024;
+  color: var(--mi-syn-number, #9a6024);
 }
 /* 注释 */
 .hljs-comment,
 .hljs-quote {
-  color: #5d6f84;
+  color: var(--mi-syn-comment, #5d6f84);
   font-style: italic;
 }
 /* 函数名 */
 .hljs-title,
 .hljs-title.function_,
 .hljs-section {
-  color: #296fb6;
+  color: var(--mi-syn-function, #296fb6);
 }
 /* 类型名：类名、结构体名、int/char/String 之类，以及 print/printf/len 这类内置；
    CSS 的 .class / #id / [attr] / :hover 也归这儿（都是「名字」） */
@@ -332,33 +332,33 @@
 .hljs-selector-class,
 .hljs-selector-id,
 .hljs-selector-pseudo {
-  color: #0d797b;
+  color: var(--mi-syn-typeName, #0d797b);
 }
 /* 变量与参数写正文色。不染蓝是故意的：Python 里几乎每个词都是变量，
    全染成蓝的会糊成一片，反而看不出结构 */
 .hljs-variable,
 .hljs-params,
 .hljs-template-variable {
-  color: #2d3a4a;
+  color: var(--mi-syn-variableName, #2d3a4a);
 }
 /* 属性名（obj.field 里的 field） */
 .hljs-attr,
 .hljs-attribute,
 .hljs-property {
-  color: #296fb6;
+  color: var(--mi-syn-propertyName, #296fb6);
 }
 /* 运算符与标点，含 Python f-string 里的 {} 插值口 */
 .hljs-operator,
 .hljs-punctuation,
 .hljs-subst {
-  color: #505b69;
+  color: var(--mi-syn-operator, #505b69);
 }
 /* 预处理指令（#include / #define）与装饰器——整条一律灰蓝，
    连里面的 include 和 <stdio.h> 一起，让「这是一整条指令」看得出来 */
 .hljs-meta,
 .hljs-meta .hljs-keyword,
 .hljs-meta .hljs-string {
-  color: #5d6f84;
+  color: var(--mi-syn-meta, #5d6f84);
 }
 
 /* 提示容器（::: tip / ::: warn） */

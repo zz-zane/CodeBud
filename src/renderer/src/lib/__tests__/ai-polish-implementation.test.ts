@@ -193,9 +193,12 @@ describe('AI polish implementation - Mascot & Course Sync', () => {
       expect(mascotSource).toContain('image-rendering: pixelated')
     })
 
-    it('contains exact root yellow and green vector paths', () => {
-      expect(mascotSource).toContain('fill="#85b28a"')
-      expect(mascotSource).toContain('fill="#fff8b1"')
+    it('contains exact root yellow and green vector paths via theme tokens', () => {
+      const tokensSource = readFileSync(join(RENDERER_SRC, 'styles/tokens.css'), 'utf-8')
+      expect(mascotSource).toContain('fill="var(--mi-mascot-outline)"')
+      expect(mascotSource).toContain('fill="var(--mi-mascot-body)"')
+      expect(tokensSource).toContain('--mi-mascot-outline: #85b28a;')
+      expect(tokensSource).toContain('--mi-mascot-body: #fff8b1;')
     })
 
     it('has discrete steps animation and reduced-motion guard', () => {

@@ -26,7 +26,7 @@ import { AI_APP } from '../../../../shared/copy'
 import { errorMarksOf } from '../../lib/run-diagnosis'
 import type { AiChatContextTag, TutoringAction } from '../../../../shared/types'
 import AiRichMessage from './AiRichMessage.vue'
-import MiPopMenu from '../base/MiPopMenu.vue'
+import MiPopMenu, { type PopMenuItem } from '../base/MiPopMenu.vue'
 import AiThinkingDraft from './AiThinkingDraft.vue'
 import ComposerProviderBar from './ComposerProviderBar.vue'
 import {
@@ -39,6 +39,8 @@ import {
 import { STUDY_MAIN_SESSION_ID, useStudyStore } from '../../stores/study'
 import { useContentStore } from '../../stores/content'
 import { useRunnerStore } from '../../stores/runner'
+import { useMistakesStore } from '../../stores/mistakes'
+import { MISTAKES_TAG_ID, mistakesTag } from '../../lib/mistake-actions'
 import { autoInsertTarget, insertCodeToEditor } from '../../lib/insert-code'
 import { applyAiEdit } from '../../lib/apply-code-edit'
 import { hunkLines, parseEditBody } from '../../../../shared/code-edits'
@@ -108,34 +110,58 @@ const isStreaming = computed(() => aiStore.isStreaming)
 // 回答结束：人在「运行代码」页、代码框是空的 → 把回答里第一段能跑的代码放进去（docs/43 J3，带撤销）
 const runner = useRunnerStore()
 /**
- * 在「运行代码」页时自动把当前文件带给 AI（docs/44 §3），AI 才能看代码、给改动。
- * 学员点 × 去掉后，同一个文件不再自动加回来；换了文件再加。手机端不带（不能应用改动）。
+ * 在「运行代码」页时自动把当前文件带给 AI（docs/44 §3），AI 才能看代码、给改动；学员还能用「＋ 文件」附上其他文件。
+ * 当前文件点 × 去掉后不再自动加回来，换了文件再加。手机端不带（不能应用改动）。
  */
-let fileTagDismissed: string | null = null
+let dismissedFile: string | null = null
 let fileTagTimer: ReturnType<typeof setTimeout> | undefined
-function syncFileTag(): void {
-  const onPlayground = router.currentRoute.value.path === '/playground' && !isRemote()
-  const name = runner.activeFile
-  const code = runner.code
-  const existing = aiStore.contextTags.find((t) => t.type === 'file')
-  if (fileTagDismissed !== name) fileTagDismissed = null
-  if (!onPlayground || !code.trim() || fileTagDismissed === name) {
-    if (existing) aiStore.removeContextTag(existing.id)
-    return
-  }
-  if (existing && existing.title === name && existing.content === code) return
-  if (existing) aiStore.removeContextTag(existing.id)
-  aiStore.addContextTag({ id: `file-${name}`, type: 'file', title: name, content: code, removable: true })
+const onPlayground = computed(() => router.currentRoute.value.path === '/playground' && !isRemote())
+function syncFileTags(): void {
+  const active = runner.activeFile
+  if (dismissedFile !== active) dismissedFile = null
+  const wanted = runner.files.filter((f) => f.code.trim() && (f.name === active ? !dismissedFile : aiStore.extraFiles.includes(f.name)))
+  // 当前文件排第一
+  aiStore.setFileTags(onPlayground.value ? wanted.sort((a, b) => Number(b.name === active) - Number(a.name === active)) : [])
 }
-watch([() => router.currentRoute.value.path, () => runner.code, () => runner.lang, () => runner.activeFile], () => {
+watch([onPlayground, () => runner.files, () => runner.activeFile], () => {
   clearTimeout(fileTagTimer)
-  fileTagTimer = setTimeout(syncFileTag, 300)
+  fileTagTimer = setTimeout(syncFileTags, 300)
 }, { immediate: true })
 onBeforeUnmount(() => clearTimeout(fileTagTimer))
-// 学员手动去掉文件标签：记住，别马上又加回来
-watch(() => aiStore.contextTags.some((t) => t.type === 'file'), (has, had) => {
-  if (had && !has && router.currentRoute.value.path === '/playground' && runner.code.trim()) fileTagDismissed = runner.activeFile
+function removeTag(tag: AiChatContextTag): void {
+  if (tag.type === 'file') {
+    if (tag.title === runner.activeFile) dismissedFile = tag.title
+    aiStore.extraFiles = aiStore.extraFiles.filter((n) => n !== tag.title)
+  }
+  if (tag.id === MISTAKES_TAG_ID) mistakesDismissed = true
+  aiStore.removeContextTag(tag.id)
+}
+const tagLabel = (t: AiChatContextTag): string => (t.id === MISTAKES_TAG_ID ? t.title : `${tagKind(t.type)} · ${t.title}`)
+// 问到复习、常犯的错：自动带上常犯错误的摘要（docs/47）；点 × 去掉后，这句话里不再加回来
+const mistakes = useMistakesStore()
+onMounted(() => { if (!mistakes.loaded) void mistakes.load() })
+let mistakesDismissed = false
+watch(() => [aiStore.draft, mistakes.active] as const, ([draft, list]) => {
+  if (!draft.trim()) mistakesDismissed = false
+  const has = aiStore.contextTags.some((t) => t.id === MISTAKES_TAG_ID)
+  const want = list.length > 0 && !mistakesDismissed && AI_ASSISTANT.REVIEW_INTENT.test(draft)
+  if (want && !has) aiStore.addContextTag(mistakesTag(list))
+  else if (!want && has) aiStore.removeContextTag(MISTAKES_TAG_ID)
 })
+const ALL_FILES = '*'
+/** 「＋ 文件」里能加的：还没带上的非空文件 */
+const addableFiles = computed<PopMenuItem[]>(() => {
+  if (!onPlayground.value) return []
+  const rest = runner.files.filter((f) => f.code.trim() && !aiStore.contextTags.some((t) => t.type === 'file' && t.title === f.name))
+  return [...(rest.length > 1 ? [{ key: ALL_FILES, label: AI_ASSISTANT.ADD_ALL_FILES }] : []), ...rest.map((f) => ({ key: f.name, label: f.name }))]
+})
+function addFiles(key: string): void {
+  const names = key === ALL_FILES ? runner.files.map((f) => f.name) : [key]
+  if (names.includes(runner.activeFile)) dismissedFile = null
+  // 当前这个也记下：应用改动会切到别的文件，切走后它还要留在这一组里
+  aiStore.extraFiles = [...new Set([...aiStore.extraFiles, ...(dismissedFile ? [] : [runner.activeFile]), ...names])]
+  syncFileTags()
+}
 watch(isStreaming, (now, before) => {
   if (!before || now || isRemote()) return
   const msgs = aiStore.currentSession?.messages ?? []
@@ -152,7 +178,22 @@ const hasApiKey = computed(() => Boolean(settings.config.ai?.hasKey) || Boolean(
 
 
 const canSend = computed(() => hasApiKey.value && (!!aiStore.draft.trim() || (!videoMode.value && aiStore.pendingAttachments.length > 0)) && !composing.value)
-const streamingText = computed(() => aiStore.streamingText)
+/**
+ * 正在生成的回答：越长更新得越疏（50ms 起，最多 400ms）。每来几个字就整份重排是平方级的，3 万字的回答实测累计卡 33 秒。
+ * 第一段字和清空要马上反映，否则下一次回答会先闪一下上一次的
+ */
+const streamingText = ref(aiStore.streamingText)
+let streamTimer: ReturnType<typeof setTimeout> | undefined
+function showStream(): void {
+  clearTimeout(streamTimer)
+  streamTimer = undefined
+  streamingText.value = aiStore.streamingText
+}
+watch(() => aiStore.streamingText, (text) => {
+  if (!text || !streamingText.value) showStream()
+  else streamTimer ??= setTimeout(showStream, Math.min(400, 50 + text.length / 100))
+})
+onBeforeUnmount(() => clearTimeout(streamTimer))
 const sessionTitle = computed(() => aiStore.currentSession?.title || AI_ASSISTANT.DEFAULT_SESSION_TITLE)
 
 // ── docs/44：已就绪教材、已选教材与练习场快捷钮 ──
@@ -194,10 +235,14 @@ function onQuickFixError(): void {
   // 多文件：报错在别的文件里就先切过去，AI 要看到、要改的是那一个
   const file = errorMarksOf(runner.lang, r.phase, r.stderr)[0]?.file
   if (file) runner.setActiveFile(file)
-  syncFileTag()
-  // 代码由「文件」标签整份带上，不再另附一份；选区这次不带，否则提示词只剩选中的几行
+  syncFileTags()
+  // 全部文件都带上：报错常常要对着另一个文件才看得懂。选区这次不带，否则提示词只剩选中的几行
   const error: AiChatContextTag = { id: 'run-error-quick', type: 'error', title: AI_ASSISTANT.ERROR_TAG_TITLE, content: (r.stderr || r.message || r.stdout || '').trim().slice(0, 2000) }
-  const tags = aiStore.contextTags.filter((t) => t.type === 'lesson' || t.type === 'file')
+  const tags = [
+    ...aiStore.contextTags.filter((t) => t.type === 'lesson'),
+    ...runner.files.filter((f) => f.code.trim()).sort((a, b) => Number(b.name === runner.activeFile) - Number(a.name === runner.activeFile))
+      .map((f): AiChatContextTag => ({ id: `file-${f.name}`, type: 'file', title: f.name, content: f.code }))
+  ]
   void aiStore.sendMessage(AI_ASSISTANT.QUICK_FIX_ERROR_PROMPT, [...tags, error])
   void nextTick(toBottom)
 }
@@ -636,9 +681,10 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
               </div>
             </slot>
           </div>
-          <div v-for="msg in messages" :key="msg.id" class="ai-message" :class="msg.role">
+          <!-- v-memo：打字、串流时面板一直在重画，没变的旧消息不跟着重算 Markdown -->
+          <div v-for="msg in messages" :key="msg.id" v-memo="[msg.content, msg.error, msg.contextTags]" class="ai-message" :class="msg.role">
             <div v-if="msg.contextTags?.length" class="msg-tags">
-              <span v-for="tag in msg.contextTags" :key="tag.id" class="msg-tag-chip" :title="tag.content">{{ tagKind(tag.type) }} · {{ tag.title }}</span>
+              <span v-for="tag in msg.contextTags" :key="tag.id" class="msg-tag-chip" :title="tag.content">{{ tagLabel(tag) }}</span>
             </div>
             <div v-if="msg.content" class="msg-content">
               <AiRichMessage v-if="msg.role === 'assistant'" :content="msg.content" @action="handleCardAction" @select-option="onSelectOption" />
@@ -722,8 +768,9 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
               {{ AI_ASSISTANT.QUICK_FIX_ERROR }}
             </button>
           </div>
-          <div v-if="!isMain && aiStore.contextTags.length" class="context-tags-bar">
-            <div class="tags-scroller"><span v-for="t in aiStore.contextTags" :key="t.id" class="context-tag" :class="t.type" :title="t.content"><span>{{ tagKind(t.type) }} · {{ t.title }}</span><button v-if="t.removable !== false" type="button" class="tag-close-btn" :aria-label="AI_ASSISTANT.removeContextLabel(t.title)" :title="AI_ASSISTANT.removeContextLabel(t.title)" @click="aiStore.removeContextTag(t.id)">×</button></span></div>
+          <div v-if="!isMain && (aiStore.contextTags.length || addableFiles.length)" class="context-tags-bar">
+            <div class="tags-scroller"><span v-for="t in aiStore.contextTags" :key="t.id" class="context-tag" :class="t.type" :title="t.content"><span>{{ tagLabel(t) }}</span><button v-if="t.removable !== false" type="button" class="tag-close-btn" :aria-label="AI_ASSISTANT.removeContextLabel(t.title)" :title="AI_ASSISTANT.removeContextLabel(t.title)" @click="removeTag(t)">×</button></span></div>
+            <MiPopMenu v-if="addableFiles.length" class="add-file-menu" :items="addableFiles" :label="AI_ASSISTANT.ADD_FILE" :title="AI_ASSISTANT.ADD_FILE_HINT" @select="addFiles">{{ AI_ASSISTANT.ADD_FILE }}</MiPopMenu>
           </div>
           <div v-if="!hasApiKey" class="ai-key-banner" role="alert">
             <span class="ai-key-banner-text">{{ AI_ASSISTANT.KEY_REQUIRED_BANNER }}</span>
@@ -740,7 +787,7 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
             @drop.prevent="onDrop"
           >
             <div v-if="isMain && aiStore.contextTags.length" class="context-tags-bar">
-              <div class="tags-scroller"><span v-for="t in aiStore.contextTags" :key="t.id" class="context-tag" :class="t.type" :title="t.content"><span>{{ tagKind(t.type) }} · {{ t.title }}</span><button v-if="t.removable !== false" type="button" class="tag-close-btn" :aria-label="AI_ASSISTANT.removeContextLabel(t.title)" :title="AI_ASSISTANT.removeContextLabel(t.title)" @click="aiStore.removeContextTag(t.id)">×</button></span></div>
+              <div class="tags-scroller"><span v-for="t in aiStore.contextTags" :key="t.id" class="context-tag" :class="t.type" :title="t.content"><span>{{ tagLabel(t) }}</span><button v-if="t.removable !== false" type="button" class="tag-close-btn" :aria-label="AI_ASSISTANT.removeContextLabel(t.title)" :title="AI_ASSISTANT.removeContextLabel(t.title)" @click="removeTag(t)">×</button></span></div>
             </div>
             <div v-if="aiStore.pendingAttachments.length || selectedMaterials.length" class="attach-strip">
               <div

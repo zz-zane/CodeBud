@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuizStore } from '../../../stores/quiz'
 import { useSettingsStore } from '../../../stores/settings'
@@ -236,7 +236,10 @@ onBeforeUnmount(() => {
  * toast 会压在遮罩层上再说一遍同一件事。
  */
 watch(finished, (fin) => {
-  if (!fin) return
+  if (!fin) {
+    autoLearned.value = false
+    return
+  }
   const v = s.value
   if (!v || v.mode !== 'lesson') return
   if (progress.profile.learned.includes(v.lessonId)) return
@@ -834,8 +837,6 @@ function confirmExit() {
 .quiz-leave-to .quiz-panel {
   transform: scale(0.96);
 }
-</style>
-
 .result-badge-wrap {
   width: 72px;
   height: 72px;
@@ -875,3 +876,4 @@ function confirmExit() {
   background: var(--mi-error-fill);
   color: var(--mi-error);
 }
+</style>

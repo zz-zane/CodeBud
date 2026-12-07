@@ -1,5 +1,5 @@
 /**
- * 原生层颜色常量（窗口底色、顶栏按钮符号色）。应用只有浅色主题（2026-11-13 起移除暗色）。
+ * 原生层颜色常量（窗口底色、顶栏按钮符号色），浅色与深色各一份（docs/48）。
  *
  * 【为什么这个文件非存在不可】
  * `BrowserWindow` 的 `backgroundColor` 与 `titleBarOverlay.symbolColor` 是**原生层**的东西，
@@ -21,6 +21,8 @@
  * 拖动边框变宽，新露出来的那一条区域在 Chromium 补上内容之前，是**由原生层直接刷底色的**。
  */
 export const WINDOW_BG = '#f9f9f7'
+/** 深色：= dark.css 的 `--mi-shell-canvas` */
+export const WINDOW_BG_DARK = '#1c1c1b'
 
 /**
  * 顶栏 Window Controls Overlay 按钮符号（最小化 / 最大化 / 关闭）的颜色 ——
@@ -28,3 +30,5 @@ export const WINDOW_BG = '#f9f9f7'
  * 取值 = `tokens.css` 的 `--mi-text`（顶条标题文字用的就是它）。
  */
 export const TITLE_SYMBOL_COLOR = '#151515'
+/** 深色：= dark.css 的 `--cds-text-primary` */
+export const TITLE_SYMBOL_COLOR_DARK = '#e7e6e1'

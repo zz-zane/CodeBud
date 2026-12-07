@@ -17,6 +17,7 @@ export const REMOTE_ALLOWED_KEYS = [
   'favoritesGet', 'favoritesSave',
   'memoGet', 'memoSave',
   'todosGet', 'todosSave',
+  'mistakesGet',
   'cet6GetState', 'cet6SaveRecord', 'cet6ResetRecord', 'cet6SetLastMode',
   'cet4GetState', 'cet4SaveRecord', 'cet4ResetRecord', 'cet4SetLastMode',
   'cet6VocabList', 'cet6VocabAdd', 'cet6VocabUpdate', 'cet6VocabRemove', 'cet6VocabLookup', 'cet6VocabPrefs', 'cet6VocabSetPrefs',
@@ -59,6 +60,8 @@ export const REMOTE_DENIED_KEYS = [
   'speechHasEnglish', 'speechSpeak', 'speechStop',
   // 附件抽文字走字节流，手机端照旧在浏览器里读纯文本（docs/44 §1）
   'aiReadDocument',
+  // 常犯错误只在电脑上记（手机不能运行代码），手机只看
+  'mistakesApply', 'mistakesSort',
   // 互动运行跟着运行本身走：仅电脑端
   'runnerStdin', 'runnerOutput'
 ] as const satisfies readonly IpcKey[]

@@ -6,7 +6,8 @@
  * 提升，顶层一旦构造东西就会跑在可写检查之前。所以一切构造都在 `createMainContext()` 里，
  * 由 app.ts 在原来那个位置显式调用。
  */
-import { BrowserWindow, nativeTheme } from 'electron'
+import { BrowserWindow } from 'electron'
+import { applyNativeTheme } from './native-theme'
 import { STUDY_TEXT } from '../shared/study-copy'
 import { studyContext } from '../shared/study-companion'
 import { StudyStore } from './study/store'
@@ -241,12 +242,7 @@ export function createMainContext(input: MainContextInput): MainContext {
     return true
   }
 
-  /**
-   * 应用只有浅色（2026-11-13 起移除暗色主题）：把**原生层**钉死在浅色，一次性设置。
-   * 不钉的话，Windows 开着深色模式时原生菜单 / 滚动条 / 窗口按钮会跟系统走成深色，
-   * 压在我们的浅色界面上。窗口底色与按钮符号色见 `shared/theme.ts`，由 createWindow 直接使用。
-   */
-  nativeTheme.themeSource = 'light'
+  applyNativeTheme(readConfig(false).theme)
 
   /**
    * 设备身份（P10.1 第 2 项）：device.json 在**数据目录根**（不是盒内文件 ——

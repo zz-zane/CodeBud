@@ -1318,6 +1318,8 @@ function checkErrorLib() {
   const counts = []
   let total = 0
 
+  const VALID_MISTAKE_KINDS = new Set(['typo', 'structure', 'usage', 'logic'])
+
   for (const f of files) {
     const label = `error-lib/${f}`
     let lib
@@ -1334,11 +1336,40 @@ function checkErrorLib() {
     counts.push(`${f.replace(/\.json$/, '')} ${lib.rules.length}`)
     total += lib.rules.length
 
+    const kindByName = new Map()
     lib.rules.forEach((r, i) => {
       const at = `${label} 第 ${i + 1} 条`
       for (const field of ['pattern', 'title', 'explain', 'fixHint']) {
         if (typeof r[field] !== 'string' || !r[field].trim()) {
           errors.push({ lessonId: at, message: `缺少 ${field}（或为空）` })
+        }
+      }
+      const hasName = r.name !== undefined
+      const hasKind = r.kind !== undefined
+      if (hasName !== hasKind) {
+        errors.push({ lessonId: at, message: 'name 与 kind 必须同时存在或同时省略' })
+      } else if (hasName && hasKind) {
+        if (typeof r.name !== 'string' || !r.name.trim()) {
+          errors.push({ lessonId: at, message: 'name 必须是非空字符串' })
+        } else {
+          const trimmed = r.name.trim()
+          if (Array.from(trimmed).length > 10) {
+            errors.push({ lessonId: at, message: `name 超过 10 个字：「${trimmed}」` })
+          }
+          if (/\{\d+\}/.test(trimmed)) {
+            errors.push({ lessonId: at, message: `name 不能含占位符：「${trimmed}」` })
+          }
+        }
+        if (typeof r.kind !== 'string' || !VALID_MISTAKE_KINDS.has(r.kind)) {
+          errors.push({ lessonId: at, message: `kind 非法：${JSON.stringify(r.kind)}` })
+        } else if (typeof r.name === 'string' && r.name.trim()) {
+          const k = r.name.trim()
+          const prev = kindByName.get(k)
+          if (prev && prev !== r.kind) {
+            errors.push({ lessonId: at, message: `同语言同名「${k}」的 kind 不一致（先为 ${prev}，此处为 ${r.kind}）` })
+          } else {
+            kindByName.set(k, r.kind)
+          }
         }
       }
       if (typeof r.pattern !== 'string' || !r.pattern.trim()) return

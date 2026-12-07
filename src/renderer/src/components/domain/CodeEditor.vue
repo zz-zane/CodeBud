@@ -136,36 +136,6 @@ function clear() {
   v.focus()
 }
 
-/**
- * 第 n 行（1 起）在**视口**里的矩形（CSS px），给桌宠的报错联动用。
- * 行号不合法 / 行不在视口里 → `null`（调用方退到"输出区整体"那个兜底矩形）。
- *
- * 【为什么行不在视口里不自动滚过去】自动滚会**抢走用户的视野**：他可能正
- * 盯着下面几行改代码，报错行一出现画面就跳走 —— 而诊断卡已经把"第几行"
- * 写在屏幕上了，看与不看是他的选择。桌宠退到编辑器旁边站好即可，
- * 少一点精确、不打扰，这个交换是划算的。
- *
- * 【为什么要夹到编辑器自己的矩形里】横向滚动过、或者行尾超出可视宽度时，
- * `coordsAtPos` 给出的坐标可能在编辑器框外 —— 桌宠的落脚点会算到侧边栏
- * 甚至窗口外。夹一道，保证"在编辑器里"这个语义不破。
- */
-function lineRect(n: number): { x: number; y: number; width: number; height: number } | null {
-  const v = view.value
-  if (!v) return null
-  if (!Number.isInteger(n) || n < 1 || n > v.state.doc.lines) return null
-  const coords = v.coordsAtPos(v.state.doc.line(n).from)
-  if (!coords) return null
-  const box = v.dom.getBoundingClientRect()
-  const left = Math.max(coords.left, box.left)
-  const right = Math.min(coords.right, box.right)
-  return {
-    x: left,
-    y: coords.top,
-    width: Math.max(1, right - left),
-    height: Math.max(1, coords.bottom - coords.top)
-  }
-}
-
 /** 跳到第 n 行：光标放行首、滚到视野中间、拿焦点（输出区「第 N 行」按钮用） */
 function revealLine(n: number): void {
   const v = view.value
@@ -175,7 +145,7 @@ function revealLine(n: number): void {
   v.focus()
 }
 
-defineExpose({ focus, clear, lineRect, revealLine })
+defineExpose({ focus, clear, revealLine })
 
 onMounted(() => {
   if (!host.value) return

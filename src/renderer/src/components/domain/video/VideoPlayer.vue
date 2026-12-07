@@ -374,7 +374,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #2d3a4a99;
+  background: color-mix(in srgb, var(--mi-overlay) 60%, transparent);
 }
 .player {
   width: min(1160px, calc(100vw - 32px));

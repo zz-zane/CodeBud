@@ -90,6 +90,11 @@ export function applyDrill(record: Cet6Record, questionId: string, right: boolea
   return { ...record, drill }
 }
 
+/** 已交卷的试卷 id 指纹：给 watch 用，草稿（submitted: false）变成已交卷时一定会变 */
+export function submittedExamKey(records: Readonly<Record<string, Pick<Cet6Record, 'submitted'>>>): string {
+  return Object.entries(records).filter(([, r]) => r.submitted).map(([id]) => id).sort().join(',')
+}
+
 /**
  * 连续重做的题目：最多 n 题，按题型轮流取（交错练习：相邻两题尽量不同题型），同题型内保持新卷在前。
  * 给了 type 就只取这一题型（「练这一项」）。

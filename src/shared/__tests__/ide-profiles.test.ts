@@ -8,7 +8,9 @@ import {
   defaultEncodingOf,
   encodingOfProduct,
   ideNameOf,
+  isSingleFileCompilerIde,
   isSuitable,
+  openModeOfIde,
   orderCandidates,
   rankOf
 } from '../ide-profiles'
@@ -170,5 +172,25 @@ describe('画像的 langs 都是合法语言', () => {
         expect(LANG_OF_CODE, `「${product}」写了非法语言「${lang}」`).toContain(lang as LangOfCode)
       }
     }
+  })
+})
+
+describe('多文件打开模式与单文件编译 IDE 识别（TASK-48）', () => {
+  it('openModeOfIde：VS Code 系传目录+入口，IDEA 传目录，其余传入口', () => {
+    expect(openModeOfIde('C:/VSCode/Code.exe')).toBe('folder-and-entry')
+    expect(openModeOfIde('D:\\VSCodium\\vscodium.exe')).toBe('folder-and-entry')
+    expect(openModeOfIde('C:\\Users\\a\\Cursor.exe')).toBe('folder-and-entry')
+    expect(openModeOfIde('D:\\IDEA\\bin\\idea64.exe')).toBe('folder')
+    expect(openModeOfIde('D:\\Dev-Cpp\\devcpp.exe')).toBe('entry')
+    expect(openModeOfIde('D:\\CodeBlocks\\codeblocks.exe')).toBe('entry')
+    expect(openModeOfIde('D:\\PyCharm\\pycharm64.exe')).toBe('entry')
+    expect(openModeOfIde('D:\\custom\\my-editor.exe')).toBe('entry')
+  })
+
+  it('isSingleFileCompilerIde：识别 Dev-C++ 与 Code::Blocks', () => {
+    expect(isSingleFileCompilerIde('D:\\Dev-Cpp\\DevCpp.exe')).toBe(true)
+    expect(isSingleFileCompilerIde('C:/Program Files/CodeBlocks/codeblocks.exe')).toBe(true)
+    expect(isSingleFileCompilerIde('C:/VSCode/Code.exe')).toBe(false)
+    expect(isSingleFileCompilerIde('D:\\IDEA\\bin\\idea64.exe')).toBe(false)
   })
 })

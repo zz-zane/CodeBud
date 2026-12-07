@@ -6,7 +6,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { stemOf, type CetLevel } from '../../../shared/cet6'
-import { CET_WRONG_TYPES, drillQueue, type CetWrongItem, type CetWrongType } from '../../../shared/cet6-wrong'
+import { CET_WRONG_TYPES, drillQueue, submittedExamKey, type CetWrongItem, type CetWrongType } from '../../../shared/cet6-wrong'
 import { useCetWrongStore } from '../stores/cet-wrong'
 import { useCetStore } from '../stores/cet6'
 import { isRemote } from '../lib/asset-base'
@@ -24,10 +24,17 @@ const level = computed<CetLevel>(() => (route.meta.cetLevel === 'cet4' ? 'cet4' 
 const wrong = computed(() => useCetWrongStore(level.value))
 const cet = computed(() => useCetStore(level.value))
 
+const WRONG_STEP = 60
+const wrongLimit = ref(WRONG_STEP)
 const filter = ref<CetWrongType | null>(null)
 const items = computed(() => wrong.value.items)
 const shown = computed(() => (filter.value ? items.value.filter((i) => i.type === filter.value) : items.value))
-const countOf = (t: CetWrongType): number => items.value.filter((i) => i.type === t).length
+const countsByType = computed<Record<CetWrongType, number>>(() => {
+  const c = { listening: 0, 'word-bank': 0, matching: 0, reading: 0 }
+  for (const i of items.value) c[i.type]++
+  return c
+})
+const countOf = (t: CetWrongType): number => countsByType.value[t]
 const paperCount = computed(() => wrong.value.papers.length)
 const pct = (t: CetWrongType): number => {
   const { correct, total } = wrong.value.accuracy[t]
@@ -39,6 +46,10 @@ function previewOf(i: CetWrongItem): string {
   return stemOf(i.section, i.question, true) || (i.question.options ?? []).slice(0, 2).map((o) => `${o.key}) ${o.text}`).join(' / ')
 }
 const needsAudio = (i: CetWrongItem): boolean => i.type === 'listening' && !cet.value.media.ok
+const visibleRows = computed(() =>
+  shown.value.slice(0, wrongLimit.value).map((item) => ({ item, preview: previewOf(item), needAudio: needsAudio(item) }))
+)
+watch([filter, level], () => { wrongLimit.value = WRONG_STEP })
 /** 能重做的题：没设听力目录时听力题不进「连续重做」「练 X」（点进去只有一条没声音的播放条） */
 const playable = computed(() => items.value.filter((i) => !needsAudio(i)))
 const playableShown = computed(() => shown.value.filter((i) => !needsAudio(i)))
@@ -62,8 +73,8 @@ watch(level, () => {
   filter.value = null
   void wrong.value.load()
 })
-// 手机或另一台设备交了卷：记录变了就把新卷载进来
-watch(() => Object.keys(cet.value.records).length, () => void wrong.value.ensureExams())
+// 手机或另一台设备交了卷（含草稿→已交卷）：已交卷集合变了就把新卷载进来
+watch(() => submittedExamKey(cet.value.records), () => void wrong.value.ensureExams())
 </script>
 
 <template>
@@ -125,16 +136,16 @@ watch(() => Object.keys(cet.value.records).length, () => void wrong.value.ensure
       </div>
 
       <ul v-if="shown.length" class="cw-list">
-        <li v-for="i in shown" :key="`${i.exam.id}-${i.question.id}`" class="cw-item">
+        <li v-for="{ item: i, preview, needAudio } in visibleRows" :key="`${i.exam.id}-${i.question.id}`" class="cw-item">
           <div class="cw-body">
             <div class="cw-meta-row">
               <span class="cw-meta">{{ CET_WRONG.meta(i.exam.title, CET_WRONG.TYPE[i.type], i.question.number) }}</span>
               <span class="cw-badge">{{ CET_WRONG.misses(i.misses) }}</span>
             </div>
-            <p class="cw-stem">{{ previewOf(i) }}</p>
+            <p class="cw-stem">{{ preview }}</p>
           </div>
           <div class="cw-actions">
-            <template v-if="needsAudio(i)">
+            <template v-if="needAudio">
               <span class="cw-note" :class="{ 'cw-note-aside': !remote }">{{ remote ? CET_WRONG.NEED_AUDIO_REMOTE : CET_WRONG.NEED_AUDIO }}</span>
               <MiButton v-if="!remote" size="sm" variant="secondary" @click="cet.pickMediaRoot()">{{ CET_WRONG.PICK_DIR }}</MiButton>
             </template>
@@ -142,7 +153,10 @@ watch(() => Object.keys(cet.value.records).length, () => void wrong.value.ensure
           </div>
         </li>
       </ul>
-      <p v-else class="cw-empty">{{ !items.length ? (wrong.mastered ? CET_WRONG.ALL_MASTERED : CET_WRONG.EMPTY) : CET_WRONG.EMPTY_FILTERED }}</p>
+      <MiButton v-if="shown.length > wrongLimit" variant="secondary" class="cw-more" data-action="show-more" @click="wrongLimit += WRONG_STEP">
+        {{ CET_WRONG.showMore(shown.length - wrongLimit) }}
+      </MiButton>
+      <p v-if="!shown.length" class="cw-empty">{{ !items.length ? (wrong.mastered ? CET_WRONG.ALL_MASTERED : CET_WRONG.EMPTY) : CET_WRONG.EMPTY_FILTERED }}</p>
 
       <p v-if="items.length" class="pg-meta">{{ CET_WRONG.FOOT }}</p>
       <div v-if="playableShown.length" class="cw-cta-mobile">
@@ -177,6 +191,7 @@ watch(() => Object.keys(cet.value.records).length, () => void wrong.value.ensure
 .cw-chip:disabled { opacity: 0.45; cursor: default; }
 .cw-spacer { flex: 1 1 0; }
 .cw-list { margin: 0; padding: 0; list-style: none; }
+.cw-more { align-self: center; }
 .cw-item { display: flex; align-items: center; gap: var(--mi-sp-4); padding: var(--mi-sp-3) var(--mi-sp-1); border-bottom: 1px solid var(--mi-border); }
 .cw-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 6px; min-width: 0; }
 .cw-meta-row { display: flex; align-items: center; gap: var(--mi-sp-2); flex-wrap: wrap; }
@@ -198,7 +213,7 @@ watch(() => Object.keys(cet.value.records).length, () => void wrong.value.ensure
   .cw-note-aside { display: none; }
   /* 手机：主按钮贴底，单手按（Figma 画框 22） */
   .cw-cta-desk { display: none; }
-  .cw-cta-mobile { position: sticky; bottom: 0; display: flex; margin-inline: calc(-1 * var(--mi-sp-4)); padding: var(--mi-sp-4) var(--mi-sp-4) var(--mi-sp-3); background: linear-gradient(to top, var(--mi-bg) 72%, transparent); }
+  .cw-cta-mobile { position: sticky; bottom: 0; display: flex; margin-inline: calc(-1 * var(--mi-sp-4)); padding: var(--mi-sp-4) var(--mi-sp-4) var(--mi-sp-3); background: linear-gradient(to top, var(--mi-canvas) 72%, transparent); }
   .cw-cta-mobile > * { flex: 1 1 auto; min-height: 46px; }
 }
 </style>

@@ -1,0 +1,104 @@
+/*
+ * 深色主题（docs/48）。挂在 <html data-mode="dark">（lib/theme.ts），只换颜色令牌：
+ * 组件里照常写 var(--mi-xxx)，**不要写 `[data-mode='dark'] .某个组件`** —— 需要时在这里加令牌。
+ * 元件库自己的深色值在 vendor/open-claude-ui/cds-theme.css，这里把它调成暖灰、文字调柔。
+ * 对比度：正文 ≥ 10、次要 ≥ 6、三级 ≥ 4.7（压在最亮的底 #333331 上）。
+ */
+:root[data-mode='dark'] {
+  color-scheme: dark;
+  /* 底色：侧栏 < 画布 < 卡片 < 浮层，越浮起越亮 */
+  --mi-shell-sidebar: #181817;
+  --mi-shell-canvas: #1c1c1b;
+  --cds-surface-0: #161615;
+  --cds-surface-1: #1c1c1b;
+  --cds-surface-2: #232322;
+  --cds-surface-3: #2a2a28;
+  --cds-surface-popover: #2c2c2a;
+  --cds-segmented-thumb: #3a3a37;
+
+  --cds-text-primary: #e7e6e1;
+  --cds-text-secondary: #b4b3a8;
+  --cds-text-muted: #a09e95;
+  --mi-text-3: #a09e95;
+  --mi-border-control: #85837c;
+  --mi-scroll: #454442;
+
+  /* 陶土橙：当按钮底（配深色字）和当文字都过线 */
+  --mi-blue-deep: #df8161;
+  --mi-blue-ink: #f09978;
+  --mi-btn-primary-text: #1c1c1b;
+
+  --mi-success-deep: #7fcf9d;
+  --mi-error-deep: #f4989a;
+  --mi-warn-deep: #e3b866;
+  --mi-success-fill: #1c2a21;
+  --mi-error-fill: #302122;
+  --mi-warn-fill: #2e271b;
+  --mi-warn-edge: #b98a35;
+  --mi-on-fill: #1c1c1b;
+  --mi-seal-ink: #1c1c1b;
+  --mi-overlay: #000000;
+  --mi-purple-ink: #c9a2ea;
+  --mi-cat-blue: #8bb8ec;
+
+  /* 代码着色：编辑器（editor-setup.ts）与课文代码块（md.css）共用 */
+  --mi-syn-keyword: #c9a2ea;
+  --mi-syn-string: #8ecda2;
+  --mi-syn-number: #e2ab78;
+  --mi-syn-comment: #a09d93;
+  --mi-syn-function: #8bb8ec;
+  --mi-syn-variableName: #e4e2da;
+  --mi-syn-typeName: #74c8c4;
+  --mi-syn-propertyName: #8bb8ec;
+  --mi-syn-operator: #bbb8ae;
+  --mi-syn-meta: #a09d93;
+
+  /* 动画讲解舞台（VideoStage）肤色与输出框 */
+  --mi-video-out-bg: #141413;
+  --mi-video-out-ink: #e7e6e1;
+  --mi-video-focus-ring: rgba(223, 129, 97, 0.28);
+  --mi-video-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  --mi-video-locker-border: #5a5852;
+  --mi-video-locker-bg: linear-gradient(#2c2c2a, #232322);
+  --mi-video-locker-seam: #3e3d39;
+  --mi-video-locker-tag-bg: #3a3935;
+  --mi-video-locker-tag-ink: #e7e6e1;
+  --mi-video-door-border: #4e4d48;
+  --mi-video-door-bg: linear-gradient(90deg, #353431, #2b2b29);
+  --mi-video-note-bg: #2e2b21;
+  --mi-video-note-fold: #4a4433;
+  --mi-video-sheet-bg: repeating-linear-gradient(to bottom, #242423 0, #242423 27px, #32322f 28px);
+  --mi-video-sheet-hole: #55544e;
+  --mi-video-sheet-back1: #20201f;
+  --mi-video-sheet-back2: #1a1a19;
+
+  /* AI 像素吉祥物（AiPixelMascot）：深底柔化，不刺眼 */
+  --mi-mascot-outline: #7ba882;
+  --mi-mascot-body: #dfd698;
+  --mi-mascot-prop-dark: #7c8385;
+  --mi-mascot-prop-light: #a5abab;
+  --mi-mascot-prop-mid: #939a9b;
+
+  /* AI 图表 SVG（ai-rich-blocks：流程图 / 时序图 / 思维导图） */
+  --mi-diag-line: #7a7870;
+  --mi-diag-arrow: #a09e95;
+  --mi-diag-node-bg: #252524;
+  --mi-diag-node-border: #6d9cd4;
+  --mi-diag-round-bg: #212b38;
+  --mi-diag-round-border: #7aa8de;
+  --mi-diag-diamond-bg: #1d2e23;
+  --mi-diag-diamond-border: #69b885;
+  --mi-diag-root-bg: #243346;
+  --mi-diag-root-ink: #d4e5fb;
+  --mi-diag-branch: #5e84b0;
+  --mi-diag-leaf-border: #6d9cd4;
+  --mi-diag-ink: #e7e6e1;
+  --mi-diag-ink-2: #c8c6bd;
+  --mi-diag-edge-border: #3f3e3b;
+  --mi-diag-lifeline: #4b4a46;
+
+  /* 文字选区 / 解析依据高亮覆盖层（range-overlay.css） */
+  --mi-overlay-blend: screen;
+  --mi-evidence-flash: color-mix(in srgb, var(--mi-warn-deep) 36%, transparent);
+  --mi-evidence-flash-mid: color-mix(in srgb, var(--mi-warn-deep) 24%, transparent);
+}

@@ -4,10 +4,10 @@
  * 颜色全走令牌；动画只改背景色（不改 opacity），减弱动效下由 motion.css 总闸压成瞬切。
  */
 .range-ov { position: fixed; inset: 0; z-index: 150; pointer-events: none; } /* 高于做题页内容（z 5 被盖住了），低于选词条 200 与弹窗 */
-/* multiply：底色像荧光笔一样染在字下面，不把字盖淡（应用只有浅色主题） */
-.range-ov-row { position: absolute; border-radius: 3px; mix-blend-mode: multiply; }
+/* 浅色 multiply 像荧光笔染在字下，深色 screen 柔和发亮不压暗浅字（见 tokens.css / dark.css） */
+.range-ov-row { position: absolute; border-radius: 3px; mix-blend-mode: var(--mi-overlay-blend); }
 
-/* 手机长按选中的词：和桌面选区同一种蓝 */
+/* 手机长按选中的词：和桌面选区同一种强调色 */
 .range-ov--pick .range-ov-row { background-color: color-mix(in srgb, var(--mi-blue-deep) 26%, transparent); }
 
 /* 解析依据：每行底部一条橘色波浪线，常驻到定位下一题 */
@@ -27,8 +27,8 @@
 /* 点「在原文中定位」：黄底先加深、再慢慢淡掉（照用户给的录屏），波浪线不动 */
 .range-ov--evidence.flash .range-ov-row { animation: range-ov-flash 1800ms var(--mi-ease-out) both; }
 @keyframes range-ov-flash {
-  0% { background-color: color-mix(in srgb, var(--mi-warn) 0%, transparent); }
-  12% { background-color: color-mix(in srgb, var(--mi-warn) 75%, transparent); }
-  40% { background-color: color-mix(in srgb, var(--mi-warn) 55%, transparent); }
-  100% { background-color: color-mix(in srgb, var(--mi-warn) 0%, transparent); }
+  0% { background-color: transparent; }
+  12% { background-color: var(--mi-evidence-flash); }
+  40% { background-color: var(--mi-evidence-flash-mid); }
+  100% { background-color: transparent; }
 }

@@ -71,6 +71,26 @@ describe('assistant turn ownership', () => {
     revoke.mockRestore()
   })
 
+  it('retry resends images, materials and current playground files; history stores neither images nor code', async () => {
+    const store = useAiAssistantStore(); await store.init()
+    const runner = useRunnerStore()
+    runner.setLang('c'); runner.code = 'OLD'
+    store.addAttachment({ id: 'p', name: 'p.png', size: 4, kind: 'image', image: { mime: 'image/png', data: 'iVBO' } })
+    store.addMaterial('book')
+    void store.sendMessage('look', [{ id: 'file-main.c', type: 'file', title: 'main.c', content: 'OLD' }])
+    await vi.waitFor(() => expect(sends.length).toBe(1))
+    expect(JSON.stringify(saves.at(-1))).not.toMatch(/iVBO|OLD/)
+    listener({ type: 'error', turnId: sends[0].turnId, sessionId: sends[0].sessionId, error: 'failed' })
+    settle(); await Promise.resolve()
+    runner.code = 'NEW'; runner.setLang('python') // 改了代码、又切了语言
+    void store.retryLastMessage()
+    await vi.waitFor(() => expect(sends.length).toBe(2))
+    expect(sends[1].attachments?.[0].image?.data).toBe('iVBO')
+    expect(sends[1].materialIds).toEqual(['book'])
+    expect(sends[1].contextTags?.map((t) => [t.title, t.content])).toEqual([['main.c', 'NEW']])
+    settle()
+  })
+
   it('does not send a hidden GPT effort after switching to a DeepSeek model', async () => {
     const store = useAiAssistantStore(); await store.init()
     const settings = useSettingsStore()

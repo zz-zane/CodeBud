@@ -104,8 +104,8 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 .pretest-card {
   margin: var(--mi-sp-4) 0;
   padding: var(--mi-sp-4);
-  background: var(--mi-bg-card, #ffffff);
-  border: 1px solid var(--mi-border, #e5e7eb);
+  background: var(--mi-card);
+  border: 1px solid var(--mi-border);
   border-radius: 12px;
   box-sizing: border-box;
 }
@@ -126,14 +126,14 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 .pretest-title {
   font-weight: 500;
   font-size: var(--mi-fs-body);
-  color: var(--mi-text-title, #1f2937);
+  color: var(--mi-text);
 }
 
 .pretest-question {
   font-size: var(--mi-fs-body);
   line-height: 1.6;
   font-weight: 500;
-  color: var(--mi-text-title, #111827);
+  color: var(--mi-text);
   margin-bottom: var(--mi-sp-4);
 }
 
@@ -150,8 +150,8 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
   gap: var(--mi-sp-3);
   padding: var(--mi-sp-3) var(--mi-sp-4);
   text-align: left;
-  background: var(--mi-bg-page, #f9fafb);
-  border: 1px solid var(--mi-border, #e5e7eb);
+  background: var(--mi-zebra);
+  border: 1px solid var(--mi-border);
   border-radius: 8px;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -159,38 +159,38 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 }
 
 .option-item:focus-visible {
-  box-shadow: 0 0 0 2px var(--mi-blue, #3b82f6);
+  box-shadow: 0 0 0 2px var(--mi-blue);
 }
 
 .option-item:hover:not(:disabled) {
-  border-color: var(--mi-blue, #3b82f6);
-  background: var(--mi-bg-card, #ffffff);
+  border-color: var(--mi-blue);
+  background: var(--mi-card);
 }
 
 .option-item.selected {
-  border-color: var(--mi-blue, #3b82f6);
-  background: var(--mi-blue-light, #eff6ff);
+  border-color: var(--mi-blue);
+  background: var(--mi-blue-light);
 }
 
 .option-item.is-correct {
-  border-color: var(--mi-green, #10b981);
-  background: var(--mi-green-light, #ecfdf5);
+  border-color: var(--mi-success-deep);
+  background: var(--mi-success-fill);
 }
 
 .option-item.is-wrong {
-  border-color: var(--mi-red, #ef4444);
-  background: var(--mi-red-light, #fef2f2);
+  border-color: var(--mi-error-deep);
+  background: var(--mi-error-fill);
 }
 
 .option-letter {
   font-weight: 500;
   font-size: var(--mi-fs-body);
-  color: var(--mi-text-sub, #4b5563);
+  color: var(--mi-text-2);
 }
 
 .option-text {
   font-size: var(--mi-fs-body);
-  color: var(--mi-text-main, #374151);
+  color: var(--mi-text);
   line-height: 1.5;
 }
 
@@ -202,7 +202,7 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 .pretest-feedback {
   margin-top: var(--mi-sp-3);
   padding-top: var(--mi-sp-3);
-  border-top: 1px solid var(--mi-border, #f3f4f6);
+  border-top: 1px solid var(--mi-border);
 }
 
 .feedback-banner {
@@ -217,20 +217,20 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 }
 
 .banner-correct {
-  background: var(--mi-green-light, #ecfdf5);
-  color: var(--mi-green-dark, #065f46);
-  border: 1px solid var(--mi-green, #10b981);
+  background: var(--mi-success-fill);
+  color: var(--mi-success-deep);
+  border: 1px solid var(--mi-success-deep);
 }
 
 .banner-wrong {
-  background: var(--mi-red-light, #fef2f2);
-  color: var(--mi-red-dark, #991b1b);
-  border: 1px solid var(--mi-red, #ef4444);
+  background: var(--mi-error-fill);
+  color: var(--mi-error-deep);
+  border: 1px solid var(--mi-error-deep);
 }
 
 .explanation-box {
-  background: var(--mi-bg-sub, #f8fafc);
-  border-left: 3px solid var(--mi-blue, #3b82f6);
+  background: var(--mi-zebra);
+  border-left: 3px solid var(--mi-blue);
   padding: var(--mi-sp-3) var(--mi-sp-4);
   border-radius: 4px;
   margin-bottom: var(--mi-sp-3);
@@ -239,13 +239,13 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 .explanation-label {
   font-size: var(--mi-fs-caption);
   font-weight: 500;
-  color: var(--mi-blue-dark, #1e40af);
+  color: var(--mi-blue-ink);
   margin-bottom: var(--mi-sp-1);
 }
 
 .explanation-content {
   font-size: var(--mi-fs-label);
-  color: var(--mi-text-main, #374151);
+  color: var(--mi-text);
   line-height: 1.6;
 }
 

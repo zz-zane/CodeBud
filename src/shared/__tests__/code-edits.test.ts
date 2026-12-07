@@ -52,3 +52,17 @@ describe('选中再问只带选区（docs/44 §3.1，Codex 第一轮）', () => 
     expect(p).toContain('```edit:Main.java')
   })
 })
+
+describe('附上多个文件（＋ 文件）', () => {
+  it('几个文件都给全文；选区只压缩它所在的那个文件；合计过长时截断并说明', async () => {
+    const { buildStudentUserPrompt } = await import('../ai-assistant-prompt')
+    const file = (title: string, content: string) => ({ id: `file-${title}`, type: 'file' as const, title, content })
+    const sel = { id: 'sel-editor', type: 'selection' as const, title: '', content: 'main.c 第 1 行：\nPICKED' }
+    const p = buildStudentUserPrompt('看', [file('main.c', 'WHOLE_MAIN'), file('util.h', 'UTIL_BODY'), sel])
+    expect(p).toContain('UTIL_BODY')
+    expect(p).not.toContain('WHOLE_MAIN')
+    const long = buildStudentUserPrompt('看', ['a.c', 'b.c', 'c.c'].map((n) => file(n, 'x'.repeat(29000))))
+    expect(long.match(/x/g)!.length).toBeLessThan(60100)
+    expect(long).toContain('c.c（过长，只给出开头）')
+  })
+})

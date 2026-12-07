@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type { ChoiceQuestion } from '../../../../../shared/types'
-import { gradeChoice } from '../../../../../shared/quiz-grading'
 import { QUIZ } from '../../../lib/copy'
+import MiRichText from '../../base/MiRichText.vue'
 
 // M4-02：选择题（提交后正确答案绿描边、错选红描边）
 //
@@ -30,8 +30,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ update: [value: number] }>()
-
-const isCorrect = computed(() => props.submitted && gradeChoice(props.userAnswer, props.question.answer))
 
 const optRefs = ref<(HTMLElement | null)[]>([])
 /** 模板 ref 回调：收 unknown，资格判定只认 instanceof（同 FullscreenMenu 的 setBtn） */
@@ -115,7 +113,8 @@ function optionClass(i: number): string {
       @keydown="onOptKey($event, i)"
     >
       <span class="opt-letter">{{ String.fromCharCode(65 + i) }}</span>
-      <span class="opt-text">{{ opt }}</span>
+      <!-- 选项和题干、解析一样按内联标记写（`代码`、**加粗**），不能原样显示 -->
+      <MiRichText class="opt-text" :text="opt" />
       <span v-if="submitted && i === question.answer" class="opt-mark">✓</span>
       <span v-else-if="submitted && userAnswer === i" class="opt-mark">✗</span>
     </div>

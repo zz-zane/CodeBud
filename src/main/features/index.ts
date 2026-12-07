@@ -15,6 +15,7 @@ import { remoteFeature } from './remote'
 import { videoFeature } from './video'
 import { updateFeature } from './update'
 import { todosFeature } from './todos'
+import { mistakesFeature } from './mistakes'
 import { speechFeature } from './speech'
 
 /**
@@ -31,6 +32,7 @@ export const FEATURES: MainFeature[] = [
   favoritesFeature,
   memoFeature,
   todosFeature,
+  mistakesFeature,
   practiceFeature,
   configFeature,
   aiQuestionsFeature,

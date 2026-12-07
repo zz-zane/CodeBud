@@ -2,7 +2,7 @@
  * 编辑器本地补全公共工具（Java / C / C++ / Python 共用）。
  *
  * 从 java-completions.ts 抽取，统一管理：
- * - 中文徽标渲染与 Tab 接受补全的扩展装配；
+ * - 选项样式分类与 Tab 接受补全的扩展装配；
  * - 成员/函数补全项构造；
  * - C 风格注释与字符串擦除、文档标识符收集；
  * - 片段展开时在文件头自动补全 import / #include。
@@ -20,7 +20,7 @@ import { keymap } from '@codemirror/view'
 import type { EditorView } from '@codemirror/view'
 import { EDITOR_IDE } from './copy'
 
-export type CompletionBadgeKind = keyof typeof EDITOR_IDE.BADGE
+export type CompletionBadgeKind = 'keyword' | 'snippet' | 'method' | 'function' | 'class' | 'variable'
 
 export interface MemberSpec {
   label: string
@@ -122,7 +122,7 @@ export function makeHeaderSnippetApply(
   }
 }
 
-/** 把补全项 type 映射到中文类型标签键 */
+/** 把补全项 type 归到六类之一 */
 export function badgeKindOf(type?: string): CompletionBadgeKind {
   if (
     type === 'keyword' ||
@@ -137,7 +137,7 @@ export function badgeKindOf(type?: string): CompletionBadgeKind {
   return 'variable'
 }
 
-/** 组装统一的本地补全扩展（中文类型徽标 + Tab 确认补全） */
+/** 组装统一的本地补全扩展（Tab 确认补全） */
 export function buildCompletionExtension(source: CompletionSource): Extension {
   return [
     autocompletion({
@@ -145,19 +145,21 @@ export function buildCompletionExtension(source: CompletionSource): Extension {
       icons: false,
       interactionDelay: 0,
       activateOnTypingDelay: 40,
-      addToOptions: [
-        {
-          position: 20,
-          render(completion) {
-            const kind = badgeKindOf(completion.type)
-            const styleKind = kind === 'function' ? 'method' : kind
-            const span = document.createElement('span')
-            span.className = `cm-mi-badge cm-mi-badge-${styleKind}`
-            span.textContent = EDITOR_IDE.BADGE[kind]
-            return span
-          }
+      // 类别不再单独标：字的颜色就是插入后在代码里的颜色（docs/47 §2）
+      optionClass: (c) => {
+        const kind = badgeKindOf(c.type)
+        return `mi-opt-${kind === 'function' ? 'method' : kind}${c.detail && /^[ -~]+$/.test(c.detail) ? ' mi-opt-code' : ''}`
+      },
+      // 只有选中的那一行显示（样式里控制）
+      addToOptions: [{
+        position: 90,
+        render() {
+          const key = document.createElement('kbd')
+          key.className = 'cm-mi-tab'
+          key.textContent = 'Tab'
+          return key
         }
-      ]
+      }]
     }),
     // 补全弹层打开时 Tab 直接接受补全；弹层关闭时返回 false，交给 snippet 跳位或缩进
     Prec.highest(keymap.of([{ key: 'Tab', run: acceptCompletion }]))

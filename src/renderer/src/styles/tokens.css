@@ -233,7 +233,7 @@
    * AI 图解（互动示意 widget）的分类色：不同对象各用一色、跨图保持一致（参照 ChatGPT 图解的做法）。
    * 主色是砖红、没有真正的蓝，这里补一支蓝；其余四支复用 成功绿 / 警示橙 / 紫 / 主色。
    */
-  --mi-cat-blue: #3b6fd4;
+  --mi-cat-blue: #2b59bb;
   /* 圆角与阴影 */
   --mi-radius-sm: 6px;
   --mi-radius: 8px;
@@ -387,6 +387,55 @@
   --mi-topbar-alpha: 80%;
   --mi-topbar-blur: 16px;
   --mi-topbar-saturate: 1.1;
+
+  /* 动画讲解舞台（VideoStage）肤色与输出框 */
+  --mi-video-out-bg: #222222;
+  --mi-video-out-ink: #ffffff;
+  --mi-video-focus-ring: #f6e6df;
+  --mi-video-shadow: 0 3px 7px rgba(0, 0, 0, 0.13);
+  --mi-video-locker-border: #b9b5a8;
+  --mi-video-locker-bg: linear-gradient(#ffffff, #f6f4ee);
+  --mi-video-locker-seam: #d8d4c8;
+  --mi-video-locker-tag-bg: #151515;
+  --mi-video-locker-tag-ink: #ffffff;
+  --mi-video-door-border: #cfcabc;
+  --mi-video-door-bg: linear-gradient(90deg, #efece4, #e4e0d4);
+  --mi-video-note-bg: #fffdf3;
+  --mi-video-note-fold: #e8dfc8;
+  --mi-video-sheet-bg: repeating-linear-gradient(to bottom, #ffffff 0, #ffffff 27px, #e4eaf3 28px);
+  --mi-video-sheet-hole: #cbd0d7;
+  --mi-video-sheet-back1: #fbfaf7;
+  --mi-video-sheet-back2: #f6f5f1;
+
+  /* AI 像素吉祥物（AiPixelMascot） */
+  --mi-mascot-outline: #85b28a;
+  --mi-mascot-body: #fff8b1;
+  --mi-mascot-prop-dark: #8e9698;
+  --mi-mascot-prop-light: #b8bdbd;
+  --mi-mascot-prop-mid: #a7afb0;
+
+  /* AI 图表 SVG（ai-rich-blocks：流程图 / 时序图 / 思维导图） */
+  --mi-diag-line: #94a3b8;
+  --mi-diag-arrow: #64748b;
+  --mi-diag-node-bg: #ffffff;
+  --mi-diag-node-border: #3b82f6;
+  --mi-diag-round-bg: #eff6ff;
+  --mi-diag-round-border: #2563eb;
+  --mi-diag-diamond-bg: #f0fdf4;
+  --mi-diag-diamond-border: #16a34a;
+  --mi-diag-root-bg: #dbeafe;
+  --mi-diag-root-ink: #1e3a8a;
+  --mi-diag-branch: #93c5fd;
+  --mi-diag-leaf-border: #60a5fa;
+  --mi-diag-ink: #1e293b;
+  --mi-diag-ink-2: #334155;
+  --mi-diag-edge-border: #e2e8f0;
+  --mi-diag-lifeline: #cbd5e1;
+
+  /* 文字选区 / 解析依据高亮覆盖层（range-overlay.css） */
+  --mi-overlay-blend: multiply;
+  --mi-evidence-flash: color-mix(in srgb, var(--mi-warn) 75%, transparent);
+  --mi-evidence-flash-mid: color-mix(in srgb, var(--mi-warn) 55%, transparent);
 }
 
 * {

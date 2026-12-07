@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { emptyRecord, type Cet6Exam, type Cet6Question, type Cet6Record } from '../cet6'
-import { applyDrill, drillQueue, masteredCount, typeAccuracy, weakestType, wrongItems, type CetPaper } from '../cet6-wrong'
+import { applyDrill, drillQueue, masteredCount, submittedExamKey, typeAccuracy, weakestType, wrongItems, type CetPaper } from '../cet6-wrong'
 
 const q = (id: string, kind: Cet6Question['kind'], answer = 'A'): Cet6Question => ({ id, number: Number(id.slice(1)), kind, stem: id, blockId: 'b', answer, verified: true, options: [{ key: 'A', text: 'a' }, { key: 'B', text: 'b' }] })
 function exam(id: string, year: number, month: number): Cet6Exam {
@@ -51,5 +51,14 @@ describe('四六级错题集（docs/40 §1）', () => {
     expect(drillQueue(items, 10).map((i) => i.type)).toEqual(['listening', 'word-bank', 'matching', 'reading'])
     expect(drillQueue(items, 2)).toHaveLength(2)
     expect(drillQueue(items, 10, 'matching').map((i) => i.question.id)).toEqual(['q36'])
+  })
+
+  it('submittedExamKey 仅包含已交卷的试卷 id，草稿变成已交卷时值必须变化', () => {
+    const draft = { '2025-06-1': rec({}, { submitted: false }) }
+    const submitted = { '2025-06-1': rec({}, { submitted: true }) }
+    expect(submittedExamKey(draft)).toBe('')
+    expect(submittedExamKey(submitted)).toBe('2025-06-1')
+    expect(submittedExamKey(submitted)).not.toBe(submittedExamKey(draft))
+    expect(submittedExamKey({ '2025-06-2': rec({}), '2025-06-1': rec({}) })).toBe('2025-06-1,2025-06-2')
   })
 })

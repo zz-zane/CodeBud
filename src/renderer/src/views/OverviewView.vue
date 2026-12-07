@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import * as echarts from 'echarts/core'
 import { RadarChart, HeatmapChart } from 'echarts/charts'
 import {
@@ -30,6 +30,7 @@ import { ALGO_COURSE, CET_WRONG, cetCopy, EMPTY, OVERVIEW, TITLE } from '../lib/
 import { useLessonOpener } from '../lib/openLesson'
 import MiButton from '../components/base/MiButton.vue'
 import MiIcon from '../components/base/MiIcon.vue'
+import { isDark } from '../lib/theme'
 import MiProgressRing from '../components/base/MiProgressRing.vue'
 import MiEmpty from '../components/base/MiEmpty.vue'
 import MiTabs from '../components/base/MiTabs.vue'
@@ -57,7 +58,6 @@ const practice = usePracticeStore()
 const cetLevels = CET_LEVELS.map((level) => ({ level, store: useCetStore(level), wrong: useCetWrongStore(level), copy: cetCopy(level) }))
 const vocab = useCet6VocabStore()
 const vocabMastered = computed(() => vocab.entries.filter((e) => e.mastered).length)
-const route = useRoute()
 const router = useRouter()
 
 const activeTab = ref<'overview' | 'favorites'>('overview')
@@ -123,7 +123,6 @@ const cetHero = computed(() => {
   const w = cetLevels.find((c) => c.wrong.items.length > 0)
   return w ? { label: OVERVIEW.goWrong(w.wrong.items.length), to: { path: `/${w.level}/wrong` } } : null
 })
-const algoLearned = computed(() => learnedCount(progress.learnedSet, content.algoBundle.lessons))
 const algoPercent = computed(() => overallPercent(progress.learnedSet, content.algoBundle.lessons))
 
 const radarData = computed(() => {
@@ -199,6 +198,8 @@ function monthNameMap(containerW: number): string[] {
   )
 }
 
+// 图表自己取色：换主题后重画
+watch(isDark, () => void nextTick(updateCharts))
 function updateCharts() {
   if (radarChart && radarEl.value) {
     radarChart.setOption({
@@ -206,7 +207,11 @@ function updateCharts() {
       radar: {
         indicator: radarData.value.map((d) => ({ name: d.name, max: 100 })),
         radius: '50%',
-        axisName: { color: token('--mi-text-2'), fontSize: 13 }
+        axisName: { color: token('--mi-text-2'), fontSize: 13 },
+        // 不给的话 ECharts 用写死的浅灰色块
+        splitArea: { areaStyle: { color: [token('--mi-card'), token('--mi-canvas')] } },
+        splitLine: { lineStyle: { color: token('--mi-border') } },
+        axisLine: { lineStyle: { color: token('--mi-border') } }
       },
       series: [
         {

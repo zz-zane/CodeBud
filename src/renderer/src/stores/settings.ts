@@ -33,6 +33,7 @@ function defaultPublicConfig(): PublicAppConfig {
 function toPublic(c: (typeof DEFAULT_APP_CONFIG)): PublicAppConfig {
   return {
     version: c.version,
+    theme: c.theme,
     reviewEnabled: c.reviewEnabled,
     runTimeoutSec: c.runTimeoutSec,
     soundEnabled: c.soundEnabled,
@@ -159,6 +160,7 @@ export const useSettingsStore = defineStore('settings', () => {
     const cur = toRaw(config.value)
     const payload: ConfigSavePayload = {
       version: cur.version,
+      theme: cur.theme,
       reviewEnabled: cur.reviewEnabled,
       runTimeoutSec: cur.runTimeoutSec,
       soundEnabled: cur.soundEnabled,

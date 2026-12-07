@@ -14,7 +14,7 @@ import MiIcon from '../base/MiIcon.vue'
  * 「是不是卡死了？」，然后开始狂点按钮。所以这里三重提示：
  * 按钮转圈变文字、编辑器变暗锁住、输出区出现跳动的点。
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAiAssistantStore } from '../../stores/ai-assistant'
 import { useRunnerStore } from '../../stores/runner'
@@ -37,7 +37,7 @@ import FileTabs from './FileTabs.vue'
 import { entryFileOf } from '../../../../shared/project-files'
 import { errorMarksOf, type ErrorMark } from '../../lib/run-diagnosis'
 import IdePickerModal from './IdePickerModal.vue'
-import type { IdeCandidate, LangOfCode } from '../../../../shared/types'
+import type { IdeCandidate, IdeCodePayload, LangOfCode } from '../../../../shared/types'
 
 const runner = useRunnerStore()
 const content = useContentStore()
@@ -143,20 +143,36 @@ async function openInIde(): Promise<void> {
  * `recommendedName`：现检现荐**直接选中**时带上被选中程序的名字 ——
  * 成功回执换成点名版（理由见 TOAST.IDE_OPENED_RECOMMENDED 的注释）。
  */
+/** 组装送给本地 IDE 打开 / 导出的载荷：单文件照旧，多文件带上入口与全部其余文件（含其他带 main 的源文件） */
+function idePayload(lang: LangOfCode): IdeCodePayload {
+  if (lang !== runner.lang || runner.files.length <= 1) {
+    return { lang, code: runner.code }
+  }
+  const all = runner.files
+  const entry =
+    entryFileOf(lang, all, runner.activeFile) ??
+    all.find((f) => f.name === runner.activeFile) ??
+    all[0]
+  const files = all.filter((f) => f !== entry).map((f) => ({ name: f.name, code: f.code }))
+  return { lang, code: entry.code, entry: entry.name, files }
+}
+
 async function doOpen(lang: LangOfCode, recommendedName?: string): Promise<void> {
   try {
-    // own（2026-10-06）：此刻编辑器里这段是不是用户自己写的（≠ 载入的官方示例）。
-    // 主进程凭它决定要不要挂编译观察（编译成功 → 桌宠发运行奖）
-    const r = await window.miai.openInIde({ lang, code: runner.code, own: runner.currentOwn })
+    const r = await window.miai.openInIde(idePayload(lang))
     if (r.ok) {
       // 成功也要清行内提示：现检现荐那条路会在点「打开」时先挂一行「正在帮你找…」
       // （见 detectIdeAndOpen），成功这条分支不把它摘掉的话，打开明明成了，
       // 屏上却还挂着「正在找」—— 探针 2026-10-01 实测拍到的就是这一条。
       ideIssue.value = null
-      toast(
-        recommendedName ? TOAST.IDE_OPENED_RECOMMENDED(recommendedName, lang) : TOAST.IDE_OPENED,
-        'success'
-      )
+      const msg = r.needsProjectAdd
+        ? recommendedName
+          ? TOAST.IDE_OPENED_RECOMMENDED_ADD_SOURCES(recommendedName, lang)
+          : TOAST.IDE_OPENED_ADD_SOURCES(lang)
+        : recommendedName
+          ? TOAST.IDE_OPENED_RECOMMENDED(recommendedName, lang)
+          : TOAST.IDE_OPENED
+      toast(msg, 'success', r.needsProjectAdd ? 6000 : undefined)
     } else if (r.reason === 'unconfigured') {
       ideIssue.value = { text: RUNNER_UI.IDE_UNCONFIGURED, settings: true }
     } else if (r.reason === 'missing') {
@@ -189,14 +205,17 @@ async function exportCode() {
   opening.value = 'export'
   try {
     ideIssue.value = null
-    const r = await window.miai.exportCode({ lang: runner.lang, code: runner.code, own: runner.currentOwn })
+    const r = await window.miai.exportCode(idePayload(runner.lang))
     if (!r.ok) {
       ideIssue.value = { text: RUNNER_UI.EXPORT_FAILED(r.detail), settings: false }
     } else if (await copyPath(r.path)) {
-      toast(TOAST.EXPORT_COPIED, 'success')
+      toast(r.isDir ? TOAST.EXPORT_DIR_COPIED : TOAST.EXPORT_COPIED, 'success')
     } else {
       // 文件写好了、只是没复制成：把路径亮出来让人手抄，别说一句「失败」完事
-      ideIssue.value = { text: RUNNER_UI.EXPORTED_PATH(r.path), settings: false }
+      ideIssue.value = {
+        text: r.isDir ? RUNNER_UI.EXPORTED_DIR_PATH(r.path) : RUNNER_UI.EXPORTED_PATH(r.path),
+        settings: false
+      }
     }
   } catch {
     ideIssue.value = { text: RUNNER_UI.EXPORT_FAILED(), settings: false }
@@ -426,15 +445,18 @@ onBeforeUnmount(() => {
   clearTimeout(selTimer)
   aiStore.removeContextTag(SELECTION_TAG_ID)
 })
+function renameFile(oldName: string, name: string): void {
+  runner.renameFile(oldName, name)
+  // 附给 AI 的文件改了名，还留在那一组里
+  aiStore.extraFiles = aiStore.extraFiles.map((n) => (n === oldName ? name : n))
+}
+
 function removeFile(name: string): void {
   const undo = runner.removeFile(name)
   if (undo) toast(RUNNER_UI.fileRemoved(name), 'success', 5000, { label: RUNNER_UI.UNDO, run: undo })
 }
 
-/**
- * 输出区正文（桌宠的兜底落脚点）：报错行不在视口里 / 认不出行号时，
- * 鱼站到输出区的上沿（见 lib/pet-bridge.ts 的上报口径）。
- */
+/** 输出区正文：运行中跟着输出滚到底 */
 const outBodyEl = ref<HTMLElement>()
 
 // ---- 互动运行：终端组件在 RunLiveInput.vue；这里只管外层输出区跟着滚到底
@@ -443,37 +465,6 @@ const liveMode = computed(() => runner.running && runner.interactive)
 watch(() => runner.liveOutput, () => {
   void nextTick(() => { const el = outBodyEl.value; if (el && liveMode.value) el.scrollTop = el.scrollHeight })
 })
-
-/** 视口矩形小工具：拿不到元素（还没渲染）就 null */
-
-
-/**
- * 正文编辑区的**让位对象登记**（跟随鼠标的「绝不遮挡代码」规则，2026-10-09
- * 补充模块一）。主进程拿它算「光标是不是进了编辑区」，进了就让鱼沿边等待
- * 而不是继续贴光标 —— 编辑区在哪只有渲染层知道（同 pet-bridge 报错 rect 的
- * 既有口径：报**视口** CSS px，屏幕系换算归主进程）。
- *
- * 【为什么观测（ResizeObserver / resize / 捕获阶段 scroll / 120ms 节流）不在这里了】
- * 答题页那个编辑器（QuizCodeRun）也要同一个让位对象，而两边**同时挂着** ——
- * 答题遮罩是 /playground 上的覆盖层，遮罩打开时这一块还在屏幕上。观测各写一份
- * 的话，最危险的那种漂移是「答题遮罩关掉时撤让位，把练习场这份还开着的连坐撤掉」。
- * 所以整套观测收进 `lib/pet-work-rect.ts` 的登记表（栈语义 + 坑的来龙去脉都在那边），
- * 这里只剩认领/释放两句话：键 'runner' 与 QuizCodeRun 的 'quiz' 配对，
- * 后认领的在上（遮罩压在练习场之上）。
- */
-const editorSlotEl = ref<HTMLElement>()
-
-// 让位上报已清理
-
-/**
- * 每次跑完，把结果告诉桌宠（它自己决定值不值得说一句 / 要不要走过来）。
- *
- * 【为什么 watch 结果对象而不是在点击处理里调】运行有多条触发路径
- * （工具栏按钮、以后的快捷键），跟在某一处只盖住那一条 —— 同下面
- * 那个「还焦点」watcher 的理由。结果对象每跑一次都是新的，
- * 值相同的两次运行也不会被 Vue 吞掉（它比的是引用）。
- */
-// 运行上报已清理
 
 function clearCode() {
   editor.value?.clear()
@@ -573,7 +564,7 @@ watch(
           :disabled="runner.running"
           @select="runner.setActiveFile"
           @create="runner.addFile"
-          @rename="runner.renameFile"
+          @rename="renameFile"
           @remove="removeFile"
         />
         <span v-else class="out-title">{{ RUNNER_UI.CODE_TITLE }}</span>
@@ -594,7 +585,7 @@ watch(
           <span class="bar-btn-label">{{ RUNNER_UI.CLEAR_CODE }}</span>
         </button>
       </div>
-      <div ref="editorSlotEl" class="editor-slot">
+      <div class="editor-slot">
         <!-- 每个文件一个编辑器实例，撤销历史互不串（切文件后按 Ctrl+Z 不会改到别的文件） -->
         <CodeEditor
           :key="`${runner.lang}:${runner.activeFile}`"
@@ -740,6 +731,10 @@ watch(
                 </button>
               </div>
               <div class="ec-title"><MiRichText :text="view.errorCard.title" /></div>
+              <div v-if="runner.lastMistake && runner.lastMistake.count > 1" class="ec-repeat">
+                <span>{{ RUNNER_UI.mistakeRepeat(runner.lastMistake.count, runner.lastMistake.name) }}</span>
+                <RouterLink :to="{ path: '/review/mistakes', query: { open: runner.lastMistake.id } }">{{ RUNNER_UI.MISTAKE_HISTORY }}</RouterLink>
+              </div>
               <div class="ec-explain"><MiRichText :text="view.errorCard.explain" /></div>
               <div class="ec-fix">
                 <span class="ec-fix-label">{{ ERROR_UI.FIX_LABEL }}</span>
@@ -1110,9 +1105,9 @@ watch(
   min-height: 32px;
   padding: var(--mi-sp-1) var(--mi-sp-3);
   border-radius: var(--mi-radius-sm);
-  border: 1px solid var(--mi-blue-border, rgba(59, 130, 246, 0.3));
-  background: var(--mi-blue-light, rgba(59, 130, 246, 0.08));
-  color: var(--mi-blue-ink, var(--mi-blue-deep, #2563eb));
+  border: 1px solid var(--mi-border);
+  background: var(--mi-blue-light);
+  color: var(--mi-blue-ink, var(--mi-blue-deep));
   font: inherit;
   font-size: var(--mi-fs-label);
   font-weight: 500;
@@ -1121,11 +1116,11 @@ watch(
   white-space: nowrap;
 }
 .ask-ai-btn:hover {
-  background: var(--mi-blue-hover, rgba(59, 130, 246, 0.16));
-  border-color: var(--mi-blue-deep, #2563eb);
+  background: var(--mi-blue);
+  border-color: var(--mi-blue-deep);
 }
 .ask-ai-btn:focus-visible {
-  outline: 2px solid var(--mi-blue-deep, #2563eb);
+  outline: 2px solid var(--mi-blue-deep);
   outline-offset: 2px;
 }
 .ask-ai-btn:focus:not(:focus-visible) {
@@ -1165,6 +1160,8 @@ watch(
   font-size: var(--mi-fs-caption);
   color: var(--mi-text-3);
 }
+.ec-repeat { display: flex; justify-content: space-between; gap: var(--mi-sp-3); margin: var(--mi-sp-2) 0; padding: var(--mi-sp-2) var(--mi-sp-3); border-radius: var(--mi-radius-sm); background: var(--mi-blue-light); font-size: var(--mi-fs-label); }
+.ec-repeat a { flex-shrink: 0; color: var(--mi-blue-ink); }
 .ec-title {
   font-weight: 500;
   font-size: var(--mi-fs-body);

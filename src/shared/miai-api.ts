@@ -1,6 +1,6 @@
 import { IPC } from './ipc-channels'
 import type { StudyApi } from './study-companion'
-import type { AiChatSendPayload, AiChatSession, AiChatStreamEvent, AiGenerateInput, AiResult, CheckinSubmitResult, ConfigSavePayload, EnvReport, ExportCodeResult, FavoritesFile, IdeDetectResult, IdeOpenResult, LangOfCode, MemoFile, MarkdownExportFile, MarkdownExportResult, PracticeFile, PracticeRecordInput, PublicAppConfig, RunRequest, RunResult, UserProfile, WrongBookEntry, WrongRecordItem, WrongUpdateItem } from './types'
+import type { AiChatSendPayload, AiChatSession, AiChatStreamEvent, AiGenerateInput, AiResult, CheckinSubmitResult, ConfigSavePayload, EnvReport, ExportCodeResult, FavoritesFile, IdeCodePayload, IdeDetectResult, IdeOpenResult, MemoFile, MarkdownExportFile, MarkdownExportResult, PracticeFile, PracticeRecordInput, PublicAppConfig, RunRequest, RunResult, UserProfile, WrongBookEntry, WrongRecordItem, WrongUpdateItem } from './types'
 import type { AiParseResult } from './ai-question'
 import type { Cet6MediaStatus, Cet6Mode, Cet6Record, Cet6State } from './cet6'
 import type { TodoFile } from './today-todo'
@@ -10,6 +10,7 @@ import type { RemoteStatus } from './remote-auth'
 import type { ExplainerVideo, VideoGenerationInput, VideoGenerationResult, VideoProgress, VideoVerifyPrompt } from './video'
 import type { UpdateSnapshot } from './update'
 import { isSyncDoc, type SyncDoc } from './sync-docs'
+import type { MistakeFile, MistakeOp, MistakeSortResult } from './mistakes'
 
 /**
  * 传输层：preload 用 ipcRenderer 实现，手机浏览器用 HTTP（POST /rpc + SSE /events）实现。
@@ -119,6 +120,13 @@ export function createMiaiApi(t: MiaiTransport) {
     get: (): Promise<TodoFile> => t.invoke(IPC.todosGet),
     save: (file: TodoFile): Promise<TodoFile> => t.invoke(IPC.todosSave, file)
   },
+  /** 常犯错误（docs/47） */
+  mistakes: {
+    get: (): Promise<MistakeFile> => t.invoke(IPC.mistakesGet),
+    apply: (op: MistakeOp): Promise<MistakeFile> => t.invoke(IPC.mistakesApply, op),
+    /** 让 AI 给没归类的归类 */
+    sort: (): Promise<MistakeSortResult> => t.invoke(IPC.mistakesSort)
+  },
   /** 六级真题（docs/27）：作答记录 + 听力音频目录 */
   cet6: {
     getState: (): Promise<Cet6State> => t.invoke(IPC.cet6GetState),
@@ -214,16 +222,12 @@ export function createMiaiApi(t: MiaiTransport) {
   /**
    * 用本地 IDE 打开这段代码（exe **不在入参里**：主进程从配置现读）。
    * 返回值三态 unconfigured / missing / failed 的下一步各不相同，见 IdeOpenResult。
-   *
-   * `own`（2026-10-06）：这段代码是不是用户自己写的（渲染层种子比对的判定）。
-   * 原先供主进程决定要不要挂编译观察（native-watch，2026-11-28 已随桌宠奖励一并删除），现主进程不读它 ——
-   * 官方示例代码原样打开/导出不挂表。缺省（不传）= false。
    */
-  openInIde: (input: { lang: LangOfCode; code: string; own?: boolean }): Promise<IdeOpenResult> =>
+  openInIde: (input: IdeCodePayload): Promise<IdeOpenResult> =>
     t.invoke(IPC.runnerOpenIde, input),
 
-  /** 导出代码到临时文件，返回文件路径。**剪贴板由渲染层自己碰**（主进程不掺和） */
-  exportCode: (input: { lang: LangOfCode; code: string; own?: boolean }): Promise<ExportCodeResult> =>
+  /** 导出代码到临时文件（多文件时导出整个文件夹），返回文件或文件夹路径。**剪贴板由渲染层自己碰**（主进程不掺和） */
+  exportCode: (input: IdeCodePayload): Promise<ExportCodeResult> =>
     t.invoke(IPC.runnerExportCode, input),
 
   /**

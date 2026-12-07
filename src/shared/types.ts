@@ -255,6 +255,9 @@ export interface ErrorRule {
   title: string
   explain: string
   fixHint: string
+  /** 常犯错误里的名称（docs/47）：这一种错误叫什么，不带占位符，≤ 10 字；同一语言里同名的算同一种 */
+  name?: string
+  kind?: import('./mistakes').MistakeKind
 }
 
 export type ErrorLib = Record<string, ErrorRule[]>
@@ -415,13 +418,22 @@ export type GallerySaveResult =
  * 是换路径 —— 两种引导的方向完全不同。并成 failed 只能给一句含糊的
  * 「失败了」，用户被晾在原地（同上面「取消单列一档」的理由）。
  */
+export interface IdeCodePayload {
+  lang: LangOfCode
+  code: string
+  /** 多文件项目时除入口外的其余文件（含 C/C++ 其他带 main 的源文件，保证用户文件不丢） */
+  files?: { name: string; code: string }[]
+  /** 多文件项目时的入口文件名 */
+  entry?: string
+}
+
 export type IdeOpenResult =
-  | { ok: true; path: string }
+  | { ok: true; path: string; needsProjectAdd?: boolean }
   | { ok: false; reason: 'unconfigured' | 'missing' | 'failed'; detail?: string }
 
 /** 「导出代码并复制路径」的结果。写盘失败是唯一失败态（复制那一步由渲染层做） */
 export type ExportCodeResult =
-  | { ok: true; path: string }
+  | { ok: true; path: string; isDir?: boolean }
   | { ok: false; reason: 'failed'; detail?: string }
 
 /** 「导出 Markdown 到本地目录」的结果。用户取消**不是错误** —— 如实说「取消了」，不抛 */
@@ -906,7 +918,13 @@ export interface EnvCache {
 
 // ---------------------------------------------------------------- 设置（config.json）
 
+/** 主题（docs/48） */
+export type ThemeChoice = 'light' | 'dark' | 'system'
+export const themeChoiceOf = (v: unknown): ThemeChoice => (v === 'dark' || v === 'system' ? v : 'light')
+
 export interface AppConfig {
+  /** 浅色 / 深色 / 跟随系统 */
+  theme: ThemeChoice
   version: number
   reviewEnabled: boolean
   runTimeoutSec: number
@@ -1093,12 +1111,15 @@ export type ReviewStrategy = 'standard' | 'sprint'
  * | 23 | 删 `theme`（应用只剩浅色，2026-11-13 移除暗色主题）；迁移步骤 `CONFIG_MIGRATIONS[22]` 丢弃该键，其余字段原样保留 |
  * | 24 | 加 `learning`（`{ explainMode: 'text' | 'video', reviewStrategy: 'standard' | 'sprint' }`，docs/33 §B0）；`CONFIG_MIGRATIONS[23]` 补全默认字段 |
  * | 25 | 加 `update`（`{ auto: boolean }`，默认 `{ auto: true }`，docs/34）；`CONFIG_MIGRATIONS[24]` 补全默认字段 |
+ * | 26 | 加 `phoneTabs`（手机底栏五项，docs/41 §3） |
+ * | 27 | 加 `theme`（`'light' | 'dark' | 'system'`，默认浅色，docs/48）；`CONFIG_MIGRATIONS[26]` 补默认 |
  */
-export const CURRENT_CONFIG_VERSION = 26
+export const CURRENT_CONFIG_VERSION = 27
 
 /** 默认配置（主进程与渲染进程共用的初始值，避免两处漂移） */
 export const DEFAULT_APP_CONFIG: AppConfig = {
   version: CURRENT_CONFIG_VERSION,
+  theme: 'light',
   reviewEnabled: true,
   runTimeoutSec: 10,
   soundEnabled: true,

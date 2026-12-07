@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useContentStore } from '../stores/content'
 import { useProgressStore } from '../stores/progress'
 import { useSettingsStore } from '../stores/settings'
+import { useMistakesStore } from '../stores/mistakes'
 import {
   useReviewRunner,
   useReviewPool,
@@ -13,18 +14,22 @@ import {
   type ReviewScope
 } from '../lib/review-practice'
 import { toast } from '../components/base/toast'
-import { PANEL, REVIEW, TITLE, TOAST, ALGO_COURSE } from '../lib/copy'
+import { PANEL, REVIEW, TITLE, TOAST, ALGO_COURSE, MISTAKES } from '../lib/copy'
 import MiTabs from '../components/base/MiTabs.vue'
 import type { ReviewStrategy } from '../../../shared/types'
+import type { Mistake } from '../../../shared/mistakes'
 import { LANG_LABEL } from '../lib/labels'
 import { useTodayCounts } from '../lib/use-today-counts'
+import { practiseMistakes } from '../lib/mistake-actions'
 import MiIcon from '../components/base/MiIcon.vue'
 import MiButton from '../components/base/MiButton.vue'
+import MistakeRow from '../components/domain/MistakeRow.vue'
 
 const router = useRouter()
 const content = useContentStore()
 const progress = useProgressStore()
 const settings = useSettingsStore()
+const mistakes = useMistakesStore()
 
 const currentScope = ref<ReviewScope>('all')
 const pool = useReviewPool(currentScope)
@@ -44,8 +49,17 @@ function dueMeta(id: string): string {
   const days = counts.overdueDays.value.get(id) ?? 0
   return [course, days > 0 ? REVIEW.overdue(days) : REVIEW.DUE_TODAY].filter(Boolean).join(' · ')
 }
-onMounted(() => counts.ensureLoaded())
+onMounted(() => {
+  counts.ensureLoaded()
+  if (!mistakes.loaded) void mistakes.load()
+})
 const dueInScope = computed(() => counts.dueIdsFor(currentScope.value))
+const topMistakes = computed(() => mistakes.active.slice(0, 3))
+
+async function onToggleMistakeDone(m: Mistake): Promise<void> {
+  const res = await mistakes.apply({ op: 'done', id: m.id, done: true })
+  toast(res ? MISTAKES.MARKED_DONE_TOAST : MISTAKES.SAVE_FAILED_TOAST, res ? 'success' : 'error')
+}
 
 const scopeList = computed(() => {
   const countOf = (scope: ReviewScope) => {
@@ -181,6 +195,37 @@ function goLearn(): void {
       </div>
       <MiButton variant="primary" size="lg" icon="repeat" :disabled="starting" @click="start">{{ dueInScope.length > 0 ? REVIEW.START : REVIEW.START_FREE }}</MiButton>
     </div>
+
+    <section v-if="mistakes.active.length > 0" class="mistakes-section pg-section" data-testid="review-mistakes-section">
+      <div class="mistakes-section-head">
+        <h2 class="pg-section-title">{{ MISTAKES.TITLE }}</h2>
+        <button
+          type="button"
+          class="all-mistakes-link"
+          data-testid="review-mistakes-all"
+          @click="router.push('/review/mistakes')"
+        >
+          {{ MISTAKES.allCount(mistakes.active.length) }}
+        </button>
+      </div>
+      <div class="mistakes-list">
+        <MistakeRow
+          v-for="m in topMistakes"
+          :key="m.id"
+          :mistake="m"
+          @toggle-done="onToggleMistakeDone"
+        />
+      </div>
+      <div class="mistakes-section-foot">
+        <MiButton
+          variant="secondary"
+          data-testid="review-mistakes-practise"
+          @click="practiseMistakes(topMistakes)"
+        >
+          {{ MISTAKES.practiseTop(topMistakes.length) }}
+        </MiButton>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -197,4 +242,10 @@ function goLearn(): void {
 .size-row { display: flex; align-items: center; gap: var(--mi-sp-4); }
 .size-num { min-width: 72px; text-align: center; font-family: var(--mi-font-serif); font-size: var(--mi-fs-title); line-height: 1; color: var(--mi-text); font-variant-numeric: tabular-nums; }
 .due-line { margin: 0; font-size: var(--mi-fs-label); color: var(--mi-text-2); }
+.mistakes-section { gap: var(--mi-sp-3); }
+.mistakes-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--mi-sp-3); }
+.all-mistakes-link { padding: 0; border: 0; background: transparent; color: var(--mi-blue-ink); font-size: var(--mi-fs-label); cursor: pointer; font-variant-numeric: tabular-nums; }
+.all-mistakes-link:hover { text-decoration: underline; }
+.mistakes-list { display: flex; flex-direction: column; min-width: 0; }
+.mistakes-section-foot { padding-top: var(--mi-sp-2); }
 </style>
