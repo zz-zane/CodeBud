@@ -474,7 +474,7 @@ function ask(): void {
 .t-chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mi-text-3); }
 .t-chip-dot.ready { background: var(--mi-success-deep); }
 .t-send { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--mi-blue); color: var(--mi-text-3); cursor: not-allowed; }
-.t-send.ready { background: var(--mi-blue-deep); color: var(--mi-btn-primary-text); cursor: pointer; }
+.t-send.ready { background: var(--mi-btn-primary-bg); color: var(--mi-btn-primary-text); cursor: pointer; }
 .t-send:focus-visible { outline: 2px solid var(--mi-blue-deep); outline-offset: 2px; }
 
 /* 新用户 */

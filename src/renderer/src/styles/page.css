@@ -65,8 +65,8 @@
 
 /* 学习空间里的原生按钮，外观与 MiButton 一致（选择器被回归测试依赖，保留类名） */
 button.mi-btn-primary, button.mi-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: var(--mi-sp-2); flex-shrink: 0; height: var(--mi-ctl); padding: 0 var(--mi-sp-3); border: 0; border-radius: var(--mi-radius-ctl); font: var(--mi-fs-label) var(--mi-font-family); white-space: nowrap; cursor: pointer; user-select: none; }
-button.mi-btn-primary { background: var(--mi-blue-deep); color: var(--mi-btn-primary-text); font-weight: 500; }
-button.mi-btn-primary:hover:not(:disabled) { background: var(--mi-blue-ink); }
+button.mi-btn-primary { background: var(--mi-btn-primary-bg); color: var(--mi-btn-primary-text); font-weight: 500; }
+button.mi-btn-primary:hover:not(:disabled) { background: var(--mi-btn-primary-hover); }
 button.mi-btn-secondary { background: var(--cds-fill-secondary); color: var(--mi-text); }
 button.mi-btn-secondary:hover:not(:disabled) { background: var(--cds-fill-secondary-hover); }
 button.mi-btn-primary:disabled, button.mi-btn-secondary:disabled { opacity: .4; cursor: not-allowed; }

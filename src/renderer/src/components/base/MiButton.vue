@@ -41,8 +41,8 @@ defineEmits<{ click: [e: MouseEvent] }>()
 .md { height: var(--mi-ctl); padding: 0 var(--mi-sp-4); }
 .lg { height: var(--mi-ctl-lg); padding: 0 var(--mi-sp-4); border-radius: var(--radius-xl); font-size: var(--mi-fs-body); }
 .primary { color: var(--mi-btn-primary-text); font-weight: 500; }
-.primary .button-paint { background: var(--mi-blue-deep); }
-.primary:hover:not(:disabled) .button-paint { background: var(--mi-blue-ink); }
+.primary .button-paint { background: var(--mi-btn-primary-bg); }
+.primary:hover:not(:disabled) .button-paint { background: var(--mi-btn-primary-hover); }
 .secondary:hover:not(:disabled) .button-paint { background: var(--cds-fill-secondary-hover); }
 .ghost { color: var(--mi-text-2); }
 .ghost .button-paint { background: transparent; }

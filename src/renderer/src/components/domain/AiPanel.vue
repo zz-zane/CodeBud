@@ -1186,7 +1186,7 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
 /* 圆形实心发送键（T3 那颗是 32×32 的圆） */
 .is-main .send-btn { flex:0 0 auto; width:32px; height:32px; border-radius:50%; }
 
-.is-main .send-btn.enter-btn { color:var(--mi-btn-primary-text); background:var(--mi-blue-deep); }
+.is-main .send-btn.enter-btn { color:var(--mi-btn-primary-text); background:var(--mi-btn-primary-bg); }
 /*
  * 空内容时禁用（T3 的样子）：淡灰底 + 灰字。
  *
@@ -1196,7 +1196,7 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
  * 不新增透明度声明，也不受通用规则影响。
  */
 .is-main .send-btn.enter-btn:disabled { cursor:default; color:var(--mi-text-3); background:var(--cds-fill-ghost-hover); }
-.is-main .send-btn.enter-btn:hover { background:var(--mi-blue); }
+.is-main .send-btn.enter-btn:hover:not(:disabled) { background:var(--mi-btn-primary-hover); }
 .is-main .enter-btn svg { width:16px; height:16px; }
 .is-main .send-btn svg { width:16px; height:16px; }
 .is-main .context-tag { max-width:220px; }
@@ -1224,8 +1224,8 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
 }
 .key-config-btn-sm {
   padding: var(--mi-sp-1) var(--mi-sp-3);
-  background: var(--mi-blue-deep, #b34b28);
-  color: var(--mi-btn-primary-text, #ffffff);
+  background: var(--mi-btn-primary-bg);
+  color: var(--mi-btn-primary-text);
   border: none;
   border-radius: var(--mi-radius-sm, 6px);
   font-size: var(--mi-fs-caption);
@@ -1248,8 +1248,8 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
   align-items: center;
   justify-content: center;
   padding: var(--mi-sp-2) var(--mi-sp-4);
-  background: var(--mi-blue-deep, #b34b28);
-  color: var(--mi-btn-primary-text, #ffffff);
+  background: var(--mi-btn-primary-bg);
+  color: var(--mi-btn-primary-text);
   border: none;
   border-radius: var(--mi-radius-sm, 6px);
   font-size: var(--mi-fs-body);

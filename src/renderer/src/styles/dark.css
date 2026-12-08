@@ -1,76 +1,85 @@
 /*
  * 深色主题（docs/48）。挂在 <html data-mode="dark">（lib/theme.ts），只换颜色令牌：
  * 组件里照常写 var(--mi-xxx)，**不要写 `[data-mode='dark'] .某个组件`** —— 需要时在这里加令牌。
- * 元件库自己的深色值在 vendor/open-claude-ui/cds-theme.css，这里把它调成暖灰、文字调柔。
- * 对比度：正文 ≥ 10、次要 ≥ 6、三级 ≥ 4.7（压在最亮的底 #333331 上）。
+ * 「月光」：浅色是太阳（陶土橙），深色就是月亮——和主题开关的光同源（色相 270）。
+ * 底色是几乎无色的墨灰，外框比内容区亮一档；月光蓝是唯一强调色，照「你在哪」和「下一步按哪」。
+ * 红 / 黄 / 绿只表示出错 / 提醒 / 正确。数值按 OKLCH 取，同类同亮度。
  */
 :root[data-mode='dark'] {
   color-scheme: dark;
-  /* 底色：侧栏 < 画布 < 卡片 < 浮层，越浮起越亮 */
-  --mi-shell-sidebar: #181817;
-  --mi-shell-canvas: #1c1c1b;
-  --cds-surface-0: #161615;
-  --cds-surface-1: #1c1c1b;
-  --cds-surface-2: #232322;
-  --cds-surface-3: #2a2a28;
-  --cds-surface-popover: #2c2c2a;
-  --cds-segmented-thumb: #3a3a37;
+  --mi-shell-sidebar: #1c1e21;
+  --mi-shell-canvas: #141518;
+  --cds-surface-0: #1a1b1e;
+  --cds-surface-1: #141518;
+  --cds-surface-2: #1d1e21;
+  --cds-surface-3: #1f2023;
+  --cds-surface-popover: #292b2e;
+  --cds-segmented-thumb: #3f4145;
+  --cds-border: rgba(255, 255, 255, 0.08);
 
-  --cds-text-primary: #e7e6e1;
-  --cds-text-secondary: #b4b3a8;
-  --cds-text-muted: #a09e95;
-  --mi-text-3: #a09e95;
-  --mi-border-control: #85837c;
-  --mi-scroll: #454442;
+  --cds-text-primary: #dfdfe2;
+  --cds-text-secondary: #b2b4b8;
+  --cds-text-muted: #999ba0;
+  --mi-text-3: #999ba0;
+  --mi-border-control: #737479;
+  --mi-scroll: #46484c;
 
-  /* 陶土橙：当按钮底（配深色字）和当文字都过线 */
-  --mi-blue-deep: #df8161;
-  --mi-blue-ink: #f09978;
-  --mi-btn-primary-text: #1c1c1b;
+  --mi-blue-deep: #9fb5f7;
+  --mi-blue-ink: #b3c4f6;
+  /* 元件库里写死陶土橙的几处：焦点框与光晕、拖放高亮、品牌填充 */
+  --cds-clay: var(--mi-blue-deep);
+  --cds-clay-hover: var(--mi-blue-ink);
+  --cds-focus-shadow: inset 0 0 0 1px var(--cds-surface-1), 0 0 0 1.5px var(--cds-clay), 0 0 8px 2px color-mix(in srgb, var(--cds-clay) 35%, transparent);
+  --cds-shadow-drop-glow: inset 0 0 24px -2px color-mix(in srgb, var(--cds-clay) 30%, transparent), inset 0 0 0 2px var(--cds-clay);
+  --cds-fill-brand: var(--cds-clay);
+  --cds-fill-brand-subtle: color-mix(in srgb, var(--cds-clay) 15%, transparent);
+  --mi-btn-primary-bg: #b6c8f5;
+  --mi-btn-primary-hover: #cfd9f2;
+  --mi-btn-primary-text: #121522;
 
-  --mi-success-deep: #7fcf9d;
-  --mi-error-deep: #f4989a;
-  --mi-warn-deep: #e3b866;
-  --mi-success-fill: #1c2a21;
-  --mi-error-fill: #302122;
-  --mi-warn-fill: #2e271b;
-  --mi-warn-edge: #b98a35;
-  --mi-on-fill: #1c1c1b;
-  --mi-seal-ink: #1c1c1b;
+  --mi-success-deep: #7ad4a5;
+  --mi-error-deep: #f0858a;
+  --mi-warn-deep: #eac26b;
+  --mi-success-fill: #1c2721;
+  --mi-error-fill: #2c2021;
+  --mi-warn-fill: #2c261b;
+  --mi-warn-edge: #ae8d44;
+  --mi-on-fill: #121417;
+  --mi-seal-ink: #121417;
   --mi-overlay: #000000;
-  --mi-purple-ink: #c9a2ea;
-  --mi-cat-blue: #8bb8ec;
+  --mi-purple-ink: #cba6e8;
+  --mi-cat-blue: #89beeb;
 
   /* 代码着色：编辑器（editor-setup.ts）与课文代码块（md.css）共用 */
-  --mi-syn-keyword: #c9a2ea;
-  --mi-syn-string: #8ecda2;
-  --mi-syn-number: #e2ab78;
-  --mi-syn-comment: #a09d93;
-  --mi-syn-function: #8bb8ec;
-  --mi-syn-variableName: #e4e2da;
-  --mi-syn-typeName: #74c8c4;
-  --mi-syn-propertyName: #8bb8ec;
-  --mi-syn-operator: #bbb8ae;
-  --mi-syn-meta: #a09d93;
+  --mi-syn-keyword: #cd9fe9;
+  --mi-syn-string: #8ed4a6;
+  --mi-syn-number: #eeb380;
+  --mi-syn-comment: #979aa1;
+  --mi-syn-function: #97c1f7;
+  --mi-syn-variableName: #dfdfe2;
+  --mi-syn-typeName: #83d4d8;
+  --mi-syn-propertyName: #99c5df;
+  --mi-syn-operator: #b2b4b8;
+  --mi-syn-meta: #9b9ea7;
 
   /* 动画讲解舞台（VideoStage）肤色与输出框 */
-  --mi-video-out-bg: #141413;
-  --mi-video-out-ink: #e7e6e1;
-  --mi-video-focus-ring: rgba(223, 129, 97, 0.28);
+  --mi-video-out-bg: #131417;
+  --mi-video-out-ink: #dcdee3;
+  --mi-video-focus-ring: color-mix(in srgb, var(--mi-blue-deep) 28%, transparent);
   --mi-video-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-  --mi-video-locker-border: #5a5852;
-  --mi-video-locker-bg: linear-gradient(#2c2c2a, #232322);
-  --mi-video-locker-seam: #3e3d39;
-  --mi-video-locker-tag-bg: #3a3935;
-  --mi-video-locker-tag-ink: #e7e6e1;
-  --mi-video-door-border: #4e4d48;
-  --mi-video-door-bg: linear-gradient(90deg, #353431, #2b2b29);
+  --mi-video-locker-border: #56585c;
+  --mi-video-locker-bg: linear-gradient(#2a2b2f, #212226);
+  --mi-video-locker-seam: #3b3c40;
+  --mi-video-locker-tag-bg: #37383c;
+  --mi-video-locker-tag-ink: #dcdee3;
+  --mi-video-door-border: #4b4c50;
+  --mi-video-door-bg: linear-gradient(90deg, #333438, #292a2e);
   --mi-video-note-bg: #2e2b21;
   --mi-video-note-fold: #4a4433;
-  --mi-video-sheet-bg: repeating-linear-gradient(to bottom, #242423 0, #242423 27px, #32322f 28px);
-  --mi-video-sheet-hole: #55544e;
-  --mi-video-sheet-back1: #20201f;
-  --mi-video-sheet-back2: #1a1a19;
+  --mi-video-sheet-bg: repeating-linear-gradient(to bottom, #232428 0, #232428 27px, #313236 28px);
+  --mi-video-sheet-hole: #525458;
+  --mi-video-sheet-back1: #1e1f23;
+  --mi-video-sheet-back2: #191a1d;
 
   /* AI 像素吉祥物（AiPixelMascot）：深底柔化，不刺眼 */
   --mi-mascot-outline: #7ba882;
@@ -80,9 +89,9 @@
   --mi-mascot-prop-mid: #939a9b;
 
   /* AI 图表 SVG（ai-rich-blocks：流程图 / 时序图 / 思维导图） */
-  --mi-diag-line: #7a7870;
-  --mi-diag-arrow: #a09e95;
-  --mi-diag-node-bg: #252524;
+  --mi-diag-line: #76787c;
+  --mi-diag-arrow: #9c9ea3;
+  --mi-diag-node-bg: #242529;
   --mi-diag-node-border: #6d9cd4;
   --mi-diag-round-bg: #212b38;
   --mi-diag-round-border: #7aa8de;
@@ -92,10 +101,10 @@
   --mi-diag-root-ink: #d4e5fb;
   --mi-diag-branch: #5e84b0;
   --mi-diag-leaf-border: #6d9cd4;
-  --mi-diag-ink: #e7e6e1;
-  --mi-diag-ink-2: #c8c6bd;
-  --mi-diag-edge-border: #3f3e3b;
-  --mi-diag-lifeline: #4b4a46;
+  --mi-diag-ink: #dcdee3;
+  --mi-diag-ink-2: #c4c6cb;
+  --mi-diag-edge-border: #3d3e42;
+  --mi-diag-lifeline: #494a4e;
 
   /* 文字选区 / 解析依据高亮覆盖层（range-overlay.css） */
   --mi-overlay-blend: screen;

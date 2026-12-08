@@ -705,8 +705,8 @@ onBeforeUnmount(() => {
 }
 
 .prompt-btn {
-  background: var(--mi-blue-deep);
-  color: var(--mi-bg);
+  background: var(--mi-btn-primary-bg);
+  color: var(--mi-btn-primary-text);
 }
 .prompt-btn:hover {
   filter: brightness(0.92);
@@ -899,9 +899,9 @@ onBeforeUnmount(() => {
 }
 
 .step-ctrl-btn.play-btn {
-  background: var(--mi-blue-deep);
-  color: var(--mi-bg);
-  border-color: var(--mi-blue-deep);
+  background: var(--mi-btn-primary-bg);
+  color: var(--mi-btn-primary-text);
+  border-color: var(--mi-btn-primary-bg);
 }
 .step-ctrl-btn.play-btn:hover {
   filter: brightness(0.92);

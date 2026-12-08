@@ -267,7 +267,7 @@ h1 {
   align-items: center;
   padding: var(--mi-sp-2) var(--mi-sp-4);
   border-radius: var(--mi-radius-sm);
-  background: var(--mi-blue-deep);
+  background: var(--mi-btn-primary-bg);
   color: var(--mi-btn-primary-text);
   font-size: var(--mi-fs-label);
   text-decoration: none;

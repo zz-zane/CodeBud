@@ -126,3 +126,17 @@
   /* 错峰的延迟不归总闸管（它压的是 duration），不清掉的话列表尾项会先隐形 150ms */
   .mi-stagger > * { animation: none !important; }
 }
+
+/* 换主题的整页淡入淡出：进度由 ThemeSwitch.vue 推着走，开关自己不参与（它一直是活的） */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 1s; /* 只是进度的刻度，见 lib/theme.ts 的 seek */
+  animation-timing-function: linear;
+}
+::view-transition-old(theme-switch) {
+  display: none;
+}
+::view-transition-new(theme-switch) {
+  animation: none;
+}

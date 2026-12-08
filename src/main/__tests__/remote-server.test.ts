@@ -318,7 +318,7 @@ describe('/rpc', () => {
     const html = await (await fetch(base + '/')).text()
     expect(html).toContain('color-scheme:light dark')
     expect(html).toContain('@media (prefers-color-scheme:dark)')
-    expect(html).toContain('#1c1c1b')
+    expect(html).toContain('#141518')
   })
 
   it('白名单外通道：有效令牌也 403，handler 不会被调用', async () => {

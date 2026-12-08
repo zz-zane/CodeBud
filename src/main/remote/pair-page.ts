@@ -32,11 +32,11 @@ button{margin-top:12px;width:100%;padding:12px;font-size:16px;border:0;border-ra
 button:disabled{opacity:.6}
 #msg{min-height:1.6em;margin-top:12px;color:#cf222e}
 @media (prefers-color-scheme:dark){
-body{background:#1c1c1b;color:#e7e6e1}
-p{color:#b4b3a8}
-input{background:#232322;color:#e7e6e1;border-color:#454442}
-button{background:#df8161;color:#1c1c1b}
-#msg{color:#f4989a}
+body{background:#141518;color:#dfdfe2}
+p{color:#b2b4b8}
+input{background:#1f2023;color:#dfdfe2;border-color:#46484c}
+button{background:#b6c8f5;color:#121522}
+#msg{color:#f0858a}
 }
 </style></head>
 <body><main>

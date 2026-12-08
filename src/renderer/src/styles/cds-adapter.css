@@ -14,6 +14,8 @@
   --mi-blue-light: var(--cds-fill-ghost-hover);
   --mi-blue-deep: var(--cds-orange-500);
   --mi-blue-ink: var(--cds-orange-550);
+  --mi-btn-primary-bg: var(--mi-blue-deep);
+  --mi-btn-primary-hover: var(--mi-blue-ink);
   --mi-btn-primary-text: var(--cds-gray-0);
   --mi-zebra: var(--cds-surface-0);
   --mi-code-bg: var(--cds-surface-0);

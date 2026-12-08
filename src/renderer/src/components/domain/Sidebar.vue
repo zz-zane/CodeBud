@@ -2,11 +2,9 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAiAssistantStore } from '../../stores/ai-assistant'
-import { APP_SIDEBAR, AI_ASSISTANT, SETTINGS } from '../../lib/copy'
+import { APP_SIDEBAR, AI_ASSISTANT } from '../../lib/copy'
 import { isRemote } from '../../lib/asset-base'
-import { isDark } from '../../lib/theme'
-import { useSettingsStore } from '../../stores/settings'
-import MiIcon from '../base/MiIcon.vue'
+import ThemeSwitch from './ThemeSwitch.vue'
 import { NAV_ITEMS, isNavActive, navSections } from '../../lib/nav-items'
 import { STUDY_MAIN_SESSION_ID } from '../../stores/study'
 import { STUDY_COPY } from '../../lib/study-copy'
@@ -20,8 +18,6 @@ const router = useRouter()
 
 const isRail = computed(() => props.isRail)
 const remote = isRemote()
-const settings = useSettingsStore()
-const themeHint = computed(() => (isDark.value ? SETTINGS.THEME_TO_LIGHT : SETTINGS.THEME_TO_DARK))
 
 // 2026-11-21 用户要求去掉侧栏右侧数字徽标（到期数在「今天」页与复习页仍可见）
 const sections = navSections(NAV_ITEMS)
@@ -168,9 +164,7 @@ function selectMainSession(): void {
         <span v-if="!isRail" class="footer-label">{{ APP_SIDEBAR.NAV_SETTINGS }}</span>
       </button>
       <!-- 手机不能改电脑的设置，主题跟着电脑走 -->
-      <button v-if="!isRail && !remote" type="button" class="footer-theme-btn" :title="themeHint" :aria-label="themeHint" @click="settings.update({ theme: isDark ? 'light' : 'dark' })">
-        <MiIcon :name="isDark ? 'sun' : 'moon'" />
-      </button>
+      <ThemeSwitch v-if="!isRail && !remote" />
     </div>
   </aside>
 </template>
@@ -527,28 +521,10 @@ function selectMainSession(): void {
 .sidebar-footer {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--mi-sp-3);
   margin-top: auto;
-  padding: 8px var(--mi-nav-pad-x);
+  padding: var(--mi-sp-3) var(--mi-nav-pad-x);
   background: transparent;
-}
-
-.footer-theme-btn {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: var(--mi-nav-row-h);
-  height: var(--mi-nav-row-h);
-  border: 0;
-  border-radius: var(--mi-radius);
-  background: transparent;
-  color: var(--mi-text-2);
-  cursor: pointer;
-}
-.footer-theme-btn:hover {
-  background: var(--cds-fill-ghost-hover);
-  color: var(--mi-text);
 }
 
 .footer-settings-btn {

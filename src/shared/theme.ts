@@ -22,7 +22,7 @@
  */
 export const WINDOW_BG = '#f9f9f7'
 /** 深色：= dark.css 的 `--mi-shell-canvas` */
-export const WINDOW_BG_DARK = '#1c1c1b'
+export const WINDOW_BG_DARK = '#141518'
 
 /**
  * 顶栏 Window Controls Overlay 按钮符号（最小化 / 最大化 / 关闭）的颜色 ——
@@ -31,4 +31,4 @@ export const WINDOW_BG_DARK = '#1c1c1b'
  */
 export const TITLE_SYMBOL_COLOR = '#151515'
 /** 深色：= dark.css 的 `--cds-text-primary` */
-export const TITLE_SYMBOL_COLOR_DARK = '#e7e6e1'
+export const TITLE_SYMBOL_COLOR_DARK = '#dfdfe2'

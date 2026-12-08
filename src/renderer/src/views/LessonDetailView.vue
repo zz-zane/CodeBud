@@ -1400,7 +1400,7 @@ onBeforeUnmount(() => {
   font-size: var(--mi-fs-label);
   font-weight: 500;
   color: var(--mi-btn-primary-text);
-  background: var(--mi-blue-deep);
+  background: var(--mi-btn-primary-bg);
   border: none;
   border-radius: 20px;
   box-shadow: var(--mi-shadow-lg);

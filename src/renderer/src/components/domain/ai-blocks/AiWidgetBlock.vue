@@ -20,7 +20,7 @@ const height = ref(240)
 /** 应用令牌 → 沙盒里的短名变量；值取自当前页面的计算样式 */
 const VARS: Record<string, string> = {
   paper: '--mi-card', ink: '--mi-text', muted: '--mi-text-2', soft: '--mi-text-3', rule: '--mi-border', 'rule-strong': '--mi-border-control',
-  accent: '--mi-blue-deep', 'accent-soft': '--mi-blue-light', 'btn-ink': '--mi-btn-primary-text', ok: '--mi-success-deep', 'ok-soft': '--mi-success-fill',
+  accent: '--mi-blue-deep', 'accent-soft': '--mi-blue-light', btn: '--mi-btn-primary-bg', 'btn-ink': '--mi-btn-primary-text', ok: '--mi-success-deep', 'ok-soft': '--mi-success-fill',
   warn: '--mi-warn-edge', 'warn-soft': '--mi-warn-fill', bad: '--mi-error-deep', 'bad-soft': '--mi-error-fill', font: '--mi-font-family', mono: '--mi-code',
   // 分类色：不同对象各一色、跨图一致（蓝 / 绿 / 橙 / 紫 / 主色）
   c1: '--mi-cat-blue', c2: '--mi-success-deep', c3: '--mi-warn-deep', c4: '--mi-purple-ink', c5: '--mi-blue-deep'
@@ -76,7 +76,7 @@ p{margin:6px 0}
 hr{border:0;border-top:1px solid var(--rule);margin:12px 0}
 .btn,button{font:inherit;font-size:13px;padding:6px 14px;border:1px solid var(--rule-strong);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
 .btn:hover,button:hover{border-color:var(--accent)}
-.btn.primary,button.primary{background:var(--accent);border-color:var(--accent);color:var(--btn-ink,var(--paper))}
+.btn.primary,button.primary{background:var(--btn,var(--accent));border-color:var(--btn,var(--accent));color:var(--btn-ink,var(--paper))}
 .btn.on,button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .btn.block,button.block{display:block;width:100%;margin-top:12px;border-radius:999px}
 input[type=range]{accent-color:var(--accent);width:100%;height:24px;margin:6px 0}

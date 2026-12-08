@@ -71,6 +71,6 @@ describe('深色主题（docs/48）', () => {
     const grounds = ['--mi-shell-sidebar', '--mi-shell-canvas', '--cds-surface-0', '--cds-surface-2', '--cds-surface-3', '--cds-surface-popover'].map(v)
     const inks = ['--cds-text-primary', '--cds-text-secondary', '--mi-text-3', '--mi-blue-ink', '--mi-blue-deep', '--mi-success-deep', '--mi-error-deep', '--mi-warn-deep', '--mi-purple-ink', '--mi-cat-blue', ...[...DARK.matchAll(/(--mi-syn-\w+):/g)].map((m) => m[1])]
     for (const ink of inks) for (const g of grounds) expect(ratio(v(ink), g), `${ink} on ${g}`).toBeGreaterThanOrEqual(4.5)
-    expect(ratio(v('--mi-btn-primary-text'), v('--mi-blue-deep'))).toBeGreaterThanOrEqual(4.5)
+    for (const bg of ['--mi-blue-deep', '--mi-btn-primary-bg', '--mi-btn-primary-hover']) expect(ratio(v('--mi-btn-primary-text'), v(bg)), bg).toBeGreaterThanOrEqual(4.5)
   })
 })

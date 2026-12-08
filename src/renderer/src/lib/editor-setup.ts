@@ -343,12 +343,12 @@ export const miEditorThemeSpec = {
     color: 'var(--mi-text)'
   },
   '.cm-panel.cm-search button[name=replaceAll]': {
-    backgroundColor: 'var(--mi-blue-deep)',
+    backgroundColor: 'var(--mi-btn-primary-bg)',
     color: 'var(--mi-btn-primary-text)',
-    borderColor: 'var(--mi-blue-deep)'
+    borderColor: 'var(--mi-btn-primary-bg)'
   },
   '.cm-panel.cm-search button[name=replaceAll]:hover': {
-    backgroundColor: 'var(--mi-blue-ink)',
+    backgroundColor: 'var(--mi-btn-primary-hover)',
     color: 'var(--mi-btn-primary-text)'
   },
   '.cm-panel.cm-search label': {
@@ -399,7 +399,7 @@ export const miEditorThemeSpec = {
   },
   '.cm-panel.cm-goto-line button[type=submit]': {
     backgroundImage: 'none',
-    backgroundColor: 'var(--mi-blue-deep)',
+    backgroundColor: 'var(--mi-btn-primary-bg)',
     color: 'var(--mi-btn-primary-text)',
     border: 'none',
     borderRadius: 'var(--mi-radius-sm)',
@@ -408,6 +408,7 @@ export const miEditorThemeSpec = {
     fontFamily: 'var(--mi-font-family)',
     cursor: 'pointer'
   },
+  '.cm-panel.cm-goto-line button[type=submit]:hover': { backgroundColor: 'var(--mi-btn-primary-hover)' },
   '.cm-panel.cm-goto-line button[name=close]': {
     backgroundImage: 'none',
     backgroundColor: 'transparent',

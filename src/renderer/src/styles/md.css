@@ -447,14 +447,14 @@
   background: var(--mi-blue);
 }
 .markdown-body .edit-btn.edit-apply {
-  background: var(--mi-blue-deep);
-  border-color: var(--mi-blue-deep);
+  background: var(--mi-btn-primary-bg);
+  border-color: var(--mi-btn-primary-bg);
   color: var(--mi-btn-primary-text);
   font-weight: 500;
 }
 .markdown-body .edit-btn.edit-apply:hover:not(:disabled) {
-  background: var(--mi-blue-ink);
-  border-color: var(--mi-blue-ink);
+  background: var(--mi-btn-primary-hover);
+  border-color: var(--mi-btn-primary-hover);
 }
 .markdown-body .edit-btn:disabled {
   background: var(--mi-canvas);
