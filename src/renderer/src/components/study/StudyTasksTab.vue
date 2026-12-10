@@ -149,11 +149,25 @@ const groups = computed(() =>
 
 // 折叠：默认全部做完的组收起；用户手动点过的以用户为准
 const collapsedManual = ref<Record<string, boolean>>({})
+const mountedGroups = ref<Record<string, boolean>>({})
 function isCollapsed(g: { plan: StudyPlan; finished: boolean }): boolean {
   return collapsedManual.value[g.plan.id] ?? g.finished
 }
+watch(
+  groups,
+  (list) => {
+    for (const g of list) {
+      if (!isCollapsed(g) && !mountedGroups.value[g.plan.id]) {
+        mountedGroups.value[g.plan.id] = true
+      }
+    }
+  },
+  { immediate: true }
+)
 function toggleGroup(g: { plan: StudyPlan; finished: boolean }): void {
-  collapsedManual.value[g.plan.id] = !isCollapsed(g)
+  const nextCollapsed = !isCollapsed(g)
+  collapsedManual.value[g.plan.id] = nextCollapsed
+  if (!nextCollapsed) mountedGroups.value[g.plan.id] = true
 }
 
 // 新建任务组
@@ -378,7 +392,9 @@ function navigateToLesson(lessonId: string): void {
           </div>
         </header>
 
-        <div v-if="!isCollapsed(g)" class="tk-group-body">
+        <div class="mi-collapse" :class="{ 'is-open': !isCollapsed(g) }" :inert="isCollapsed(g) || undefined">
+          <div class="mi-collapse-inner">
+            <div v-if="mountedGroups[g.plan.id] || !isCollapsed(g)" class="tk-group-body">
           <ul v-auto-animate class="tk-list">
             <li v-for="task in g.visible" :key="task.id" class="tk-row" :class="task.status">
               <button
@@ -417,7 +433,9 @@ function navigateToLesson(lessonId: string): void {
             <MiIcon name="plus" :size="15" />
             <input v-model="addText[g.plan.id]" class="tk-add-input" :placeholder="T.ADD_TASK_PLACEHOLDER" :aria-label="T.ADD_TASK_PLACEHOLDER" maxlength="300" />
             <MiButton v-if="(addText[g.plan.id] ?? '').trim()" variant="primary" size="sm" :disabled="actionLoading" @click="addTask(g.plan)">{{ T.ADD_TASK }}</MiButton>
-          </form>
+              </form>
+            </div>
+          </div>
         </div>
       </section>
     </div>

@@ -5,6 +5,7 @@ import { useContentStore } from '../stores/content'
 import { useProgressStore } from '../stores/progress'
 import { useRunnerStore } from '../stores/runner'
 import { tryInPlayground } from '../lib/insert-code'
+import { createCopyFeedback } from '../lib/copy-feedback'
 import { useAiAssistantStore } from '../stores/ai-assistant'
 import { useMemoStore } from '../stores/memo'
 import { validateDomSelection, saveLessonAnnotation } from '../lib/lesson-annotation'
@@ -299,19 +300,29 @@ async function copyText(text: string, btn?: HTMLElement | null) {
   }
   if (ok) {
     toast(TOAST.CODE_COPIED, 'success')
-    if (btn) {
-      btn.classList.add('copied')
-      setTimeout(() => {
-        btn.classList.remove('copied')
-      }, 1500)
-    }
+    if (btn) copyFeedback.triggerDom(btn, btn.closest<HTMLElement>('.code-block'))
   } else {
     toast(TOAST.COPY_FAILED, 'error')
   }
 }
 
+const copyFeedback = createCopyFeedback()
+const learnedPulse = ref(false)
+let learnedPulseTimer: ReturnType<typeof setTimeout> | undefined
+
 function toggleLearned() {
-  progress.markLearned(id.value, !isLearned.value)
+  const next = !isLearned.value
+  progress.markLearned(id.value, next)
+  if (next) {
+    clearTimeout(learnedPulseTimer)
+    learnedPulse.value = false
+    void nextTick(() => {
+      learnedPulse.value = true
+      learnedPulseTimer = setTimeout(() => { learnedPulse.value = false }, 600)
+    })
+  } else {
+    learnedPulse.value = false
+  }
   toast(isLearned.value ? TOAST.MARK_LEARNED_ON : TOAST.MARK_LEARNED_OFF, 'success')
 }
 
@@ -491,6 +502,8 @@ watch(id, scrollTop)
 onBeforeUnmount(() => {
   document.removeEventListener('selectionchange', onSelectionChangeTouch)
   clearTimeout(selectionTimer)
+  clearTimeout(learnedPulseTimer)
+  copyFeedback.dispose()
   closeInlineRun()
   if (currentNoteId.value) memoStore.flush()
 })
@@ -645,8 +658,21 @@ onBeforeUnmount(() => {
       <!-- P1-1 课程操作区（两层：学习工具行 + 独立章节导航行，自然换行、始终可见、不遮挡正文与焦点） -->
       <div class="lesson-actions fixed-bar">
         <div class="lesson-tools-row">
-          <MiButton :variant="isLearned ? 'ghost' : 'secondary'" :icon="isLearned ? 'circle-check' : 'circle'" :title="isLearned ? LESSON.UNMARK_LEARNED : undefined" @click="toggleLearned">
-            {{ isLearned ? ACTION.LEARNED : ACTION.MARK_LEARNED }}
+          <MiButton
+            class="mark-learned-btn"
+            :class="{ 'is-learned': isLearned, 'is-just-learned': learnedPulse }"
+            :variant="isLearned ? 'ghost' : 'secondary'"
+            :title="isLearned ? LESSON.UNMARK_LEARNED : undefined"
+            data-action="mark-learned"
+            @click="toggleLearned"
+          >
+            <span class="learned-badge" :class="{ checked: isLearned, pulse: learnedPulse }" aria-hidden="true">
+              <span class="learned-fill" />
+              <svg v-if="isLearned" class="learned-check-svg" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path class="learned-check-path" pathLength="1" d="M3.2 8.4 6.5 11.6 12.8 4.8" />
+              </svg>
+            </span>
+            <span>{{ isLearned ? ACTION.LEARNED : ACTION.MARK_LEARNED }}</span>
           </MiButton>
           <MiButton v-if="quizCount > 0" variant="primary" icon="list-checks" @click="startPractice">{{ ACTION.lessonQuiz(roundSize) }}</MiButton>
           <span v-else-if="isAlgo" class="algo-no-quiz">{{ AI_ASSISTANT.ALGO_NO_QUIZ }}</span>
@@ -1485,7 +1511,45 @@ onBeforeUnmount(() => {
 }
 
 .lesson-head { display: flex; flex-direction: column; gap: var(--mi-sp-2); }
-.lesson-done { color: var(--mi-success-deep); }
+.lesson-done { color: var(--mi-success-deep); animation: mi-tag-pop 180ms var(--mi-ease-out) both; }
+/* F. 标记已学：绿色从圆心填满（200ms），晚 60ms 勾号顺着路径描出来（150ms） */
+.learned-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  box-sizing: border-box;
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: border-color 180ms var(--mi-ease-out);
+}
+.learned-badge.checked {
+  border-color: var(--mi-success-deep);
+  color: var(--mi-btn-primary-text);
+}
+.learned-fill {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: var(--mi-success-deep);
+  transform: scale(0);
+  transition: transform 200ms var(--mi-ease-out);
+}
+.learned-badge.checked .learned-fill {
+  transform: scale(1);
+}
+.learned-check-svg {
+  position: relative;
+  z-index: 1;
+}
+.learned-badge.pulse .learned-check-path {
+  stroke-dasharray: 1 1;
+  animation: mi-check-draw 150ms var(--mi-ease-out) 60ms both;
+}
 .algo-official-link { color: var(--mi-blue-deep); text-decoration: none; }
 .prereq-recommend-banner { background: transparent; border: 0; padding: 0; }
 .lesson-anim-card { margin: var(--mi-sp-5) 0; }

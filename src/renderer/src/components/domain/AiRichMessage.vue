@@ -8,6 +8,7 @@ import VideoCard from './video/VideoCard.vue'
 import AiFlowBlock from './ai-blocks/AiFlowBlock.vue'
 import AiPointsBlock from './ai-blocks/AiPointsBlock.vue'
 import AiWidgetBlock from './ai-blocks/AiWidgetBlock.vue'
+import AiStreamMarkdown from './AiStreamMarkdown.vue'
 import { useContentStore } from '../../stores/content'
 import { useVideoStore } from '../../stores/video'
 import { VIDEO_GENERATION_TEXT as VT } from '../../../../shared/video-copy'
@@ -25,6 +26,8 @@ function regenerate(id: string): void {
 
 const props = defineProps<{
   content: string
+  /** 正在流式生成：仅对新到达的尾部词做淡入去糊（已显示文字不重播） */
+  streaming?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -155,7 +158,12 @@ onBeforeUnmount(() => {
   <div class="ai-rich-message-container">
     <template v-for="(seg, idx) in segments" :key="idx">
       <!-- 1. 普通 Markdown 段落 -->
-      <div v-if="seg.type === 'markdown'" class="markdown-body rich-markdown" v-html="renderHtml(seg.content)" />
+      <AiStreamMarkdown
+        v-if="seg.type === 'markdown' && props.streaming && idx === segments.length - 1"
+        :content="seg.content"
+        :render-html="renderHtml"
+      />
+      <div v-else-if="seg.type === 'markdown'" class="markdown-body rich-markdown" v-html="renderHtml(seg.content)" />
       <div v-else-if="seg.type === 'anim-card'" class="anim-card-wrap">
         <VideoCard
           v-if="videoOf(seg.videoId)"

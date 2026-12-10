@@ -141,6 +141,7 @@
   padding: 0 4px;
 }
 .markdown-body .code-copy {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -166,17 +167,36 @@
   outline: 2px solid var(--mi-blue-deep);
   outline-offset: 1px;
 }
+.markdown-body .code-copy .copy-icon,
 .markdown-body .code-copy .check-icon {
-  display: none;
+  position: absolute;
+  transition:
+    transform 150ms var(--mi-ease-out),
+    opacity 150ms var(--mi-ease-out);
+}
+.markdown-body .code-copy .check-icon {
+  opacity: 0;
+  transform: scale(0.6) rotate(-14deg);
+  pointer-events: none;
 }
 .markdown-body .code-copy.copied {
-  color: var(--mi-success, #10b981);
+  color: var(--mi-success-deep, #10b981);
 }
 .markdown-body .code-copy.copied .copy-icon {
-  display: none;
+  opacity: 0;
+  transform: scale(0.6) rotate(12deg);
 }
 .markdown-body .code-copy.copied .check-icon {
-  display: inline-block;
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+.markdown-body .code-copy.copied .check-icon polyline {
+  stroke-dasharray: 24;
+  animation: mi-copy-check 160ms var(--mi-ease-out) 30ms both;
+}
+@keyframes mi-copy-check {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
 }
 .markdown-body .code-copy.code-run {
   width: auto;
@@ -393,11 +413,21 @@
 
 /* AI 改动卡片（docs/44 §3，设计稿 36）：文件名 + 改动数 + 不要 / 应用，下面逐行删 / 加 */
 .markdown-body .edit-card {
+  position: relative;
   margin: var(--mi-sp-3) 0;
   border: 1px solid var(--mi-border);
   border-radius: var(--mi-radius);
   background: var(--mi-bg);
   overflow: hidden;
+  animation: mi-stagger-in 200ms var(--mi-ease-out) both;
+}
+.markdown-body .edit-card.is-applied::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--mi-success-deep);
+  animation: mi-copy-flash 550ms var(--mi-ease-out) forwards;
 }
 .markdown-body .edit-head {
   display: flex;

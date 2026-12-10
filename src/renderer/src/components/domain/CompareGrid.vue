@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { tryInPlayground } from '../../lib/insert-code'
+import { createCopyFeedback } from '../../lib/copy-feedback'
 import { toast } from '../base/toast'
 import { isRemote } from '../../lib/asset-base'
 import { CODE_BLOCK, COMPARE, TOAST } from '../../lib/copy'
@@ -25,7 +26,10 @@ function toggleCollapse() {
 
 const remote = isRemote() // 手机上不显示运行入口（docs/29 §3.5）
 const router = useRouter()
-const copiedKey = ref<string | null>(null)
+const copiedKeys = ref<Record<string, boolean>>({})
+const flashKeys = ref<Record<string, boolean>>({})
+const copyFeedback = createCopyFeedback()
+onBeforeUnmount(() => copyFeedback.dispose())
 
 async function copyCode(text: string, key?: string) {
   let ok = false
@@ -48,10 +52,11 @@ async function copyCode(text: string, key?: string) {
   if (ok) {
     toast(TOAST.CODE_COPIED, 'success')
     if (key) {
-      copiedKey.value = key
-      setTimeout(() => {
-        if (copiedKey.value === key) copiedKey.value = null
-      }, 1500)
+      copyFeedback.triggerKey(
+        key,
+        (active) => { copiedKeys.value = { ...copiedKeys.value, [key]: active } },
+        (active) => { flashKeys.value = { ...flashKeys.value, [key]: active } }
+      )
     }
   } else {
     toast(TOAST.COPY_FAILED, 'error')
@@ -94,29 +99,39 @@ function runTry(lang: string, code: string) {
         :aria-expanded="!collapsed"
         @click.stop="toggleCollapse"
       >
-        {{ collapsed ? COMPARE.EXPAND : COMPARE.COLLAPSE }}
+        <span>{{ collapsed ? COMPARE.EXPAND : COMPARE.COLLAPSE }}</span>
+        <svg class="compare-chev" :class="{ open: !collapsed }" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
       </button>
     </div>
-    <div v-show="!collapsed" v-for="(b, bi) in props.blocks" :key="bi" class="compare-grid">
-      <div v-for="lang in b.langs" :key="lang" class="compare-col">
-        <div class="compare-col-head">
-          <span class="compare-col-lang">{{ lang }}</span>
-          <div class="compare-col-actions">
-            <button
-              type="button"
-              class="compare-copy-btn"
-              :class="{ copied: copiedKey === `${bi}-${lang}` }"
-              :title="CODE_BLOCK.COPY"
-              :aria-label="CODE_BLOCK.COPY"
-              @click="copyCode(b.code[lang], `${bi}-${lang}`)"
-            >
-              <svg v-if="copiedKey !== `${bi}-${lang}`" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-              <svg v-else viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </button>
-            <button v-if="!remote" type="button" class="compare-run-btn" @click="runTry(lang, b.code[lang])">{{ CODE_BLOCK.RUN }}</button>
+    <div class="mi-collapse" :class="{ 'is-open': !collapsed }" :inert="collapsed || undefined">
+      <div class="mi-collapse-inner">
+        <div v-for="(b, bi) in props.blocks" :key="bi" class="compare-grid">
+          <div
+            v-for="lang in b.langs"
+            :key="lang"
+            class="compare-col"
+            :class="{ 'mi-copy-flash': flashKeys[`${bi}-${lang}`] }"
+          >
+            <div class="compare-col-head">
+              <span class="compare-col-lang">{{ lang }}</span>
+              <div class="compare-col-actions">
+                <button
+                  type="button"
+                  class="compare-copy-btn"
+                  :class="{ copied: copiedKeys[`${bi}-${lang}`] }"
+                  :title="CODE_BLOCK.COPY"
+                  :aria-label="CODE_BLOCK.COPY"
+                  @click="copyCode(b.code[lang], `${bi}-${lang}`)"
+                >
+                  <svg class="copy-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <svg class="check-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </button>
+                <button v-if="!remote" type="button" class="compare-run-btn" @click="runTry(lang, b.code[lang])">{{ CODE_BLOCK.RUN }}</button>
+              </div>
+            </div>
+            <pre>{{ b.code[lang] }}</pre>
           </div>
         </div>
-        <pre>{{ b.code[lang] }}</pre>
       </div>
     </div>
   </div>
@@ -143,6 +158,9 @@ function runTry(lang: string, code: string) {
   margin: 0;
 }
 .compare-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-family: var(--mi-font-family);
   font-size: var(--mi-fs-caption);
   padding: 3px var(--mi-sp-3);
@@ -155,6 +173,12 @@ function runTry(lang: string, code: string) {
     background var(--mi-dur-fast) var(--mi-ease),
     color var(--mi-dur-fast) var(--mi-ease);
 }
+.compare-chev {
+  transition: transform 220ms var(--mi-ease-out);
+}
+.compare-chev.open {
+  transform: rotate(180deg);
+}
 .compare-toggle-btn:hover {
   background: var(--mi-blue-light);
   color: var(--mi-text);
@@ -166,6 +190,7 @@ function runTry(lang: string, code: string) {
   margin-bottom: var(--mi-sp-3);
 }
 .compare-col {
+  position: relative;
   border: 1px solid var(--mi-border);
   border-radius: var(--mi-radius-sm);
   overflow: hidden;
@@ -208,6 +233,7 @@ function runTry(lang: string, code: string) {
   color: var(--mi-text);
 }
 .compare-col-actions .compare-copy-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -219,6 +245,18 @@ function runTry(lang: string, code: string) {
   background: transparent;
   color: var(--mi-text-3);
 }
+.compare-col-actions .compare-copy-btn .copy-icon,
+.compare-col-actions .compare-copy-btn .check-icon {
+  position: absolute;
+  transition:
+    transform 150ms var(--mi-ease-out),
+    opacity 150ms var(--mi-ease-out);
+}
+.compare-col-actions .compare-copy-btn .check-icon {
+  opacity: 0;
+  transform: scale(0.6) rotate(-14deg);
+  pointer-events: none;
+}
 .compare-col-actions .compare-copy-btn:hover {
   background: var(--mi-card);
   border-color: var(--mi-border);
@@ -229,7 +267,15 @@ function runTry(lang: string, code: string) {
   outline-offset: 1px;
 }
 .compare-col-actions .compare-copy-btn.copied {
-  color: var(--mi-success, #10b981);
+  color: var(--mi-success-deep, #10b981);
+}
+.compare-col-actions .compare-copy-btn.copied .copy-icon {
+  opacity: 0;
+  transform: scale(0.6) rotate(12deg);
+}
+.compare-col-actions .compare-copy-btn.copied .check-icon {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
 }
 .compare-col pre {
   margin: 0;

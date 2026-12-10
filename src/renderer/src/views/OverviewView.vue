@@ -32,6 +32,7 @@ import MiButton from '../components/base/MiButton.vue'
 import MiIcon from '../components/base/MiIcon.vue'
 import { isDark } from '../lib/theme'
 import MiProgressRing from '../components/base/MiProgressRing.vue'
+import MiNumberRoll from '../components/base/MiNumberRoll.vue'
 import MiEmpty from '../components/base/MiEmpty.vue'
 import MiTabs from '../components/base/MiTabs.vue'
 import FavoritesView from './FavoritesView.vue'
@@ -311,70 +312,72 @@ onBeforeUnmount(() => {
     ]" :model-value="activeTab" :aria-label="TITLE.OVERVIEW"
       @update:model-value="handleOverviewTabChange($event as string)" />
 
-    <div v-if="activeTab === 'favorites'" class="subview-wrap">
-      <FavoritesView />
-    </div>
-
-    <div v-else class="overview-content">
-      <section class="hero">
-        <MiProgressRing :percent="allPercent" :size="72" :stroke="5" :label="allPercent + '%'" />
-        <div class="hero-text">
-          <h1 class="page-title pg-title">{{ TITLE.OVERVIEW }}</h1>
-          <div class="hero-stats">
-            <span class="hero-stat" :title="OVERVIEW.STAT_LEARNED"><MiIcon name="circle-check" :size="14" /><b>{{ allLearned }}</b>{{ OVERVIEW.learnedOfTotal(allLessons.length) }}</span>
-            <button type="button" class="hero-stat stat-link" :title="OVERVIEW.STAT_FAVORITES" @click="activeTab = 'favorites'"><MiIcon name="star" :size="14" /><b>{{ progress.profile.favorites.length }}</b>{{ OVERVIEW.UNIT_LESSON }}</button>
-            <button v-for="{ level, store, copy } in cetLevels" :key="level" type="button" class="hero-stat stat-link" :title="copy.STAT_TITLE" @click="router.push(`/${level}`)"><MiIcon name="graduation" :size="14" /><span>{{ copy.TITLE }}</span><b>{{ store.submittedCount }}</b>{{ copy.statUnit(store.metas.length) }}</button>
-            <button v-if="vocab.entries.length" type="button" class="hero-stat stat-link" :title="OVERVIEW.STAT_VOCAB" @click="router.push('/cet6/vocab')"><MiIcon name="book" :size="14" /><span>{{ OVERVIEW.STAT_VOCAB }}</span><b>{{ vocabMastered }}</b>{{ OVERVIEW.vocabOf(vocab.entries.length) }}</button>
-            <span class="hero-stat" :title="`${OVERVIEW.STAT_HISTORY}（${OVERVIEW.STAT_HISTORY_NOTE}）`"><MiIcon name="repeat" :size="14" /><b>{{ progress.profile.history.length }}</b>{{ OVERVIEW.UNIT_TIMES }}</span>
-          </div>
-        </div>
-        <MiButton class="hero-continue" variant="primary" icon="play" :title="cetHero?.label ?? recentLesson?.title" @click="cetHero ? router.push(cetHero.to) : continueLearning()">
-          {{ cetHero ? cetHero.label : recentLesson ? OVERVIEW.continueLesson(recentLesson.title) : OVERVIEW.START_FIRST }}
-        </MiButton>
-      </section>
-
-      <section class="course-rows mi-stagger">
-        <div v-for="c in courseRows" :key="c.key" class="course-row">
-          <span class="course-name-wrap">
-            <span class="course-name">{{ c.label }}</span>
-            <span v-if="c.total > 0 && c.mastered === c.total" class="course-mastered" data-testid="course-mastered">{{ OVERVIEW.MASTERED_BADGE }}</span>
-          </span>
-          <div class="stage-track" role="img" :aria-label="`${c.label} ${c.learned}/${c.total}`">
-            <span
-              v-for="s in c.stages"
-              :key="s.key"
-              class="stage-seg"
-              :style="{ flexGrow: s.total }"
-              :title="`${s.label} ${s.learned}/${s.total}`"
-            ><i :style="{ width: s.percent + '%' }" /></span>
-          </div>
-          <span class="course-count">{{ c.learned }}/{{ c.total }}</span>
-        </div>
-      </section>
-
-      <section v-if="cetAcc.length" class="pg-section">
-        <h2 class="pg-section-title"><MiIcon name="graduation" :size="14" />{{ OVERVIEW.CET_ACC_TITLE }}</h2>
-        <div v-for="c in cetAcc" :key="c.level" class="cet-acc-row">
-          <span class="cet-acc-level">{{ c.copy.TITLE }}</span>
-          <span v-for="cell in c.cells" :key="cell.t" class="cet-acc-cell" :class="{ weak: cell.t === c.wrong.weakest }">
-            {{ CET_WRONG.TYPE[cell.t] }} <b>{{ cell.pct === null ? '—' : `${cell.pct}%` }}</b>
-          </span>
-          <button type="button" class="stat-link cet-acc-link" @click="router.push(`/${c.level}/wrong`)">{{ CET_WRONG.entry(c.wrong.items.length) }} ›</button>
-        </div>
-      </section>
-
-      <div class="chart-grid">
-        <section class="pg-section">
-          <h2 class="pg-section-title"><MiIcon name="target" :size="14" />{{ TITLE.RADAR_CARD }}</h2>
-          <div ref="radarEl" class="chart" />
-        </section>
-        <section class="pg-section">
-          <h2 class="pg-section-title"><MiIcon name="clock" :size="14" />{{ TITLE.calendarCard(calendarYear) }}</h2>
-          <div v-if="calendarData.length > 0" ref="calendarEl" class="chart chart-calendar" />
-          <MiEmpty v-else v-bind="EMPTY.CALENDAR_EMPTY" />
-        </section>
+    <Transition name="mi-tab-fade" mode="out-in" @enter="syncCharts" @after-leave="syncCharts">
+      <div v-if="activeTab === 'favorites'" key="favorites" class="subview-wrap">
+        <FavoritesView />
       </div>
-    </div>
+
+      <div v-else key="overview" class="overview-content">
+        <section class="hero">
+          <MiProgressRing :percent="allPercent" :size="72" :stroke="5" :label="allPercent + '%'" />
+          <div class="hero-text">
+            <h1 class="page-title pg-title">{{ TITLE.OVERVIEW }}</h1>
+            <div class="hero-stats">
+              <span class="hero-stat" :title="OVERVIEW.STAT_LEARNED"><MiIcon name="circle-check" :size="14" /><b><MiNumberRoll :value="allLearned" /></b>{{ OVERVIEW.learnedOfTotal(allLessons.length) }}</span>
+              <button type="button" class="hero-stat stat-link" :title="OVERVIEW.STAT_FAVORITES" @click="activeTab = 'favorites'"><MiIcon name="star" :size="14" /><b><MiNumberRoll :value="progress.profile.favorites.length" /></b>{{ OVERVIEW.UNIT_LESSON }}</button>
+              <button v-for="{ level, store, copy } in cetLevels" :key="level" type="button" class="hero-stat stat-link" :title="copy.STAT_TITLE" @click="router.push(`/${level}`)"><MiIcon name="graduation" :size="14" /><span>{{ copy.TITLE }}</span><b><MiNumberRoll :value="store.submittedCount" /></b>{{ copy.statUnit(store.metas.length) }}</button>
+              <button v-if="vocab.entries.length" type="button" class="hero-stat stat-link" :title="OVERVIEW.STAT_VOCAB" @click="router.push('/cet6/vocab')"><MiIcon name="book" :size="14" /><span>{{ OVERVIEW.STAT_VOCAB }}</span><b><MiNumberRoll :value="vocabMastered" /></b>{{ OVERVIEW.vocabOf(vocab.entries.length) }}</button>
+              <span class="hero-stat" :title="`${OVERVIEW.STAT_HISTORY}（${OVERVIEW.STAT_HISTORY_NOTE}）`"><MiIcon name="repeat" :size="14" /><b><MiNumberRoll :value="progress.profile.history.length" /></b>{{ OVERVIEW.UNIT_TIMES }}</span>
+            </div>
+          </div>
+          <MiButton class="hero-continue" variant="primary" icon="play" :title="cetHero?.label ?? recentLesson?.title" @click="cetHero ? router.push(cetHero.to) : continueLearning()">
+            {{ cetHero ? cetHero.label : recentLesson ? OVERVIEW.continueLesson(recentLesson.title) : OVERVIEW.START_FIRST }}
+          </MiButton>
+        </section>
+
+        <section class="course-rows mi-stagger">
+          <div v-for="c in courseRows" :key="c.key" class="course-row">
+            <span class="course-name-wrap">
+              <span class="course-name">{{ c.label }}</span>
+              <span v-if="c.total > 0 && c.mastered === c.total" class="course-mastered" data-testid="course-mastered">{{ OVERVIEW.MASTERED_BADGE }}</span>
+            </span>
+            <div class="stage-track" role="img" :aria-label="`${c.label} ${c.learned}/${c.total}`">
+              <span
+                v-for="s in c.stages"
+                :key="s.key"
+                class="stage-seg"
+                :style="{ flexGrow: s.total }"
+                :title="`${s.label} ${s.learned}/${s.total}`"
+              ><i :style="{ width: s.percent + '%' }" /></span>
+            </div>
+            <span class="course-count"><MiNumberRoll :value="`${c.learned}/${c.total}`" /></span>
+          </div>
+        </section>
+
+        <section v-if="cetAcc.length" class="pg-section">
+          <h2 class="pg-section-title"><MiIcon name="graduation" :size="14" />{{ OVERVIEW.CET_ACC_TITLE }}</h2>
+          <div v-for="c in cetAcc" :key="c.level" class="cet-acc-row">
+            <span class="cet-acc-level">{{ c.copy.TITLE }}</span>
+            <span v-for="cell in c.cells" :key="cell.t" class="cet-acc-cell" :class="{ weak: cell.t === c.wrong.weakest }">
+              {{ CET_WRONG.TYPE[cell.t] }} <b><MiNumberRoll :value="cell.pct === null ? '—' : `${cell.pct}%`" /></b>
+            </span>
+            <button type="button" class="stat-link cet-acc-link" @click="router.push(`/${c.level}/wrong`)">{{ CET_WRONG.entry(c.wrong.items.length) }} ›</button>
+          </div>
+        </section>
+
+        <div class="chart-grid">
+          <section class="pg-section">
+            <h2 class="pg-section-title"><MiIcon name="target" :size="14" />{{ TITLE.RADAR_CARD }}</h2>
+            <div ref="radarEl" class="chart" />
+          </section>
+          <section class="pg-section">
+            <h2 class="pg-section-title"><MiIcon name="clock" :size="14" />{{ TITLE.calendarCard(calendarYear) }}</h2>
+            <div v-if="calendarData.length > 0" ref="calendarEl" class="chart chart-calendar" />
+            <MiEmpty v-else v-bind="EMPTY.CALENDAR_EMPTY" />
+          </section>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 

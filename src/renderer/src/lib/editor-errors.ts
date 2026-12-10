@@ -78,11 +78,38 @@ const errorGutter = gutterLineClass.compute([errorField], (state) => {
 })
 
 const errorTheme = EditorView.baseTheme({
-  '.cm-error-line': { backgroundColor: 'color-mix(in srgb, var(--mi-error-fill) 70%, transparent)', boxShadow: 'inset 3px 0 0 color-mix(in srgb, var(--mi-error-deep) 55%, transparent)' },
-  '.cm-error-line-primary': { backgroundColor: 'var(--mi-error-fill)', boxShadow: 'inset 3px 0 0 var(--mi-error-deep)' },
-  '.cm-gutterElement.cm-error-gutter': { color: 'var(--mi-error-deep)', fontWeight: '600' },
+  '.cm-error-line': {
+    backgroundColor: 'color-mix(in srgb, var(--mi-error-fill) 70%, transparent)',
+    boxShadow: 'inset 3px 0 0 color-mix(in srgb, var(--mi-error-deep) 55%, transparent)',
+    animation: 'mi-err-line-in 200ms var(--mi-ease-out) both'
+  },
+  '.cm-error-line-primary': {
+    backgroundColor: 'var(--mi-error-fill)',
+    boxShadow: 'inset 3px 0 0 var(--mi-error-deep)'
+  },
+  '.cm-gutterElement.cm-error-gutter': {
+    color: 'var(--mi-error-deep)',
+    fontWeight: '600',
+    animation: 'mi-gutter-nudge 260ms var(--mi-ease-out)'
+  },
   '.cm-error-under': { textDecoration: 'underline wavy var(--mi-error-deep)', textUnderlineOffset: '3px' },
-  '.cm-error-tag': { display: 'inline-block', marginLeft: '12px', padding: '0 8px', borderRadius: '6px', background: 'color-mix(in srgb, var(--mi-error-deep) 12%, var(--mi-card))', color: 'var(--mi-error-deep)', fontFamily: 'var(--mi-font-family)', fontSize: '12px', lineHeight: '1.6', whiteSpace: 'nowrap', verticalAlign: 'middle', maxWidth: '60ch', overflow: 'hidden', textOverflow: 'ellipsis' }
+  '.cm-error-tag': {
+    display: 'inline-block',
+    marginLeft: '12px',
+    padding: '0 8px',
+    borderRadius: '6px',
+    background: 'color-mix(in srgb, var(--mi-error-deep) 12%, var(--mi-card))',
+    color: 'var(--mi-error-deep)',
+    fontFamily: 'var(--mi-font-family)',
+    fontSize: '12px',
+    lineHeight: '1.6',
+    whiteSpace: 'nowrap',
+    verticalAlign: 'middle',
+    maxWidth: '60ch',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    animation: 'mi-tag-pop 180ms var(--mi-ease-out) both'
+  }
 })
 
 /** 编辑器里**当前还在**的报错行（跟着改动移动、改掉的已移除），按行号升序 */

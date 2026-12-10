@@ -101,28 +101,30 @@ function answered(id: string): number {
     <p v-if="cet6.catalogError" class="mi-alert-error" role="alert">{{ cet6.catalogError }}</p>
     <div v-else-if="cet6.catalogLoaded && rows.length === 0" class="pg-empty"><p>{{ CET6.CATALOG_EMPTY }}</p></div>
 
-    <div class="pg-rows">
-      <div v-for="row in rows" :key="row.label" class="pg-row cet6-row">
-        <span class="cet6-date">{{ row.label }}</span>
-        <div class="pg-chips">
-          <button
-            v-for="m in row.metas"
-            :key="m.id"
-            type="button"
-            class="pg-chip"
-            :data-exam="m.id"
-            :title="m.title"
-            :aria-label="chipLabel(m)"
-            @click="open(m)"
-          >
-            {{ CET6.setLabel(m.set) }}
-            <MiIcon v-if="inProgressExam(m.id)" name="clock" :size="14" />
-            <MiIcon v-if="cet6.records[m.id]?.submitted" name="circle-check" :size="14" />
-            <span v-else-if="answered(m.id) > 0" class="pg-count">{{ answered(m.id) }}</span>
-          </button>
+    <Transition name="mi-tab-fade" mode="out-in">
+      <div :key="`${level}:${cet6.lastMode}`" class="pg-rows">
+        <div v-for="row in rows" :key="row.label" class="pg-row cet6-row">
+          <span class="cet6-date">{{ row.label }}</span>
+          <div class="pg-chips">
+            <button
+              v-for="m in row.metas"
+              :key="m.id"
+              type="button"
+              class="pg-chip"
+              :data-exam="m.id"
+              :title="m.title"
+              :aria-label="chipLabel(m)"
+              @click="open(m)"
+            >
+              {{ CET6.setLabel(m.set) }}
+              <MiIcon v-if="inProgressExam(m.id)" name="clock" :size="14" />
+              <MiIcon v-if="cet6.records[m.id]?.submitted" name="circle-check" :size="14" />
+              <span v-else-if="answered(m.id) > 0" class="pg-count">{{ answered(m.id) }}</span>
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </Transition>
   </div>
 </template>
 

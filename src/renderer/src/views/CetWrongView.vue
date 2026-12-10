@@ -103,8 +103,9 @@ watch(() => submittedExamKey(cet.value.records), () => void wrong.value.ensureEx
 
     <p v-if="wrong.loading && !paperCount" class="pg-meta">{{ CET_WRONG.LOADING }}</p>
 
-    <template v-else>
-      <section v-if="paperCount" class="cw-acc">
+    <Transition name="mi-tab-fade" mode="out-in">
+      <div v-if="!(wrong.loading && !paperCount)" :key="level" class="cw-tab-body">
+        <section v-if="paperCount" class="cw-acc">
         <div class="cw-acc-head">
           <p class="cw-acc-title">{{ CET_WRONG.ACC_TITLE }}</p>
           <p class="cw-acc-sub">{{ CET_WRONG.accFrom(paperCount) }}</p>
@@ -159,15 +160,17 @@ watch(() => submittedExamKey(cet.value.records), () => void wrong.value.ensureEx
       <p v-if="!shown.length" class="cw-empty">{{ !items.length ? (wrong.mastered ? CET_WRONG.ALL_MASTERED : CET_WRONG.EMPTY) : CET_WRONG.EMPTY_FILTERED }}</p>
 
       <p v-if="items.length" class="pg-meta">{{ CET_WRONG.FOOT }}</p>
-      <div v-if="playableShown.length" class="cw-cta-mobile">
-        <MiButton variant="primary" data-action="drill-all-mobile" @click="startDrill(drillQueue(playable, DRILL_SIZE, filter))">{{ CET_WRONG.drillN(Math.min(DRILL_SIZE, playableShown.length)) }}</MiButton>
+        <div v-if="playableShown.length" class="cw-cta-mobile">
+          <MiButton variant="primary" data-action="drill-all-mobile" @click="startDrill(drillQueue(playable, DRILL_SIZE, filter))">{{ CET_WRONG.drillN(Math.min(DRILL_SIZE, playableShown.length)) }}</MiButton>
+        </div>
       </div>
-    </template>
+    </Transition>
   </div>
 </template>
 
 <style scoped>
 .cw-page { gap: var(--mi-sp-6); }
+.cw-tab-body { display: flex; flex-direction: column; gap: var(--mi-sp-6); }
 .cw-title-group { display: flex; flex-direction: column; gap: var(--mi-sp-1); }
 .cw-back { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 0; border: 0; background: transparent; color: var(--mi-text-3); font: var(--mi-fs-label) var(--mi-font-family); cursor: pointer; }
 .cw-back:hover { color: var(--mi-text); }

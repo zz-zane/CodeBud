@@ -43,6 +43,7 @@ import type { StudyTask } from '../../../shared/study-companion'
 import TodayMyTodos from '../components/domain/TodayMyTodos.vue'
 import MiButton from '../components/base/MiButton.vue'
 import MiIcon, { type MiIconName } from '../components/base/MiIcon.vue'
+import MiNumberRoll from '../components/base/MiNumberRoll.vue'
 import UpdateBanner from '../components/domain/UpdateBanner.vue'
 
 const router = useRouter()
@@ -253,12 +254,12 @@ function ask(): void {
         <h1 v-if="!isPhone" class="t-title pg-title">{{ TODAY.TITLE }}</h1>
         <div class="t-date">{{ dateLine }}</div>
         <div v-if="isPhone && streak > 0" class="t-streak-n">
-          <MiIcon name="flame" :size="16" />{{ TODAY.STREAK_LEAD }} <b>{{ streak }}</b> {{ TODAY.STREAK_UNIT }}
+          <MiIcon name="flame" :size="16" />{{ TODAY.STREAK_LEAD }} <b><MiNumberRoll :value="streak" /></b> {{ TODAY.STREAK_UNIT }}
         </div>
       </div>
       <div class="t-streak">
         <div v-if="!isPhone && streak > 0" class="t-streak-n">
-          <MiIcon name="flame" :size="16" />{{ TODAY.STREAK_LEAD }} <b>{{ streak }}</b> {{ TODAY.STREAK_UNIT }}
+          <MiIcon name="flame" :size="16" />{{ TODAY.STREAK_LEAD }} <b><MiNumberRoll :value="streak" /></b> {{ TODAY.STREAK_UNIT }}
         </div>
         <ol class="t-week">
           <li v-for="(d, i) in week" :key="d.key" class="t-day" :class="{ 'is-today': d.isToday, linked: d.state === 'done' && week[i - 1]?.state === 'done' }">
@@ -288,7 +289,7 @@ function ask(): void {
           <i :style="{ width: modulePercent + '%' }" />
         </div>
         <div class="t-bar-meta">
-          <span>{{ isNewUser ? TODAY.NOT_STARTED : TODAY.learnedCount(moduleLearned) }}</span>
+          <span><MiNumberRoll :value="isNewUser ? TODAY.NOT_STARTED : TODAY.learnedCount(moduleLearned)" /></span>
           <span>{{ TODAY.estMinutes(lesson.estMinutes) }}</span>
         </div>
       </div>
@@ -325,7 +326,7 @@ function ask(): void {
       <section class="t-todo">
         <h2 class="t-sec">
           {{ TODAY.TODO_SECTION }}
-          <span v-if="minutes > 0">{{ TODAY.estimate(minutes) }}</span>
+          <span v-if="minutes > 0"><MiNumberRoll :value="TODAY.estimate(minutes)" /></span>
         </h2>
         <div v-if="rows.length" class="t-rows mi-stagger">
           <button v-for="r in rows" :key="r.key" type="button" class="t-row" :data-row="r.key" :title="r.hint" @click="router.push(r.to)">
@@ -334,7 +335,7 @@ function ask(): void {
               <span class="t-row-title">{{ r.title }}</span>
               <span v-if="r.meta" class="t-row-meta">{{ r.meta }}</span>
             </span>
-            <span v-if="r.num !== undefined" class="t-num" :class="{ due: r.due }">{{ r.num }}</span>
+            <span v-if="r.num !== undefined" class="t-num" :class="{ due: r.due }"><MiNumberRoll :value="r.num" /></span>
             <MiIcon class="t-chev" name="chevron-right" />
           </button>
         </div>

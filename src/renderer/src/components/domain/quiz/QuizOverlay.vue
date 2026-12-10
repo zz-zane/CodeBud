@@ -7,6 +7,7 @@ import { useProgressStore } from '../../../stores/progress'
 import MiProgressBar from '../../base/MiProgressBar.vue'
 import MiButton from '../../base/MiButton.vue'
 import MiModal from '../../base/MiModal.vue'
+import MiNumberRoll from '../../base/MiNumberRoll.vue'
 import QuizChoice from './QuizChoice.vue'
 import QuizFill from './QuizFill.vue'
 import QuizCode from './QuizCode.vue'
@@ -375,11 +376,9 @@ function confirmExit() {
           <!-- 顶栏：进度 + 计时 + 退出 -->
           <div class="quiz-head">
             <span class="quiz-count">
-              {{
-                finished
-                  ? QUIZ.FINISHED
-                  : QUIZ.progress(s.index, total)
-              }}
+              <MiNumberRoll
+                :value="finished ? QUIZ.FINISHED : QUIZ.progress(s.index, total)"
+              />
             </span>
             <span v-if="!finished" class="quiz-timer">⏱ {{ elapsedText }}</span>
             <button
@@ -396,11 +395,11 @@ function confirmExit() {
 
           <!-- 结果页 -->
           <div v-if="finished" class="quiz-body quiz-result">
-            <div class="result-badge-wrap" :class="verdict.pose === 'yay' ? 'yay' : 'soothe'" aria-hidden="true">
-              <svg v-if="verdict.pose === 'yay'" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            <div class="result-badge-wrap" :class="verdict.pose === 'yay' ? 'yay mi-check-pop' : 'soothe'" aria-hidden="true">
+              <svg v-if="verdict.pose === 'yay'" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path class="mi-check-stroke" pathLength="1" d="M20 6 9 17l-5-5"/></svg>
               <svg v-else width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             </div>
-            <div class="result-score">{{ QUIZ.score(quiz.correctCount, total) }}</div>
+            <div class="result-score"><MiNumberRoll :value="QUIZ.score(quiz.correctCount, total)" /></div>
             <!-- 错题本毕业行（V1-26）：只在 wrong 模式真毕业过才出现 -->
             <div v-if="graduatedCount > 0" class="result-graduated">
               {{ QUIZ.graduated(graduatedCount) }}
@@ -549,25 +548,27 @@ function confirmExit() {
                 ③ `QuizReferenceModal` —— 自动弹（错够两次）或按钮（随时）
               ①③ 都归 `QuizCodeRun` 管；这里只管 ②，判据一个都不变。
             -->
-            <div v-if="quiz.canShowExplanation" class="quiz-explain" :class="quiz.isCurrentCorrect ? 'ok' : 'bad'">
-              <div class="explain-icon-badge" :class="quiz.isCurrentCorrect ? 'ok' : 'bad'" aria-hidden="true">
-                <svg v-if="quiz.isCurrentCorrect" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
-                <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-              </div>
-              <div class="explain-body">
-                <div class="explain-title">
-                  {{ quiz.isCurrentCorrect ? QUIZ.CORRECT : QUIZ.WRONG }}
+            <Transition name="mi-err-card" appear>
+              <div v-if="quiz.canShowExplanation" class="quiz-explain" :class="quiz.isCurrentCorrect ? 'ok' : 'bad'">
+                <div class="explain-icon-badge" :class="quiz.isCurrentCorrect ? 'ok mi-check-pop' : 'bad mi-shake'" aria-hidden="true">
+                  <svg v-if="quiz.isCurrentCorrect" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path class="mi-check-stroke" pathLength="1" d="M20 6 9 17l-5-5"/></svg>
+                  <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                 </div>
-                <!--
-                  解析文案过 `MiRichText`：内容里是**按有内联标记写的**
-                  （2026-09-15 实测 58 条 `explanation` 里 46 条含反引号或星号，
-                  例如「`malloc` 是租，`free` 是还」）。
-                  裸插值会把反引号原样摆给学员看，和错误讲解卡是同一个 bug ——
-                  那一处修过之后漏了这一处。理由见 lib/rich-text.ts。
-                -->
-                <div class="explain-text"><MiRichText :text="quiz.current.explanation" /></div>
+                <div class="explain-body">
+                  <div class="explain-title">
+                    {{ quiz.isCurrentCorrect ? QUIZ.CORRECT : QUIZ.WRONG }}
+                  </div>
+                  <!--
+                    解析文案过 `MiRichText`：内容里是**按有内联标记写的**
+                    （2026-09-15 实测 58 条 `explanation` 里 46 条含反引号或星号，
+                    例如「`malloc` 是租，`free` 是还」）。
+                    裸插值会把反引号原样摆给学员看，和错误讲解卡是同一个 bug ——
+                    那一处修过之后漏了这一处。理由见 lib/rich-text.ts。
+                  -->
+                  <div class="explain-text"><MiRichText :text="quiz.current.explanation" /></div>
+                </div>
               </div>
-            </div>
+            </Transition>
 
             <MiButton v-if="quiz.isCurrentCorrect === false" variant="secondary" icon="play" @click="explainWrongWithVideo">{{ VT.explainWrong }}</MiButton>
             <div v-if="quiz.isCurrentCorrect === false && !dismissedVideoHints.has(currentKey) && (videoPreferred || (s.wrongCounts[s.index] ?? 0) >= 2)" class="video-hint">

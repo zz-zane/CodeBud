@@ -88,8 +88,9 @@ const quizCount = (id: string) => lessonPracticeQuestions(content.lessonOf(id)).
       />
     </header>
 
-    <!-- 基础编程课程（通用知识、C、C++、Java、Python） -->
-    <div v-if="activeTab !== 'algo'" class="basics-category">
+    <Transition name="mi-tab-fade" mode="out-in">
+      <!-- 基础编程课程（通用知识、C、C++、Java、Python） -->
+      <div v-if="activeTab !== 'algo'" :key="activeTab" class="basics-category">
       <section v-for="mod in modules" :key="mod.stage" class="stage-section">
         <div class="stage-heading">
           <h3>{{ mod.lang === 'common' ? LANG_LABEL.common : STAGE_LABEL[mod.stage] }}</h3>
@@ -117,8 +118,8 @@ const quizCount = (id: string) => lessonPracticeQuestions(content.lessonOf(id)).
       </section>
     </div>
 
-    <!-- 算法与数据结构（Hello 算法） -->
-    <div v-else class="algo-category">
+      <!-- 算法与数据结构（Hello 算法） -->
+      <div v-else key="algo" class="algo-category">
       <div class="algo-intro-card">
         <div class="algo-meta-row">
           <span class="algo-badge">{{ ALGO_COURSE.OPEN_SOURCE_BADGE }}</span>
@@ -179,7 +180,8 @@ const quizCount = (id: string) => lessonPracticeQuestions(content.lessonOf(id)).
           </div>
         </template>
       </section>
-    </div>
+      </div>
+    </Transition>
   </div>
 </template>
 

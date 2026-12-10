@@ -92,7 +92,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onWindowKey))
 function optionClass(i: number): string {
   if (!props.submitted) return props.userAnswer === i ? 'picked' : ''
   if (i === props.question.answer) return 'correct'
-  if (props.userAnswer === i) return 'wrong'
+  if (props.userAnswer === i) return 'wrong mi-shake'
   return ''
 }
 </script>
@@ -115,7 +115,11 @@ function optionClass(i: number): string {
       <span class="opt-letter">{{ String.fromCharCode(65 + i) }}</span>
       <!-- 选项和题干、解析一样按内联标记写（`代码`、**加粗**），不能原样显示 -->
       <MiRichText class="opt-text" :text="opt" />
-      <span v-if="submitted && i === question.answer" class="opt-mark">✓</span>
+      <span v-if="submitted && i === question.answer" class="opt-mark opt-mark-ok mi-check-pop" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path class="mi-check-stroke" pathLength="1" d="M3 8.5 6.4 11.8 13 4.6" />
+        </svg>
+      </span>
       <span v-else-if="submitted && userAnswer === i" class="opt-mark">✗</span>
     </div>
   </div>
@@ -207,10 +211,21 @@ function optionClass(i: number): string {
 .opt-mark {
   font-weight: 500;
 }
+.opt-mark-ok {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--mi-success-deep);
+  color: var(--mi-seal-ink);
+  flex-shrink: 0;
+}
 /* 那个 ✓ / ✗ 是**文字**（一个字符），照样要过 4.5。
    原来写死的是两个自己挑的色，和 --mi-success/error 那套没关系，
    正好一起并进深档，全仓再也不留这种「看着差不多就手写一个」的色。 */
-.correct .opt-mark {
+.correct .opt-mark:not(.opt-mark-ok) {
   color: var(--mi-success-deep);
 }
 .wrong .opt-mark {

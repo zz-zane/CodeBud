@@ -23,6 +23,11 @@ const emit = defineEmits<{
 }>()
 
 const open = ref(props.startOpen)
+const detailMounted = ref(Boolean(props.startOpen))
+function toggleOpen(): void {
+  open.value = !open.value
+  if (open.value) detailMounted.value = true
+}
 const root = ref<HTMLElement>()
 onMounted(() => { if (props.startOpen) root.value?.scrollIntoView({ block: 'center' }) })
 const remote = isRemote()
@@ -45,7 +50,7 @@ const showWhyInHead = computed(() => open.value && Boolean(props.mistake.why))
       type="button"
       class="row-head"
       :aria-expanded="open"
-      @click="open = !open"
+      @click="toggleOpen"
     >
       <span class="col-name">
         <span class="mistake-name">{{ mistake.name }}</span>
@@ -73,43 +78,47 @@ const showWhyInHead = computed(() => open.value && Boolean(props.mistake.why))
       </span>
     </button>
 
-    <div v-if="open" class="row-detail" data-testid="mistake-detail">
-      <div v-if="sample" class="code-box" role="region" :aria-label="MISTAKES.CODE_CONTEXT_ARIA">
-        <div
-          v-for="line in detailLines"
-          :key="line.lineNo"
-          class="code-line"
-          :class="{ target: line.isTarget }"
-        >
-          <span class="line-no" aria-hidden="true">{{ line.lineNo }}</span>
-          <code v-if="line.isTarget && line.parts" class="line-code">
-            <span
-              v-for="(part, idx) in line.parts"
-              :key="idx"
-              :class="part.kind === 'same' ? 'diff-same' : `diff-${part.kind}`"
-            >{{ part.text }}</span>
-          </code>
-          <code v-else class="line-code">{{ line.text }}</code>
-        </div>
-      </div>
+    <div class="mi-collapse" :class="{ 'is-open': open }" :inert="!open || undefined">
+      <div class="mi-collapse-inner">
+        <div v-if="detailMounted" class="row-detail" data-testid="mistake-detail">
+          <div v-if="sample" class="code-box" role="region" :aria-label="MISTAKES.CODE_CONTEXT_ARIA">
+            <div
+              v-for="line in detailLines"
+              :key="line.lineNo"
+              class="code-line"
+              :class="{ target: line.isTarget }"
+            >
+              <span class="line-no" aria-hidden="true">{{ line.lineNo }}</span>
+              <code v-if="line.isTarget && line.parts" class="line-code">
+                <span
+                  v-for="(part, idx) in line.parts"
+                  :key="idx"
+                  :class="part.kind === 'same' ? 'diff-same' : `diff-${part.kind}`"
+                >{{ part.text }}</span>
+              </code>
+              <code v-else class="line-code">{{ line.text }}</code>
+            </div>
+          </div>
 
-      <div class="detail-actions">
-        <MiButton variant="secondary" size="sm" @click="practiseMistakes([mistake])">
-          {{ MISTAKES.PRACTISE_SIMILAR }}
-        </MiButton>
-        <MiButton variant="ghost" size="sm" @click="askAboutMistake(mistake)">
-          {{ MISTAKES.ASK_AI }}
-        </MiButton>
-        <!-- 14 天没犯自动归到「已改掉」的没有「放回来」：再犯时会自己回来 -->
-        <MiButton
-          v-if="!remote && (!isDone || mistake.doneAt)"
-          variant="ghost"
-          size="sm"
-          data-testid="mistake-toggle-done"
-          @click="emit('toggle-done', mistake)"
-        >
-          {{ isDone ? MISTAKES.RESTORE_DONE : MISTAKES.MARK_DONE }}
-        </MiButton>
+          <div class="detail-actions">
+            <MiButton variant="secondary" size="sm" @click="practiseMistakes([mistake])">
+              {{ MISTAKES.PRACTISE_SIMILAR }}
+            </MiButton>
+            <MiButton variant="ghost" size="sm" @click="askAboutMistake(mistake)">
+              {{ MISTAKES.ASK_AI }}
+            </MiButton>
+            <!-- 14 天没犯自动归到「已改掉」的没有「放回来」：再犯时会自己回来 -->
+            <MiButton
+              v-if="!remote && (!isDone || mistake.doneAt)"
+              variant="ghost"
+              size="sm"
+              data-testid="mistake-toggle-done"
+              @click="emit('toggle-done', mistake)"
+            >
+              {{ isDone ? MISTAKES.RESTORE_DONE : MISTAKES.MARK_DONE }}
+            </MiButton>
+          </div>
+        </div>
       </div>
     </div>
   </div>

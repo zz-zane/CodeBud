@@ -378,8 +378,10 @@ watch(
       <MiButton
         v-if="!remote"
         variant="secondary"
+        :class="{ 'mi-shimmer': busy }"
         :loading="busy"
-        :disabled="!canRun"
+        solid-loading
+        :disabled="!canRun && !busy"
         :title="lockTitle"
         @click="run"
       >
@@ -444,7 +446,9 @@ watch(
         <span class="out-title">{{ RUNNER_UI.OUTPUT_TITLE }}</span>
         <span v-if="view.statusText && !view.showMessage" class="out-status">
           <span class="dot" />
-          <span class="out-status-text">{{ view.statusText }}</span>
+          <Transition name="mi-label-swap" mode="out-in">
+            <span :key="view.statusText" class="out-status-text">{{ view.statusText }}</span>
+          </Transition>
           <span v-if="view.showDuration" class="out-time">· {{ RUNNER_UI.duration(view.durationMs) }}</span>
         </span>
       </div>
@@ -480,15 +484,17 @@ watch(
             「有内联标记」写的（`**强调**` 和 `` `代码` ``），
             不过一道就会把星号和反引号原样摆给学员看。理由见 `lib/rich-text.ts`。
           -->
-          <div v-if="view.errorCard" class="err-card">
-            <div class="ec-tag">{{ view.errorCard.tag }}</div>
-            <div class="ec-title"><MiRichText :text="view.errorCard.title" /></div>
-            <div class="ec-explain"><MiRichText :text="view.errorCard.explain" /></div>
-            <div class="ec-fix">
-              <span class="ec-fix-label">{{ ERROR_UI.FIX_LABEL }}</span>
-              <MiRichText :text="view.errorCard.fixHint" />
+          <Transition name="mi-err-card" appear>
+            <div v-if="view.errorCard" :key="view.errorCard.title + ':' + view.stderr" class="err-card mi-err-stagger">
+              <div class="ec-tag">{{ view.errorCard.tag }}</div>
+              <div class="ec-title"><MiRichText :text="view.errorCard.title" /></div>
+              <div class="ec-explain"><MiRichText :text="view.errorCard.explain" /></div>
+              <div class="ec-fix">
+                <span class="ec-fix-label">{{ ERROR_UI.FIX_LABEL }}</span>
+                <MiRichText :text="view.errorCard.fixHint" />
+              </div>
             </div>
-          </div>
+          </Transition>
 
           <!--
             编译告警。摆在 stdout 前面（时间上它就先发生）。

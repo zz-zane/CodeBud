@@ -42,6 +42,8 @@ const filter = ref<Filter>('all')
 const exam = ref('')
 const query = ref('')
 const open = ref<string | null>(null)
+const mountedIds = ref<Record<string, boolean>>({})
+watch(open, (id) => { if (id) mountedIds.value[id] = true }, { immediate: true })
 const busy = ref<Set<string>>(new Set())
 
 onMounted(() => void vocab.load())
@@ -692,23 +694,27 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); stopSpeaki
             <MiIcon name="chevron-right" :size="14" class="cv-row-chev" />
           </button>
 
-          <div v-if="open === e.id" class="cv-detail">
-            <p v-if="e.gloss?.pos" class="pg-meta">{{ e.gloss.pos }}</p>
-            <Cet6GlossBody v-if="e.gloss" :gloss="e.gloss" />
-            <p v-if="e.context" class="cv-ctx" lang="en">
-              <template v-for="(part, i) in splitContext(e)" :key="i"><mark v-if="i === 1">{{ part }}</mark><template v-else>{{ part }}</template></template>
-            </p>
-            <div class="cv-actions">
-              <MiButton v-if="e.source" size="sm" icon="external" @click="openSource(e)">{{ CET6.VOCAB_OPEN_SOURCE }}</MiButton>
-              <MiButton v-if="glossIncomplete(e)" size="sm" icon="sparkles" :disabled="busy.has(e.id)" @click="lookup(e)">
-                {{ busy.has(e.id) ? CET6.VOCAB_LOOKUP_BUSY : e.gloss ? CET6.VOCAB_LOOKUP_MORE : CET6.VOCAB_LOOKUP }}
-              </MiButton>
-              <MiButton size="sm" icon="circle-check" :aria-pressed="e.mastered" @click="vocab.setMastered(e.id, !e.mastered)">
-                {{ e.mastered ? CET6.VOCAB_UNMASTERED : CET6.VOCAB_MASTERED }}
-              </MiButton>
-              <span class="cv-spacer" />
-              <span v-if="e.source" class="pg-meta">{{ sourceLabel(e) }}</span>
-              <MiButton size="sm" variant="ghost" icon="trash" :aria-label="CET6.VOCAB_DELETE" @click="vocab.removeWithUndo(e)">{{ CET6.VOCAB_DELETE }}</MiButton>
+          <div class="mi-collapse" :class="{ 'is-open': open === e.id }" :inert="open !== e.id || undefined">
+            <div class="mi-collapse-inner">
+              <div v-if="mountedIds[e.id] || open === e.id" class="cv-detail">
+                <p v-if="e.gloss?.pos" class="pg-meta">{{ e.gloss.pos }}</p>
+                <Cet6GlossBody v-if="e.gloss" :gloss="e.gloss" />
+                <p v-if="e.context" class="cv-ctx" lang="en">
+                  <template v-for="(part, i) in splitContext(e)" :key="i"><mark v-if="i === 1">{{ part }}</mark><template v-else>{{ part }}</template></template>
+                </p>
+                <div class="cv-actions">
+                  <MiButton v-if="e.source" size="sm" icon="external" @click="openSource(e)">{{ CET6.VOCAB_OPEN_SOURCE }}</MiButton>
+                  <MiButton v-if="glossIncomplete(e)" size="sm" icon="sparkles" :disabled="busy.has(e.id)" @click="lookup(e)">
+                    {{ busy.has(e.id) ? CET6.VOCAB_LOOKUP_BUSY : e.gloss ? CET6.VOCAB_LOOKUP_MORE : CET6.VOCAB_LOOKUP }}
+                  </MiButton>
+                  <MiButton size="sm" icon="circle-check" :aria-pressed="e.mastered" @click="vocab.setMastered(e.id, !e.mastered)">
+                    {{ e.mastered ? CET6.VOCAB_UNMASTERED : CET6.VOCAB_MASTERED }}
+                  </MiButton>
+                  <span class="cv-spacer" />
+                  <span v-if="e.source" class="pg-meta">{{ sourceLabel(e) }}</span>
+                  <MiButton size="sm" variant="ghost" icon="trash" :aria-label="CET6.VOCAB_DELETE" @click="vocab.removeWithUndo(e)">{{ CET6.VOCAB_DELETE }}</MiButton>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -751,7 +757,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); stopSpeaki
 .cv-item.open .cv-row-chev { transform: rotate(90deg); }
 .cv-item.mastered .cv-row-word { color: var(--mi-text-2); }
 
-.cv-detail { display: flex; flex-direction: column; gap: 4px; padding: 0 var(--mi-sp-1) var(--mi-sp-3); animation: cv-in var(--mi-dur) var(--mi-ease-out) both; }
+.cv-detail { display: flex; flex-direction: column; gap: 4px; padding: 0 var(--mi-sp-1) var(--mi-sp-3); }
 .cv-ctx { margin: 4px 0 0; font-family: var(--mi-font-serif); font-size: var(--mi-fs-label); line-height: 1.7; color: var(--mi-text-2); text-wrap: pretty; }
 .cv-ctx mark { padding: 0 2px; border-radius: 3px; background: var(--mi-warn-fill); color: var(--mi-text); }
 .cv-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--mi-sp-2); margin-top: var(--mi-sp-2); }

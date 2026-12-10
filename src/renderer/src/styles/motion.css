@@ -75,6 +75,203 @@
 .mi-stagger > :nth-child(5) { animation-delay: 120ms; }
 .mi-stagger > :nth-child(n + 6) { animation-delay: 150ms; }
 
+/* ── E. Tab 内容切换：小位移 + 微糊 + 淡入淡出（退快进慢） ──────────────── */
+.mi-tab-fade-enter-active {
+  transition:
+    opacity var(--mi-dur) var(--mi-ease-out),
+    transform var(--mi-dur) var(--mi-ease-out),
+    filter var(--mi-dur) var(--mi-ease-out);
+}
+.mi-tab-fade-leave-active {
+  transition:
+    opacity var(--mi-dur-exit) var(--mi-ease-in),
+    transform var(--mi-dur-exit) var(--mi-ease-in);
+}
+.mi-tab-fade-enter-from {
+  opacity: 0;
+  transform: translateY(5px);
+  filter: blur(3px);
+}
+.mi-tab-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* ── A / 9. 按钮与运行中柔和扫光（30% 宽，1.2s 循环） ───────────────────── */
+.mi-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.mi-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--mi-shimmer) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-16deg);
+  animation: mi-shimmer-sweep 1.2s linear infinite;
+}
+@keyframes mi-shimmer-sweep {
+  from { transform: translateX(-140%) skewX(-16deg); }
+  to { transform: translateX(420%) skewX(-16deg); }
+}
+
+/* ── A / B. 短标签与状态文字交叉淡入（140ms） ───────────────────────────── */
+.mi-label-swap-enter-active {
+  transition:
+    opacity 150ms var(--mi-ease-out),
+    transform 150ms var(--mi-ease-out);
+}
+.mi-label-swap-leave-active {
+  transition:
+    opacity 110ms var(--mi-ease-in),
+    transform 110ms var(--mi-ease-in);
+}
+.mi-label-swap-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.mi-label-swap-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* ── B. 报错卡片滑入与要素错峰 ──────────────────────────────────────────── */
+.mi-err-card-enter-active {
+  transition:
+    opacity 220ms var(--mi-ease-out),
+    transform 220ms var(--mi-ease-out);
+}
+.mi-err-card-leave-active {
+  transition:
+    opacity 120ms var(--mi-ease-in),
+    transform 120ms var(--mi-ease-in);
+}
+.mi-err-card-enter-from,
+.mi-err-card-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.mi-err-stagger > * {
+  animation: mi-stagger-in 200ms var(--mi-ease-out) backwards;
+}
+.mi-err-stagger > :nth-child(2) { animation-delay: 40ms; }
+.mi-err-stagger > :nth-child(3) { animation-delay: 80ms; }
+.mi-err-stagger > :nth-child(4) { animation-delay: 120ms; }
+.mi-err-stagger > :nth-child(n + 5) { animation-delay: 160ms; }
+
+/* ── F / G. 答错轻抖（±6px 阻尼 3 下）与答对/已学对勾描线 ────────────────── */
+@keyframes mi-shake-x {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-6px); }
+  38% { transform: translateX(5px); }
+  58% { transform: translateX(-3.5px); }
+  78% { transform: translateX(2px); }
+}
+.mi-shake {
+  animation: mi-shake-x 300ms var(--mi-ease-out);
+}
+
+@keyframes mi-check-pop {
+  0% { transform: scale(0.7); }
+  65% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes mi-check-draw {
+  from { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+}
+.mi-check-pop {
+  animation: mi-check-pop 200ms var(--mi-ease-out) both;
+}
+.mi-check-stroke {
+  stroke-dasharray: 1 1;
+  animation: mi-check-draw 150ms var(--mi-ease-out) 60ms both;
+}
+
+/* ── D. 代码块复制后的浅蓝高光微闪（晚 40ms 启动，600ms 淡出） ──────────── */
+@keyframes mi-copy-flash {
+  0% { opacity: 0.24; }
+  100% { opacity: 0; }
+}
+.mi-copy-flash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--mi-blue-deep);
+  animation: mi-copy-flash 600ms var(--mi-ease-out) 40ms forwards;
+}
+
+/* ── H. AI 流式新增词去糊淡入 + 来源标签轻弹入 ──────────────────────────── */
+@keyframes mi-stream-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+.mi-stream-word {
+  display: inline;
+  animation: mi-stream-in 240ms var(--mi-ease-out) both;
+}
+@keyframes mi-tag-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mi-tag-pop {
+  animation: mi-tag-pop 180ms var(--mi-ease-out) both;
+}
+
+/* ── I. 手风琴与折叠块平滑展开/收起（240ms） ────────────────────────────── */
+.mi-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms var(--mi-ease-out);
+}
+.mi-collapse.is-open {
+  grid-template-rows: 1fr;
+}
+.mi-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 180ms var(--mi-ease-out),
+    transform 220ms var(--mi-ease-out);
+}
+.mi-collapse.is-open > .mi-collapse-inner {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── B. 编辑器报错行淡入 + 行号轻晃一次 ─────────────────────────────────── */
+@keyframes mi-err-line-in {
+  from { background-color: transparent; }
+}
+@keyframes mi-gutter-nudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  60% { transform: translateX(2px); }
+}
+
 /* ── 「关掉动效」总闸 ────────────────────────────────────────────────────
  *
  * Windows 的「设置 → 辅助功能 → 视觉效果 → 动画效果」关掉之后，Chromium 就会让
@@ -120,11 +317,65 @@
      *   装饰动画 → 什么都不用做，这里已经盖住了
      */
     animation-duration: 1ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
   /* 错峰的延迟不归总闸管（它压的是 duration），不清掉的话列表尾项会先隐形 150ms */
-  .mi-stagger > * { animation: none !important; }
+  .mi-stagger > *,
+  .mi-err-stagger > *,
+  .mi-shake,
+  .mi-check-pop,
+  .mi-check-stroke,
+  .learned-check-path,
+  .markdown-body .code-copy.copied .check-icon polyline,
+  .mi-stream-word,
+  .mi-tag-pop {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  /* 减弱动效：关闭扫光与高亮闪层，仅保留 ≤100ms 透明度变化、零位移 */
+  .mi-shimmer::after,
+  .mi-copy-flash::after,
+  .markdown-body .edit-card.is-applied::after {
+    display: none !important;
+  }
+  .mi-tab-fade-enter-active,
+  .mi-tab-fade-leave-active,
+  .mi-label-swap-enter-active,
+  .mi-label-swap-leave-active,
+  .mi-err-card-enter-active,
+  .mi-err-card-leave-active,
+  .mi-nr-up-enter-active,
+  .mi-nr-up-leave-active,
+  .mi-nr-down-enter-active,
+  .mi-nr-down-leave-active,
+  .mi-nr-slot-enter-active,
+  .mi-nr-slot-leave-active,
+  .mi-collapse-inner {
+    transition: opacity 80ms linear !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .mi-tab-fade-enter-from,
+  .mi-tab-fade-leave-to,
+  .mi-label-swap-enter-from,
+  .mi-label-swap-leave-to,
+  .mi-err-card-enter-from,
+  .mi-err-card-leave-to,
+  .mi-nr-up-enter-from,
+  .mi-nr-up-leave-to,
+  .mi-nr-down-enter-from,
+  .mi-nr-down-leave-to,
+  .mi-nr-slot-enter-from,
+  .mi-nr-slot-leave-to {
+    transform: none !important;
+    filter: none !important;
+  }
+  .mi-collapse {
+    transition: none !important;
+  }
 }
 
 /* 换主题的整页淡入淡出：进度由 ThemeSwitch.vue 推着走，开关自己不参与（它一直是活的） */

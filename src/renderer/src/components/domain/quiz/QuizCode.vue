@@ -51,7 +51,7 @@ function onInput(v: string) {
       :model-value="userAnswer"
       :class="{
         correct: submitted && isCorrect,
-        wrong: submitted && !isCorrect
+        'wrong mi-shake': submitted && !isCorrect
       }"
       :placeholder="placeholder"
       :multiline="multiline"

@@ -160,7 +160,12 @@ describe('opacity 快照：本次改动零新增（新增必须人工过目）',
   //   撤回按钮禁用态（1 行）。都是过渡与禁用态，不是叠在内容上的半透明层。
   // 51 → 53（2026-12-06 四六级错题集，docs/40 §1）：CetWrongDrill.vue 答完后其余选项变淡（1 行）、CetWrongView.vue 无错题的题型筛选禁用态（1 行）。
   //   都是状态提示，不是叠在内容上的半透明层。
-  it('全库 opacity 声明数 = 53（含动画讲解过渡、列表错峰进场、生词闪卡与错题集）', () => {
+  // 53 → 77（2026-12-10 交互动效优化，docs/49）：全部为动效过渡/关键帧的起止帧，无常驻半透明容器层：
+  //   · MiNumberRoll.vue（+5）：数字滚动入/出场与位数增减过渡
+  //   · CompareGrid.vue（+3）、styles/md.css（+3）：复制按钮 copy↔check 图标交叉淡入
+  //   · styles/motion.css（+13）：Tab 切换淡入（2）、短标签交叉淡入（2）、报错卡片滑入（1）、
+  //     复制高亮闪层淡出（2）、AI 流式新增词渐显（2）、来源标签弹入（2）、折叠块展开淡入（2）
+  it('全库 opacity 声明数 = 77（含 docs/49 交互动效过渡与关键帧）', () => {
     const hits: string[] = []
     for (const f of allFiles) {
       const lines = maskComments(readFileSync(f, 'utf8')).split('\n')
@@ -168,6 +173,6 @@ describe('opacity 快照：本次改动零新增（新增必须人工过目）',
         if (/opacity\s*:/.test(line)) hits.push(`${rel(f)}:${i + 1}`)
       })
     }
-    expect(hits.length, `全部命中：\n${hits.join('\n')}`).toBe(53)
+    expect(hits.length, `全部命中：\n${hits.join('\n')}`).toBe(77)
   })
 })

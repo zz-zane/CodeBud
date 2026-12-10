@@ -103,7 +103,7 @@ function onInput(i: number, v: string) {
           :model-value="local[i]"
           :class="{
             correct: submitted && marks[i],
-            wrong: submitted && !marks[i]
+            'wrong mi-shake': submitted && !marks[i]
           }"
           :placeholder="QUIZ.codeFillPlaceholder(i + 1)"
           width="100%"

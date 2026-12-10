@@ -43,6 +43,7 @@ import { useMistakesStore } from '../../stores/mistakes'
 import { MISTAKES_TAG_ID, mistakesTag } from '../../lib/mistake-actions'
 import { autoInsertTarget, insertCodeToEditor } from '../../lib/insert-code'
 import { applyAiEdit } from '../../lib/apply-code-edit'
+import { createCopyFeedback } from '../../lib/copy-feedback'
 import { hunkLines, parseEditBody } from '../../../../shared/code-edits'
 import { isRemote } from '../../lib/asset-base'
 import { LANG_OF_CODE } from '../../../../shared/types'
@@ -359,16 +360,14 @@ async function copyCode(text: string, btn?: HTMLElement | null) {
   }
   if (ok) {
     toast(TOAST.CODE_COPIED, 'success')
-    if (btn) {
-      btn.classList.add('copied')
-      setTimeout(() => {
-        btn.classList.remove('copied')
-      }, 1500)
-    }
+    if (btn) copyFeedback.triggerDom(btn, btn.closest<HTMLElement>('.code-block'))
   } else {
     toast(TOAST.COPY_FAILED, 'error')
   }
 }
+const copyFeedback = createCopyFeedback()
+onBeforeUnmount(() => copyFeedback.dispose())
+
 function promptSuggestion(text: string, action?: TutoringAction) {
   if (action) aiStore.tutoringAction = action
   aiStore.draft = text
@@ -684,7 +683,7 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
           <!-- v-memo：打字、串流时面板一直在重画，没变的旧消息不跟着重算 Markdown -->
           <div v-for="msg in messages" :key="msg.id" v-memo="[msg.content, msg.error, msg.contextTags]" class="ai-message" :class="msg.role">
             <div v-if="msg.contextTags?.length" class="msg-tags">
-              <span v-for="tag in msg.contextTags" :key="tag.id" class="msg-tag-chip" :title="tag.content">{{ tagLabel(tag) }}</span>
+              <span v-for="tag in msg.contextTags" :key="tag.id" class="msg-tag-chip mi-tag-pop" :title="tag.content">{{ tagLabel(tag) }}</span>
             </div>
             <div v-if="msg.content" class="msg-content">
               <AiRichMessage v-if="msg.role === 'assistant'" :content="msg.content" @action="handleCardAction" @select-option="onSelectOption" />
@@ -698,7 +697,7 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
           </div>
           <div v-if="isStreaming" class="ai-message assistant streaming">
             <div class="msg-content">
-              <AiRichMessage v-if="streamingText" :content="streamingText" @action="handleCardAction" @select-option="onSelectOption" />
+              <AiRichMessage v-if="streamingText" :content="streamingText" :streaming="true" @action="handleCardAction" @select-option="onSelectOption" />
               <AiThinkingDraft v-else />
             </div>
           </div>
@@ -769,7 +768,7 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
             </button>
           </div>
           <div v-if="!isMain && (aiStore.contextTags.length || addableFiles.length)" class="context-tags-bar">
-            <div class="tags-scroller"><span v-for="t in aiStore.contextTags" :key="t.id" class="context-tag" :class="t.type" :title="t.content"><span>{{ tagLabel(t) }}</span><button v-if="t.removable !== false" type="button" class="tag-close-btn" :aria-label="AI_ASSISTANT.removeContextLabel(t.title)" :title="AI_ASSISTANT.removeContextLabel(t.title)" @click="removeTag(t)">×</button></span></div>
+            <div class="tags-scroller"><span v-for="t in aiStore.contextTags" :key="t.id" class="context-tag mi-tag-pop" :class="t.type" :title="t.content"><span>{{ tagLabel(t) }}</span><button v-if="t.removable !== false" type="button" class="tag-close-btn" :aria-label="AI_ASSISTANT.removeContextLabel(t.title)" :title="AI_ASSISTANT.removeContextLabel(t.title)" @click="removeTag(t)">×</button></span></div>
             <MiPopMenu v-if="addableFiles.length" class="add-file-menu" :items="addableFiles" :label="AI_ASSISTANT.ADD_FILE" :title="AI_ASSISTANT.ADD_FILE_HINT" @select="addFiles">{{ AI_ASSISTANT.ADD_FILE }}</MiPopMenu>
           </div>
           <div v-if="!hasApiKey" class="ai-key-banner" role="alert">
@@ -787,7 +786,7 @@ defineExpose({ focusInput: () => inputArea.value?.focus() })
             @drop.prevent="onDrop"
           >
             <div v-if="isMain && aiStore.contextTags.length" class="context-tags-bar">
-              <div class="tags-scroller"><span v-for="t in aiStore.contextTags" :key="t.id" class="context-tag" :class="t.type" :title="t.content"><span>{{ tagLabel(t) }}</span><button v-if="t.removable !== false" type="button" class="tag-close-btn" :aria-label="AI_ASSISTANT.removeContextLabel(t.title)" :title="AI_ASSISTANT.removeContextLabel(t.title)" @click="removeTag(t)">×</button></span></div>
+              <div class="tags-scroller"><span v-for="t in aiStore.contextTags" :key="t.id" class="context-tag mi-tag-pop" :class="t.type" :title="t.content"><span>{{ tagLabel(t) }}</span><button v-if="t.removable !== false" type="button" class="tag-close-btn" :aria-label="AI_ASSISTANT.removeContextLabel(t.title)" :title="AI_ASSISTANT.removeContextLabel(t.title)" @click="removeTag(t)">×</button></span></div>
             </div>
             <div v-if="aiStore.pendingAttachments.length || selectedMaterials.length" class="attach-strip">
               <div

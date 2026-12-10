@@ -23,6 +23,7 @@ import { useTodayCounts } from '../lib/use-today-counts'
 import { practiseMistakes } from '../lib/mistake-actions'
 import MiIcon from '../components/base/MiIcon.vue'
 import MiButton from '../components/base/MiButton.vue'
+import MiNumberRoll from '../components/base/MiNumberRoll.vue'
 import MistakeRow from '../components/domain/MistakeRow.vue'
 
 const router = useRouter()
@@ -158,7 +159,7 @@ function goLearn(): void {
         @click="currentScope = s.key"
       >
         <span>{{ s.label }}</span>
-        <span class="pg-count">{{ s.count }}</span>
+        <span class="pg-count"><MiNumberRoll :value="s.count" /></span>
       </button>
     </div>
 
@@ -190,7 +191,7 @@ function goLearn(): void {
       </ul>
       <div class="size-row" role="group" :aria-label="REVIEW.SIZE_LABEL">
         <button type="button" class="icon-btn step-btn" :disabled="size <= REVIEW_MIN_SIZE" :title="REVIEW.SIZE_DOWN" :aria-label="REVIEW.SIZE_DOWN" @click="setSize(size - 1)"><MiIcon name="minus" /></button>
-        <span class="size-num" :title="PANEL.reviewDesc(pool)">{{ size }}<small class="size-unit">{{ REVIEW.SIZE_UNIT }}</small></span>
+        <span class="size-num" :title="PANEL.reviewDesc(pool)"><MiNumberRoll :value="size" /><small class="size-unit">{{ REVIEW.SIZE_UNIT }}</small></span>
         <button type="button" class="icon-btn step-btn" :disabled="size >= REVIEW_MAX_SIZE" :title="REVIEW.SIZE_UP" :aria-label="REVIEW.SIZE_UP" @click="setSize(size + 1)"><MiIcon name="plus" /></button>
       </div>
       <MiButton variant="primary" size="lg" icon="repeat" :disabled="starting" @click="start">{{ dueInScope.length > 0 ? REVIEW.START : REVIEW.START_FREE }}</MiButton>

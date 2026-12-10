@@ -13,6 +13,7 @@ import MiEmpty from '../components/base/MiEmpty.vue'
 import MiProgressBar from '../components/base/MiProgressBar.vue'
 import MiRichText from '../components/base/MiRichText.vue'
 import MiModal from '../components/base/MiModal.vue'
+import MiNumberRoll from '../components/base/MiNumberRoll.vue'
 import FavoriteStar from '../components/domain/FavoriteStar.vue'
 import StagePaperDialog from '../components/domain/StagePaperDialog.vue'
 import { toast } from '../components/base/toast'
@@ -475,7 +476,8 @@ watch(
       />
     </div>
 
-    <div v-if="tab === 'practice'" class="pg-rows practice-list">
+    <Transition name="mi-tab-fade" mode="out-in">
+    <div v-if="tab === 'practice'" key="practice" class="pg-rows practice-list">
       <div v-if="!remote" class="pg-row">
         <MiIcon class="row-icon" name="code" :size="20" />
         <div class="pg-row-main">
@@ -489,7 +491,7 @@ watch(
         <MiIcon class="row-icon" name="shuffle" :size="20" />
         <div class="pg-row-main">
           <div class="row-title">{{ TITLE.RANDOM_CARD }}</div>
-          <div class="pg-meta">{{ pool.length === 0 ? PRACTICE.POOL_EMPTY : PRACTICE.poolSize(pool.length) }}</div>
+          <div class="pg-meta"><MiNumberRoll :value="pool.length === 0 ? PRACTICE.POOL_EMPTY : PRACTICE.poolSize(pool.length)" /></div>
         </div>
         <MiButton
           v-if="pool.length === 0 && firstLearnable"
@@ -526,7 +528,7 @@ watch(
       </div>
     </div>
 
-    <div v-else-if="tab === 'wrongbook'" class="wrongbook">
+    <div v-else-if="tab === 'wrongbook'" key="wrongbook" class="wrongbook">
       <div class="pg-toolbar">
         <div class="pg-chips wrong-filters">
           <button type="button" class="pg-chip" :class="{ active: filter === 'active' }" :aria-pressed="filter === 'active'" @click="filter = 'active'">{{ PRACTICE.filterActive(activeEntries.length) }}</button>
@@ -597,16 +599,16 @@ watch(
       </MiModal>
     </div>
 
-    <div v-else class="stage-panel">
+    <div v-else key="stage" class="stage-panel">
       <section v-for="p in perLang" :key="p.lang" class="stage-course">
         <h2 class="pg-section-title stage-course-title">
           {{ p.lang === 'algo' ? ALGO_COURSE.CAT_NAV : LANG_LABEL[p.lang] }}
-          <span class="pg-count">{{ p.percent }}%</span>
+          <span class="pg-count"><MiNumberRoll :value="`${p.percent}%`" /></span>
         </h2>
         <div v-for="s in p.stages" :key="s.stage" class="stage-row">
           <span class="stage-name">{{ STAGE_LABEL[s.stage] }}</span>
           <MiProgressBar :percent="s.percent" :height="5" />
-          <span class="stage-count">{{ s.learned }}/{{ s.total }}</span>
+          <span class="stage-count"><MiNumberRoll :value="`${s.learned}/${s.total}`" /></span>
           <!-- 空阶段的 missing 是 0，渲染出来会是「还差 0 课」，所以判 total > 0 而不是 done -->
           <template v-if="s.total > 0">
             <MiButton v-if="s.done" class="paper-go" variant="primary" size="sm" icon="graduation" @click="openPaper('stage', p.lang, s.stage)">{{ PAPER.STAGE_GO }}</MiButton>
@@ -624,6 +626,7 @@ watch(
 
       <StagePaperDialog v-model:visible="paperOpen" :draft="pendingPaper" @start="startPaper" />
     </div>
+    </Transition>
   </div>
 </template>
 

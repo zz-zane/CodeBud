@@ -24,6 +24,7 @@ import { LANG_LABEL } from '../../lib/labels'
 import { ACTION, AI_ASSISTANT, ERROR_UI, REMOTE_GATE, RUNNER_UI, TOAST } from '../../lib/copy'
 import { isRemote } from '../../lib/asset-base'
 import { EDITOR_LANGS, shouldRestoreFocus } from '../../lib/editor-setup'
+import { prefersReducedMotion } from '../../lib/number-roll'
 import { detectIdeOnce, planIdeChoice, type IdePickHint } from '../../lib/ide-detect'
 import { runView } from '../../lib/run-result-view'
 import MiButton from '../base/MiButton.vue'
@@ -67,6 +68,67 @@ const langModel = computed({
 // 手机浏览器里没有本机编译器 / IDE（这些通道不在远程白名单里）：运行禁用并说明，IDE 与导出入口不显示
 const remote = isRemote()
 const canRun = computed(() => !remote && !runner.running && runner.code.trim().length > 0)
+
+// ── A. 运行按钮三态（idle → running → done，约 1.2s 后回 idle；出错直接回 idle）──
+type RunBtnState = 'idle' | 'running' | 'done'
+const runBtnState = ref<RunBtnState>(runner.running ? 'running' : 'idle')
+const runBtnWrap = ref<HTMLElement | null>(null)
+let runDoneTimer: ReturnType<typeof setTimeout> | undefined
+let runWidthTimer: ReturnType<typeof setTimeout> | undefined
+
+function animateRunBtnWidth(prevW: number): void {
+  if (prefersReducedMotion() || !prevW) return
+  const btn = runBtnWrap.value?.querySelector<HTMLElement>('.run-action-btn')
+  if (!btn) return
+  clearTimeout(runWidthTimer)
+  btn.style.width = ''
+  const nextW = btn.getBoundingClientRect().width
+  if (!nextW || Math.abs(nextW - prevW) < 1) return
+  btn.style.width = `${prevW}px`
+  void btn.offsetWidth
+  btn.style.width = `${nextW}px`
+  runWidthTimer = setTimeout(() => { btn.style.width = '' }, 220)
+}
+
+function resetRunDone(): void {
+  clearTimeout(runDoneTimer)
+  if (runBtnState.value === 'done') {
+    const prevW = runBtnWrap.value?.querySelector<HTMLElement>('.run-action-btn')?.getBoundingClientRect().width ?? 0
+    runBtnState.value = 'idle'
+    void nextTick(() => animateRunBtnWidth(prevW))
+  }
+}
+
+watch(
+  () => runner.running,
+  (running, wasRunning) => {
+    clearTimeout(runDoneTimer)
+    const prevW = runBtnWrap.value?.querySelector<HTMLElement>('.run-action-btn')?.getBoundingClientRect().width ?? 0
+    if (running) {
+      runBtnState.value = 'running'
+    } else if (wasRunning && runner.lastResult?.ok && !runner.lastResult.canceled && canRun.value) {
+      runBtnState.value = 'done'
+      runDoneTimer = setTimeout(() => {
+        const w = runBtnWrap.value?.querySelector<HTMLElement>('.run-action-btn')?.getBoundingClientRect().width ?? 0
+        runBtnState.value = 'idle'
+        void nextTick(() => animateRunBtnWidth(w))
+      }, 1200)
+    } else {
+      runBtnState.value = 'idle'
+    }
+    void nextTick(() => animateRunBtnWidth(prevW))
+  }
+)
+
+watch(canRun, (ok) => {
+  if (!ok && runBtnState.value === 'done') resetRunDone()
+})
+
+const runBtnLabel = computed(() => {
+  if (runBtnState.value === 'running') return RUNNER_UI.RUNNING
+  if (runBtnState.value === 'done') return RUNNER_UI.OK
+  return multiFile.value && entryName.value ? RUNNER_UI.runEntry(entryName.value) : RUNNER_UI.RUN
+})
 
 // ---- 快捷键与状态栏（docs/43 J7）
 const cursor = ref({ line: 1, col: 1 })
@@ -435,6 +497,7 @@ function jumpToError(): void {
 }
 // 换文件：上一个文件的即时报错行作废（新文件挂载时若有标记会重新报上来）
 watch(() => [runner.lang, runner.activeFile], () => {
+  resetRunDone()
   liveErrorLines.value = []
   onEditorSelection(null)
   // 新文件的编辑器重新挂载，光标在开头；不重置的话状态栏会留着上个文件的行列
@@ -443,6 +506,8 @@ watch(() => [runner.lang, runner.activeFile], () => {
 // 离开练习场：选区是这里编辑器里的，别带着去问别的页面的事
 onBeforeUnmount(() => {
   clearTimeout(selTimer)
+  clearTimeout(runDoneTimer)
+  clearTimeout(runWidthTimer)
   aiStore.removeContextTag(SELECTION_TAG_ID)
 })
 function renameFile(oldName: string, name: string): void {
@@ -543,9 +608,42 @@ watch(
         <MiButton v-if="runner.running" variant="secondary" icon="stop" @click="runner.cancel()">
           {{ RUNNER_UI.STOP }}
         </MiButton>
-        <MiButton v-if="!remote" variant="primary" icon="play" :loading="runner.running" :disabled="!canRun" @click="runner.run({ project: true })">
-          {{ runner.running ? RUNNER_UI.RUNNING : multiFile && entryName ? RUNNER_UI.runEntry(entryName) : RUNNER_UI.RUN }}
-        </MiButton>
+        <span v-if="!remote" ref="runBtnWrap" class="run-btn-wrap">
+          <MiButton
+            class="run-action-btn"
+            :class="{
+              'is-running mi-shimmer': runBtnState === 'running',
+              'is-done': runBtnState === 'done'
+            }"
+            variant="primary"
+            :icon="runBtnState === 'idle' ? 'play' : undefined"
+            :loading="runBtnState === 'running'"
+            solid-loading
+            :disabled="!canRun && !runner.running"
+            data-run-state
+            :data-state="runBtnState"
+            @click="canRun && runner.run({ project: true })"
+          >
+            <svg
+              v-if="runBtnState === 'done'"
+              class="run-done-check mi-check-pop"
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path class="mi-check-stroke" pathLength="1" d="M20 6 9 17l-5-5" />
+            </svg>
+            <Transition name="mi-label-swap" mode="out-in">
+              <span :key="runBtnState + ':' + runBtnLabel" class="run-btn-text">{{ runBtnLabel }}</span>
+            </Transition>
+          </MiButton>
+        </span>
         <span v-if="remote" class="remote-note">{{ REMOTE_GATE.DESKTOP_ONLY }}</span>
       </div>
     </div>
@@ -626,7 +724,9 @@ watch(
              整段解释塞进来会被切成半句话 -->
         <span v-if="view.statusText && !view.showMessage" class="out-status">
           <span class="dot" />
-          <span class="out-status-text">{{ view.statusText }}</span>
+          <Transition name="mi-label-swap" mode="out-in">
+            <span :key="view.statusText" class="out-status-text">{{ view.statusText }}</span>
+          </Transition>
           <span v-if="view.showDuration" class="out-time">· {{ RUNNER_UI.duration(view.durationMs) }}</span>
         </span>
         <button
@@ -720,27 +820,29 @@ watch(
               `**强调**` 和 `` `代码` `` 不过这一道就会原样显示成星号和反引号，
               只修一边就会出现"练习场里是粗体、答题界面里不是"。
             -->
-            <div v-if="view.errorCard" class="err-card">
-              <div class="err-card-top">
-                <div class="ec-tag">{{ view.errorCard.tag }}</div>
-                <button v-if="canAskAi" type="button" class="ask-ai-btn" @click="askAiAboutFailure">
-                  <svg class="ask-ai-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                  </svg>
-                  <span>{{ AI_ASSISTANT.ASK_ABOUT_ERROR }}</span>
-                </button>
+            <Transition name="mi-err-card" appear>
+              <div v-if="view.errorCard" :key="view.errorCard.title + ':' + view.stderr" class="err-card mi-err-stagger">
+                <div class="err-card-top">
+                  <div class="ec-tag">{{ view.errorCard.tag }}</div>
+                  <button v-if="canAskAi" type="button" class="ask-ai-btn" @click="askAiAboutFailure">
+                    <svg class="ask-ai-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span>{{ AI_ASSISTANT.ASK_ABOUT_ERROR }}</span>
+                  </button>
+                </div>
+                <div class="ec-title"><MiRichText :text="view.errorCard.title" /></div>
+                <div v-if="runner.lastMistake && runner.lastMistake.count > 1" class="ec-repeat">
+                  <span>{{ RUNNER_UI.mistakeRepeat(runner.lastMistake.count, runner.lastMistake.name) }}</span>
+                  <RouterLink :to="{ path: '/review/mistakes', query: { open: runner.lastMistake.id } }">{{ RUNNER_UI.MISTAKE_HISTORY }}</RouterLink>
+                </div>
+                <div class="ec-explain"><MiRichText :text="view.errorCard.explain" /></div>
+                <div class="ec-fix">
+                  <span class="ec-fix-label">{{ ERROR_UI.FIX_LABEL }}</span>
+                  <MiRichText :text="view.errorCard.fixHint" />
+                </div>
               </div>
-              <div class="ec-title"><MiRichText :text="view.errorCard.title" /></div>
-              <div v-if="runner.lastMistake && runner.lastMistake.count > 1" class="ec-repeat">
-                <span>{{ RUNNER_UI.mistakeRepeat(runner.lastMistake.count, runner.lastMistake.name) }}</span>
-                <RouterLink :to="{ path: '/review/mistakes', query: { open: runner.lastMistake.id } }">{{ RUNNER_UI.MISTAKE_HISTORY }}</RouterLink>
-              </div>
-              <div class="ec-explain"><MiRichText :text="view.errorCard.explain" /></div>
-              <div class="ec-fix">
-                <span class="ec-fix-label">{{ ERROR_UI.FIX_LABEL }}</span>
-                <MiRichText :text="view.errorCard.fixHint" />
-              </div>
-            </div>
+            </Transition>
 
             <!--
               编译过了、编译器却仍说的话（-Wall 的告警）。
@@ -833,6 +935,24 @@ watch(
   display: flex;
   align-items: center;
   gap: var(--mi-sp-2);
+}
+.run-btn-wrap {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.run-action-btn {
+  transition:
+    width 200ms var(--mi-ease-out),
+    background-color 180ms var(--mi-ease-out),
+    border-color 180ms var(--mi-ease-out),
+    color 180ms var(--mi-ease-out);
+}
+.run-done-check {
+  flex-shrink: 0;
+}
+.run-btn-text {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 /* ── 代码区（抬头条 + 编辑器，合起来当一个框）── */

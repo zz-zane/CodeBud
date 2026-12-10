@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { MISTAKE_TEXT } from '../../../shared/copy'
 import { MISTAKE_KINDS, MISTAKE_LIMITS, type Mistake } from '../../../shared/mistakes'
 import MiButton from '../components/base/MiButton.vue'
+import MiNumberRoll from '../components/base/MiNumberRoll.vue'
 import MiSwitch from '../components/base/MiSwitch.vue'
 import { toast } from '../components/base/toast'
 import MistakeRow from '../components/domain/MistakeRow.vue'
@@ -145,7 +146,7 @@ async function onSortNow(): Promise<void> {
           @click="selectKind(tab.key)"
         >
           <span>{{ tab.label }}</span>
-          <span class="pg-count">{{ tab.count }}</span>
+          <span class="pg-count"><MiNumberRoll :value="tab.count" /></span>
         </button>
       </div>
 
